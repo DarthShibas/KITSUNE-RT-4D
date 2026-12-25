@@ -1,8 +1,10 @@
-MIKA v0.1 for the Radtel RT-752
+MIKA v0.2 for the Radtel RT-752
 
 Copyright 2026 The MIKA Project. Licensed under the Apache License 2.0, see LICENSE.
 
 The firmware was written for this radio from scratch. It contains no code, text or pictures of the maker's firmware.
 Values the hardware needs (pins, register settings, memory layout, the byte table of the cable) were found by studying it.
+The register settings for tones, the alert tone and the frequency counter were checked against the BK4829 driver of
+https://github.com/armel/uv-k1-k5v3-firmware-custom (Apache License 2.0, (c) Dual Tachyon, muzkr, Armel F4HWN and others). No code was copied.
 The letters are drawn from the DejaVu fonts (Bitstream Vera license).
 Not made or endorsed by Radtel.

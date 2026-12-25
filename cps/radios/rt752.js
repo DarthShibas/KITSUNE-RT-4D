@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The KITSUNE Project
-// Radtel RT-752: two sides of 250 channels and the settings block, in the order CHIRP's .img files have them.
+// Radtel RT-752: one list of 512 channels. 1 to 500 are the factory's two lists of 250, in the order CHIRP's .img files have them,
+// then the settings block. 501 to 512 are in the free room behind the two lists; in a file they are in the note CHIRP keeps at the end.
 // The cable commands are those of the radio's own loader. It answers whatever firmware is on the radio.
 (()=>{
 'use strict';
-const NCH=500,SET=NCH*32,SIZE=SET+1024,CAL=0x42200,o=i=>32*i;
+const NCH=512,OLD=500,SET=OLD*32,BASE=SET+1024,SIZE=BASE+384,CAL=0x42200,o=i=>i<OLD?32*i:BASE+32*(i-OLD);
 const RND=Uint8Array.from([74,197,46,33,235,180,136,68,242,176,65,123,230,191,249,246,60,6,0,25,106,66,177,214,141,57,97,92,121,122,69,152,229,24,190,204,139,232,168,216,87,49,3,58,20,226,47,81,170,48,244,174,96,79,107,112,219,59,193,224,201,252,73,223,240,50,76,169,7,253,86,160,212,245,39,215,140,185,210,89,255,211,238,239,195,99,218,42,162,108,243,254,158,119,217,13,126,213,70,64,93,144,45,28,115,179,171,11,132,34,157,198,189,30,250,222,35,178,113,206,175,128,109,67,147,84,150,116,146,129,88,26,29,135,165,145,16,104,225,61,110,208,54,102,125,94,103,205,183,71,237,127,40,18,44,251,143,14,220,120,130,91,105,36,164,228,137,149,247,200,78,31,156,19,155,10,77,63,118,227,142,98,43,184,100,38,209,32,75,172,196,231,95,236,173,117,2,138,241,23,90,234,56,148,233,5,55,188,154,186,167,37,192,52,62,203,187,80,207,133,114,194,17,131,166,161,134,221,15,22,159,248,182,153,82,163,111,9,27,8,181,12,21,199,41,202,124,51,53,151,4,101,72,1,83,85]),CODE=Uint8Array.from([201,33,244,0,175,145,218,31,254,38,247,11,161,238,195,172,187,25,43,188,2,28,144,57,226,208,139,196,67,245,118,155,86,96,98,237,189,62,164,49,235,147,82,242,253,79,138,248,250,255,246,74,22,16,41,215,122,80,225,150,100,71,113,107,136,83,167,159,202,40,210,148,185,227,177,146,63,19,124,72,36,46,94,102,51,209,130,112,92,123,99,157,73,13,132,228,6,212,87,216,45,64,90,23,233,121,240,169,125,197,55,149,192,120,252,104,85,224,231,56,115,126,58,171,184,30,219,135,229,134,52,29,15,84,78,220,108,61,47,44,205,178,129,27,50,165,217,204,199,59,101,116,183,223,213,211,8,179,81,203,7,97,133,156,142,221,42,4,14,251,174,158,32,109,75,162,193,68,106,140,110,243,181,190,198,93,153,131,34,60,141,151,170,236,152,103,143,105,168,137,173,95,3,5,206,222,91,24,35,37,26,154,166,77,182,65,114,241,20,191,17,54,48,88,89,207,12,111,186,239,180,128,18,200,119,39,9,70,214,249,21,69,127,163,160,176,117,53,66,76,232,1,194,230,10,234]),SEQ=Uint8Array.from([3,251,20,202,167,203,96,160,156,236,254,11,226,93,168,132,53,220,232,77,218,240,52,103,207,17,210,143,21,131,125,7,172,1,188,208,80,209,9,235,69,54,166,18,139,100,81,138,222,39,144,84,130,247,221,110,119,23,122,149,189,137,37,76,101,215,248,28,177,241,237,61,79,92,51,174,249,213,134,45,57,158,42,65,133,116,32,98,223,224,102,206,88,185,82,201,33,161,34,90,60,150,83,195,115,197,178,63,136,173,180,227,87,62,216,120,151,246,30,234,113,105,56,89,78,108,121,242,231,142,86,187,94,162,129,127,64,199,46,26,179,190,164,196,22,5,75,41,71,111,59,191,194,186,211,31,163,91,171,67,244,12,175,243,38,145,212,66,198,107,192,123,15,200,170,4,245,74,141,157,230,182,214,152,124,72,228,16,19,36,183,219,112,176,252,14,27,109,184,148,233,0,68,159,147,140,204,225,25,85,70,155,97,154,238,55,99,146,6,126,135,165,205,153,117,58,24,73,95,128,253,118,250,104,255,40,193,35,13,229,106,217,43,181,2,29,50,10,47,239,48,169,114,44,8,49]);
 const bcd=a=>{let v=0;for(let i=3;i>=0;i--){const b=img[a+i];if(b>0x99||(b&15)>9)return 0;v=v*100+(b>>4)*10+(b&15)}return v};
 const wbcd=(a,v)=>{for(let i=0;i<4;i++){const d=v%100;v=Math.floor(v/100);img[a+i]=Math.floor(d/10)<<4|d%10}};
-const hasCh=i=>img[o(i)]!==255&&bcd(o(i))>=1800000;
+const mine=a=>(img[a+19]&0xf0)===0xa0;
+const hasCh=i=>img[o(i)]!==255&&(i<OLD||mine(o(i)))&&bcd(o(i))>=1800000;
 const tin=v=>v===0xffff||!v?'':v<=2541?(v/10).toFixed(1):'D'+(v&511).toString(8).padStart(3,'0')+(v&0x8000?'I':'N');
 const tout=s=>{const v=tenc(s);if(!v)return 0xffff;const k=v>>12,x=v&4095;return k===1?x:(k===2?0x2800:0xa800)|x&511};
 const wx=f=>f>=16237500&&f<=16257500,can=f=>(f>=13600000&&f<17400000||f>=40000000&&f<48000000)&&!wx(f);
@@ -20,18 +22,21 @@ function setCh(i,c){const a=o(i);if(!hasCh(i)){img.fill(0,a,a+20);img[a+12]=0x80
  img[a+13]=img[a+13]&0x8f|(c.high?0x20:c.mid?0x40:0)|(c.narrow?0:16);img[a+14]=img[a+14]&0xf7|(c.scan?8:0);
  const auto=air(c.rx)?'AM':'FM';img[a+19]=0xa0|(c.perm===1||!c.tx?1:0)|(c.mode===auto?0:c.mode==='AM'?4:2);pname(a+20,12,c.name||'',32)}
 const delCh=i=>img.fill(255,o(i),o(i)+32);
-const swapCh=(a,b)=>{const t=img.slice(o(a),o(a)+32);img.copyWithin(o(a),o(b),o(b)+32);img.set(t,o(b))};
-const side=s=>[...Array(250).keys()].map(k=>k+250*s).filter(hasCh);
+const own=i=>{const a=o(i);if(i>=OLD&&img[a]!==255&&!mine(a))img[a+19]=0xa0};	// up there a channel needs MIKA's mark
+const swapCh=(a,b)=>{const t=img.slice(o(a),o(a)+32);img.copyWithin(o(a),o(b),o(b)+32);img.set(t,o(b));own(a);own(b)};
+const strange=d=>{for(let i=0;i<12;i++){const e=d.subarray(BASE+32*i,BASE+32*i+32);if((e[19]&0xf0)!==0xa0&&!e.every(x=>x===255)&&!e.every(x=>x===0))return true}return false};	// something of the factory's is there
 /* ---------- files ---------- */
 const MAGIC=[0,255,...[...'chirp'].map(c=>c.charCodeAt(0)),0xee,...[...'img'].map(c=>c.charCodeAt(0)),0,1];
-const looks=d=>{let ok=0,bad=0;for(let i=0;i<NCH;i++){const a=32*i;if(d[a]===255)continue;let g=true;for(let k=0;k<8;k++)if(d[a+k]>0x99||(d[a+k]&15)>9)g=false;g?ok++:bad++}return bad<=2};
-const parts=(d,b)=>{const n=new Uint8Array(SIZE);n.set(d.subarray(b+0x8000,b+0x9f40));n.set(d.subarray(b+0xa000,b+0xbf40),8000);n.set(d.subarray(b+0x4000,b+0x4400),SET);return n};
+const looks=d=>{let ok=0,bad=0;for(let i=0;i<OLD;i++){const a=32*i;if(d[a]===255)continue;let g=true;for(let k=0;k<8;k++)if(d[a+k]>0x99||(d[a+k]&15)>9)g=false;g?ok++:bad++}return bad<=2};
+const parts=(d,b)=>{const n=new Uint8Array(SIZE);n.set(d.subarray(b+0x8000,b+0x9f40));n.set(d.subarray(b+0xa000,b+0xbf40),8000);n.set(d.subarray(b+0x4000,b+0x4400),SET);n.set(d.subarray(b+0x9f40,b+0xa000),BASE);n.set(d.subarray(b+0xbf40,b+0xc000),BASE+192);return n};
 function parse(d){if(d.length===0x440000){const s=parts(d,0x40000);return looks(s)?{img:s}:null}
- if(d.length<SIZE||d.length>SIZE+4096)return null;const s=d.slice(0,SIZE);if(!looks(s))return null;let ex=null;
- for(let i=SIZE;i<=d.length-MAGIC.length;i++)if(MAGIC.every((m,k)=>d[i+k]===m)){try{ex=JSON.parse(atob(new TextDecoder().decode(d.slice(i+MAGIC.length))))}catch(e){}break}
- return{img:s,extra:ex&&ex.model==='RT-752'?ex:null}}
+ if(d.length<BASE||d.length>BASE+8192)return null;const s=new Uint8Array(SIZE).fill(255);s.set(d.subarray(0,BASE));if(!looks(s))return null;let ex=null;
+ for(let i=BASE;i<=d.length-MAGIC.length;i++)if(MAGIC.every((m,k)=>d[i+k]===m)){try{ex=JSON.parse(atob(new TextDecoder().decode(d.slice(i+MAGIC.length))))}catch(e){}break}
+ if(ex&&ex.model==='RT-752'){try{const x=atob(ex.mika_501_512||'');if(x.length===384)s.set(Uint8Array.from(x,c=>c.charCodeAt(0)),BASE)}catch(e){}delete ex.mika_501_512}else ex=null;
+ return{img:s,extra:ex}}
 function build(m){const meta={mem_extra:{},...(extra||{}),rclass:'rt752',vendor:'RADTEL',model:'RT-752',variant:'',chirp_version:'next-20250221'};
- return[m,new Uint8Array(MAGIC),btoa(JSON.stringify(meta).replace(/[\u0080-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))]}
+ const x=m.subarray(BASE);if(x.some(v=>v!==255))meta.mika_501_512=btoa(String.fromCharCode(...x));
+ return[m.slice(0,BASE),new Uint8Array(MAGIC),btoa(JSON.stringify(meta).replace(/[\u0080-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))]}
 /* ---------- cable ---------- */
 const hex=s=>s.match(/../g).map(x=>parseInt(x,16)),be=(v,n)=>[...Array(n)].map((_,i)=>v>>>8*(n-1-i)&255),nap=t=>new Promise(f=>setTimeout(f,t));
 const chk=b=>be(b.reduce((s,x)=>s+x,0x5aa5),4);
@@ -47,12 +52,15 @@ async function rd(a,n){const h=[...be(a,4),...be(n,2)];for(let t=0;t<5;t++){cons
   await pkt(HELLO,6,200)}throw new Err('The radio stopped answering. Switch it off and on and try again.')}
 async function wr(a,d){if(a>=CAL&&a<CAL+0x200||a+d.length>CAL&&a<CAL)throw new Err('The calibration is never written.');const n=d.length,k=1+Math.floor(Math.random()*254),h=[...be(a,4),...be(n,2)],b=[...h,...Array.from(d,(x,i)=>SEQ[x]+RND[i&255]-CODE[k]&255),k],c=chk(b);
  for(let t=0;t<5;t++){const r=await pkt([...hex('5a4588795296'),...b,...c],10,2500);if(is(r,'5a5488972569'))return;await pkt(HELLO,6,200)}throw new Err('The radio didn’t confirm a block. Leave the cable in and choose the same thing again.')}
-async function readAll(name,f0,f1){const d=new Uint8Array(0xc000);const L=[[0x4000,1024]];for(const b of[0x8000,0xa000])for(let a=0;a<0x1f40;a+=1024)L.push([b+a,Math.min(1024,0x1f40-a)]);
+async function readAll(name,f0,f1){const d=new Uint8Array(0xc000);const L=[[0x4000,1024]];for(const b of[0x8000,0xa000])for(let a=0;a<0x1f40;a+=1024)L.push([b+a,Math.min(1024,0x1f40-a)]);L.push([0x9f40,192],[0xbf40,192]);
  let k=0;for(const[a,n]of L){if(stop)throw new Err('');step(name,f0+(f1-f0)*k++/L.length);d.set(await rd(0x40000+a,n),a)}const s=parts(d,0);if(!looks(s))throw new Err('What the radio sent doesn’t look like an RT-752’s memory, so it is left alone.');return s}
 const eq=(a,b)=>a.every((x,i)=>x===b[i]);
-function plan(old){const want=img.slice();want.set(old.subarray(SET),SET);
- return[0,1].map(s=>{const f=8000*s,w=want.slice(f,f+8000);return{name:s?'Side B':'Side A',size:8000,same:eq(w,old.subarray(f,f+8000)),
-  write:async(a,b)=>{for(let i=0;i<8000;i+=1024){step('Writing…',a+(b-a)*i/8000);await wr(0x48000+0x2000*s+i,w.subarray(i,Math.min(8000,i+1024)))}},good:now=>eq(w,now.subarray(f,f+8000))}}).filter(t=>!t.same)}
+// Always a whole list with the room behind it, from the start: the loader may erase in blocks of 4 KB
+function plan(old){const want=img.slice();want.set(old.subarray(SET,BASE),SET);
+ if(strange(old)){if(all(NCH,hasCh).some(i=>i>=OLD))throw new Err('This radio keeps something of its own behind the channel list, so it has 500 channels, not 512. Move the channels from 501 on to lower slots and write again. Nothing was changed.');want.set(old.subarray(BASE),BASE)}
+ const half=(m,s)=>{const w=new Uint8Array(8192);w.set(m.subarray(8000*s,8000*s+8000));w.set(m.subarray(BASE+192*s,BASE+192*s+192),8000);return w};
+ return[0,1].map(s=>{const w=half(want,s);return{name:s?'Channels 251 to 500 and 507 to 512':'Channels 1 to 250 and 501 to 506',size:8192,same:eq(w,half(old,s)),
+  write:async(a,b)=>{for(let i=0;i<8192;i+=1024){step('Writing…',a+(b-a)*i/8192);await wr(0x48000+0x2000*s+i,w.subarray(i,i+1024))}},good:now=>eq(w,half(now,s))}}).filter(t=>!t.same)}
 /* ---------- firmware ---------- */
 const FW=0x1e000,body=d=>d.length===0x440000?d.subarray(0x2000,0x20000):d;
 function check(d){const f=body(d);if(f.length!==FW)return`RT-752 firmware has exactly ${FW.toLocaleString()} bytes, a full backup of this program 4,456,448; this file has ${d.length.toLocaleString()}.`;
@@ -63,22 +71,22 @@ async function write(d){const f=body(d);step('Looking for the radio…',0);await
  for(let a=0;a<FW-1024;a+=1024){step(`Writing ${a/1024+1} of 120 KB…`,.02+.6*a/FW);await wr(0x2000+a,f.subarray(a,a+1024))}
  for(let a=0;a<FW-1024;a+=1024){step(`Checking ${a/1024+1} of 120 KB…`,.62+.36*a/FW);if(!eq(f.subarray(a,a+1024),await rd(0x2000+a,1024))){await wr(0x2000+a,f.subarray(a,a+1024));if(!eq(f.subarray(a,a+1024),await rd(0x2000+a,1024)))throw new Err('A block reads back wrong. The radio waits in its update mode: choose Install again.')}}
  await wr(0x1fc00,f.subarray(FW-1024));await pkt(hex('5a1322432557'),6,300)}
-addRadio({id:'rt752',name:'Radtel RT-752',short:'RT-752',nch:NCH,nameLen:12,ext:'.img',accept:'.img,.bin',setWord:'Sides',modes:[['FM','FM'],['AM','AM']],tabs:{},
+addRadio({id:'rt752',name:'Radtel RT-752',short:'RT-752',nch:NCH,nameLen:12,ext:'.img',accept:'.img,.bin',setWord:'',power3:true,modes:[['FM','FM'],['AM','AM']],tabs:{},
  startText:'For radios with MIKA or Radtel’s own firmware. Opens the .img files CHIRP saves and full memory backups. Files saved here are CHIRP .img files.',
  startNote:'Switch the radio on normally and plug in the cable. No keys to hold.',fileHint:'An RT-752 .img file starts at 17,024 bytes, a full memory backup has 4,456,448.',
  how:'Switch the radio on normally. No keys to hold. Its screen goes dark while the computer talks to it.',after:'The radio restarts by itself.',
- blank(){return new Uint8Array(SIZE).fill(255)},parse,build,summary:()=>`${side(0).length} channels on side A, ${side(1).length} on side B.`,
- hasCh,getCh,setCh,delCh,swapCh,dupCh(i,j){img.copyWithin(o(j),o(i),o(i)+32)},
- sets:()=>[0,1].map(s=>({name:s?'Side B (251 to 500)':'Side A (1 to 250)',m:side(s)})).filter(z=>z.m.length),names:()=>['',''],byName(){},dmrRows:()=>[],
+ blank(){return new Uint8Array(SIZE).fill(255)},parse,build,summary:()=>`${all(NCH,hasCh).length} channels.`,
+ hasCh,getCh,setCh,delCh,swapCh,dupCh(i,j){img.copyWithin(o(j),o(i),o(i)+32);own(j)},
+ sets:()=>[],names:()=>['',''],byName(){},dmrRows:()=>[],
  side(c,up){return[el('fieldset',{},...field('Power',sl(c.high?2:c.mid?1:0,[[2,'High'],[1,'Mid'],[0,'Low']],v=>{c.high=+v===2;c.mid=+v===1;up()})))]},
  notes(c){const n=[];if(c.rx<1800000||c.rx>58000000)n.push('This radio receives 18 to 580 MHz.');if(c.tx&&!can(c.tx))n.push(wx(c.tx)?'Weather channels are receive only.':'MIKA transmits on 136 to 174 and 400 to 480 MHz only, so this one is receive only.');if(c.mode==='AM')n.push('AM is receive only.');if(c.perm===1&&can(c.tx||0))n.push('“Receive only” is kept in a byte that MIKA reads. Radtel’s own firmware ignores it and would transmit.');return n},
  fit(c){if(!['FM','AM'].includes(c.mode))return c.mode+', which this radio can’t do';if(c.rx<1800000||c.rx>58000000)return'outside this radio’s range';return{...c,name:plain(c.name).slice(0,12).trimEnd()}},
- picker(){return{el:el('span'),say:'Slots 1 to 250 are side A, 251 to 500 side B. The first free ones are used.',done(){}}},problems:()=>[],askWrite:async()=>'channels',hello,bye,readAll,plan,
+ picker(){return{el:el('span'),say:'The first free slots are used.',done(){}}},problems:()=>[],askWrite:async()=>'channels',hello,bye,readAll,plan,
  memory:{size:0x440000,unit:1024,/* nothing is between the program memory and the flash chip */read:async i=>i>=128&&i<256?new Uint8Array(1024).fill(255):rd(i*1024,1024),say:'This reads everything: the firmware that is on the radio now, calibration, settings, channels, pictures and voice. It takes about 10 minutes. The same file brings the old firmware back.'},
- fw:{name:'MIKA v0.1',file:'MIKA_v0.1_RT-752.bin',check,write,enter:'Switch the radio on normally. If it isn’t found: switch it off, hold PTT and both side keys, and switch it on. The screen stays dark: that is the update mode.',
-  about:['MIKA v0.1 is the first test version of a new firmware for the RT-752, written from scratch. It uses the channels that are on the radio and doesn’t change Radtel’s settings or the calibration.','Twelve color themes, both sides on one screen, dual watch, scan, spectrum with waterfall, FM and air band AM, CTCSS and DCS, repeater shift, three power levels, transmit time limit, battery percentage.','Not in this version: voice prompts, recording, VOX, DTMF, scrambler, vibration, frequency copy.'],
-  warn:'Have you made the full backup? It is the way back to the old firmware. This version was tested in an emulator only.',done:'The radio starts MIKA by itself. You see a fox and your channels. Try receiving first, then a short transmission on low power.',
+ fw:{name:'MIKA v0.2',file:'MIKA_v0.2_RT-752.bin',check,write,enter:'Switch the radio on normally. If it isn’t found: switch it off, hold PTT and both side keys, and switch it on. The screen stays dark: that is the update mode.',
+  about:['MIKA v0.2 is a new firmware for the RT-752, written from scratch. It uses the channels that are on the radio and doesn’t change Radtel’s settings or the calibration.','New: one list of 512 channels for both sides, a channel list on the screen, spectrum by band with Up and Down going from signal to signal, weather radio with alert, frequency copy, last heard, DTMF codes, roger beep, channel names on the radio, S meter, brightness, a dim standby screen, a menu time out and a battery saver.','Hold MENU on the radio to see what each key does when it is held.','Not in this version: voice prompts, recording, VOX, vibration.'],
+  warn:'Have you made the full backup? It is the way back to the old firmware. This version has run in an emulator only, not on a real radio yet.',done:'The radio starts MIKA by itself. You see a fox and your channels. Try receiving first, then a short transmission on low power.',
   back:'Choose “Install another .bin” and take the full backup you made: only the firmware in it is put back. An interrupted update can always be repeated, because the radio’s update mode is never overwritten.'},
- help:[['Channels on an RT-752','The radio has two sides, A and B, with 250 channels each. Slots 1 to 250 are side A and 251 to 500 side B.','Menu 10 on the radio saves a VFO to a channel.'],['Update mode','Hold PTT and both side keys while switching on.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP with its RT-752 driver.']],
+ help:[['Channels on an RT-752','One list of 512 channels. Side A and side B can each be on any of them. With Radtel’s own firmware, 1 to 250 are side A, 251 to 500 side B, and 501 to 512 don’t show.','“Save to channel” in the radio’s menu puts a VFO into the first free channel.'],['Keys held down on MIKA','0 channel list, 1 scan, 2 spectrum, 3 copy frequency, 4 power, 5 monitor, 6 last heard, 7 Night Red, 8 next theme, 9 weather, * listen on the repeater’s input, # lock, MODE DTMF code, MENU this list.'],['Update mode','Hold PTT and both side keys while switching on.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP with its RT-752 driver.']],
 });
 })();

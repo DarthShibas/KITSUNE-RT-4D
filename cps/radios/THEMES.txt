@@ -31,3 +31,8 @@ Winter a snowflake, Neon equalizer bars, Halloween a pumpkin, Holidays a turkey 
 for a tail.
 
 Radios with a black and white screen, such as the RT-4D, have no themes.
+
+The MIKA icon
+
+Fixed for every MIKA radio, now and later: the fox with the Shiba Inu coat (images/icon.png in the MIKA repositories). It is the
+start picture and the icon. Coat E08C46, cream FFF9EE with a spot over each eye, inside of the ears B05E2E, eyes and nose 1F2422.

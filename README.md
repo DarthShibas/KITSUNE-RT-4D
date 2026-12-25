@@ -5,7 +5,7 @@
 Two things for Radtel radios:
 
 - **KITSUNE v1.4**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.0**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890** and the **RT-752**
+- **KITSUNE CPS 2.1**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890** and the **RT-752**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -15,8 +15,8 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.0.dmg](downloads/KITSUNE-CPS-2.0.dmg) | The Mac program. Contains all three firmware files |
-| [KITSUNE-CPS-2.0-mac.zip](downloads/KITSUNE-CPS-2.0-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.1.dmg](downloads/KITSUNE-CPS-2.1.dmg) | The Mac program. Contains all three firmware files |
+| [KITSUNE-CPS-2.1-mac.zip](downloads/KITSUNE-CPS-2.1-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v1.4_RT-4D.bin](firmware/KITSUNE_v1.4_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -38,6 +38,13 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 |---|---|---|---|
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on |
 | Reading and writing channels | Hold DOWN while switching on (KITSUNE), or switch on normally (other firmware) | Switch on normally | Switch on normally |
+
+## New in CPS 2.1
+
+- **Write radio** sends every change, settings included. There is nothing to choose any more
+- The version is at the top, beside the name, and in the title of the browser tab
+- RT-890: MIKA v2.4; its menu 80 is now called Scan List, and the menu closes by itself after 20 seconds
+- RT-752: MIKA v0.2, and one list of 512 channels instead of two sides of 250
 
 ## New in CPS 2.0
 
