@@ -1,8 +1,8 @@
 KITSUNE-CPS-UPDATE 1
-version 2.4
-bundle KITSUNE-CPS-2.4.bundle 612010 6166e32a0b6b7769084644a1cc217f323cf1071dd198e4550f464d572f797c29
+version 2.5
+bundle KITSUNE-CPS-2.5.bundle 612088 1e9a7c2cbcbfc8c8de9831d4cdfd47d1928264a49cead96611733074c17584b1
 fw rt4d KITSUNE v1.4
 fw rt752 MIKA v0.3
 fw rt890 MIKA v2.4
 fw uv60d KITSUNE v1.0
-note Update button: gets the newest program and radio firmware from here, checks it, and starts it. macOS doesn't ask again
+note Open, Save, Read radio and Write radio are on the left now, just above the Channels tab

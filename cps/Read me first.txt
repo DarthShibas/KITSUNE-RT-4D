@@ -1,4 +1,4 @@
-KITSUNE CPS 2.4 for macOS
+KITSUNE CPS 2.5 for macOS
 Radtel RT-4D (KITSUNE, REFW), RT-890 (MIKA), RT-752 (MIKA)
 and KSUN UV60D (KITSUNE), the same radio as the Quansheng UV-K5
 
