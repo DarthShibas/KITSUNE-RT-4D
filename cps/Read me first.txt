@@ -1,0 +1,12 @@
+KITSUNE CPS 1.3 for macOS
+Radtel RT-4D (KITSUNE, REFW) and Radtel RT-890 (MIKA, M7OCM)
+
+1. Drag KITSUNE CPS onto Applications. If an older version is there, quit it
+   first (Help > Quit KITSUNE CPS) and choose Replace.
+2. Open it from Applications. macOS stops it the first time, because it isn't
+   signed with a paid Apple developer account:
+     - choose Done (not Move to Trash)
+     - open System Settings > Privacy & Security, scroll down to Security
+     - next to "KITSUNE CPS" choose Open Anyway, then confirm
+3. The editor opens in your usual browser. Everything stays on this Mac.
+4. Choose your radio in the menu at the top left of the page.

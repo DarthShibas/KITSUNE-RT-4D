@@ -1,0 +1,2054 @@
+diff --git a/KITSUNE.md b/KITSUNE.md
+new file mode 100644
+index 0000000..9f587cb
+--- /dev/null
++++ b/KITSUNE.md
+@@ -0,0 +1,41 @@
++<!-- SPDX-License-Identifier: MIT -->
++# KITSUNE v1.2 for the Radtel RT-4D
++
++Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
++RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
++from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
++
++**Tested in an emulator only, not yet on a radio.**
++
++## Changed from the RT-4D port
++
++| Was | Now |
++|---|---|
++| Channels never loaded and settings were lost at power off; the storage map pointed at the copy of the calibration | Storage in a blank area of its own (0x280000-0x32FFFF). The flash driver refuses every write outside it |
++| - | Copies channels, zones, contacts, group lists and DMR ID from a REFW beta 41+ codeplug at the first start |
++| Receive and transmit frequency, timeslot and power read from the wrong fields | Corrected |
++| Microphone off on every channel with CTCSS or DCS | On |
++| PTT dead: its pin was given to the cable | PTT works; the cable has its own start-up mode (hold DOWN) |
++| Speaker opened at every tune, squelch or not | Follows the squelch |
++| RX CTCSS / DCS ignored | Checked |
++| A VFO never opened its squelch in a build without P25 | Fixed |
++| A crash at start-up restarted the radio for ever | Safe start after three in a row |
++| 136-174, 400-480 MHz FM | Also receives 108-600 and 840-960 MHz; AM from 108 to 137 MHz |
++
++## Not done
++
++DMR is receive only and unproven on air. One transmit level, the port's low bench setting. No P25 or NXDN, no SSB, no
++broadcast FM, no DMR texting.
++
++## Keys at power on
++
++PTT: the factory loader's update mode. DOWN: PC link. UP: copy the channels again.
++
++## Build
++
++```
++make BOARD=rt4d CONFIG_P25=n CONFIG_NXDN=n BOARD_P25_VOICE_LEND=n CONFIG_CHANNEL_LIST=y CONFIG_CONTACT_EDIT=y \
++	CONFIG_KEY_ASSIGN=y CONFIG_DMR_TALKER_ALIAS=y
++```
++
++v1.2 was built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+diff --git a/boards/rt4d/board.c b/boards/rt4d/board.c
+index c94c3f0..179f47e 100644
+--- a/boards/rt4d/board.c
++++ b/boards/rt4d/board.c
+@@ -1,4 +1,6 @@
+ // SPDX-License-Identifier: MIT
++// Copyright (c) 2026 The RadioFoundry Authors
++// Copyright (c) 2026 The KITSUNE Project (storage map and start-up)
+ // Draft RT-4D board descriptor. This is a registry placeholder, not a working board.
+ #include "board.h"
+ #include "rt4d.h"
+@@ -11,6 +13,9 @@
+ extern hal_flash_t rt4d_flash;
+ extern const hal_power_t rt4d_power;
+ #include "pins.h"
++#include "hal_time.h"
++#include "kitsune_store.h"
++#include "ui/ui.h"
+ #include "platform.h"
+ 
+ 
+@@ -39,16 +44,21 @@ static const keymap_entry_t keymap[] = {
+ 	{ KEY_MONI, ACT_VFO_MODE, ACT_VFO_TOGGLE, false, false, 0 },	// lower side key below PTT: tap = VFO mode cycle, hold = channel/VFO
+ };
+ 
+-// The radio's rated bands (docs/spec/hardware-rt4d.md). Without this table board_in_band() answers false everywhere,
++// The radio's rated bands (docs/spec/hardware-rt4d.md), and around them what the BK4819 can hear, receive only. The
++// front end is tuned for the rated bands, so expect less sensitivity outside. Without this table board_in_band() answers false everywhere,
+ // and the core refuses every transmission with "band" before the driver is called.
+ static const band_t bands[] = {
+ 	{ 136000000u, 174000000u, true },	// VHF
+ 	{ 400000000u, 480000000u, true },	// UHF
++	{ 108000000u, 136000000u, false },	// air band (AM)
++	{ 174000000u, 400000000u, false },
++	{ 480000000u, 600000000u, false },
++	{ 840000000u, 960000000u, false },
+ };
+ 
+ const board_t board = {
+ 	.name = "RT-4D",
+-	.caps = CAP_KEYPAD | CAP_NO_MONITOR,
++	.caps = CAP_KEYPAD | CAP_NO_MONITOR | CAP_AM_RX,
+ 	.default_brightness = 10,	// the panel is already bright at 10 %
+ 	.bands = bands,
+ 	.band_count = sizeof(bands) / sizeof(bands[0]),
+@@ -98,15 +108,48 @@ void board_init(void)
+ 		at32_uart_put(USART6, (uint8_t)*m);
+ 	}
+ #endif
+-	// The settings store needs the NOR's size before storage_init(). Probe it here, before the
+-	// panel is configured: the post-splash probe was the image that flashed, and this ordering
+-	// keeps the bit-banged bus away from the display's start-up. A failed probe leaves the size
+-	// at zero, so storage stays off and settings live in RAM as before.
+-	// Recovery: no boot-time NOR probe. It is the path that flashed/dark-screened before; settings
+-	// stay in RAM until it is verified separately.
+-	if (0 && board.flash != NULL && board.flash->init != NULL) {
+-		(void)board.flash->init();
++	// The data flash is probed later, from board_storage_prepare(), once the splash is on the panel
++}
++
++bool at32_boot_guard(void);		// platform/at32f423/main.c
++
++static void progress(const char *text)
++{
++	ui_boot_status(text);
++}
++
++// UP held while switching on copies the channels again, DOWN opens the PC link
++void board_storage_prepare(void)
++{
++	if (at32_boot_guard()) {
++		ui_boot_status("Safe start");	// the stored data is left alone, the built-in channels are used
++		hal_delay_ms(2500);
++		return;
+ 	}
++	uint32_t held = 0;
++	for (uint8_t i = 0; i < 4u; i++) {
++		held = rt4d_input.scan();
++		hal_delay_ms(5);
++	}
++	if (held == 1u << KEY_DOWN) {
++		kitsune_link(progress);
++	}
++	bool again = held == 1u << KEY_UP;
++	kstore_state_t st = kstore_start(again, progress);
++	if (st == KSTORE_OCCUPIED) {
++		ui_boot_status("Memory in use");	// something else is stored there: nothing is saved
++		hal_delay_ms(2500);
++	} else if (st == KSTORE_OFF) {
++		ui_boot_status("Memory error");
++		hal_delay_ms(2500);
++	}
++}
++
++void at32_boot_guard_ok(void);
++
++void board_start_settled(void)
++{
++	at32_boot_guard_ok();
+ }
+ 
+ // Park the RF: the transceiver deselected, the audio muted and the baseband held off. Called from the fault handlers
+@@ -118,13 +161,13 @@ void board_rf_safe(void)
+ 	at32_pin_out(GPIOB, AT32_PIN(1), false, false);	// baseband off
+ }
+ 
+-// TODO: the 16 MB SPI map is not decoded yet. settings/journal sit at 0x1000 for now; the open-firmware windows are
+-// placeholders for the CPS work.
++// Everything the core stores lies in KITSUNE's window (kitsune_store.h). flash_rt4d.c refuses
++// any write outside it, so a wrong address here can't reach the calibration
+ const hal_flash_map_t rt4d_flash_map = {
+-	.settings_addr = 0x001000u,
+-	.settings_size = 0x002000u,
+-	.journal_addr = 0x003000u,
+-	.openfw_eeprom = 0x000000u,
+-	.openfw_flash = 0x020000u,
+-	.openfw_end = 0x200000u,
++	.settings_addr = KSTORE_SETTINGS,
++	.settings_size = KSTORE_SETTINGS_SIZE,
++	.journal_addr = KSTORE_JOURNAL,
++	.openfw_eeprom = KSTORE_EEPROM,
++	.openfw_flash = KSTORE_FLASH,
++	.openfw_end = KSTORE_END,
+ };
+diff --git a/boards/rt4d/flash_rt4d.c b/boards/rt4d/flash_rt4d.c
+index c8594ee..b443343 100644
+--- a/boards/rt4d/flash_rt4d.c
++++ b/boards/rt4d/flash_rt4d.c
+@@ -1,13 +1,16 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) 2026 The RadioFoundry Authors
++// Copyright (c) 2026 The KITSUNE Project (window guard, faster bus)
+ // RT-4D data flash: the 16 MB SPI NOR on SPI2 pins, bit-banged (SCK PB13, MISO PB14, MOSI PB15, CS PB12). The
+ // command sequences are drivers/flash/spi_nor's; this file is the bus and the core's hal_flash_t.
+ #include <stdint.h>
++#include <string.h>
+ #include "board.h"
+ #include "pins.h"
+ #include "platform.h"
+ #include "flash/spi_nor/spi_nor.h"
+ #include "hal_watchdog.h"
++#include "kitsune_store.h"
+ 
+ extern const hal_flash_map_t rt4d_flash_map;
+ 
+@@ -23,8 +26,14 @@ static void cs(bool active)
+ 	at32_pin_write(GPIOB, CS, !active);
+ }
+ 
+-// Mode 0: data out while the clock is low, sampled on the rising edge. A few cycles of settle keep the bit-banged
+-// clock well inside what the part allows
++// About 20 cycles at 144 MHz between edges: roughly 3 MHz, far inside what the part and the pins allow. The delay
++// loop this replaces ran near 1 Mbit/s, and start-up reads several hundred kilobytes
++static inline void settle(void)
++{
++	__asm volatile("nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop\n nop");
++}
++
++// Mode 0: data out while the clock is low, sampled on the rising edge
+ static bool xfer(const uint8_t *tx, uint8_t *rx, uint32_t len)
+ {
+ 	for (uint32_t i = 0; i < len; i++) {
+@@ -41,12 +50,10 @@ static bool xfer(const uint8_t *tx, uint8_t *rx, uint32_t len)
+ 			at32_pin_write(GPIOB, SCK, false);
+ 			at32_pin_write(GPIOB, MOSI, (out & 0x80u) != 0);
+ 			out <<= 1;
+-			for (volatile uint32_t d = 0; d < 6; d++) {
+-			}
++			settle();
+ 			at32_pin_write(GPIOB, SCK, true);
++			settle();
+ 			in = (uint8_t)((in << 1) | (at32_pin_read(GPIOB, MISO) ? 1u : 0u));
+-			for (volatile uint32_t d = 0; d < 6; d++) {
+-			}
+ 		}
+ 		if (rx) {
+ 			rx[i] = in;
+@@ -60,31 +67,100 @@ static const spi_bus_t bus = { .select = cs, .xfer = xfer };
+ // spi_nor dereferences nor.bus on every command, so it has to point at the bus above before probe runs
+ static spi_nor_t nor = { .bus = &bus };
+ 
+-static bool flash_init(void)
++static bool armed;	// writes allowed inside KITSUNE's window: only after kstore_start has found it blank or ours
++
++// The chip answers twice alike, is the 16 MB part this map is for, and a page reads the same twice. .size stays 0 (the
++// core stores nothing) until rt4d_flash_arm
++bool rt4d_flash_probe(void)
+ {
+-	at32_pin_out(GPIOB, SCK | MOSI | CS, false, false);
+-	at32_pin_write(GPIOB, CS, true);
++	uint8_t a[32], b[32];
++	at32_pin_out(GPIOB, CS, true, false);
++	at32_pin_out(GPIOB, SCK | MOSI, false, false);
+ 	at32_pin_in(GPIOB, MISO, AT32_PULL_UP);
+-	if (!spi_nor_probe(&nor)) {
++	if (!spi_nor_probe(&nor) || nor.size != KSTORE_CHIP_SIZE) {
++		return false;
++	}
++	uint32_t id = ((uint32_t)nor.manufacturer << 16) | nor.device;
++	if (!spi_nor_probe(&nor) || (((uint32_t)nor.manufacturer << 16) | nor.device) != id) {
+ 		return false;
+ 	}
+-	rt4d_flash.size = nor.size;
++	return spi_nor_read(&nor, 0x004000u, a, sizeof(a)) && spi_nor_read(&nor, 0x004000u, b, sizeof(b)) &&
++	       memcmp(a, b, sizeof(a)) == 0;
++}
++
++void rt4d_flash_arm(bool on)
++{
++	armed = on;
++	rt4d_flash.size = on ? nor.size : 0u;
++}
++
++bool rt4d_flash_erased(uint32_t addr, uint32_t len)
++{
++	uint8_t c[64];
++	while (len > 0u) {
++		uint32_t n = len < sizeof(c) ? len : sizeof(c);
++		if (!spi_nor_read(&nor, addr, c, n)) {
++			return false;
++		}
++		for (uint32_t i = 0; i < n; i++) {
++			if (c[i] != 0xFFu) {
++				return false;
++			}
++		}
++		addr += n;
++		len -= n;
++	}
+ 	return true;
+ }
+ 
++static bool flash_init(void)
++{
++	return rt4d_flash_probe();
++}
++
+ static bool flash_read(uint32_t addr, void *buf, uint32_t len)
+ {
+-	return spi_nor_read(&nor, addr, buf, len);
++	return nor.size != 0u && addr < nor.size && len <= nor.size - addr && spi_nor_read(&nor, addr, buf, len);
++}
++
++static bool source_open;
++
++void rt4d_flash_source(bool on)
++{
++	source_open = on;
++}
++
++// While the PC link stores a block: the other firmware's settings banks and codeplug tables, nothing else. The first
++// is 0x002000, so the calibration and its copy below stay out of reach
++static bool source_inside(uint32_t addr, uint32_t len)
++{
++	static const uint32_t r[][2] = {
++		{ 0x002000u, 0x010000u }, { 0x01C000u, 0x06C000u }, { 0x07C000u, 0x07F000u }, { 0x082000u, 0x085000u },
++	};
++	for (uint32_t i = 0; source_open && i < sizeof(r) / sizeof(r[0]); i++) {
++		if (addr >= r[i][0] && addr < r[i][1] && len <= r[i][1] - addr) {
++			return true;
++		}
++	}
++	return false;
++}
++
++static bool may_write(uint32_t addr, uint32_t len)
++{
++	return (armed && kstore_inside(addr, len)) || source_inside(addr, len);
+ }
+ 
++// The fence: nothing in this firmware can erase or program outside KITSUNE's window, whatever address it is given.
++// The calibration at 0x000000, its copy at 0x001000 and the other firmware's data are read only
+ static bool flash_write(uint32_t addr, const void *buf, uint32_t len)
+ {
+-	return spi_nor_program(&nor, addr, buf, len);
++	return may_write(addr, len) && spi_nor_program(&nor, addr, buf, len);
+ }
+ 
+ static bool flash_erase(uint32_t addr)
+ {
+-	return spi_nor_erase_sector(&nor, addr);
++	return addr % SPI_NOR_SECTOR_SIZE == 0u && may_write(addr, SPI_NOR_SECTOR_SIZE) &&
++	       spi_nor_erase_sector(&nor, addr);
+ }
+ 
+ static uint32_t flash_jedec(void)
+@@ -94,7 +170,7 @@ static uint32_t flash_jedec(void)
+ 
+ hal_flash_t rt4d_flash = {
+ 	.init = flash_init,
+-	.size = 0,			// filled by init from the JEDEC capacity code
++	.size = 0,			// rt4d_flash_arm sets it once the window is ours
+ 	.erase_size = SPI_NOR_SECTOR_SIZE,
+ 	.read = flash_read,
+ 	.write = flash_write,
+diff --git a/boards/rt4d/kitsune_link.c b/boards/rt4d/kitsune_link.c
+new file mode 100644
+index 0000000..98a656d
+--- /dev/null
++++ b/boards/rt4d/kitsune_link.c
+@@ -0,0 +1,179 @@
++// SPDX-License-Identifier: MIT
++// Copyright (c) 2026 The KITSUNE Project (based on RadioFoundry)
++// PC link: DOWN held while switching on. The radio then does nothing but answer the RT-4D programming software over
++// the K1 cable, so the codeplug tools people already have (.4rdmf files) go on working. It runs alone, before any other
++// task and before the receiver starts, on PA11/PA12 (PA12 is PTT otherwise).
++//
++// The wire format is the published one of those tools: 115200 8N1, every packet closed by the sum of its bytes.
++//   34 00 00 10 cs		hello			-> 06
++//   52 hi lo cs		read 1 KB block		-> 52 hi lo <1024 bytes> cs
++//   <region> hi lo <1024> cs	write 1 KB of a region	-> 06 stored, FF refused
++//   34 52 05 EE 79		done
++// Regions are the codeplug's only. Calibration (0x40), fonts, voice and the address book are refused here, and the
++// flash driver would refuse them again.
++#include <string.h>
++
++#include "board.h"
++#include "kitsune_store.h"
++#include "hal_time.h"
++#include "hal_watchdog.h"
++#include "pins.h"
++#include "platform.h"
++#include "storage/storage.h"
++
++#define BLOCK		1024u
++#define PACKET		(BLOCK + 4u)
++#define ACK		0x06u
++#define NAK		0xFFu
++#define GAP_MS		400u		// silence inside a packet: start over
++#define ZONE_BANK	0x20000u
++
++typedef struct {
++	uint8_t id;
++	uint32_t addr, size;
++} region_t;
++
++static const region_t regions[] = {
++	{ 0x90, 0x002000u, 0x01000u },	// settings: the bank in use
++	{ 0x91, 0x004000u, 0x0C000u },	// channels
++	{ 0x92, 0x01C000u, 0x20000u },	// zones: each page in the bank in use
++	{ 0x93, 0x05C000u, 0x10000u },	// contacts
++	{ 0x94, 0x07C000u, 0x03000u },	// RX groups
++	{ 0x95, 0x082000u, 0x03000u },	// keys
++};
++
++static uint8_t sum(const uint8_t *p, uint32_t n)
++{
++	uint8_t s = 0;
++	while (n-- > 0u) {
++		s = (uint8_t)(s + *p++);
++	}
++	return s;
++}
++
++static void send(const uint8_t *p, uint32_t n)
++{
++	while (n-- > 0u) {
++		at32_uart_put(USART6, *p++);
++	}
++}
++
++static bool store(const uint8_t *pkt, bool *touched)
++{
++	uint32_t at = (((uint32_t)pkt[1] << 8) | pkt[2]) * BLOCK;
++	static uint32_t page = 0xFFFFFFFFu;	// the page being written, erased with its first block
++	for (uint32_t i = 0; i < sizeof(regions) / sizeof(regions[0]); i++) {
++		const region_t *r = &regions[i];
++		if (r->id != pkt[0]) {
++			continue;
++		}
++		if (at >= r->size) {
++			return false;
++		}
++		if (!*touched && !kstore_forget()) {	// from here on the copy is out of date: made again at the next start
++			return false;
++		}
++		*touched = true;
++		uint32_t a = r->addr + at;
++		if ((at & 0xFFFu) == 0u) {
++			page = r->id == 0x90u ? kstore_settings_bank() : r->id == 0x92u ? kstore_zone_page(at >> 12) : a;
++			if (!rt4d_flash_erased(page, 0x1000u) && !board.flash->erase(page)) {
++				page = 0xFFFFFFFFu;
++				return false;
++			}
++		} else if (page == 0xFFFFFFFFu || (r->id != 0x90u && r->id != 0x92u && page != (a & ~0xFFFu))) {
++			return false;			// blocks have to come in order
++		}
++		a = page + (at & 0xFFFu);
++		if (!board.flash->write(a, pkt + 3, BLOCK)) {
++			return false;
++		}
++		// The page's own mark, which the program's zone data may leave blank: without it the other firmware would
++		// go back to a stale copy of the page
++		if (r->id == 0x92u && (at & 0xFFFu) == 0xC00u && memcmp(pkt + 3 + 0x3F8, "\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF", 8) == 0 &&
++		    !board.flash->write(page + 0xFFCu, "DTCN", 4u)) {
++			return false;
++		}
++		uint8_t c[32];
++		for (uint32_t off = 0; off < BLOCK; off += sizeof(c)) {
++			uint32_t n = r->id == 0x92u && (at & 0xFFFu) == 0xC00u && off == BLOCK - sizeof(c) ? 24u : sizeof(c);
++			if (!board.flash->read(a + off, c, n) || memcmp(c, pkt + 3 + off, n) != 0) {
++				return false;
++			}
++		}
++		return true;
++	}
++	return false;
++}
++
++void kitsune_link(void (*line)(const char *text))
++{
++	uint8_t *b = storage_buffer_acquire();
++	uint32_t n = 0, last = hal_millis();
++	bool touched = false;
++
++	if (b == NULL || !rt4d_flash_probe()) {
++		line("Memory error");
++		hal_delay_ms(2500);
++		NVIC_SystemReset();
++	}
++	bool writable = kstore_source_known();
++	line("PC link");
++	at32_pin_af(GPIOA, AT32_PIN(11), RT4D_AF_USART6, false);
++	at32_pin_rx(GPIOA, AT32_PIN(12), RT4D_AF_USART6, AT32_PULL_UP);
++	at32_uart_start(USART6, 115200, true);
++	USART6->CTRL1 &= ~USART_CTRL1_RDBFIEN;		// polled: nothing else runs
++	for (;;) {
++#if CONFIG_WATCHDOG
++		hal_watchdog_feed();
++#endif
++		// Not at32_uart_take(): it reads the data register every time, which is right in an interrupt, but in a
++		// polling loop throws away a byte that lands between its two reads
++		uint32_t st = USART6->STS;
++		uint32_t now = hal_millis();
++		if ((st & (USART_STS_RDBF | USART_STS_ROERR | USART_STS_FERR | USART_STS_NERR)) == 0u) {
++			if (n != 0u && now - last > GAP_MS) {
++				n = 0;
++			}
++			continue;
++		}
++		uint8_t c = (uint8_t)USART6->DT;	// clears the flags read above
++		last = now;
++		if ((st & (USART_STS_ROERR | USART_STS_FERR | USART_STS_NERR)) != 0u) {
++			n = 0;
++			continue;
++		}
++		b[n++] = c;
++		uint32_t want = b[0] == 0x52u ? 4u : b[0] == 0x34u ? 5u : PACKET;
++		if (n < want) {
++			continue;
++		}
++		n = 0;
++		uint8_t reply = NAK;
++		if (sum(b, want - 1u) == b[want - 1u]) {
++			if (b[0] == 0x52u) {
++				uint32_t a = (((uint32_t)b[1] << 8) | b[2]) * BLOCK;
++				if (board.flash->read(a, b + 3, BLOCK)) {
++					b[PACKET - 1u] = sum(b, PACKET - 1u);
++					send(b, PACKET);
++					continue;
++				}
++			} else if (b[0] == 0x34u && b[1] == 0x52u) {
++				if (touched) {
++					line("Restarting");
++					hal_delay_ms(300);
++					NVIC_SystemReset();
++				}
++				continue;
++			} else if (b[0] == 0x34u) {
++				reply = ACK;
++			} else if (writable) {
++				rt4d_flash_source(true);
++				bool ok = store(b, &touched);
++				rt4d_flash_source(false);
++				reply = ok ? ACK : NAK;
++			}
++		}
++		at32_uart_put(USART6, reply);
++	}
++}
+diff --git a/boards/rt4d/kitsune_store.c b/boards/rt4d/kitsune_store.c
+new file mode 100644
+index 0000000..7117cc3
+--- /dev/null
++++ b/boards/rt4d/kitsune_store.c
+@@ -0,0 +1,554 @@
++// SPDX-License-Identifier: MIT
++// Copyright (c) 2026 The KITSUNE Project (based on RadioFoundry)
++// See kitsune_store.h. The source record layouts are the published facts of the 4.rdmf codeplug format (channel,
++// contact, group and zone tables); no code from another firmware is used here.
++#include "kitsune_store.h"
++
++#include <string.h>
++
++#include "board.h"
++#include "codeplug/codeplug.h"
++#include "hal_radio.h"
++#include "hal_time.h"
++
++#define SECTOR		0x1000u
++#define SIG_LEN		16u
++
++// Source tables
++#define SRC_CHANNELS	0x004000u
++#define SRC_CH_SIZE	48u
++#define SRC_CH_MAX	1024u
++#define SRC_CONTACTS	0x05C000u
++#define SRC_CT_SIZE	32u
++#define SRC_GROUPS	0x07C000u
++#define SRC_GL_SIZE	80u
++#define SRC_ZONES	0x01C000u
++#define SRC_ZN_SIZE	512u
++#define SRC_ZN_MAX	256u
++#define SRC_ZN_CH	200u
++#define SRC_ZN_BANK	0x20000u
++
++// Destination: the core's codeplug layout (core/codeplug/codeplug.c)
++#define DST_CH_BANK0	(KSTORE_EEPROM + 0x3780u)
++#define DST_CH_BANK1	(KSTORE_FLASH + 0x7B1B0u)
++#define DST_CH_SIZE	CODEPLUG_OPENFW_CHANNEL_SIZE
++#define DST_CH_PER_BANK	128u
++#define DST_CH_STRIDE	(16u + DST_CH_PER_BANK * DST_CH_SIZE)
++#define DST_CONTACTS	(KSTORE_FLASH + 0x87620u)
++#define DST_CT_SIZE	24u
++#define DST_LISTS	(KSTORE_FLASH + 0x8D6A0u)
++#define DST_LIST_COUNTS	(KSTORE_FLASH + 0x8D620u)
++#define DST_LIST_SIZE	80u
++#define DST_ZN_BITMAP	(KSTORE_EEPROM + 0x8010u)
++#define DST_ZN_BITMAP_LEN 32u
++#define DST_ZONES	(KSTORE_EEPROM + 0x8030u)
++#define DST_ZN_SIZE	(16u + 2u * CODEPLUG_ZONE_MAX)
++#define DST_DMR_ID	(KSTORE_EEPROM + 0x00E8u)
++
++// The first sector says whose window this is and whether the copy in it is complete: the signature, then a log of
++// 8-byte entries. A finished copy programs the first word of the next entry to 0, and one that is out of date programs
++// the second. Nothing is erased for either, so there is no moment when a power cut leaves the window without its owner
++static const uint8_t sig[SIG_LEN] = "KITSUNE store 1";
++#define LOG_ENTRIES	((SECTOR - SIG_LEN) / 8u)
++
++bool kstore_inside(uint32_t addr, uint32_t len)
++{
++	return addr >= KSTORE_BASE && addr < KSTORE_END && len <= KSTORE_END - addr;
++}
++
++static bool rd(uint32_t a, void *p, uint32_t n) { return board.flash->read(a, p, n); }
++
++// Program and read back: a bit that didn't take fails the copy instead of becoming a wrong frequency
++static bool wr(uint32_t a, const void *p, uint32_t n)
++{
++	uint8_t c[32];
++	const uint8_t *s = p;
++	if (!board.flash->write(a, p, n)) {
++		return false;
++	}
++	for (uint32_t off = 0; off < n; off += sizeof(c)) {
++		uint32_t k = n - off < sizeof(c) ? n - off : sizeof(c);
++		if (!rd(a + off, c, k) || memcmp(c, s + off, k) != 0) {
++			return false;
++		}
++	}
++	return true;
++}
++
++static uint16_t le16(const uint8_t *p) { return (uint16_t)(p[0] | (p[1] << 8)); }
++static uint32_t le32(const uint8_t *p) { return (uint32_t)le16(p) | ((uint32_t)le16(p + 2) << 16); }
++
++static bool all_ff(const uint8_t *p, uint32_t n)
++{
++	while (n > 0u && p[n - 1u] == 0xFFu) {
++		n--;
++	}
++	return n == 0u;
++}
++
++// A name in printable ASCII, 0xFF padded; other bytes (another alphabet) become '?'. An empty one: prefix and number
++static void name_copy(uint8_t *out, const uint8_t *in, uint32_t len, const char *prefix, uint16_t number)
++{
++	uint32_t n = 0;
++	memset(out, 0xFF, CODEPLUG_NAME_LEN);
++	while (n < len && in[n] != 0x00u && in[n] != 0xFFu) {
++		out[n] = in[n] >= 0x20u && in[n] < 0x7Fu ? in[n] : (uint8_t)'?';
++		n++;
++	}
++	while (n > 0u && out[n - 1u] == ' ') {
++		out[--n] = 0xFF;
++	}
++	if (n != 0u) {
++		return;
++	}
++	while (*prefix != '\0') {
++		out[n++] = (uint8_t)*prefix++;
++	}
++	for (uint16_t div = 1000; div != 0u; div = (uint16_t)(div / 10u)) {
++		out[n++] = (uint8_t)('0' + number / div % 10u);
++	}
++}
++
++// The source's DMR IDs: four BCD bytes, least significant first, a nibble of 0xF an empty digit. 0 for anything else
++static uint32_t bcd_id(const uint8_t *p)
++{
++	uint32_t v = 0;
++	if (all_ff(p, 4u)) {
++		return 0;
++	}
++	for (uint32_t i = 0; i < 8u; i++) {
++		uint8_t b = p[3u - i / 2u];
++		uint8_t d = (i & 1u) != 0u ? (uint8_t)(b & 0x0Fu) : (uint8_t)(b >> 4);
++		d = d == 0xFu ? 0u : d;
++		if (d > 9u) {
++			return 0;
++		}
++		v = v * 10u + d;
++	}
++	return v <= 0xFFFFFFu ? v : 0u;
++}
++
++// The core's: most significant byte first
++static void put_bcd_id(uint8_t *p, uint32_t v)
++{
++	for (int i = 3; i >= 0; i--) {
++		p[i] = (uint8_t)(v % 10u | (v / 10u % 10u) << 4);
++		v /= 100u;
++	}
++}
++
++static subtone_t tone(uint16_t v)
++{
++	subtone_t t = { TONE_NONE, 0 };
++	uint16_t val = v & 0x0FFFu;
++	if (v >> 12 == 1u && val >= 600u && val <= 2600u) {
++		t.type = TONE_CTCSS;
++		t.value = val;
++	} else if ((v >> 12 == 2u || v >> 12 == 3u) && val != 0u && val <= 0777u) {
++		t.type = v >> 12 == 2u ? TONE_DCS : TONE_DCS_INV;
++		t.value = val;
++	}
++	return t;
++}
++
++// The board has two power words but the transmitter runs at one level for now (radio_rt4d.c); the stored level is kept
++static bool channel_convert(const uint8_t *r, uint16_t number, bool contacts, uint8_t *out)
++{
++	uint32_t rx = le32(r + 5), tx = le32(r + 9);
++	if (rx < 1000000u || rx > 100000000u) {		// 10 MHz to 1 GHz in 10 Hz units: anything else is no channel
++		return false;
++	}
++	channel_t ch;
++	memset(&ch, 0, sizeof(ch));
++	ch.rx_hz = rx * 10u;
++	ch.tx_hz = tx * 10u;
++	uint8_t permit = (r[0] >> 4) & 3u, modulation = (r[4] >> 4) & 3u;
++	bool analog = (r[0] & 0x40u) != 0u;
++	// No transmit frequency, receive only, or a modulation this radio can't send: never key there
++	if (tx < 1000000u || tx > 100000000u) {
++		ch.tx_hz = ch.rx_hz;
++		ch.rx_only = true;
++	}
++	ch.rx_only = ch.rx_only || permit == 1u || (analog && modulation != 0u) || le16(r + 0x14) != 0u;
++	ch.mode = analog ? RADIO_MODE_FM : RADIO_MODE_DMR;
++	ch.bw = analog && (r[4] & 0x40u) == 0u ? RADIO_BW_25K : RADIO_BW_12K5;
++	if (analog) {
++		ch.rx_tone = tone(le16(r + 0x0D));
++		ch.tx_tone = tone(le16(r + 0x0F));
++		ch.rx_only = ch.rx_only && (permit == 1u || modulation != 0u || tx < 1000000u || tx > 100000000u);
++	}
++	ch.power = CODEPLUG_POWER_DEFAULT;
++	ch.color_code = r[1] >> 4;
++	ch.timeslot = (r[0] & 2u) != 0u ? 2u : 1u;
++	uint16_t ct = le16(r + 0x11);
++	if (contacts && !analog) {
++		ch.contact = ct < CODEPLUG_CONTACTS_MAX ? (uint16_t)(ct + 1u) : 0u;
++		ch.listen_list = r[0x13] != 0xFFu && r[0x13] <= CODEPLUG_LISTS_MAX ? r[0x13] : 0u;
++		ch.dmr_id = (r[0] & 8u) != 0u ? bcd_id(r + 0x16) : 0u;
++	}
++	ch.scan_skip = (r[3] & 0x80u) != 0u;
++	memset(out, 0xFF, DST_CH_SIZE);
++	codeplug_openfw_encode(&ch, out);
++	name_copy(out, r + 0x20, 16u, "CH ", number);
++	return true;
++}
++
++static bool copy_channels(bool contacts, uint8_t used[SRC_CH_MAX / 8u], uint16_t *count)
++{
++	uint8_t r[SRC_CH_SIZE], o[DST_CH_SIZE];
++	*count = 0;
++	memset(used, 0, SRC_CH_MAX / 8u);
++	for (uint16_t i = 0; i < SRC_CH_MAX; i++) {
++		if (!rd(SRC_CHANNELS + i * SRC_CH_SIZE, r, sizeof(r))) {
++			return false;
++		}
++		if (all_ff(r, sizeof(r)) || !channel_convert(r, (uint16_t)(i + 1u), contacts, o)) {
++			continue;
++		}
++		uint32_t bank = i / DST_CH_PER_BANK;
++		uint32_t a = bank == 0u ? DST_CH_BANK0 : DST_CH_BANK1 + (bank - 1u) * DST_CH_STRIDE;
++		if (!wr(a + 16u + i % DST_CH_PER_BANK * DST_CH_SIZE, o, sizeof(o))) {
++			return false;
++		}
++		used[i / 8u] |= (uint8_t)(1u << (i % 8u));
++		(*count)++;
++	}
++	for (uint32_t bank = 0; bank < SRC_CH_MAX / DST_CH_PER_BANK; bank++) {
++		uint32_t a = bank == 0u ? DST_CH_BANK0 : DST_CH_BANK1 + (bank - 1u) * DST_CH_STRIDE;
++		if (!wr(a, used + bank * 16u, 16u)) {
++			return false;
++		}
++	}
++	return true;
++}
++
++static bool copy_contacts(uint8_t have[CODEPLUG_CONTACTS_MAX / 8u])
++{
++	uint8_t r[SRC_CT_SIZE], o[DST_CT_SIZE];
++	memset(have, 0, CODEPLUG_CONTACTS_MAX / 8u);
++	for (uint16_t i = 0; i < CODEPLUG_CONTACTS_MAX; i++) {
++		if (!rd(SRC_CONTACTS + i * SRC_CT_SIZE, r, sizeof(r))) {
++			return false;
++		}
++		uint32_t id = bcd_id(r + 2);
++		if (r[1] > 2u || (r[1] != 2u && id == 0u)) {
++			continue;
++		}
++		name_copy(o, r + 0x10, 16u, "ID ", (uint16_t)(i + 1u));
++		put_bcd_id(o + 0x10, r[1] == 2u ? 0xFFFFFFu : id);
++		o[0x14] = r[1] == 0u ? CONTACT_PRIVATE : r[1] == 1u ? CONTACT_GROUP : CONTACT_ALL_CALL;
++		o[0x15] = o[0x16] = 0;
++		o[0x17] = 1;			// no timeslot of its own: the channel's
++		if (!wr(DST_CONTACTS + i * DST_CT_SIZE, o, sizeof(o))) {
++			return false;
++		}
++		have[i / 8u] |= (uint8_t)(1u << (i % 8u));
++	}
++	return true;
++}
++
++static bool copy_groups(const uint8_t have[CODEPLUG_CONTACTS_MAX / 8u])
++{
++	uint8_t r[SRC_GL_SIZE], o[DST_LIST_SIZE];
++	for (uint16_t i = 0; i < CODEPLUG_LISTS_MAX; i++) {
++		uint8_t n = 0;
++		if (!rd(SRC_GROUPS + i * SRC_GL_SIZE, r, sizeof(r))) {
++			return false;
++		}
++		memset(o, 0, sizeof(o));
++		if (r[1] == 1u) {
++			name_copy(o, r + 2, 14u, "Group ", (uint16_t)(i + 1u));
++			for (uint32_t k = 0; k < CODEPLUG_LIST_LEN; k++) {
++				uint16_t c = le16(r + 0x10 + 2u * k);
++				if (c < CODEPLUG_CONTACTS_MAX && (have[c / 8u] & (1u << (c % 8u))) != 0u) {
++					c++;
++					o[16u + 2u * n] = (uint8_t)c;
++					o[17u + 2u * n] = (uint8_t)(c >> 8);
++					n++;
++				}
++			}
++			if (n != 0u && !wr(DST_LISTS + i * DST_LIST_SIZE, o, sizeof(o))) {
++				return false;
++			}
++		}
++		uint8_t stored = n != 0u ? (uint8_t)(n + 1u) : 0u;	// the layout's count is members + 1, 0 unused
++		if (!wr(DST_LIST_COUNTS + i, &stored, 1u)) {
++			return false;
++		}
++	}
++	return true;
++}
++
++static bool zone_name(uint8_t slot, const uint8_t name[16], uint8_t part)
++{
++	uint8_t o[16];
++	uint32_t a = DST_ZONES + slot * DST_ZN_SIZE;
++	memcpy(o, name, sizeof(o));
++	if (part != 0u) {			// a zone too long for one record goes on in "Name 2", "Name 3"
++		uint32_t at = 14;
++		while (at > 0u && (o[at - 1u] == 0xFFu || o[at - 1u] == ' ')) {
++			at--;
++		}
++		o[at] = ' ';
++		o[at + 1u] = (uint8_t)('1' + part);
++	}
++	return wr(a, o, sizeof(o));
++}
++
++// The zone table lives in one of two banks, page by page; the bank whose page carries the mark is the current one
++uint32_t kstore_zone_page(uint32_t page)
++{
++	static const uint8_t mark[8] = { 0xFF, 0xFF, 0xFF, 0xFF, 'D', 'T', 'C', 'N' };
++	uint32_t a = SRC_ZONES + page * SECTOR;
++	uint8_t ma[8], mb[8];
++	if (!rd(a + 0xFF8u, ma, sizeof(ma)) || !rd(a + SRC_ZN_BANK + 0xFF8u, mb, sizeof(mb))) {
++		return a;
++	}
++	// The second bank when it carries the name, unless only the first has the whole, untouched mark
++	bool a_whole = memcmp(ma, mark, sizeof(mark)) == 0, b_whole = memcmp(mb, mark, sizeof(mark)) == 0;
++	return memcmp(mb + 4, mark + 4, 4) == 0 && !(a_whole && !b_whole) ? a + SRC_ZN_BANK : a;
++}
++
++static bool copy_zones(const uint8_t used[SRC_CH_MAX / 8u])
++{
++	uint8_t bits[DST_ZN_BITMAP_LEN] = { 0 }, slot = 0;
++	for (uint16_t z = 0; z < SRC_ZN_MAX && slot < CODEPLUG_ZONES_MAX; z++) {
++		uint32_t a = kstore_zone_page(z * SRC_ZN_SIZE / SECTOR) + z * SRC_ZN_SIZE % SECTOR;
++		uint8_t h[20], name[16], list[2u * 16u], part = 0;
++		if (!rd(a, h, sizeof(h))) {
++			return false;
++		}
++		uint16_t count = le16(h);
++		if (h[0] == 0xFFu || count == 0u || count > SRC_ZN_CH || h[4] == 0xFFu || h[4] == 0x00u) {
++			continue;
++		}
++		name_copy(name, h + 4, 16u, "Zone ", (uint16_t)(z + 1u));
++		// Write the members straight through in small runs: a whole record would not fit this task's stack
++		uint16_t in = 0;
++		while (in < count && slot < CODEPLUG_ZONES_MAX) {
++			uint16_t out = 0, fill = 0;
++			uint32_t d = DST_ZONES + slot * DST_ZN_SIZE;
++			while (in < count && out + fill < CODEPLUG_ZONE_MAX) {
++				uint8_t m[2];
++				if (!rd(a + 0x14u + 2u * in++, m, 2u)) {
++					return false;
++				}
++				uint16_t c = le16(m);
++				if (c >= SRC_CH_MAX || (used[c / 8u] & (1u << (c % 8u))) == 0u) {
++					continue;
++				}
++				c++;
++				list[2u * fill] = (uint8_t)c;
++				list[2u * fill + 1u] = (uint8_t)(c >> 8);
++				if (++fill == 16u) {
++					if (!wr(d + 16u + 2u * out, list, 32u)) {
++						return false;
++					}
++					out = (uint16_t)(out + fill);
++					fill = 0;
++				}
++			}
++			if (fill != 0u && !wr(d + 16u + 2u * out, list, 2u * fill)) {
++				return false;
++			}
++			out = (uint16_t)(out + fill);
++			if (out == 0u) {
++				break;		// no channel of this zone exists
++			}
++			if (!zone_name(slot, name, part) || (out < CODEPLUG_ZONE_MAX && !wr(d + 16u + 2u * out, "\0", 2u))) {
++				return false;
++			}
++			bits[slot / 8u] |= (uint8_t)(1u << (slot % 8u));
++			slot++;
++			part++;
++		}
++	}
++	// The byte that tells the 80-channel zone layout from the old 16-channel one is the high byte of slot 0's 24th
++	// member: 0 to 4 already when there is one, erased (which reads as the old layout) in a shorter zone
++	uint8_t wide;
++	if (!rd(KSTORE_EEPROM + 0x806Fu, &wide, 1u)) {
++		return false;
++	}
++	if (wide == 0xFFu) {
++		wide = 0;
++		if (!wr(KSTORE_EEPROM + 0x806Fu, &wide, 1u)) {
++			return false;
++		}
++	}
++	return wr(DST_ZN_BITMAP, bits, sizeof(bits));
++}
++
++// The active settings bank carries its mark in the last four bytes
++static bool settings_bank(uint32_t *bank)
++{
++	for (uint32_t b = 0x2000u; b <= 0x3000u; b += 0x1000u) {
++		uint8_t m[4];
++		if (rd(b + 0xFFCu, m, sizeof(m)) && memcmp(m, "DTCN", 4) == 0) {
++			*bank = b;
++			return true;
++		}
++	}
++	return false;
++}
++
++static bool sig_there(void);
++static bool log_state(uint32_t *at);
++
++bool kstore_source_known(void)
++{
++	// Or an earlier PC link write stopped half way, with the mark erased: the program has to be able to send it again
++	uint32_t b, at;
++	return settings_bank(&b) || (sig_there() && !log_state(&at));
++}
++
++uint32_t kstore_settings_bank(void)
++{
++	uint32_t b = 0x2000u;
++	(void)settings_bank(&b);
++	return b;
++}
++
++static bool copy_all(void)
++{
++	static uint8_t used[SRC_CH_MAX / 8u];		// start-up only, but too big for the task's stack
++	uint8_t have[CODEPLUG_CONTACTS_MAX / 8u], id[4];
++	uint32_t bank = 0;
++	bool known = settings_bank(&bank);		// without the mark only the channel table's place is certain
++	uint16_t n = 0;
++	if (known && (!copy_contacts(have) || !copy_groups(have))) {
++		return false;
++	}
++	if (!known) {
++		static const uint8_t none[4];
++		for (uint16_t i = 0; i < CODEPLUG_LISTS_MAX; i += 4u) {
++			if (!wr(DST_LIST_COUNTS + i, none, 4u)) {
++				return false;
++			}
++		}
++	}
++	if (!copy_channels(known, used, &n)) {
++		return false;
++	}
++	if (known) {
++		if (!copy_zones(used)) {
++			return false;
++		}
++		if (!rd(bank + 0x180u, id, sizeof(id))) {
++			return false;
++		}
++		uint32_t own = bcd_id(id);
++		put_bcd_id(id, own);
++		if (own != 0u && own <= CODEPLUG_DMR_ID_MAX && !wr(DST_DMR_ID, id, sizeof(id))) {
++			return false;
++		}
++	} else {
++		static const uint8_t zero[DST_ZN_BITMAP_LEN];
++		if (!wr(DST_ZN_BITMAP, zero, sizeof(zero)) || !wr(KSTORE_EEPROM + 0x806Fu, zero, 1u)) {
++			return false;
++		}
++	}
++	return true;
++}
++
++// Ours, even if a power cut stopped the very first program: every byte still has the bits the signature needs set
++static bool sig_ours(const uint8_t *s)
++{
++	bool blank = true;
++	for (uint32_t i = 0; i < SIG_LEN; i++) {
++		blank = blank && s[i] == 0xFFu;
++		if ((s[i] & sig[i]) != sig[i]) {
++			return false;
++		}
++	}
++	return !blank;
++}
++
++// The copied channels and the journal, which may hold a change to them. KITSUNE's own settings stay: on the first start
++// that area is blank already
++static bool erase_copy(void)
++{
++	for (uint32_t a = KSTORE_JOURNAL; a < KSTORE_END; a += SECTOR) {
++		if (!rt4d_flash_erased(a, SECTOR) && (!board.flash->erase(a) || !rt4d_flash_erased(a, SECTOR))) {
++			return false;
++		}
++	}
++	return true;
++}
++
++// The entry in use, and whether its copy is complete. At the end of the log *at is LOG_ENTRIES
++static bool log_state(uint32_t *at)
++{
++	uint8_t e[8];
++	for (*at = 0; *at < LOG_ENTRIES; (*at)++) {
++		if (!rd(KSTORE_BASE + SIG_LEN + *at * 8u, e, sizeof(e))) {
++			return false;
++		}
++		if (all_ff(e + 4, 4u)) {	// the second word untouched, or this copy is the past
++			return le32(e) == 0u;
++		}
++	}
++	return false;
++}
++
++static bool log_put(uint32_t at, uint32_t word)
++{
++	static const uint8_t zero[4] = { 0, 0, 0, 0 };
++	return wr(KSTORE_BASE + SIG_LEN + at * 8u + word * 4u, zero, sizeof(zero));
++}
++
++static bool sig_there(void)
++{
++	uint8_t s[SIG_LEN];
++	return rd(KSTORE_BASE, s, sizeof(s)) && memcmp(s, sig, SIG_LEN) == 0;
++}
++
++bool kstore_forget(void)
++{
++	uint32_t at;
++	if (!sig_there() || !log_state(&at)) {
++		return true;		// nothing copied yet, or it is out of date already
++	}
++	rt4d_flash_arm(true);
++	bool ok = log_put(at, 1u);
++	rt4d_flash_arm(false);
++	return ok;
++}
++
++kstore_state_t kstore_start(bool again, void (*line)(const char *text))
++{
++	uint8_t s[SIG_LEN];
++	uint32_t at = 0;
++
++	rt4d_flash_arm(false);
++	if (!rt4d_flash_probe() || !rd(KSTORE_BASE, s, sizeof(s))) {
++		return KSTORE_OFF;
++	}
++	bool ours = memcmp(s, sig, SIG_LEN) == 0;
++	bool done = ours && log_state(&at);
++	if (done && !again) {
++		rt4d_flash_arm(true);
++		return KSTORE_READY;
++	}
++	if (!ours) {
++		// Never erase a byte somebody else wrote: the window has to be blank, or hold only our own torn signature
++		bool torn = sig_ours(s) && rt4d_flash_erased(KSTORE_BASE + SIG_LEN, KSTORE_END - KSTORE_BASE - SIG_LEN);
++		if (!torn && !rt4d_flash_erased(KSTORE_BASE, KSTORE_END - KSTORE_BASE)) {
++			return KSTORE_OCCUPIED;
++		}
++	}
++	line("Copying channels");
++	rt4d_flash_arm(true);
++	bool ok = ours || wr(KSTORE_BASE, sig, SIG_LEN);	// over a torn one this only clears the bits still missing
++	if (ok && done) {
++		ok = log_put(at++, 1u);
++	}
++	if (ok && at >= LOG_ENTRIES) {		// 510 copies later: start the log over
++		ok = board.flash->erase(KSTORE_BASE) && wr(KSTORE_BASE, sig, SIG_LEN);
++		at = 0;
++	}
++	if (!ok || !erase_copy() || !copy_all() || !log_put(at, 0u)) {
++		rt4d_flash_arm(false);
++		return KSTORE_OFF;	// not complete: the next start tries again
++	}
++	return KSTORE_READY;
++}
+diff --git a/boards/rt4d/kitsune_store.h b/boards/rt4d/kitsune_store.h
+new file mode 100644
+index 0000000..a4ac63e
+--- /dev/null
++++ b/boards/rt4d/kitsune_store.h
+@@ -0,0 +1,49 @@
++// SPDX-License-Identifier: MIT
++// Copyright (c) 2026 The KITSUNE Project (based on RadioFoundry)
++// KITSUNE's own part of the RT-4D's 16 MB data flash, and the one-time copy of the installed firmware's channels
++// into it. Everything outside KSTORE_BASE..KSTORE_END (calibration, the other firmware's settings, channels, fonts and
++// contacts) is only ever read: flash_rt4d.c refuses any erase or program outside the window, whoever asks.
++#ifndef KITSUNE_STORE_H
++#define KITSUNE_STORE_H
++
++#include <stdbool.h>
++#include <stdint.h>
++
++// 0x252000-0x342FFF: between the fonts and the voice prompts, blank from the factory and in no published memory map.
++// The top of the chip is no place: the factory address book fills it to the last byte
++#define KSTORE_BASE		0x280000u
++#define KSTORE_END		0x330000u
++#define KSTORE_CHIP_SIZE	0x1000000u
++#define KSTORE_SETTINGS		(KSTORE_BASE + 0x02000u)
++#define KSTORE_SETTINGS_SIZE	0x4000u
++#define KSTORE_JOURNAL		(KSTORE_BASE + 0x06000u)
++#define KSTORE_EEPROM		(KSTORE_BASE + 0x10000u)
++#define KSTORE_FLASH		(KSTORE_BASE + 0x20000u)
++
++// The window rule on its own, so the host test can check it: true when len bytes at addr lie wholly inside
++bool kstore_inside(uint32_t addr, uint32_t len);
++
++typedef enum {
++	KSTORE_OFF,		// no usable chip: settings stay in RAM
++	KSTORE_READY,
++	KSTORE_OCCUPIED,	// somebody else's data is in the window: left alone, settings stay in RAM
++} kstore_state_t;
++
++// Start-up, after the splash is on the panel: probe the chip, check who owns the window, and on the first start (or
++// with again true) copy the channels. line(text) shows progress
++kstore_state_t kstore_start(bool again, void (*line)(const char *text));
++
++// The other firmware's layout, for the PC link (kitsune_link.c)
++bool kstore_source_known(void);			// its mark is there, so the table addresses are certain
++uint32_t kstore_settings_bank(void);		// the settings bank in use
++uint32_t kstore_zone_page(uint32_t page);	// where zone page 0..31 is now
++bool kstore_forget(void);			// the copied channels are out of date: copied again at the next start
++void kitsune_link(void (*line)(const char *text));	// doesn't return: ends in a restart or the power switch
++
++// flash_rt4d.c
++void rt4d_flash_source(bool on);	// PC link only: the other firmware's codeplug tables may be written too
++bool rt4d_flash_probe(void);
++void rt4d_flash_arm(bool on);		// on: writes inside the window allowed, and the core sees the chip
++bool rt4d_flash_erased(uint32_t addr, uint32_t len);
++
++#endif
+diff --git a/boards/rt4d/radio_rt4d.c b/boards/rt4d/radio_rt4d.c
+index f427690..6818a3b 100644
+--- a/boards/rt4d/radio_rt4d.c
++++ b/boards/rt4d/radio_rt4d.c
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) 2026 The RadioFoundry Authors
++// Copyright (c) 2026 The KITSUNE Project (changes)
+ // RT-4D radio: the analog BK4819 path over the 3-wire bus (rf_rt4d.c). Receive and analog FM transmit are wired;
+ // the DMR baseband and AM receive are not. Transmit power is fixed at the chip's maximum until the board's levels
+ // are calibrated.
+@@ -41,7 +42,19 @@ static void vfo_air_tap(const uint8_t *frame, uint16_t nsyms, void *ctx);
+ static bk4819_t dev;
+ static bool ready;
+ static uint32_t rx_hz;
++static bool dmr_on;
++// The speaker follows the core's squelch (audio()), whatever is being tuned: opening it at each tune, as this driver
++// did, played static until the next signal came and went. A DMR channel is the exception, where the baseband decodes
++// the voice by itself without telling the core
++static bool spk_on, rx_blocked;
++
++static void speaker_apply(void)
++{
++	rt4d_af_mute(!((spk_on && !rx_blocked) || dmr_on));
++}
++
+ static bool rx_on;
++static bk4819_tone_t rx_tone_type;	// the channel's RX tone, what status() asks the chip for
+ 
+ // The radio's rated bands (hardware-rt4d.md)
+ static bool in_band(uint32_t hz)
+@@ -189,11 +202,12 @@ static void init(void)
+ 	at32_uart_start(USART6, 115200, true);
+ 	k1_text("#BOOT\r\n");
+ #endif
+-	// K1 programming link. PA12 is shared with PTT, so this build gives the host link the pin: the
+-	// recovery/pass-through path is the priority and input_rt4d.c leaves PA12 as USART6_RX while it is
+-	// enabled. The radio still receives; PTT is unavailable until the host link is disabled.
++	// PA12 is PTT or the K1 link's receive line, never both. A radio needs its PTT: the link is on only in the
++	// diagnostic builds. Firmware is written by the factory loader (PTT held at power on), which doesn't need it
++#if defined(RT4D_K1_UPDATE) || defined(RT4D_K1_ECHO)
+ 	rt4d_host_init(NULL, NULL, NULL);
+ 	rt4d_host_enable(true);
++#endif
+ #if defined(RT4D_K1_ECHO)
+ 	rt4d_k1_echo_boot();
+ #endif
+@@ -203,8 +217,6 @@ static void init(void)
+ #endif
+ }
+ 
+-static bool dmr_on;
+-
+ // ---------------------------------------------------------------------------------------------------------------
+ // VFO modulation auto-detect (Task 16a): HF6853 calibration symbol stream -> controller handoff.
+ // 16a only auto-enters stock DMR; P25/NXDN remain manual channels until their voice/data path lands.
+@@ -518,7 +530,7 @@ static void vfo_auto_stop(bool restore_analog)
+ }
+ 
+ // hal_radio_t.vfo_auto: called by the core after tune() on every VFO/channel change.
+-static void vfo_auto_hook(bool on, uint32_t hz)
++__attribute__((unused)) static void vfo_auto_hook(bool on, uint32_t hz)
+ {
+ 	uint32_t now = hal_millis();
+ 	rt4d_vfo_auto_event_t ev;
+@@ -598,6 +610,7 @@ static void set_mode(radio_mode_t mode)
+ 		(void)rt4d_dmr_leave();
+ 		rt4d_audio_set(false);
+ 		dmr_on = false;
++		speaker_apply();
+ 	}
+ }
+ 
+@@ -612,6 +625,7 @@ static void dmr_channel(uint32_t rx_freq, uint32_t tx_freq, uint8_t cc, uint8_t
+ 		dmr_on = true;
+ 	}
+ 	rt4d_audio_set(true);	// the baseband's digital AF path
++	speaker_apply();
+ 	rt4d_dmr_channel_t ch = {
+ 		.power = high_power ? 1u : 0u,
+ 		.cc = (uint8_t)(cc & 0x0Fu),
+@@ -638,20 +652,46 @@ static void dmr_channel(uint32_t rx_freq, uint32_t tx_freq, uint8_t cc, uint8_t
+ 	(void)rt4d_stock_apply_key(matched ? &stock : NULL);
+ }
+ 
++// What the receiver may tune to: the synthesizer's two ranges, as board.c's bands. Transmitting asks in_band, always
++static bool rx_range(uint32_t hz)
++{
++	return (hz >= 108000000u && hz <= 600000000u) || (hz >= 840000000u && hz <= 960000000u);
++}
++
++#define AF_FM	0x6140u		// 0x47: audio select 1 in bits 11:8, FM
++#define AF_AM	0x6740u		// audio select 7, AM
++static uint16_t af_word = AF_FM;
++
++// 0x73 bit 4 stops the automatic frequency control, which chases an AM carrier's sidebands
++static void set_am(bool on)
++{
++	uint16_t r = bk4819_read(&dev, 0x73);
++	bk4819_write(&dev, 0x73, (uint16_t)(on ? r | 0x0010u : r & ~0x0010u));
++	af_word = on ? AF_AM : AF_FM;
++}
++
+ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
+ {
+-	if (!ready || !in_band(hz)) {
++	if (!ready) {
++		return false;
++	}
++	if (!rx_range(hz)) {
++		rx_blocked = true;	// not the last channel's audio under this one's name
++		speaker_apply();
+ 		return false;
+ 	}
+ 	rt4d_rx_audio();
+ 	bk4819_analog_mode(&dev);
++	set_am(false);
+ 	bk4819_set_freq(&dev, hz);
+ 	// The stock's receive power word and its two-step state entry
+ 	bk4819_write(&dev, 0x37, 0x1F0F);
+ 	bk4819_write(&dev, 0x30, 0x0200);
+ 	if (rx_tone != NULL && rx_tone->type != TONE_NONE) {
+-		bk4819_set_rx_tone(&dev, (bk4819_tone_t)rx_tone->type, rx_tone->value);
++		rx_tone_type = (bk4819_tone_t)rx_tone->type;
++		bk4819_set_rx_tone(&dev, rx_tone_type, rx_tone->value);
+ 	} else {
++		rx_tone_type = BK4819_TONE_NONE;
+ 		bk4819_set_rx_tone(&dev, BK4819_TONE_NONE, 0);
+ 	}
+ 	bk4819_set_bandwidth(&dev, bw == RADIO_BW_25K ? BK4819_BW_25K : BK4819_BW_12K5);
+@@ -661,10 +701,11 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
+ 	// The chip drops the AF word across the RX transition on the first entry;
+ 	// writing it again after the state change is what a second tune was doing.
+ 	hal_delay_ms(5);
+-	bk4819_write(&dev, BK4819_REG_AF, 0x6140u);
++	bk4819_write(&dev, BK4819_REG_AF, af_word);
+ 	rx_hz = hz;
+ 	rx_on = true;
+-	rt4d_af_mute(false);
++	rx_blocked = false;
++	speaker_apply();
+ 	return true;
+ }
+ 
+@@ -697,14 +738,16 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
+ 	bk4819_write(&dev, 0x31, (uint16_t)(bk4819_read(&dev, 0x31) | 0x0004u));
+ 	bk4819_write(&dev, 0x28, 0x6B38);
+ 	// The stock's keying sequence: the transmit power word, the sub-audio detector thresholds, the state word 0x0200,
+-	// then the transmit state. This radio uses the LO's carrier stage (0xC1FE), not the main transmitter (0xC3FE);
+-	// with a tone it is 0xC3FA instead.
++	// then the transmit state. This radio uses the LO's carrier stage (0xC1FE), not the main transmitter (0xC3FE).
++	// The same with a sub-audio tone: 0xC3FA, which stood here, has the microphone ADC off (bit 2) and is for a
++	// tone burst, so every channel with CTCSS or DCS went out without speech
+ 	bk4819_set_freq(&dev, hz);
+ 	bk4819_write(&dev, 0x37, 0x1D0F);
+ 	hal_delay_ms(10);
+ 	bk4819_write(&dev, 0x52, 0x028F);
+ 	bk4819_write(&dev, 0x30, 0x0200);
+-	bk4819_write(&dev, 0x30, tx_tone != NULL && tx_tone->type != TONE_NONE ? 0xC3FA : 0xC1FE);
++	bk4819_write(&dev, 0x30, 0xC1FE);
++	at32_pin_write(GPIOA, AT32_PIN(13), true);	// red LED: on the air
+ 	// rx_on stays true: the last receive set-up is still valid, and tx_off()
+ 	// restores it. Clearing it here skipped the whole restore.
+ 	return true;
+@@ -716,6 +759,7 @@ static void tx_off(void)
+ 		return;
+ 	}
+ 	bk4819_tx_end(&dev);
++	at32_pin_write(GPIOA, AT32_PIN(13), false);
+ 	bk4819_write(&dev, 0x31, (uint16_t)(bk4819_read(&dev, 0x31) & ~0x0004u));	// microphone off
+ 	if (rx_on && rx_hz != 0) {
+ 		rt4d_rx_audio();	// back to the radio AF at the amplifier, not the microphone
+@@ -727,8 +771,8 @@ static void tx_off(void)
+ 		bk4819_set_freq(&dev, rx_hz);
+ 		bk4819_set_state(&dev, BK4819_STATE_RX);
+ 		hal_delay_ms(5);
+-		bk4819_write(&dev, BK4819_REG_AF, 0x6140u);
+-		rt4d_af_mute(false);
++		bk4819_write(&dev, BK4819_REG_AF, af_word);
++		speaker_apply();
+ 		if (vfo_auto_paused && vfo_auto_ensure_init() && rx_hz != 0) {
+ 			rt4d_vfo_auto_event_t ev;
+ 			rt4d_vfo_auto_tune(&vfo_auto, rx_hz, hal_millis(), &ev);
+@@ -744,15 +788,14 @@ static void rx_open(bool on)
+ 	(void)on;	// no separate receive gate on this board yet
+ }
+ 
+-static void speaker_mute(bool mute)
+-{
+-	rt4d_af_mute(mute);
+-}
+-
+ static bool rx_am(uint32_t hz, radio_bw_t bw)
+ {
+-	(void)hz; (void)bw;
+-	return false;	// AM receive is not wired
++	if (!rx(hz, bw, NULL)) {
++		return false;
++	}
++	set_am(true);
++	bk4819_write(&dev, BK4819_REG_AF, af_word);
++	return true;
+ }
+ 
+ static void rx_sleep(bool sleep)
+@@ -774,7 +817,8 @@ static bool tx_tail(bool on)
+ 
+ static void audio(bool on)
+ {
+-	rt4d_af_mute(!on);
++	spk_on = on;
++	speaker_apply();
+ }
+ 
+ static void volume(uint8_t percent)
+@@ -793,7 +837,7 @@ static void volume(uint8_t percent)
+ 		return;
+ 	}
+ 	int db = rt4d_volume_db((int)step);
+-	bk4819_write(&dev, BK4819_REG_AF, 0x6140u);
++	bk4819_write(&dev, BK4819_REG_AF, af_word);
+ 	bk4819_set_af_level_db(&dev, 15, db);
+ }
+ 
+@@ -920,26 +964,17 @@ static void status(radio_status_t *st)
+ 	// VFO auto-detect leaves the HF6853 streaming 5F5F frames over USART3; the BK4819's
+ 	// bit-banged 3-wire reads disable interrupts long enough to overrun that stream, so
+ 	// skip the RSSI/noise reads while it runs (same rule as the K1 bridge).
+-	uint16_t r67 = 0, r65 = 0;
++	uint16_t r67 = 0;
+ 	if (!vfo_auto_started) {
+ 		r67 = bk4819_read(&dev, BK4819_REG_RSSI);
+-		r65 = bk4819_read(&dev, BK4819_REG_NOISE);
+ 	}
+ 	st->rssi_dbm = bk4819_rssi_dbm(r67);
+-	// 0x65's low seven bits: lower is quieter. The core's squelch opens when this
+-	// falls under its level's line, so a hard-coded UINT8_MAX kept it shut for good.
+-	// A quiet channel must stay closed: below -120 dBm there is no carrier to
+-	// squelch on, so report "can't hear" rather than let the noise number open
+-	// the audio into static.
+-	// The BK4819's 0x65 falls on a quiet channel and rises with a signal, which is the opposite
+-	// of the core's squelch scale (open under the line, closed over it). Feeding it raw meant every
+-	// quiet channel looked like a carrier: static after every tune, replaced by voice only when a
+-	// real signal arrived. Mirror it into the core's 0..255 scale with margin around the 58 line
+-	// (level 3): quiet ~60 -> 80, signal ~90 -> 50.
+-	// Recovery: inverted 0x65 only (MON fixed, RX audible).
+-	st->noise = rt4d_squelch_noise(st->rssi_dbm, r65);
++	// The squelch works on the signal strength. The chip's noise reading (0x65) was used here, inverted against the
++	// chip's description on the evidence of one radio; if another reads the usual way round, every quiet channel opens
++	// into static. Strength means the same on both
++	st->noise = rt4d_squelch_noise(st->rssi_dbm);
+ 	st->carrier = st->rssi_dbm > -105;
+-	st->tone_ok = true;	// the sub-audio check is the core's
++	st->tone_ok = dmr_on || bk4819_rx_tone_ok(&dev, rx_tone_type);
+ 	uint32_t vfo_now = hal_millis();
+ 	if (vfo_notice_mode != RADIO_VFO_DETECT_NONE &&
+ 	    (uint32_t)(vfo_now - vfo_notice_ms) >= RADIO_VFO_DETECT_MS) {
+@@ -971,7 +1006,7 @@ static void status(radio_status_t *st)
+ 		int len = snprintf(line, sizeof(line),
+ 			"batt=%u mv=%u r65=%04x r67=%04x rssi=%d noise=%u run=%d st=%u mode=%u hz=%u calok=%u calfail=%u taps=%u ataps=%u rep=%u locks=%u fb=%u rx_on=%d rxb=%u rxe=%u f5f=%u f106=%u f108=%u fbad=%u sim=%u smf=%u sma=%u smx=%u airf=%u ah=%u ab=%u af=%u ap=%u\r\n",
+ 			(unsigned)at32_adc_read(20), (unsigned)battery_mv_diag(),
+-			(unsigned)r65, (unsigned)r67, (int)st->rssi_dbm, (unsigned)st->noise,
++			0u, (unsigned)r67, (int)st->rssi_dbm, (unsigned)st->noise,
+ 			(int)vfo_auto_started, (unsigned)rt4d_vfo_auto_state(&vfo_auto),
+ 			(unsigned)rt4d_vfo_auto_mode(&vfo_auto), (unsigned)vfo_auto_hz,
+ 			(unsigned)diag_cal_ok, (unsigned)diag_cal_fail, (unsigned)rt4d_baseband_tap_seen_count(),
+@@ -1019,13 +1054,16 @@ const hal_radio_t rt4d_radio = {
+ 	.volume = volume,
+ 	.status = status,
+ 	.rx_open = rx_open,
+-	.speaker_mute = speaker_mute,
+ 	.rx_am = rx_am,
+ 	.rx_sleep = rx_sleep,
+ 	.tx_dtmf = tx_dtmf,
+ 	.tx_tail = tx_tail,
+ 	.dmr_channel = dmr_channel,
++#if CONFIG_AIR
++	// Mode detection needs the patched baseband's symbol stream. Without the air modes there is none, and while the
++	// detector runs status() reads no RSSI: a VFO would never open its squelch
+ 	.vfo_auto = vfo_auto_hook,
++#endif
+ 	.p25_voice_acquire = p25_voice_acquire,
+ 	.p25_voice_release = p25_voice_release,
+ #if defined(RT4D_K1_UPDATE)
+diff --git a/boards/rt4d/rt4d_codeplug.c b/boards/rt4d/rt4d_codeplug.c
+index f129a94..bac497d 100644
+--- a/boards/rt4d/rt4d_codeplug.c
++++ b/boards/rt4d/rt4d_codeplug.c
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) 2026 The RadioFoundry Authors
++// Copyright (c) 2026 The KITSUNE Project (changes)
+ // RT-4D stock codeplug reader (docs/spec/rt4d-codeplug.md). The decode is pure so the host test can exercise it.
+ #include "rt4d_codeplug.h"
+ 
+@@ -36,8 +37,8 @@ bool rt4d_stock_decode(const uint8_t rec[RT4D_STOCK_RECORD], rt4d_stock_channel_
+ 		return false;
+ 	}
+ 
+-	uint32_t tx_raw = le32(rec + 5);
+-	uint32_t rx_raw = le32(rec + 9);
++	uint32_t rx_raw = le32(rec + 5);	// receive first: both published editors of this format agree
++	uint32_t tx_raw = le32(rec + 9);
+ 	if (tx_raw == 0u || tx_raw == 0xFFFFFFFFu || rx_raw == 0u || rx_raw == 0xFFFFFFFFu) {
+ 		return false;
+ 	}
+@@ -53,8 +54,8 @@ bool rt4d_stock_decode(const uint8_t rec[RT4D_STOCK_RECORD], rt4d_stock_channel_
+ 	out->tx_hz = tx_raw * 10u;	// record is in 10 Hz units; the wire frame is Hz
+ 	out->rx_hz = rx_raw * 10u;
+ 	out->cc = (uint8_t)((rec[1] >> 4) & 0x0Fu);
+-	out->slot = (uint8_t)((rec[0] >> 2) & 1u);
+-	out->power = (uint8_t)((rec[0] >> 1) & 1u);
++	out->slot = (uint8_t)((rec[0] >> 1) & 1u);
++	out->power = (uint8_t)((rec[2] >> 6) & 1u);
+ 	out->mode = rec[3];
+ 	out->flag17 = ((rec[2] >> 6) & 1u) != 0u;
+ 	out->tg = (uint16_t)((uint16_t)rec[20] | ((uint16_t)rec[21] << 8));
+@@ -105,6 +106,11 @@ bool rt4d_stock_read_key(uint16_t index, rt4d_stock_key_t *out)
+ 	if (board.flash == NULL || board.flash->read == NULL || index >= RT4D_STOCK_KEY_MAX) {
+ 		return false;
+ 	}
++	uint8_t m[2][4];
++	if (!board.flash->read(0x002FFCu, m[0], 4u) || !board.flash->read(0x003FFCu, m[1], 4u) ||
++	    (memcmp(m[0], "DTCN", 4) != 0 && memcmp(m[1], "DTCN", 4) != 0)) {
++		return false;
++	}
+ 	if (!board.flash->read(RT4D_STOCK_KEY_BASE + (uint32_t)index * RT4D_STOCK_KEY_RECORD, rec, sizeof(rec))) {
+ 		return false;
+ 	}
+diff --git a/boards/rt4d/rt4d_codeplug.h b/boards/rt4d/rt4d_codeplug.h
+index c844601..a1689f1 100644
+--- a/boards/rt4d/rt4d_codeplug.h
++++ b/boards/rt4d/rt4d_codeplug.h
+@@ -11,10 +11,10 @@
+ #define RT4D_STOCK_BASE		0x004000u
+ #define RT4D_STOCK_RECORD	48u
+ #define RT4D_STOCK_MAX		1024u
+-// Encryption keys: 48-byte records at SPI 0x00D000 (the V3.22 stock image reads the key table there, and the
+-// factory dump confirms it: u8 index, u8 type, 14-byte GBK alias, 32 bytes of key material; 0 = ARC,
+-// 1 = AES-128, 2 = AES-256). The stock app uploads a selected record with baseband command 0x81.
+-#define RT4D_STOCK_KEY_BASE	0x00D000u
++// Encryption keys: 48-byte records (u8 index, u8 type, 14-byte alias, 32 bytes of key material; 0 = ARC, 1 = AES-128,
++// 2 = AES-256) at 0x082000 in the layout whose settings bank carries the "DTCN" mark. 0x00D000, which this read
++// before, is inside that layout's channel table. Without the mark the table's place isn't certain: no key is read
++#define RT4D_STOCK_KEY_BASE	0x082000u
+ #define RT4D_STOCK_KEY_RECORD	48u
+ #define RT4D_STOCK_KEY_MAX	256u
+ 
+diff --git a/boards/rt4d/rt4d_math.h b/boards/rt4d/rt4d_math.h
+index e131680..30cf455 100644
+--- a/boards/rt4d/rt4d_math.h
++++ b/boards/rt4d/rt4d_math.h
+@@ -19,13 +19,12 @@ static inline uint32_t rt4d_backlight_duty(unsigned percent)
+ 	return (uint32_t)percent * RT4D_BACKLIGHT_PERIOD / 100u;
+ }
+ 
+-// Squelch noise in the core's 0..255 scale (open under the line, closed over it). The BK4819's
+-// 0x65 low seven bits fall on a quiet channel and rise with a signal, so mirror it; with no carrier
+-// report "can't hear" rather than let the noise number open the audio.
+-static inline uint8_t rt4d_squelch_noise(int16_t rssi_dbm, uint16_t r65)
++// Signal strength on the core's squelch scale (0..255, open under the level's line): 1 dB a step, so level 1 opens above
++// -121 dBm, level 3 (the default here) above -115 and level 9 above -97
++static inline uint8_t rt4d_squelch_noise(int16_t rssi_dbm)
+ {
+-	uint8_t n65 = (uint8_t)(r65 & 0x7Fu);
+-	return rssi_dbm > -120 ? (uint8_t)(n65 < 140u ? 140u - n65 : 0u) : UINT8_MAX;
++	int n = -57 - rssi_dbm;
++	return (uint8_t)(n < 0 ? 0 : n > 200 ? 200 : n);
+ }
+ 
+ // Battery: 2S Li-ion open-circuit curve. A product choice, not a hardware fact.
+diff --git a/boards/rt4d/tests/boardMathTest.c b/boards/rt4d/tests/boardMathTest.c
+index 4306caa..b7f2d4a 100644
+--- a/boards/rt4d/tests/boardMathTest.c
++++ b/boards/rt4d/tests/boardMathTest.c
+@@ -18,12 +18,11 @@ int main(void)
+ 	assert(rt4d_backlight_duty(255) == 720u);
+ 
+ 	// Squelch: quiet 0x65 ~60 -> 80 (closed over the line), signal ~90 -> 50 (open under it).
+-	assert(rt4d_squelch_noise(-100, 60) == 80u);
+-	assert(rt4d_squelch_noise(-100, 90) == 50u);
+-	assert(rt4d_squelch_noise(-100, 200) == 68u);	// low seven bits, 72
+-	assert(rt4d_squelch_noise(-100, 150) == 118u);	// low seven bits, 22
+-	assert(rt4d_squelch_noise(-121, 60) == UINT8_MAX);	// no carrier: cannot hear
+-	assert(rt4d_squelch_noise(-120, 60) == UINT8_MAX);
++	// Level 3's line is 58, level 1's 64, level 9's 40 (core/radio/radio_squelch.h)
++	assert(rt4d_squelch_noise(-114) == 57u);
++	assert(rt4d_squelch_noise(-115) == 58u);
++	assert(rt4d_squelch_noise(-130) == 73u);
++	assert(rt4d_squelch_noise(-40) == 0u);
+ 
+ 	// Battery curve: endpoints and an interpolation point.
+ 	assert(rt4d_battery_curve(5000) == 0u);
+diff --git a/boards/rt4d/tests/codeplugRt4dTest.c b/boards/rt4d/tests/codeplugRt4dTest.c
+index 191a2fd..782c6a3 100644
+--- a/boards/rt4d/tests/codeplugRt4dTest.c
++++ b/boards/rt4d/tests/codeplugRt4dTest.c
+@@ -10,7 +10,7 @@
+ 
+ int main(void)
+ {
+-	// Channel 1 from the factory dump: 140.125 MHz, CC 1, slot 0, low power, TG 0.
++	// Channel 1 from the factory dump: 140.125 MHz, CC 1, slot 0, high power, TG 0.
+ 	uint8_t rec[RT4D_STOCK_RECORD];
+ 	memset(rec, 0xFF, sizeof(rec));
+ 	rec[0] = 0x00;
+@@ -27,13 +27,16 @@ int main(void)
+ 	assert(rt4d_stock_decode(rec, &ch));
+ 	assert(strcmp(ch.name, "Channel 1") == 0);
+ 	assert(ch.tx_hz == 140125000u && ch.rx_hz == 140125000u);
+-	assert(ch.cc == 1u && ch.slot == 0u && ch.power == 0u);
++	assert(ch.cc == 1u && ch.slot == 0u && ch.power == 1u);
+ 	assert(ch.flag17 == true && ch.tg == 0u && ch.mode == 1u);	// 0x4E has bit 6 set
+ 
+-	// Slot 1 and high power come from bits 2 and 1 of the flag byte.
+-	rec[0] = 0x06;
++	// The timeslot is bit 1 of the first byte, high power bit 6 of the third, receive the first of the two frequencies
++	rec[0] = 0x02;
++	rec[9] = 0xB4;
+ 	assert(rt4d_stock_decode(rec, &ch));
+ 	assert(ch.slot == 1u && ch.power == 1u);
++	assert(ch.rx_hz == 140125000u && ch.tx_hz == 140125960u);	// 0xD5D0B4
++	rec[9] = 0x54;
+ 
+ 	// Bit 6 of byte 2 is carried through unchanged (meaning unverified).
+ 	rec[2] = 0x4E & ~0x40;
+diff --git a/core/app/app.c b/core/app/app.c
+index 39e4344..5d401e3 100644
+--- a/core/app/app.c
++++ b/core/app/app.c
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) 2026 The RadioFoundry Authors
++// Copyright (c) 2026 The KITSUNE Project (changes)
+ // The application: the start-up task brings up the board and starts the core tasks, then stays on as housekeeping
+ // (power switch watch).
+ //
+@@ -96,6 +97,18 @@ static void accept_sync(void)
+ 	settings_end(hal_millis());
+ }
+ 
++// A board that has to get its data flash ready first, with the splash already showing (hal/board.h's flash init runs
++// before the panel). Most need nothing
++__attribute__((weak)) void board_storage_prepare(void)
++{
++}
++
++// Called once the radio has run this long without a reset
++#define START_SETTLED_MS	15000u
++__attribute__((weak)) void board_start_settled(void)
++{
++}
++
+ static void startup_task(void *arg)
+ {
+ 	(void)arg;
+@@ -104,6 +117,7 @@ static void startup_task(void *arg)
+ 	board.display->set_backlight(10);
+ 	ui_boot_splash();		// the backlight would show a blank panel until the UI task starts, seconds on some radios
+ 	board.input->init();
++	board_storage_prepare();
+ 	storage_init();			// finishes a codeplug sector rewrite a power cut interrupted
+ 	bool written = false;		// a commit below wrote a new codeplug
+ #if CONFIG_CPS_FAST
+@@ -153,8 +167,13 @@ static void startup_task(void *arg)
+ 	hostlink_start();
+ #endif	// after the settings: the host link personality depends on them
+ 
++	bool settled = false;
+ 	for (;;) {
+ 		hal_delay_ms(HOUSEKEEPING_MS);
++		if (!settled && hal_millis() > START_SETTLED_MS) {
++			settled = true;
++			board_start_settled();
++		}
+ 		settings_poll(hal_millis());	// saves here, so no other task waits for the flash
+ 		storage_job_poll();		// and the codeplug writes the UI asks for (save to channel, factory reset)
+ 		accept_sync();
+diff --git a/core/ui/brand.h b/core/ui/brand.h
+new file mode 100644
+index 0000000..965b863
+--- /dev/null
++++ b/core/ui/brand.h
+@@ -0,0 +1,10 @@
++// SPDX-License-Identifier: MIT
++// Copyright (c) 2026 The KITSUNE Project (based on RadioFoundry)
++// The name and version this firmware shows. KITSUNE is an independent build based on RadioFoundry, not a release of it
++#ifndef BRAND_H
++#define BRAND_H
++
++#define FIRMWARE_NAME		"KITSUNE"
++#define FIRMWARE_VERSION	"v1.2"
++
++#endif
+diff --git a/core/ui/ui.c b/core/ui/ui.c
+index e459a27..9cb49d0 100644
+--- a/core/ui/ui.c
++++ b/core/ui/ui.c
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) 2026 The RadioFoundry Authors
++// Copyright (c) 2026 The KITSUNE Project (changes)
+ // The UI task: boot splash, the frame pacing, the backlight, and the glue between the RTOS and the UI's behavior in
+ // ui_app.c (which the host simulator runs without an RTOS). Reads the radio view and posts requests; never touches
+ // the radio hardware.
+@@ -14,6 +15,7 @@
+ #include "FreeRTOS.h"
+ #include "task.h"
+ #include "ui.h"
++#include "brand.h"
+ #include "ui_app.h"
+ #include "ui_screens.h"
+ #include "ui_svc.h"
+@@ -173,7 +175,7 @@ static void ui_task(void *arg)
+ 		ui_svc_boot_text(line1, line2);
+ 		// the release name when this is one (v26.11), else the commit
+ 		gfx_frame_begin();
+-		ui_draw_splash(board.name, RFOUNDRY_RELEASE[0] != '\0' ? RFOUNDRY_RELEASE : RFOUNDRY_GIT, line1, line2);
++		ui_draw_splash(board.name, FIRMWARE_VERSION, line1, line2);
+ 		gfx_flush();
+ 	}
+ 	ui_app_init();
+@@ -258,7 +260,15 @@ void ui_boot_splash(void)
+ 		return;
+ 	ui_layout_init();
+ 	gfx_frame_begin();
+-	ui_draw_splash(board.name, RFOUNDRY_RELEASE[0] != '\0' ? RFOUNDRY_RELEASE : RFOUNDRY_GIT, "", "");
++	ui_draw_splash(board.name, FIRMWARE_VERSION, "", "");
++	gfx_flush();
++}
++
++// The splash again with a line under the name, before the UI task runs
++void ui_boot_status(const char *text)
++{
++	gfx_frame_begin();
++	ui_draw_splash(board.name, FIRMWARE_VERSION, text, "");
+ 	gfx_flush();
+ }
+ 
+diff --git a/core/ui/ui.h b/core/ui/ui.h
+index 521231f..42eb8c3 100644
+--- a/core/ui/ui.h
++++ b/core/ui/ui.h
+@@ -10,6 +10,7 @@ void ui_start(void);
+ // The boot splash without the boot text, drawn as soon as the display is up (the start-up task, before the storage and
+ // the radio's set-up): the UI task draws it again with the boot text once it starts
+ void ui_boot_splash(void);
++void ui_boot_status(const char *text);	// the splash with a line of text, before the UI task runs
+ // The screen shown now, for the debug link's view: "home", "quick", "hub", "find", "diag", "hotspot", ... (any task)
+ const char *ui_screen_name(void);
+ // What is on screen (screen, depth, focus, banner, lock, Find query), as of the UI task's last pass (any task)
+diff --git a/core/ui/ui_menus.c b/core/ui/ui_menus.c
+index 99a2801..e0e7c3e 100644
+--- a/core/ui/ui_menus.c
++++ b/core/ui/ui_menus.c
+@@ -1,10 +1,12 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) 2026 The RadioFoundry Authors
++// Copyright (c) 2026 The KITSUNE Project (changes)
+ // The list screens and the screen table (information-architecture.md 4, 6, 8): the Hub with its six destinations,
+ // actions on a station, Contacts, Messages, Recent, Channels, Tools, Settings grouped by intent, the talk target
+ // picker, information pages and the one confirmation (factory reset, P7).
+ #include <stddef.h>
+ #include <string.h>
++#include "ui/brand.h"
+ #include "board.h"
+ #include "ui_nav.h"
+ #include "ui_svc.h"
+@@ -5513,7 +5515,6 @@ static const ui_scr_def_t trim_screen = {
+ // image and the codec. From AUTHORS and platform/<platform>/THIRD_PARTY, through the header make generates
+ // (tools/gen_about.py)
+ 
+-static const char *const about_authors[] = RFOUNDRY_ABOUT_AUTHORS;
+ static const char *const about_third[][2] = RFOUNDRY_ABOUT_THIRD_PARTY;
+ static uint16_t about_first;	// first line shown
+ static uint16_t about_max;	// the largest first line (from the last draw)
+@@ -5581,7 +5582,7 @@ static const char *about_text(void)
+ 	// wider than the display and the release wrapped without its label. A release: its name, then the commit it was
+ 	// built from; any other build: the commit alone
+ 	sb_str(&b, TR(ABOUT_BODY_FIRMWARE, "Firmware: "));
+-	sb_str(&b, "RadioFoundry\n");
++	sb_str(&b, FIRMWARE_NAME " " FIRMWARE_VERSION "\nBased on: RadioFoundry\n");
+ 	if (RFOUNDRY_RELEASE[0] != '\0') {
+ 		sb_str(&b, TR(ABOUT_BODY_RELEASE, "Release: "));
+ 		sb_str(&b, RFOUNDRY_RELEASE);
+@@ -5605,16 +5606,8 @@ static const char *about_text(void)
+ #endif
+ 	sb_str(&b, TR(ABOUT_BODY_LICENSE, "License: "));
+ 	sb_str(&b, "MIT, (c) 2026 The RadioFoundry Authors\n");
+-	// The authors (the copyright line above) are everyone who has contributed: too many to list here, so the page
+-	// names the maintainers (AUTHORS) and says where the contributors are listed. One maintainer per line, in AUTHORS
+-	// order: a comma-joined list wraps mid-name on every display
+-	sb_str(&b, RFOUNDRY_ABOUT_AUTHOR_COUNT > 1 ? TR(ABOUT_BODY_MAINTAINERS, "Maintainers:") :
+-		TR(ABOUT_BODY_MAINTAINER, "Maintainer:"));
+-	for (unsigned i = 0; i < RFOUNDRY_ABOUT_AUTHOR_COUNT; i++) {
+-		sb_chr(&b, RFOUNDRY_ABOUT_AUTHOR_COUNT > 1 ? '\n' : ' ');
+-		sb_str(&b, about_authors[i]);
+-	}
+-	sb_chr(&b, '\n');
++	// This build's maintainer, not RadioFoundry's: bug reports for KITSUNE don't belong with them (FORKING.md)
++	sb_str(&b, "Maintainer: KITSUNE Project\n");
+ 	sb_str(&b, TR(ABOUT_BODY_CONTRIBUTORS, "Contributors:"));
+ 	sb_str(&b, "\ngithub.com/radiofoundry");	// on its own line, as a maintainer is: it never wraps after the label
+ 	for (unsigned i = 0; i < RFOUNDRY_ABOUT_THIRD_PARTY_COUNT; i++) {
+diff --git a/core/ui/ui_screens.c b/core/ui/ui_screens.c
+index 33f6f9c..151381b 100644
+--- a/core/ui/ui_screens.c
++++ b/core/ui/ui_screens.c
+@@ -1,8 +1,14 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) 2026 The RadioFoundry Authors
++// Copyright (c) 2026 The KITSUNE Project (changes)
+ // Home, quick settings and the boot splash, laid out from the display size (docs/ux/information-architecture.md 3, 5;
+ // docs/ux/wireframes). Regions top to bottom: status strip, place, talk target, activity, hint row.
+ #include <string.h>
++#include "ui/brand.h"
++
++// This radio's DMR chip plays the voice by itself; the firmware can't key it yet
++#define WHY_NO_DMR_TX	(board.dmr == NULL ? "DMR: no transmit" : TR(WHY_NO_CODEC, "No codec: voice off"))
++
+ #include "board.h"
+ #include "ui_screens.h"
+ #include "fmt.h"
+@@ -849,81 +855,32 @@ void ui_draw_hint(const char *text, bool toast)
+ // with no bitmap. Six flat colors fit the 16-entry palette of a 4 bpp panel. On a 1 bpp panel the hexagon is solid ink
+ // with the radio and arcs cut out of it, and a small mark has one arc a side, so the strokes stay a pixel or more
+ 
+-static const color_t ORANGE = RGB565(242, 96, 31), SKY = RGB565(203, 74, 24), CREAM = RGB565(255, 243, 220),
+-	BROWN = RGB565(59, 23, 9), AMBER = RGB565(255, 179, 71), PEACH = RGB565(255, 217, 168);
++// The mark: a fox's face, 27 x 28 pixels, a row a word with the leftmost pixel in bit 26. Drawn dot for dot at the
++// size a 128 x 64 panel gets (r 14), and scaled from these dots at any other
++#define FOX_W	27
++#define FOX_H	28
++static const uint32_t fox[FOX_H] = {
++	0x4000001, 0x6000003, 0x780000F, 0x7C0001F, 0x7E0003F, 0x7F0007F, 0x7FC01FF,
++	0x7FE03FF, 0x7FFFFFF, 0x7FFFFFF, 0x7FFFFFF, 0x7FFFFFF, 0x7FFFFFF, 0x79FFFCF,
++	0x783FE0F, 0x781FC0F, 0x3E1FC3E, 0x0F9FCF8, 0x03FFFE0, 0x04FFF90, 0x037FF60,
++	0x01BFEC0, 0x01BFEC0, 0x00DFD80, 0x006FB00, 0x0030600, 0x0018C00, 0x000D800,
++};
+ 
+-static bool in_rrect(int px, int py, int x, int y, int w, int h, int r)
+-{
+-	if (px < x || px >= x + w || py < y || py >= y + h)
+-		return false;
+-	int cx = px < x + r ? x + r : px >= x + w - r ? x + w - r - 1 : px;
+-	int cy = py < y + r ? y + r : py >= y + h - r ? y + h - r - 1 : py;
+-	return (px - cx) * (px - cx) + (py - cy) * (py - cy) <= r * r;
+-}
+-
+-// The color at one point of the 1024 grid, or -1 outside the hexagon
+-static int mark_color(int X, int Y, bool mono, bool small)
+-{
+-	color_t ink = ui_col.fg, paper = ui_col.bg;
+-	int ax = X > 512 ? X - 512 : 512 - X, ay = Y > 512 ? Y - 512 : 512 - Y;
+-	if (ay * 1000 + ax * 577 > 482000 || ax > 417)
+-		return -1;
+-	// Radio: antenna and side knob, body, display, speaker slits and the key
+-	color_t body = mono ? paper : CREAM, det = mono ? ink : BROWN, scr = mono ? ink : AMBER;
+-	if (in_rrect(X, Y, 434, 193, 37, 311, 18) || in_rrect(X, Y, 553, 441, 46, 74, 14) || in_rrect(X, Y, 397, 482, 230, 370, 46)) {
+-		if (in_rrect(X, Y, 448, 532, 129, 63, 7))
+-			return scr;
+-		if (in_rrect(X, Y, 436, 519, 152, 89, 11))
+-			return det;
+-		for (int i = 0; i < 3; i++)
+-			if (in_rrect(X, Y, 436, 652 + 37 * i, 152, 15, 7))
+-				return det;
+-		if ((X - 512) * (X - 512) + (Y - 800) * (Y - 800) <= 23 * 23)
+-			return det;
+-		return body;
+-	}
+-	// Signal arcs, within 42 degrees of horizontal either side of the antenna, centered 452,286
+-	static const short ring[2][3][2] = { { { 76, 22 }, { 122, 20 }, { 168, 18 } }, { { 120, 60 }, { 0, 0 }, { 0, 0 } } };
+-	int dx = X - 452, dy = Y - 286, d2 = dx * dx + dy * dy, ady = dy < 0 ? -dy : dy, adx = dx < 0 ? -dx : dx;
+-	if (ady * 100 <= adx * 90) {
+-		for (int i = 0; i < 3; i++) {
+-			int r = ring[small][i][0], hw = ring[small][i][1] / 2;
+-			if (r && d2 >= (r - hw) * (r - hw) && d2 <= (r + hw) * (r + hw))
+-				return mono ? paper : PEACH;
+-		}
+-	}
+-	if (mono)
+-		return ink;
+-	// Skyline: a sawtooth roof, two chimneys, in a darker orange than the hexagon
+-	if (X >= 30 && X < 994) {
+-		int roof = 490 - 120 * ((X - 30) % 241) / 241;
+-		if (Y >= roof || (X >= 678 && X < 762 && Y >= 230 && Y < 260) || (X >= 690 && X < 750 && Y >= 250) ||
+-		    (X >= 223 && X < 267 && Y >= 270))
+-			return SKY;
+-	}
+-	return ORANGE;
+-}
+-
+-// r = the hexagon's radius in pixels (the mark is 1.73 r wide and 2 r tall), centered on cx, cy
++// r = half the mark's height in pixels, centered on cx, cy
+ static void draw_mark(int cx, int cy, int r)
+ {
+-	bool mono = gfx_bpp() == 1, small = mono && r < 26;
+-	for (int dy = -r; dy < r; dy++) {
+-		for (int dx = -r; dx < r; dx++) {
+-			int c = mark_color(512 + (2 * dx + 1) * 241 / r, 512 + (2 * dy + 1) * 241 / r, mono, small);
+-			if (c >= 0)
+-				gfx_pixel(cx + dx, cy + dy, (color_t)c);
++	for (int y = 0; y < 2 * r; y++) {
++		for (int x = 0; x < 2 * r * FOX_W / FOX_H; x++) {
++			if (fox[y * FOX_H / (2 * r)] >> (FOX_W - 1 - x * FOX_H / (2 * r)) & 1u)
++				gfx_pixel(cx - r * FOX_W / FOX_H + x, cy - r + y, ui_col.fg);
+ 		}
+ 	}
+ }
+ 
+-// The wordmark: "Radio" in the accent color, "Foundry" in the text color, centered; returns its height
++// The wordmark, centered; returns its height
+ static int draw_wordmark(const font_t *f, int y)
+ {
+-	int w1 = gfx_text_width(f, "Radio") + 1, w = w1 + gfx_text_width(f, "Foundry");
+-	int x = (gfx_width() - w) / 2;
+-	gfx_text(f, x, y, "Radio", gfx_bpp() == 1 ? ui_col.fg : AMBER);
+-	gfx_text(f, x + w1, y, "Foundry", ui_col.fg);
++	gfx_text(f, (gfx_width() - gfx_text_width(f, FIRMWARE_NAME)) / 2, y, FIRMWARE_NAME, ui_col.fg);
+ 	return f->h;
+ }
+ 
+@@ -931,9 +888,15 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+ {
+ 	int w = gfx_width(), h = gfx_height();
+ 	const ui_layout_t *L = &ui_layout;
++	// White on black whatever the theme: the fox is a white one
++	const color_t keep_fg = ui_col.fg, keep_bg = ui_col.bg, keep_dim = ui_col.dim;
++	if (gfx_bpp() == 1) {
++		ui_col.fg = ui_col.dim = keep_bg;
++		ui_col.bg = keep_fg;
++	}
+ 	gfx_clear(ui_col.bg);
+ 
+-	const char *word = "RadioFoundry";
++	const char *word = FIRMWARE_NAME;
+ 	const font_t *wf = gfx_text_width(L->large, word) <= w - 4 ? L->large :
+ 		gfx_text_width(L->medium, word) <= w - 4 ? L->medium : L->small;
+ 	// The owner's lines (the CPS boot text): as large as fits, never dropped
+@@ -978,7 +941,7 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+ 	if (!mark) {
+ 		// The largest mark (14 px radius down to 10) whose row, with the name beside it, fits above the footer
+ 		for (int sr = 14; sr >= 10 && side_r == 0; sr--) {
+-			int sw = sr * 173 / 100 + 4;
++			int sw = sr * 173 / 100 + 7;
+ 			const font_t *sf = gfx_text_width(L->medium, word) <= w - 4 - sw ? L->medium :
+ 				gfx_text_width(L->small, word) <= w - 4 - sw ? L->small : NULL;
+ 			int row_h = 2 * sr > (sf != NULL ? sf->h : 0) ? 2 * sr : (sf != NULL ? sf->h : 0);
+@@ -1003,12 +966,11 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+ 		int sw = side_w, ww = gfx_text_width(wf, word);
+ 		int x0 = (w - sw - ww) / 2, row_h = 2 * side_r > wf->h ? 2 * side_r : wf->h;
+ 		draw_mark(x0 + (sw - 4) / 2, y + row_h / 2, side_r);
+-		gfx_text(wf, x0 + sw, y + (row_h - wf->h) / 2, "Radio", gfx_bpp() == 1 ? ui_col.fg : AMBER);
+-		gfx_text(wf, x0 + sw + gfx_text_width(wf, "Radio") + 1, y + (row_h - wf->h) / 2, "Foundry", ui_col.fg);
++		gfx_text(wf, x0 + sw, y + (row_h - wf->h) / 2, word, ui_col.fg);
+ 		y += row_h;
+ 	} else
+ 		y += draw_wordmark(wf, y);
+-	gfx_hline(w / 2 - w / 6, y + gap / 2, w / 3, gfx_bpp() == 1 ? ui_col.fg : ORANGE);
++	gfx_hline(w / 2 - w / 6, y + gap / 2, w / 3, ui_col.fg);
+ 	y += gap;
+ 	if (n_lines > 0) {
+ 		y += gap;
+@@ -1020,6 +982,9 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+ 		}
+ 	}
+ 	gfx_text(ff, (w - gfx_text_width(ff, foot)) / 2, foot_y, foot, ui_col.dim);
++	ui_col.fg = keep_fg;
++	ui_col.bg = keep_bg;
++	ui_col.dim = keep_dim;
+ }
+ 
+ // --- Home ---
+@@ -1177,7 +1142,7 @@ static void draw_talk(const radio_view_t *v, bool label_first)
+ 			c = ui_col.dim;
+ 		} else if (v->p25.trunk == RADIO_P25_TRUNK_CONTROL && v->p25.p2 == RADIO_P25_P2_NO_CODEC) {
+ 			// A call we want on a TDMA voice channel, which this radio follows but can't play: as DMR says it
+-			sb_str(&b, TR(WHY_NO_CODEC, "No codec: voice off"));
++			sb_str(&b, WHY_NO_DMR_TX);
+ 			c = ui_col.warn;
+ 		} else if (v->p25.trunk == RADIO_P25_TRUNK_CONTROL && RADIO_P25_P2_SKIPPED(v->p25.p2)) {
+ 			// A call we want on a TDMA voice channel this build or radio doesn't receive: say why none plays. The
+@@ -1436,7 +1401,7 @@ const char *ui_deny_text(const radio_view_t *v, uint8_t why, char *buf, size_t l
+ 	case TXDENY_AES_KEY: sb_str(&b, TR(WHY_AES_KEY, "AES key or TX disabled")); break;
+ 	case TXDENY_AES_WAIT: sb_str(&b, TR(WHY_AES_WAIT, "AES: saving, try again")); break;
+ 	case TXDENY_MODE: sb_str(&b, TR(WHY_MODE_NOT_IN_BUILD, "Mode: not in this build")); break;
+-	case TXDENY_NO_CODEC: sb_str(&b, TR(WHY_NO_CODEC, "No codec: voice off")); break;
++	case TXDENY_NO_CODEC: sb_str(&b, WHY_NO_DMR_TX); break;
+ 	case TXDENY_NO_DMR: sb_str(&b, TR(DENY_WHY_MODEM_NOT_RUNNING, "DMR modem not running")); break;
+ 	case TXDENY_BUSY: sb_str(&b, TR(DENY_WHY_CHANNEL_BUSY, "Channel busy")); break;
+ 	case TXDENY_NO_REPEATER: sb_str(&b, TR(DENY_WHY_NO_REPEATER, "No repeater answered")); break;
+@@ -1759,7 +1724,7 @@ static void draw_talk_dmr(const radio_view_t *v, bool label_first)
+ 		sb_str(&b, d->sfr_cw ? TR(HOME_STATE_SFR_SENDING_ID, "Sending ID") : d->sfr_busy ?
+ 			TR(HOME_STATE_SFR_REPEATING, "Repeating") : TR(HOME_STATE_SFR_REPEATER, "SFR repeater"));
+ 	} else if (!d->active && ui_st_dmr_off) {
+-		sb_str(&b, TR(HOME_STATE_DMR_MODEM_OFF, "DMR modem off"));
++		sb_str(&b, board.dmr == NULL ? "Listen only" : TR(HOME_STATE_DMR_MODEM_OFF, "DMR modem off"));
+ 		c = ui_col.warn;
+ 	} else {
+ 		// The target and its shorter forms: "TG 91 World (9s)", "TG 91 World", "TG 91 Wo…", "TG 91"; "Joe 3101234", "Joe"
+@@ -2158,7 +2123,7 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
+ 	// Then why it isn't heard, or where the call goes ("TG 91 World")
+ 	const char *why = d->state == RDMR_RX_OTHER ? (d->call.encrypted ?
+ 		TR(CALL_WHY_ENCRYPTED, "Encrypted: not played") :
+-		TR(CALL_WHY_OTHER_TG, "Other TG: not played")) : !d->codec ? TR(WHY_NO_CODEC, "No codec: voice off") :
++		TR(CALL_WHY_OTHER_TG, "Other TG: not played")) : !d->codec ? WHY_NO_DMR_TX :
+ 			NULL;
+ 	if (why != NULL) {
+ 		y = call_line(L->small, y, why, ui_col.warn);
+@@ -2430,7 +2395,7 @@ static const char *home_hint(const radio_view_t *v, const ui_state_t *s)
+ 		if (v->dmr.reply_active)
+ 			return TR(HOME_HINT_REPLY, "# caller  Back end reply");
+ 		if (!v->dmr.codec)
+-			return TR(WHY_NO_CODEC, "No codec: voice off");
++			return WHY_NO_DMR_TX;
+ 		if (v->dmr.hear_all)
+ 			return TR(HOME_HINT_DMON, "Digital monitor  Back off");
+ 	}
+diff --git a/hal/board.h b/hal/board.h
+index 16543a4..2f3681c 100644
+--- a/hal/board.h
++++ b/hal/board.h
+@@ -467,5 +467,7 @@ void board_early_init(void);
+ void board_rf_safe(void);
+ // Start-up after the scheduler runs (drivers that sleep), from the first task
+ void board_init(void);
++void board_storage_prepare(void);	// optional (core/app/app.c has an empty one): the splash is up, storage_init comes next
++void board_start_settled(void);		// optional: the radio has run for a while without a reset
+ 
+ #endif
+diff --git a/platform/at32f423/main.c b/platform/at32f423/main.c
+index a548abe..f149890 100644
+--- a/platform/at32f423/main.c
++++ b/platform/at32f423/main.c
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: MIT
+ // Copyright (c) 2026 The RadioFoundry Authors
++// Copyright (c) 2026 The KITSUNE Project (changes)
+ // AT32F43x entry: the board's early init, then the core application under FreeRTOS
+ #include "config.h"
+ #include "platform.h"
+@@ -11,8 +12,33 @@
+ void at32_time_init(void);
+ void app_start(void);	// core/app: creates the tasks
+ 
++// Safe start: a counter a reset keeps (.kept, lost with the power). Three starts in a row that end in a reset before
++// boot_guard_ok means something read at start-up keeps crashing the radio: at32_boot_guard then says so, and the board
++// leaves the stored data alone for that run instead of restarting for ever
++#define GUARD_MAGIC	0x4B495453u
++static struct { uint32_t magic, count, check; } guard __attribute__((section(".kept"), used));
++
++static void guard_set(uint32_t n)
++{
++	guard.magic = GUARD_MAGIC;
++	guard.count = n;
++	guard.check = ~n;
++}
++
++bool at32_boot_guard(void)
++{
++	return guard.magic == GUARD_MAGIC && guard.check == ~guard.count && guard.count > 3u;
++}
++
++void at32_boot_guard_ok(void)
++{
++	guard_set(0);
++}
++
+ int main(void)
+ {
++	bool kept = guard.magic == GUARD_MAGIC && guard.check == ~guard.count && guard.count < 1000u;
++	guard_set(kept ? guard.count + 1u : 1u);
+ 	board_rf_safe();	// transmitter off before anything that could hang (docs/spec/crash-log.md 8)
+ #if CONFIG_WATCHDOG
+ 	hal_watchdog_start();
+@@ -33,7 +59,7 @@ int main(void)
+ 	}
+ }
+ 
+-// Without the crash log a crash stops the radio here
++// Without the crash log a crash restarts the radio at once with the transmitter off (safe start, above)
+ #if !CONFIG_CRASH_LOG
+ void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
+ {
+@@ -41,24 +67,21 @@ void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
+ 	(void)name;
+ 	__disable_irq();
+ 	board_rf_safe();
+-	for (;;) {
+-	}
++	NVIC_SystemReset();
+ }
+ 
+ void vApplicationMallocFailedHook(void)
+ {
+ 	__disable_irq();
+ 	board_rf_safe();
+-	for (;;) {
+-	}
++	NVIC_SystemReset();
+ }
+ 
+ void HardFault_Handler(void)
+ {
+ 	__disable_irq();
+ 	board_rf_safe();
+-	for (;;) {
+-	}
++	NVIC_SystemReset();
+ }
+ 
+ void NMI_Handler(void) __attribute__((alias("HardFault_Handler")));

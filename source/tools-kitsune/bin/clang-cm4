@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+# Clang front end for this build: drops GCC-only options, adds the small C library in ../include and ../lib.
+import os,sys,subprocess
+T=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+link=not any(x in sys.argv for x in('-c','-E','-S'))
+drop=('--specs=','-fcallgraph-info','-Wl,--no-warn-rwx','-Wl,--print-memory','-flto')
+a=['-Oz' if x=='-Os' else x for x in sys.argv[1:] if not x.startswith(drop) and x!='-lm']
+cmd=['clang','--target=thumbv7em-none-eabihf','-isystem',T+'/include','-fshort-enums','-ffreestanding','-Wno-unknown-warning-option']
+if link: cmd+=['-nostdlib','-fuse-ld=lld']; a+=[T+'/lib/libmini.a']
+sys.exit(subprocess.call(cmd+a))

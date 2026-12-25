@@ -1,0 +1,12 @@
+#!/bin/bash
+# KITSUNE CPS: starts the helper with the Perl every Mac has; the helper opens the editor in the default browser
+HERE="$(cd "$(dirname "$0")/../Resources" && pwd)"
+if [ ! -x /usr/bin/perl ]; then
+	/usr/bin/osascript -e 'display alert "KITSUNE CPS needs Perl" message "This Mac has no /usr/bin/perl, which macOS normally includes."'
+	exit 1
+fi
+ERR="$(/usr/bin/perl "$HERE/server.pl" 2>&1 >/dev/null)" || {
+	printf '%s\n' "$ERR" >&2
+	/usr/bin/osascript -e 'on run a' -e 'display alert "KITSUNE CPS could not start" message (item 1 of a)' -e 'end run' "${ERR:0:400}"
+	exit 1
+}

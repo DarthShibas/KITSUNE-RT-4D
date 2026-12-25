@@ -1,0 +1,22 @@
+Adding a radio
+
+A radio is one file in this folder. The helper puts every .js file here into the page, in alphabetical order, and the
+page's menu lists what they register. The file calls addRadio({...}) once, with:
+
+  id, name, short        for the program, the menu and sentences
+  nch, nameLen, modes    channel slots, name length, [[mode, label], ...]
+  ext, accept            file extension it saves, extensions it opens
+  setWord, tabs          what it calls groups of channels ("Zones"); extra pages as {title: draw(main)}
+  startText, startNote, fileHint, how, after, help      texts
+  blank() parse(bytes) build(image, fromRadio) summary() a new image; a file to {img, extra} or null; and back
+  hasCh getCh setCh delCh swapCh dupCh                  one channel, by slot, from the open image "img"
+  sets() picker(name)    groups as [{name, m: [slots]}]; the choice of a group when channels are added
+  dmrRows side notes fit names byName                   more rows and remarks for a channel; can it take this one?
+  hello(port) bye() readAll(text, from, to)             the cable
+  problems() askWrite() plan(old, how)                  writing: a list of {name, size, write(from, to), good(now)}
+  memory {size, unit, read(i), say}                     the full backup
+  fw {name, file, check, write, enter, about, warn, done, back}   firmware; file is in ../firmware
+
+A channel is {name, rx, tx, mode, narrow, rxt, txt, high, scan, perm, ...}: frequencies in 10 Hz units, tones as text
+('', '100.0', 'D023N'), perm 1 for receive only. Copying between radios and CSV files work from that alone.
+rt890.js is the simpler one to start from.
