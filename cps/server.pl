@@ -198,7 +198,11 @@ sub handle {
 	if ($path eq '/firmware') { my $n = arg($q, 'f'); my $f = $n =~ /^[A-Za-z0-9][A-Za-z0-9 ._-]*\.bin$/ ? slurp("$dir/firmware/$n") : undef; return defined $f ? reply($c, '200 OK', 'application/octet-stream', $f) : fail($c, 'The firmware file is missing from the app.') }
 	if ($path eq '/ready') {	# the page works: the versions before the one before aren't needed any more
 		if (-e "$dir/tries") { spew("$dir/tries", 0); my (undef, @old) = grep { newer($mine, $_) } versions(); remove_tree("$support/$_") for @old }
-		return reply($c, '200 OK', 'text/plain', '');
+		# The page sends its list of radio firmware, kept for the next version. After an update, once: "new" and the list from before
+		my $was = slurp("$support/firmware.txt") // '';
+		my $first = -e "$dir/tries" && !-e "$dir/shown" && spew("$dir/shown", 1);
+		eval { make_path($support); 1 } && spew("$support/firmware.txt", $body) if length $body && length $body < 5000 && $body ne $was;
+		return reply($c, '200 OK', 'text/plain; charset=utf-8', $first ? "new\n$was" : '');
 	}
 	if ($path eq '/news') { my $t = news(6); return defined $t ? reply($c, '200 OK', 'text/plain; charset=utf-8', $t) : fail($c, "Couldn't reach GitHub. Check the internet connection and try again.") }
 	if ($path eq '/update') {

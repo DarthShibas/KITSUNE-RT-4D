@@ -22,7 +22,7 @@ def publish(v, edit=lambda n, d: d, extra=b'', lie=None, names=lambda n: n):
 def launch():
     s = subprocess.Popen(['perl', APP + '/server.pl'], env={**os.environ, 'KITSUNE_NO_OPEN': '1', 'KITSUNE_UPDATES': UPD, 'KITSUNE_FROM': f'http://127.0.0.1:{w.server_port}', 'KITSUNE_STORE': T + '/bk', 'no_proxy': '127.0.0.1'}, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     return s, s.stdout.readline().strip()
-have = lambda: sorted(x for x in os.listdir(UPD)) if os.path.isdir(UPD) else []
+have = lambda: sorted(x for x in os.listdir(UPD) if x != 'firmware.txt') if os.path.isdir(UPD) else []
 with sync_playwright() as P:
     b = P.chromium.launch(executable_path='/usr/bin/google-chrome')
     def page(u): p = b.new_page(viewport={'width': 1240, 'height': 760}); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e))); p.goto(u); p.wait_for_timeout(1500); return p
@@ -39,15 +39,19 @@ with sync_playwright() as P:
     publish('90.0'); p.evaluate("()=>{img=R.blank();dirty=true;keep()}"); say('unsaved work stops it', 'Save first' in press(p)); p.click('dialog button.go'); p.evaluate("()=>{dirty=false;img=null;keep()}")
     p.reload(); p.wait_for_timeout(1500); say('button offers it', p.inner_text('#bupd') == 'Update to 90.0'); t = press(p); say('shows news and firmware', 'A test note' in t and 'RT-752: MIKA v9.9' in t, t); p.screenshot(path='/tmp/upd.png')
     p.click('dialog >> text=/^Update$/'); p.wait_for_selector('#ver:text-is("Version 90.0")', timeout=60000); p.wait_for_timeout(1500)
+    t = p.inner_text('#dlg'); say('says that it worked, once', 'Updated to 90.0' in t and 'no need to close' in t and 'A test note' in t and 'New radio firmware' not in t, t); p.click('dialog button.go')
+    p.reload(); p.wait_for_timeout(1500); say('not again after a reload', not p.is_visible('#dlg'))
     say('new version runs in the same tab', ver(p) == '90.0' and p.url == u and not p.errs, p.errs); say('marked as good', open(UPD + '/90.0/tries').read() == '0')
     say('firmware comes from the update', p.evaluate("async()=>(await(await api('/firmware?f=MIKA_v0.4_RT-752.bin')).arrayBuffer()).byteLength") == 122880)
     say('app itself unchanged', subprocess.run(['diff', '-r', CPS, APP]).returncode == 0)
     p.evaluate("api('/quit').catch(()=>{})"); s.wait(5); p.close()
-    s, u = launch(); p = page(u); say('opened again: starts the new version', ver(p) == '90.0')
+    s, u = launch(); p = page(u); say('opened again: starts the new version, no message', ver(p) == '90.0' and not p.is_visible('#dlg'))
+    publish('90.5', edit=lambda n, d: re.sub(rb"fw:\{name:'MIKA v[\d.]+'", b"fw:{name:'MIKA v9.9'", d) if n == 'radios/rt752.js' else d); p.reload(); p.wait_for_timeout(1500); press(p); p.click('dialog >> text=/^Update$/'); p.wait_for_selector('#ver:text-is("Version 90.5")', timeout=60000); p.wait_for_timeout(1500)
+    t = p.inner_text('#dlg'); say('names the new firmware only', 'RT-752: MIKA v9.9' in t and 'RT-890' not in t, t); p.click('dialog button.go')
     publish('90.10', edit=lambda n, d: d.replace(b"'use strict';", b"'use strict';)(", 1) if n == 'index.html' else d); p.reload(); p.wait_for_timeout(1500); press(p); p.click('dialog >> text=/^Update$/'); p.wait_for_selector('#ver:text-is("Version 90.10")', timeout=60000); s.kill(); s.wait(); p.close()
     seen = []
     for _ in range(3): s, u = launch(); p = page(u); seen.append(ver(p)); s.kill(); s.wait(); p.close()
-    say('a version whose page is broken is dropped for the one before', seen[-1] == '90.0' and seen[0] == '90.10', seen)
+    say('a version whose page is broken is dropped for the one before', seen[-1] == '90.5' and seen[0] == '90.10', seen)
     open(APP + '/index.html', 'r+').write(open(APP + '/index.html').read().replace(f'Version {CUR}<', 'Version 95.0<')); s, u = launch(); p = page(u); say('a newer app from a .dmg wins, old updates are removed', ver(p) == '95.0' and have() == [], (ver(p), have()))
     w.shutdown(); w.server_close(); say('no internet: says so', 'reach GitHub' in press(p)); s.kill(); b.close()
 print('failed:', bad); sys.exit(bad > 0)

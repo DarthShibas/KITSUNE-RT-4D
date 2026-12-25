@@ -1,9 +1,8 @@
 KITSUNE-CPS-UPDATE 1
-version 2.6
-bundle KITSUNE-CPS-2.6.bundle 620134 4f335dfa0a68f34255f77788276b6a3ad2d8bfc0bf6d0a03ea85c4efdaee2172
+version 2.7
+bundle KITSUNE-CPS-2.7.bundle 621483 8ffab8ac212cb135caab6dd999ef8dc92d823a948a4a41cdb3a91cb5c3efe96e
 fw rt4d KITSUNE v1.4
 fw rt752 MIKA v0.4
 fw rt890 MIKA v2.4
 fw uv60d KITSUNE v1.0
-note RT-752: a Settings page and a Buttons page. You choose what each button does, pressed and held
-note RT-752: MIKA v0.4, which the Buttons page needs. Your settings and channels stay
+note After an update, a message says that it worked, what is new, and which radio firmware is new
