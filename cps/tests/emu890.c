@@ -23,7 +23,7 @@ static u16 lcd[256][256]; static int lx,ly,lcmd,lcnt,lbits; static u32 lsh; stat
 static u16 bk[128]; static int bkn; static u32 bksh; static u8 bkaddr; static u16 bkout; static bool bksda; static bool bklog;
 static int sfn; static u8 sfcmd,sfsh,sfout; static u32 sfaddr; static bool sfwel,sfso; static u8 sfpg[256]; static int sfpn; static long sferase,sfprog;
 static u16 keys; static bool ptt,s1,s2; static int adc=1303;
-typedef struct{u32 f; int rssi; int tone; int bw;}Sig; static Sig sig[64]; static int nsig; static int noise=95; static u32 irqstat;
+typedef struct{u32 f; int rssi; int tone; int bw;}Sig; static Sig sig[64]; static int nsig; static int noise=95,jit; static u32 irqstat;
 static u8 rxq[1<<16]; static int rxh,rxt; static u64 nextrx; static FILE*txf; static long txn; static u8 txbuf[1<<20];
  
 static void fault(const char*m,u32 a){ if(faults++<25) printf("FAULT %s addr=%08x pc=%08x lr=%08x t=%.1fms\n",m,a,curpc,R[14],cyc/72000.0); }
@@ -31,7 +31,7 @@ static u32 tuned(void){return (u32)bk[0x38]|((u32)bk[0x39]<<16);}
 static Sig* cur(void){u32 f=tuned();Sig*b=0;for(int i=0;i<nsig;i++){int d=abs((int)(f-sig[i].f));if(d<=sig[i].bw&&(!b||sig[i].rssi>b->rssi))b=&sig[i];}return b;}
 static int micv;
 static u16 bkread(int r){
-  if(r==0x67){Sig*s=cur();int v=noise+(int)((cyc/7919+tuned())%7); if(s)v=s->rssi; return v&0x1ff;}
+  if(r==0x67){Sig*s=cur();int v=noise+(int)((cyc/7919+tuned())%7); if(s)v=s->rssi; if(jit){int g=0;for(int q=0;q<6;q++)g+=rand()%(jit*2+1)-jit; v+=g/3; if(!s&&rand()%50==0)v+=28;} return v&0x1ff;}
   if(r==0x64){static u32 x;x=x*1103515245+12345;return micv+(micv?(x>>16)%(micv/8+1):0);}
   if(r==0x0C){Sig*s=cur();u16 v=0;if(s)v|=2;if(s&&s->tone)v|=s->tone;return v|irqstat;}
   return bk[r];}
@@ -266,7 +266,7 @@ int main(int c,char**v){ // emu fw.bin spi.bin  < script
     else if(!strcmp(a[0],"key")){double m=n>2?atof(a[2]):60;if(!strcmp(a[1],"S1")){s1=1;run(m);s1=0;}else if(!strcmp(a[1],"S2")){s2=1;run(m);s2=0;}else if(!strcmp(a[1],"PTT")){ptt=1;run(m);ptt=0;}else{int k=kidx(a[1]);if(k<0){puts("badkey");continue;}keys|=1<<k;run(m);keys=0;}run(n>3?atof(a[3]):250);}
     else if(!strcmp(a[0],"shot"))shot(a[1]);
     else if(!strcmp(a[0],"sig")){sig[nsig++]=(Sig){atoi(a[1]),atoi(a[2]),n>3?(int)strtoul(a[3],0,0):0,n>4?atoi(a[4]):400};}
-    else if(!strcmp(a[0],"nosig"))nsig=0; else if(!strcmp(a[0],"noise"))noise=atoi(a[1]); else if(!strcmp(a[0],"adc"))adc=atoi(a[1]);
+    else if(!strcmp(a[0],"nosig"))nsig=0; else if(!strcmp(a[0],"noise"))noise=atoi(a[1]); else if(!strcmp(a[0],"jit"))jit=atoi(a[1]); else if(!strcmp(a[0],"adc"))adc=atoi(a[1]);
     else if(!strcmp(a[0],"bklog"))bklog=atoi(a[1]); else if(!strcmp(a[0],"bp"))bps[nbp++]=strtoul(a[1],0,16);else if(!strcmp(a[0],"nobp"))nbp=0;
     else if(!strcmp(a[0],"watch"))watch=strtoul(a[1],0,16);
     else if(!strcmp(a[0],"setreg"))bk[strtoul(a[1],0,16)]=strtoul(a[2],0,16);

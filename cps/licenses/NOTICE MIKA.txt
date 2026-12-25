@@ -1,4 +1,4 @@
-MIKA v2.2 for the Radtel RT-890
+MIKA v2.3 for the Radtel RT-890
 
 Copyright 2026 The MIKA Project. Licensed under the Apache License 2.0, see LICENSE.
 

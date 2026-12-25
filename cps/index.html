@@ -28,7 +28,7 @@ main{flex:1;min-height:0;display:flex}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th.n{text-align:right}th{position:sticky;top:0;background:var(--paper);text-align:left;font-weight:600;color:var(--ink2);padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:4px 10px;border-bottom:1px solid var(--line);white-space:nowrap}td.n,th.n{text-align:right}tr{cursor:default}
-tbody tr:hover{background:var(--lcd)}tbody tr.sel{background:var(--sel)}td:first-child{color:var(--ink2);width:1%}
+tbody tr:hover{background:var(--lcd)}tbody tr.sel{background:var(--sel)}tr.blank td{color:var(--ink2);opacity:.6}tr.over td{box-shadow:inset 0 2px 0 var(--fox)}tr.under td{box-shadow:inset 0 -2px 0 var(--fox)}tbody tr[draggable=true]{cursor:grab}#ver{color:var(--ink2);font-size:12px}td:first-child,td:nth-child(2).n{color:var(--ink2);width:1%}
 aside{width:330px;flex:none;border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:14px 16px}
 aside h2{font-size:15px;margin:0 0 10px}aside fieldset{border:0;padding:0;margin:0 0 12px;display:grid;grid-template-columns:104px 1fr;gap:7px 10px;align-items:center}
 aside label{color:var(--ink2)}aside .wide{grid-column:1/3}aside .note,.note{color:var(--ink2);font-size:13px}.lnk{display:flex;gap:6px;flex-wrap:wrap}
@@ -46,7 +46,7 @@ dialog h2{margin:0 0 8px;font-size:17px}progress{width:100%;height:10px;accent-c
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d2422"/><g transform="translate(14 14) scale(.72)"><path fill="#fff" d="M11 9l30 24h18L89 9v47L55 94H45L11 56z"/><path fill="none" stroke="#1d2422" stroke-width="2.6" d="M11 56l23 10 16 22 16-22 23-10"/><path fill="#1d2422" d="M23 50l17 8v8l-17-7zM77 50l-17 8v8l17-7zM45 86h10l-3 8h-4z"/></g></svg>
-<h1>KITSUNE CPS</h1><select id="radio" aria-label="Radio"></select><span id="file"></span>
+<h1>KITSUNE CPS</h1><span id="ver">2.0</span><select id="radio" aria-label="Radio"></select><span id="file"></span>
 <button id="bopen">Open…</button><button id="bsave">Save</button><button id="bread">Read radio</button><button id="bwrite" class="go">Write radio</button></header>
 <nav role="tablist" id="tabs"></nav><main id="main"></main>
 <dialog id="dlg"><h2 id="dt"></h2><div id="dmsg"></div><div id="dx"></div><progress id="dp" max="1" value="0" hidden></progress><div class="row" id="db"></div></dialog>
@@ -78,14 +78,14 @@ const all=(n,h)=>{const r=[];for(let i=0;i<n;i++)if(h(i))r.push(i);return r},fre
 const mhz=v=>{let s=(v/1e5).toFixed(5);return s.replace(/0{1,2}$/,'')},hz=s=>{const v=Math.round(+String(s).replace(',','.')*1e5);return v>=1000000&&v<=100000000?v:null};
 /* ---------- small UI helpers ---------- */
 let sayT;function say(t){$('#say').textContent=t;$('#say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('#say').classList.remove('on'),4500)}
-function touch(){dirty=true;head()}function head(){const x=$('#radio');if(!x.children.length)x.append(...RADIOS.map(r=>el('option',{value:r.id,textContent:r.name})));x.value=R.id;$('#file').textContent=img?(fname||'Untitled')+(dirty?' — edited':''):'';for(const b of['#bsave','#bwrite'])$(b).disabled=!img}
+function touch(){dirty=true;if(prev&&owner===img){hist.push(prev);if(hist.length>40)hist.shift();prev=snap()}head()}function head(){const x=$('#radio');if(!x.children.length)x.append(...RADIOS.map(r=>el('option',{value:r.id,textContent:r.name})));x.value=R.id;$('#file').textContent=img?(fname||'Untitled')+(dirty?' — edited':''):'';for(const b of['#bsave','#bwrite'])$(b).disabled=!img}
 function ask(title,msg,buttons,extra){return new Promise(r=>{$('#dt').textContent=title;$('#dmsg').textContent=msg;$('#dx').replaceChildren(...(extra?[extra]:[]));$('#dp').hidden=true;const d=$('#dlg');$('#db').replaceChildren(...buttons.map(([t,v,c])=>el('button',{textContent:t,className:c||'',onclick(){d.close();r(v)}})));d.oncancel=e=>{e.preventDefault();d.close();r(null)};if(!d.open)d.showModal()})}
 let stop=false;function busy(title,can){stop=false;$('#dt').textContent=title;$('#dx').replaceChildren();$('#dp').hidden=false;$('#dp').value=0;$('#dlg').oncancel=e=>e.preventDefault();$('#db').replaceChildren(...(can?[el('button',{textContent:'Cancel',onclick(){stop=true}})]:[]));if(!$('#dlg').open)$('#dlg').showModal()}
 const step=(t,f)=>{$('#dmsg').textContent=t;if(f!=null)$('#dp').value=f};
 /* ---------- tabs ---------- */
 const TABS=()=>['Channels',...Object.keys(R.tabs),'Firmware','Help'];let tab='Channels',sel=-1,find='';
 function tabs(){$('#tabs').replaceChildren(...TABS().map(t=>el('button',{role:'tab','aria-selected':String(t===tab),textContent:t,onclick(){tab=t;sel=-1;find='';draw()}})))}
-function draw(){tabs();head();const m=$('#main');if(tab==='Firmware')return firmware(m);if(tab==='Help')return help(m);if(!img)return start(m);tab==='Channels'?channels(m):R.tabs[tab](m)}
+function draw(){fresh();tabs();head();const m=$('#main');if(tab==='Firmware')return firmware(m);if(tab==='Help')return help(m);if(!img)return start(m);tab==='Channels'?channels(m):R.tabs[tab](m)}
 function start(m){m.replaceChildren(el('div',{className:'empty'},el('h2',{textContent:'Open a codeplug, or read one from the '+R.short}),el('p',{textContent:R.startText}),el('div',{className:'lnk'},el('button',{className:'go',textContent:`Open a file (${R.ext})`,onclick:()=>$('#bopen').click()}),el('button',{textContent:'Read radio',onclick:()=>$('#bread').click()}),el('button',{textContent:'Start empty',onclick(){empty();draw()}}),...others().map(r=>btn(`Copy channels from the ${r.short}…`,()=>{empty();draw();copyFrom(r)}))),el('p',{className:'note',textContent:R.startNote})))}
 function empty(){img=R.blank();fname='';dirty=false;extra=null}
 function listview(m,cols,rows,rowf,bar,side){const q=find.toLowerCase(),body=el('tbody');for(const i of rows){const c=rowf(i);if(q&&!c.join(' ').toLowerCase().includes(q))continue;body.append(el('tr',{className:i===sel?'sel':'',tabIndex:0,onclick(){pick(i)},onkeydown(e){if(e.key==='Enter')pick(i)},'data-i':i},...c.map((x,k)=>el('td',{className:cols[k][1]||'',textContent:x}))))}
@@ -105,8 +105,56 @@ const hamRule=c=>{if(c.perm===1||!c.tx||ham(c.tx))return false;c.perm=1;return t
 const moved=(c,was)=>{if(hamRule(c))say('Outside the US ham bands: set to receive only.');else if(was&&!ham(was)&&c.perm===1&&c.mode!=='AM'&&ham(c.tx||c.rx)){c.perm=0;c.tx=c.tx||c.rx}};
 const rxOnly=c=>c.perm===1||!c.tx;
 const newCh=()=>({name:'',rx:14652000,tx:14652000,mode:'FM',narrow:false,rxt:'',txt:'',high:true,scan:true,perm:0,cc:1,ts:0,contact:-1,group:-1});
-function channels(m){listview(m,[['Slot','n'],['Name'],['Receive MHz','n'],['Transmit','n'],['Mode'],['TX tone','n'],['RX tone','n'],['Scan']],all(R.nch,hasCh),i=>{const c=getCh(i);return[i+1,c.name,mhz(c.rx),rxOnly(c)?'RX only':shift(c),c.mode+(c.mode==='DMR'?` CC${c.cc} TS${c.ts+1}`:c.narrow?' 12.5k':c.mode==='FM'?' 25k':''),c.txt,c.rxt,c.scan?'yes':'']},
- [btn('New channel',()=>{const i=free(R.nch,hasCh);if(i<0)return say(`All ${R.nch.toLocaleString()} channels are used.`);const c=newCh();c.name='CH '+(i+1);setCh(i,c);find='';touch();pick(i);$('tr.sel')?.scrollIntoView({block:'center'})}),btn('Non-ham to receive only',hamAll),btn('Import CSV',importCsv),btn('Export CSV',exportCsv),...others().map(r=>btn(`Copy from ${r.short}…`,()=>copyFrom(r)))],()=>chSide(sel))}
+// Undo: what the codeplug was before each change, for the file that is open
+let owner=null,hist=[],prev=null;const snap=()=>({i:img.slice(),x:extra?structuredClone(extra):null});
+function fresh(){if(owner!==img){owner=img;hist=[];prev=img?snap():null;marks.clear()}}
+function undo(){const h=hist.pop();if(!h)return say('Nothing to undo.');img.set(h.i);extra=h.x;prev=snap();marks.clear();if(tab==='Channels'&&sel>=R.nch)sel=-1;dirty=true;draw();say('Undone.')}
+// Marked channels: click one, Shift for a range, ⌘ or the tick for more
+const marks=new Set();let anchor=-1,dragging=false;
+const marked=()=>[...marks].filter(hasCh).sort((a,b)=>a-b);
+function mark(i,e,tick){const vis=[...document.querySelectorAll('tbody tr')].map(t=>+t.dataset.i);
+ if(e&&e.shiftKey&&anchor>=0){const a=vis.indexOf(anchor),b=vis.indexOf(i);if(!(e.metaKey||e.ctrlKey||tick))marks.clear();if(a>=0&&b>=0)vis.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>marks.add(x))}
+ else if(tick||e&&(e.metaKey||e.ctrlKey)){marks.has(i)?marks.delete(i):marks.add(i);anchor=i}
+ else{marks.clear();marks.add(i);anchor=i}
+ sel=marks.size===1?[...marks][0]:marks.size?i:-1;draw();$(`tr[data-i="${i}"]`)?.focus({preventScroll:true})}
+// Puts channels L (in order) so that the first is in slot `to`. Into empty slots nothing else moves; otherwise the lines between shift
+function arrange(L,to){const n=R.nch,S=new Set(L);to=Math.max(0,Math.min(n-L.length,to));let src;
+ if(L.every((_,k)=>!hasCh(to+k)||S.has(to+k))){src=[...Array(n).keys()];const T=L.map((_,k)=>to+k),out=T.filter(t=>!S.has(t)),gone=L.filter(x=>!T.includes(x));T.forEach((t,k)=>src[t]=L[k]);gone.forEach((g,k)=>src[g]=out[k])}
+ else{const rest=[...Array(n).keys()].filter(x=>!S.has(x));src=[...rest.slice(0,to),...L,...rest.slice(to)]}
+ const at=[...Array(n).keys()],has=at.slice();	// at[slot]: whose channel is there now; has[channel]: its slot
+ for(let t=0;t<n;t++){const f=has[src[t]];if(f!==t){R.swapCh(t,f);const a=at[t],b=at[f];at[t]=b;at[f]=a;has[a]=f;has[b]=t}}
+ marks.clear();L.forEach((_,k)=>marks.add(to+k));sel=anchor=to;touch();draw();$(`tr[data-i="${to}"]`)?.scrollIntoView({block:'nearest'})}
+const nudge=d=>{const L=marked();if(L.length){const to=L[0]+d;if(to>=0&&to+L.length<=R.nch)arrange(L,to)}};
+async function moveTo(L){const e=el('input',{type:'number',min:1,max:R.nch,value:L[0]+1,'aria-label':'Slot'});if(!await ask(L.length>1?`Move ${L.length} channels`:'Move channel',`${L.length>1?'The first one goes to this slot, the others follow it':'It goes to this slot'}. If the slots there are empty, nothing else moves. Otherwise the channels between make room. ${R.setWord} follow by themselves.`,[['Cancel',0],['Move',1,'go']],e))return;
+ const to=+e.value-1;if(Number.isInteger(to)&&to>=0&&to<R.nch)arrange(L,to);else say(`Slots are 1 to ${R.nch}.`)}
+async function remove(L){if(!L.length)return;if(L.length>1&&!await ask('Delete channels',`Delete ${L.length} channels: ${L.slice(0,10).map(i=>getCh(i).name).join(', ')}${L.length>10?'…':''}\nTheir slots stay empty. Undo brings them back.`,[['Cancel',0],[`Delete ${L.length}`,1,'del']]))return;
+ for(const i of L)R.delCh(i);marks.clear();sel=-1;touch();draw();say(`${L.length===1?'Channel':L.length+' channels'} deleted.`)}
+function newAt(i){if(i<0)return say(`All ${R.nch.toLocaleString()} channels are used.`);const c=newCh();c.name='CH '+(i+1);setCh(i,c);find='';touch();marks.clear();marks.add(i);anchor=i;pick(i);$('tr.sel')?.scrollIntoView({block:'nearest'})}
+function each(L,f,t){for(const i of L){const c=getCh(i);f(c);setCh(i,c)}touch();draw();say(`${L.length} channels: ${t}.`)}
+function manySide(L){return[el('h2',{textContent:`${L.length} channels marked`}),el('div',{className:'lnk'},btn('Move up',()=>nudge(-1)),btn('Move down',()=>nudge(1)),btn('Move to slot…',()=>moveTo(L)),btn(`Delete ${L.length}`,()=>remove(L),'del')),
+ el('div',{className:'lnk',style:'margin-top:12px'},btn('Scan on',()=>each(L,c=>c.scan=true,'scanned')),btn('Scan off',()=>each(L,c=>c.scan=false,'not scanned')),btn('Receive only',()=>each(L,c=>c.perm=1,'receive only')),btn('High power',()=>each(L,c=>{c.high=true;c.mid=false},'high power')),btn('Low power',()=>each(L,c=>{c.high=false;c.mid=false},'low power'))),
+ el('p',{className:'note',textContent:'You can also drag the marked lines to another place in the list.'})]}
+function channels(m){const q=find.toLowerCase(),used=all(R.nch,hasCh),body=el('tbody'),cols=[['',''],['Slot','n'],['Name'],['Receive MHz','n'],['Transmit','n'],['Mode'],['TX tone','n'],['RX tone','n'],['Scan']];
+ for(let i=0;i<R.nch;i++){const has=hasCh(i);if(q&&!has)continue;let c=[];if(has){const h=getCh(i);c=[h.name,mhz(h.rx),rxOnly(h)?'RX only':shift(h),h.mode+(h.mode==='DMR'?` CC${h.cc} TS${h.ts+1}`:h.narrow?' 12.5k':h.mode==='FM'?' 25k':''),h.txt,h.rxt,h.scan?'yes':''];if(q&&![i+1,...c].join(' ').toLowerCase().includes(q))continue}
+  const on=marks.has(i)||i===sel;body.append(el('tr',{className:(on?'sel':'')+(has?'':' blank'),tabIndex:0,draggable:has,'data-i':i},el('td',{},el('input',{type:'checkbox',checked:on,tabIndex:-1,disabled:!has,'aria-label':'Mark channel '+(i+1)})),...[i+1,...(has?c:['empty','','','','','',''])].map((x,k)=>el('td',{className:cols[k+1][1]||'',textContent:x}))))}
+ const row=e=>e.target.closest('tr'),idx=t=>+t.dataset.i,clean=()=>body.querySelectorAll('.over,.under').forEach(t=>t.classList.remove('over','under'));
+ body.onclick=e=>{const t=row(e);if(!t)return;const tick=e.target.type==='checkbox';if(!hasCh(idx(t))&&(tick||e.metaKey||e.ctrlKey))return;mark(idx(t),e,tick)};
+ body.onmousedown=e=>{if(e.shiftKey)e.preventDefault()};
+ body.onkeydown=e=>{const t=row(e);if(!t)return;const i=idx(t);if(e.key==='Enter'||e.key===' '){e.preventDefault();mark(i,e,e.key===' ')}
+  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove(marks.size?marked():[i].filter(hasCh))}
+  else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const d=e.key==='ArrowUp'?-1:1;if(e.altKey)return nudge(d);const n=d<0?t.previousElementSibling:t.nextElementSibling;if(n){mark(idx(n),e.shiftKey?e:null);$('tr:focus')?.scrollIntoView({block:'nearest'})}}
+  else if((e.metaKey||e.ctrlKey)&&e.key==='a'){e.preventDefault();body.querySelectorAll('tr:not(.blank)').forEach(x=>marks.add(idx(x)));draw()}};
+ body.ondragstart=e=>{const t=row(e);if(!t)return;const i=idx(t);if(!marks.has(i)){marks.clear();marks.add(i);sel=anchor=i;body.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));t.classList.add('sel')}dragging=true;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',marked().length+' channels')};
+ const low=(e,t)=>!t.classList.contains('blank')&&e.clientY>t.getBoundingClientRect().top+t.offsetHeight/2;
+ body.ondragover=e=>{const t=row(e);if(!t||!dragging)return;e.preventDefault();e.dataTransfer.dropEffect='move';clean();t.classList.add(low(e,t)?'under':'over')};
+ body.ondragend=()=>{dragging=false;clean()};
+ body.ondrop=e=>{const t=row(e);if(!t||!dragging)return;e.preventDefault();dragging=false;clean();const L=marked(),S=new Set(L),b=idx(t)+(low(e,t)?1:0);if(!L.length)return;
+  if(t.classList.contains('blank')&&L.every((_,k)=>!hasCh(b+k)||S.has(b+k)))return arrange(L,b);arrange(L,b-L.filter(x=>x<b).length)};
+ const srch=el('input',{type:'search',placeholder:'Find',value:find,'aria-label':'Find',oninput(){find=srch.value;const p=srch.selectionStart;draw();const n=$('.bar input[type=search]');n.focus();n.setSelectionRange(p,p)}});
+ const old=$('.scroll')?.scrollTop||0,L=marked(),shown=used.length&&[...body.querySelectorAll('tr:not(.blank)')].map(idx),whole=el('input',{type:'checkbox','aria-label':'Mark all',checked:!!L.length&&!!shown&&shown.every(i=>marks.has(i)),onclick(e){if(e.target.checked)shown.forEach(i=>marks.add(i));else marks.clear();sel=marks.size===1?[...marks][0]:-1;draw()}});
+ const sc=el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},el('th',{},whole),...cols.slice(1).map(c=>el('th',{textContent:c[0],className:c[1]||''})))),body));
+ m.replaceChildren(el('div',{className:'list'},el('div',{className:'bar'},srch,btn('New channel',()=>newAt(sel>=0&&!hasCh(sel)?sel:free(R.nch,hasCh))),btn('Undo',undo),btn('Non-ham to receive only',hamAll),btn('Import CSV',importCsv),btn('Export CSV',exportCsv),...others().map(r=>btn(`Copy from ${r.short}…`,()=>copyFrom(r))),el('span',{textContent:`${used.length} of ${R.nch.toLocaleString()} used`})),sc),
+  el('aside',{},...(L.length>1?manySide(L):sel>=0&&hasCh(sel)?chSide(sel):sel>=0?[el('h2',{textContent:`Slot ${sel+1} is empty`}),btn('New channel here',()=>newAt(sel))]:[el('p',{className:'note',textContent:'Select a line to edit it. Mark several with the ticks, with Shift or with ⌘ to move or delete them together. Drag lines to move them.'})])));sc.scrollTop=old}
 function chSide(i){if(!hasCh(i))return[];const c=getCh(i),up=()=>{setCh(i,c);touch();draw()},dl=el('datalist',{id:'tones'},...CTC.map(t=>el('option',{value:t})));
  const tone=k=>inp(c[k],(v)=>{const t=tenc(v);if(t===null){say('A tone is 60.0 to 260.0 Hz, or a DCS code such as D023N.');return false}c[k]=tdec(t);up()},{list:'tones',placeholder:'none'});
  const fr=k=>inp(mhz(c[k]),v=>{const h=hz(v);if(h===null){say('Enter a frequency in MHz, such as 146.52.');return false}const was=c.tx||c.rx;if(k==='rx'){const d=c.tx?c.tx-c.rx:0;c.rx=h;if(c.tx)c.tx=h+d}else c.tx=h;moved(c,was);up()},{inputMode:'decimal'});
@@ -119,7 +167,7 @@ function chSide(i){if(!hasCh(i))return[];const c=getCh(i),up=()=>{setCh(i,c);tou
   ...field('Power',sl(+c.high,[[1,'High'],[0,'Low']],v=>{c.high=v==='1';up()})),...field('Allow',sl(c.perm,[[0,'Receive and transmit'],[1,'Receive only'],...(c.perm===2?[[2,'Transmit only']]:[])],v=>{c.perm=+v;if(!c.perm&&!c.tx)c.tx=c.rx;up()})),
   ...field('Scan',el('input',{type:'checkbox',checked:c.scan,onchange(e){c.scan=e.target.checked;up()}}))),
  ...(c.tx&&c.perm!==1&&!ham(c.tx)?[el('p',{className:'note',textContent:'Transmits outside the US ham bands.'})]:[]),...R.side(c,up),...R.notes(c).map(t=>el('p',{className:'note',textContent:t})),
- el('div',{className:'lnk'},btn('Duplicate',()=>{const j=free(R.nch,hasCh);if(j<0)return say('All channels are used.');R.dupCh(i,j);touch();pick(j)}),btn('Move to slot…',async()=>{const e=el('input',{type:'number',min:1,max:R.nch,value:i+1});if(await ask('Move channel',`The channel that is in that slot now comes here. ${R.setWord} follow both.`,[['Cancel',0],['Move',1,'go']],e)){const j=+e.value-1;if(j>=0&&j<R.nch&&j!==i){R.swapCh(i,j);touch();pick(j)}}}),btn('Delete',()=>{R.delCh(i);touch();sel=-1;draw()},'del')),
+ el('div',{className:'lnk'},btn('Duplicate',()=>{const j=free(R.nch,hasCh);if(j<0)return say('All channels are used.');R.dupCh(i,j);touch();marks.clear();marks.add(j);pick(j);$('tr.sel')?.scrollIntoView({block:'nearest'})}),btn('Move to slot…',()=>moveTo([i])),btn('Delete',()=>remove([i]),'del')),
  el('p',{className:'note',textContent:`In ${R.setWord.toLowerCase()}: `+(R.sets().filter(z=>z.m.includes(i)).map(z=>z.name).join(', ')||'none')})]}
 async function hamAll(){const L=all(R.nch,hasCh).filter(i=>hamRule(getCh(i)));if(!L.length)return say('Every channel that transmits is inside the US ham bands.');if(!await ask('Receive only',`${L.length} channels transmit outside the US ham bands: ${L.slice(0,12).map(i=>getCh(i).name).join(', ')}${L.length>12?'…':''}\nSet them to receive only?`,[['Cancel',0],['Receive only',1,'go']]))return;for(const i of L){const c=getCh(i);hamRule(c);setCh(i,c)}touch();draw();say(`${L.length} channels are receive only now.`)}
 /* ---------- from one radio to another ---------- */
@@ -180,7 +228,7 @@ const word=(d,o)=>(d[o]|d[o+1]<<8|d[o+2]<<16|d[o+3]<<24)>>>0;
 async function flash(own){let d,n=R.fw.name;if(own)d=new Uint8Array(await(await api('/firmware?f='+encodeURIComponent(R.fw.file))).arrayBuffer());else{const f=await choose('.bin');if(!f)return;d=new Uint8Array(await f.arrayBuffer());n=f.name}const e=R.fw.check(d);if(e)return ask('Can’t install this file',e,[['OK',1,'go']]);
  const p=await port('Install '+n,`For the ${R.name}. ${R.fw.enter}\n${R.fw.warn}`);if(!p)return;
  await run('Install '+n,async()=>{await api('/open?port='+encodeURIComponent(p));await R.fw.write(d);await api('/close');await ask('Installed',own?R.fw.done:'Switch the radio off and on.',[['Done',1,'go']])},true)}
-function help(m){const H=(t,...p)=>[el('h2',{textContent:t}),...p.map(x=>el('p',{textContent:x}))];m.replaceChildren(el('div',{className:'page'},el('div',{},...R.help.flatMap(h=>H(...h)),...H('Several radios','The menu at the top chooses the radio. Each keeps its own open file, so you can switch back and forth. With files open for two radios, the Channels page offers to copy channels from one to the other.'),...H('CSV files','Import CSV reads lists from CHIRP and from Export CSV.'),...H('Backups','Every write first saves what was on the radio.'),btn('Show backups',()=>api('/folder').catch(e=>say(e.message))),...H('About','KITSUNE CPS 1.9, MIT license. An independent program, not made by Radtel or by the authors of REFW.'),btn('Quit KITSUNE CPS',async()=>{if(!await leaveAll())return;img=null;dirty=false;for(const r of RADIOS)r.doc=null;try{await api('/quit')}catch(e){}document.body.replaceChildren(el('p',{className:'empty',textContent:'KITSUNE CPS has stopped. You can close this tab.'}))}))))}
+function help(m){const H=(t,...p)=>[el('h2',{textContent:t}),...p.map(x=>el('p',{textContent:x}))];m.replaceChildren(el('div',{className:'page'},el('div',{},...R.help.flatMap(h=>H(...h)),...H('Several radios','The menu at the top chooses the radio. Each keeps its own open file, so you can switch back and forth. With files open for two radios, the Channels page offers to copy channels from one to the other.'),...H('CSV files','Import CSV reads lists from CHIRP and from Export CSV.'),...H('Backups','Every write first saves what was on the radio.'),btn('Show backups',()=>api('/folder').catch(e=>say(e.message))),...H('About','KITSUNE CPS 2.0, MIT license. An independent program, not made by Radtel or by the authors of REFW.'),btn('Quit KITSUNE CPS',async()=>{if(!await leaveAll())return;img=null;dirty=false;for(const r of RADIOS)r.doc=null;try{await api('/quit')}catch(e){}document.body.replaceChildren(el('p',{className:'empty',textContent:'KITSUNE CPS has stopped. You can close this tab.'}))}))))}
 const unsaved=()=>{keep();return RADIOS.filter(r=>r.doc&&r.doc.dirty)};
 const leaveAll=async()=>!unsaved().length||await ask('Changes not saved',`Not in a file yet: ${unsaved().map(r=>r.short).join(', ')}.`,[['Keep editing',false],['Discard them',true,'del']]);
 </script>
@@ -189,7 +237,7 @@ const leaveAll=async()=>!unsaved().length||await ask('Changes not saved',`Not in
 'use strict';
 $('#bopen').onclick=openFile;$('#bsave').onclick=saveFile;$('#bread').onclick=readRadio;$('#bwrite').onclick=writeRadio;$('#radio').onchange=e=>use(RADIOS.find(r=>r.id===e.target.value));
 addEventListener('beforeunload',e=>{if(unsaved().length){e.preventDefault();e.returnValue=''}});addEventListener('pagehide',()=>{navigator.sendBeacon('/bye?k='+KEY)});addEventListener('pageshow',e=>{if(e.persisted)api('/ping').catch(()=>{})});
-addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();if(img)saveFile()}else if((e.metaKey||e.ctrlKey)&&e.key==='o'){e.preventDefault();openFile()}});
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();if(img)saveFile()}else if((e.metaKey||e.ctrlKey)&&e.key==='o'){e.preventDefault();openFile()}else if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key==='z'&&img&&!$('#dlg').open&&!(e.target.matches&&e.target.matches('input:not([type=checkbox])'))){e.preventDefault();undo()}});
 setInterval(()=>api('/ping').catch(()=>{}),30000);
 use(RADIOS.find(r=>{try{return r.id===localStorage.radio}catch(e){return false}})||RADIOS[0]);
 </script></body></html>
