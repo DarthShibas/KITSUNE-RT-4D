@@ -1,0 +1,33 @@
+The color themes
+
+Every radio with a color screen gets these twelve, with these names, in this order. The program has the names once, as
+THEMES in index.html: a radio's file uses that for its theme setting. Default is what a new or reset radio starts with.
+
+Colors are RRGGBB. Two colors are the ends of a gradient, bottom and top.
+
+             Status bar      Upper half      Lower half      Selected line   Accent  Names   Digits          Text
+Default      383C44-101216   282C34-0A0C10   181A20-04060A   3074E0-144090   68B0FF  D8E0EC  D8E0EC-FFFFFF   FFFFFF
+Spring       CE5C92-5C285C   185C30-082618   5C3260-24122E   5CB048-286C30   FF96C4  D2FF96  96EC78-F0FFD6   FFFFFF
+Summer       0096CC-005496   0070AC-00366E   00746C-003640   FA9614-E25A18   FFD628  FFEC78  FFD240-FFFFCE   FFFFFF
+Autumn       A64212-4A1A0E   643412-24140C   6C1E16-280C0C   D26812-92320E   FFA014  FFD682  FF8C14-FFE278   FFFFFF
+Winter       3C82B4-0E2242   1E5486-0A1C36   2E3E7E-0E142E   5AAADC-285C96   9CE0FF  E2F1FD  82CEFA-FFFFFF   FFFFFF
+Sunset       C52073-4A087B   003C7B-101C5A   6A1473-31084A   E63810-C51C73   FF9910  FFD231  FFB262-FFFFE6   FFFFFF
+Neon         78167E-0E0828   0A2A64-0A0824   621062-18082C   E628B4-64148C   00E2FA  FF78DE  00D6F0-D6FAFF   FFFFFF
+Halloween    C44E0A-2C163A   462060-180C24   68300E-241014   E66400-82320A   7CDE3C  FF9618  FF800A-FFDC5A   FFFFFF
+Holidays     A61A22-5A0C14   145830-082214   7C161E-32080E   CC282E-82141C   FFD650  FFE68C  F0C85A-FFFFFA   FFFFFF
+Shiba Inu    F4A654-FAD292   FFFBF0-FAEACE   FAE0B4-F6D098   F49C44-FAC87E   CE5C10  A04208  AC480C-3E2616   3E2616
+Night Red    313031-000000   101010-000000   101010-000000   525052-313031   D5D2D5  C5C2C5  DEDADE-FFFFFF   FFFFFF
+Night Green  313031-000000   101010-000000   101010-000000   525052-313031   D5D2D5  C5C2C5  DEDADE-FFFFFF   FFFFFF
+
+Receiving is green and transmitting is red in every theme. The two night themes show one color only: every color on the
+screen becomes red, or green, of the same brightness (green three quarters as strong, since the eye sees it brighter).
+Their gray values above are what goes in.
+
+Standby: when the backlight's time is over, a radio that can dim its light shows the same screen in white on black, very
+dim, whatever the theme (in the night themes red or green on black). The radio's menu can turn it off.
+
+Pictures: Default, Sunset, Shiba Inu and the night themes the fox; Spring a flower, Summer the sun, Autumn a maple leaf,
+Winter a snowflake, Neon equalizer bars, Halloween a pumpkin, Holidays a turkey in a Santa hat with fireworks
+for a tail.
+
+Radios with a black and white screen, such as the RT-4D, have no themes.

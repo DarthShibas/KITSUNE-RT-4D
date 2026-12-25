@@ -14,7 +14,7 @@ typedef uint32_t u32; typedef uint16_t u16; typedef uint8_t u8; typedef int32_t 
 static u32 BASE=0x08001400u; static int ptyfd=-1; static u64 ptyact; static bool ldr; static u32 fctrl=0x80,fadr; static long fprog,ferase; static u32 vt=0x08001400u;static int fkey;
 static u8 fl[65536], ram[0x4000], sf[4<<20];
 static u32 R[16]; static bool N,Z,C,V; static u8 itst; static int ipsr; static bool primask;
-static u64 cyc; static u32 periph[0x20000/4]; static u32 nvic; static bool pendT,pendU;
+static u64 cyc; static u32 periph[0x20000/4]; static u32 nvic; static bool pendT,pendU,pend14,t14on,idm; static u64 t14n,litc,lit0,litt;
 static u32 flsize; static int faults; static u32 minsp=0x20004000; static bool trace;
 static u32 curpc; static long ninst;
 /* ---- board ---- */
@@ -25,19 +25,22 @@ static int sfn; static u8 sfcmd,sfsh,sfout; static u32 sfaddr; static bool sfwel
 static u16 keys; static bool ptt,s1,s2; static int adc=1303;
 typedef struct{u32 f; int rssi; int tone; int bw;}Sig; static Sig sig[64]; static int nsig; static int noise=95; static u32 irqstat;
 static u8 rxq[1<<16]; static int rxh,rxt; static u64 nextrx; static FILE*txf; static long txn; static u8 txbuf[1<<20];
-static u64 bands; 
+ 
 static void fault(const char*m,u32 a){ if(faults++<25) printf("FAULT %s addr=%08x pc=%08x lr=%08x t=%.1fms\n",m,a,curpc,R[14],cyc/72000.0); }
 static u32 tuned(void){return (u32)bk[0x38]|((u32)bk[0x39]<<16);}
 static Sig* cur(void){u32 f=tuned();Sig*b=0;for(int i=0;i<nsig;i++){int d=abs((int)(f-sig[i].f));if(d<=sig[i].bw&&(!b||sig[i].rssi>b->rssi))b=&sig[i];}return b;}
+static int micv;
 static u16 bkread(int r){
   if(r==0x67){Sig*s=cur();int v=noise+(int)((cyc/7919+tuned())%7); if(s)v=s->rssi; return v&0x1ff;}
+  if(r==0x64){static u32 x;x=x*1103515245+12345;return micv+(micv?(x>>16)%(micv/8+1):0);}
   if(r==0x0C){Sig*s=cur();u16 v=0;if(s)v|=2;if(s&&s->tone)v|=s->tone;return v|irqstat;}
   return bk[r];}
+static bool airq;static void air(void);
 static void bkedge(int sda){ // rising SCL with CS low
   bkn++;
   if(bkn<=8){bksh=bksh<<1|sda;if(bkn==8){bkaddr=bksh;if(bkaddr&0x80)bkout=bkread(bkaddr&0x7f);bksh=0;}}
   else if(bkaddr&0x80){int k=bkn-9;if(k<16)bksda=(bkout>>(15-k))&1;}
-  else{bksh=bksh<<1|sda;if(bkn==24){bk[bkaddr&0x7f]=bksh;if(bklog)printf("BK %02x=%04x t=%.1f pc=%08x\n",bkaddr,bksh&0xffff,cyc/72000.0,curpc);}}
+  else{bksh=bksh<<1|sda;if(bkn==24){bk[bkaddr&0x7f]=bksh;air();if(bklog)printf("BK %02x=%04x t=%.1f pc=%08x\n",bkaddr,bksh&0xffff,cyc/72000.0,curpc);}}
 }
 static void sfedge(int b){ int bit=sfn&7;int byte=sfn>>3;
   if(byte>0){ if(bit==0){ sfout=0xff; if(sfcmd==5)sfout=sfwel?2:0; else if(sfcmd==3&&byte>=4)sfout=sf[(sfaddr+byte-4)&0x3fffff]; } sfso=(sfout>>(7-bit))&1; }
@@ -46,12 +49,23 @@ static void sfedge(int b){ int bit=sfn&7;int byte=sfn>>3;
 }
 static void sfend(void){ if(sfcmd==0x20&&sfn>=32){if(!sfwel)fault("erase without WEL",sfaddr);memset(sf+(sfaddr&0x3ff000),0xff,4096);sferase++;if(getenv("SFLOG"))printf("ERASE %06x t=%.1f ipsr=%d pc=%08x lr=%08x\n",sfaddr,cyc/72000.0,ipsr,curpc,R[14]);if(getenv("SFLOG")&&!ipsr){for(u32 q=R[13];q<0x20004000&&q<R[13]+400;q+=4){u32 z;memcpy(&z,ram+(q-0x20000000),4);if((z&1)&&z>0x08001400&&z<0x08010000)printf(" %08x",z);}puts("");}sfwel=0;}
   if(sfcmd==2&&sfpn){u32 pg=sfaddr&0x3fff00;for(int i=0;i<sfpn;i++)sf[pg|((sfaddr+i)&0xff)]&=sfpg[i];sfprog++;sfwel=0;} sfn=0;sfcmd=0;}
-static void lcdbyte(u8 b,int dc){ if(!dc){lcmd=b;lcnt=0;return;}
+static void lcdbyte(u8 b,int dc){ if(!dc){lcmd=b;if(lcmd==0x39)idm=1;if(lcmd==0x38)idm=0;lcnt=0;return;}
   lsh=lsh<<8|b;lcnt++;
   if(lcnt==2&&lcmd==0x2a)ly=lsh&0xffff; if(lcnt==2&&lcmd==0x2b)lx=lsh&0xffff;
   if(lcmd==0x2c&&!(lcnt&1)){lcd[ly&255][lx&255]=lsh;ly++;lpix++;}
 }
-static void gpio(int p,u32 nv){ u32 o=P[p].odt,r=nv&~o,f=o&~nv; P[p].odt=nv;
+static u16 fm[64]; static int fmb,fmst,fmreg,fmrd; static u32 fmsh; static u8 fmout; static bool fmsda=0,fmack; static u64 fmlast,fmstc; static double fmmin=1e9; static int fmchan=-1,fmlatched; static bool fmlog; static int fmdead;
+static double fmbase(void){int b=fm[5]>>6&3;return b==0?87.5:b==3?64.0:76.0;}
+static void fmtick(void){if(fmstc&&cyc>=fmstc){fmstc=0;fmchan=fm[3]&0x3ff;fmlatched=1;printf("FM tuned %.1f vol=%d en=%d t=%.1f\n",fmbase()+fmchan*.1,fm[5]&15,!(P[2].odt>>13&1),cyc/72000.0);}}
+static u16 fmread(int r){fmtick();if(r==10)return (fmlatched?0x4000:0)|0x100|45;if(r==11)return fmchan<0?0:fmchan;if(r==7)return 5;return fm[r];}
+static void fmwrite(int r,u16 v){u16 o=fm[r];fm[r]=v;if(fmlog)printf("FM %02x=%04x t=%.1f\n",r,v,cyc/72000.0);if(r==3){if(!(v>>15))fmlatched=0;else if(!(o>>15)&&!fmdead)fmstc=cyc+72000*45;}if(r==5)fmtick();}
+static void fmpins(int p,u32 o,u32 nv){static u32 scl=0,sda=0,la,li;u32 ns=p==2?nv>>14&1:scl,nd=p==1?nv>>4&1:sda;
+  if(scl&&ns&&sda&&!nd){fmst=1;fmb=0;fmsh=0;} else if(scl&&ns&&!sda&&nd){fmst=0;}
+  if(ns!=scl&&fmst){double w=(cyc-fmlast)/72.0;if(w<fmmin&&fmlast)fmmin=w;fmlast=cyc;}
+  if(ns&&!scl&&fmst){fmb++; if(fmst==3&&fmrd){if(fmb<=8)fmsda=fmout>>(8-fmb)&1; else {fmb=0;li++;if(!(li&1)){fmreg++;}{u16 v=fmread(fmreg&63);fmout=li&1?v:v>>8;}}}
+    else {if(fmb<=8)fmsh=fmsh<<1|nd; if(fmb==9){fmb=0;u8 b=fmsh;fmsh=0;if(fmst==1){fmst=b==0x80?2:9;}else if(fmst==2){fmreg=b>>1;fmrd=b&1;fmst=3;li=0;u16 v=fmread(fmreg&63);fmout=v>>8;}else if(fmst==3){if(!(li++&1))la=b;else{fmwrite(fmreg++&63,la<<8|b);}}}}}
+  scl=ns;sda=nd;}
+static void gpio(int p,u32 nv){ if(p==1||p==2)fmpins(p,P[p].odt,nv); u32 o=P[p].odt,r=nv&~o,f=o&~nv; P[p].odt=nv;
   if(p==0){ if((r&1)&&!(P[2].odt>>15&1)){static u8 sh;sh=sh<<1|((nv>>4)&1);if(++lbits==8){lbits=0;lcdbyte(sh,P[5].odt>>1&1);}} }
   if(p==2){ if(f>>15&1)lbits=0; }
   if(p==1){
@@ -59,11 +73,12 @@ static void gpio(int p,u32 nv){ u32 o=P[p].odt,r=nv&~o,f=o&~nv; P[p].odt=nv;
     if(f>>8&1){bkn=0;bksh=0;} if((r>>9&1)&&!(nv>>8&1))bkedge(nv>>5&1);
   }
 }
+static void air(void){bool t=(bk[0x30]&2)&&(P[1].odt>>0,1)&&(bk[0x30]&8);if(t!=airq){airq=t;printf("AIR %s f=%u t=%.1f\n",t?"ON":"off",tuned(),cyc/72000.0);}}
 static u32 gpioin(int p){ u32 v=0; static const int col[4]={3,0,1,2}; bool rows[4]={0,0,0,0};
   bool low[4]={!(P[1].odt>>15&1),!(P[1].odt>>14&1),!(P[1].odt>>13&1),!(P[0].odt>>8&1)};
   for(int b=0;b<4;b++)if(low[col[b]])for(int r=0;r<4;r++)if(keys>>(b*4+r)&1)rows[r]=1;
   if(p==0){v=P[0].odt&~0x8680;if(!rows[0])v|=1<<10;if(!rows[3])v|=1<<9;if(!s2)v|=1<<15;if(sfso)v|=1<<7;}
-  if(p==1){v=P[1].odt&~0xA6;if(!rows[1])v|=2;if(!rows[2])v|=4;if(!ptt)v|=1<<7;if(bksda)v|=1<<5;}
+  if(p==1){v=P[1].odt&~0xA6;if(!rows[1])v|=2;if(!rows[2])v|=4;if(!ptt)v|=1<<7;if(bksda)v|=1<<5;if(fmst==3&&fmrd){v&=~0x10u;if(fmsda)v|=0x10;}}
   if(p==2)v=P[2].odt; if(p==5){v=P[5].odt&~0x80;if(!s1)v|=0x80;} return v;}
 static bool stk_en,stk_flag; static u32 stk_load; static u64 stk_t0;
 static bool tmr1on; static u64 tnext;
@@ -87,6 +102,7 @@ static void pw(u32 a,u32 v){
     if(a==0x40022004){if(v==0x45670123)fkey=1;else if(v==0xCDEF89AB&&fkey==1){fctrl&=~0x80;fkey=0;}else fkey=0;}if(a==0x40022014)fadr=v;
     if(a==0x40022010){if(v&0x80)fctrl=0x80;else if(!(fctrl&0x80)){fctrl=v&0x3f;if((v&0x42)==0x42){u32 q=(fadr-0x08000000)&0xfc00;if(q<0x1400)fault("ERASE OF LOADER",fadr);else memset(fl+q,0xff,1024);ferase++;}}else fault("flash ctrl locked",v);}
     if(a==0x40012408){u32 m=periph[(0x18000+0x14)/4];if(m>=0x20000000&&m<0x20004000){ram[m-0x20000000]=adc;ram[m-0x20000000+1]=adc>>8;}}
+    if(a==0x40002000){if((v&1)&&!t14on)t14n=cyc+periph[0x202C/4]+1;t14on=v&1;}
     if(a==0x40012C00){bool on=v&1;if(on&&!tmr1on)tnext=cyc+(tnext?tnext:72000);else if(!on&&tmr1on)tnext=tnext>cyc?tnext-cyc:1;tmr1on=on;}
     if(a==0x40013804){if(ptyfd>=0){u8 c=v;if(write(ptyfd,&c,1)){}ptyact=cyc;}else if(txn<(1<<20))txbuf[txn++]=v;}
     return;}
@@ -222,8 +238,10 @@ bool inIT;
 static u32 bps[16];static int nbp;
 static void step(void){
   if(tmr1on&&cyc>=tnext){tnext+=72000;pendT=1;}
+  if(t14on&&cyc>=t14n){t14n+=periph[0x202C/4]+1;if(periph[0x200C/4]&1)pend14=1;}
   if(rxh!=rxt&&cyc>=nextrx)pendU=1;
-  if(!ipsr&&!primask){if(pendT&&nvic>>13&1){pendT=0;enter(29);}else if(pendU&&nvic>>27&1){pendU=0;enter(43);}}
+  if(!ipsr&&!primask){if(pendT&&nvic>>13&1){pendT=0;enter(29);}else if(pendU&&nvic>>27&1){pendU=0;enter(43);}else if(pend14&&nvic>>19&1){pend14=0;enter(35);}}
+  if(P[0].odt>>5&1)litc++;
   u32 pc=R[15];curpc=pc;
   if(pc<BASE||pc>=BASE+flsize){printf("PC out of image %08x lr=%08x\n",pc,R[14]);faults++;exit(4);}
   for(int i=0;i<nbp;i++)if(pc==bps[i])printf("BP %08x r0=%x r1=%x r2=%x r3=%x r4=%x r5=%x lr=%08x t=%.1f\n",pc,R[0],R[1],R[2],R[3],R[4],R[5],R[14],cyc/72000.0);
@@ -238,7 +256,7 @@ static double wall(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);ret
 static int idle=8; static long cutat;
 static void ptyrun(void){ptyact=cyc+72000000ull*20;u64 nx=0,c0=cyc;double w0=wall();while((s64)(cyc-ptyact)<(s64)72000000*idle){if(cutat&&fprog+sfprog>=cutat){puts("CUT");return;}if(cyc>=nx){nx=cyc+36000;u8 t[256];int k=read(ptyfd,t,256);if(k>0){if(rxh==rxt){rxh=rxt=0;nextrx=cyc;}for(int i=0;i<k;i++)rxq[rxt++]=t[i];ptyact=cyc;}else if(rxh==rxt){double d=(cyc-c0)/72000.-(wall()-w0);if(d>1)usleep(500);else if(d<-50){c0=cyc;w0=wall();}}}step();}}
 static void run(double ms){u64 e=cyc+(u64)(ms*72000);while(cyc<e)step();}
-static void shot(const char*f){FILE*o=fopen(f,"wb");int Sx=4;fprintf(o,"P6\n%d %d\n255\n",160*Sx,97*Sx);for(int y=96;y>=0;y--)for(int k=0;k<Sx;k++)for(int x=0;x<160;x++){u16 v=lcd[y][x];u8 r=(v&31)<<3,g=(v>>5&63)<<2,b=(v>>11)<<3;if(getenv("RGB")){u8 t=r;r=b;b=t;}for(int s=0;s<Sx;s++){fputc(r,o);fputc(g,o);fputc(b,o);}}fclose(o);}
+static void shot(const char*f){FILE*o=fopen(f,"wb");int Sx=4;fprintf(o,"P6\n%d %d\n255\n",160*Sx,97*Sx);for(int y=96;y>=0;y--)for(int k=0;k<Sx;k++)for(int x=0;x<160;x++){u16 v=lcd[y][x];if(idm)v=(v&0x8000?0xf800:0)|(v&0x400?0x7e0:0)|(v&0x10?0x1f:0);u8 r=(v&31)<<3,g=(v>>5&63)<<2,b=(v>>11)<<3;if(getenv("RGB")){u8 t=r;r=b;b=t;}for(int s=0;s<Sx;s++){fputc(r,o);fputc(g,o);fputc(b,o);}}fclose(o);}
 static int kidx(const char*k){static const char*n[]={"MENU","1","4","7","UP","2","5","8","DOWN","3","6","9","EXIT","*","0","#"};for(int i=0;i<16;i++)if(!strcmp(n[i],k))return i;return -1;}
 int main(int c,char**v){ // emu fw.bin spi.bin  < script
   FILE*f=fopen(v[1],"rb");flsize=fread(fl+0x1400,1,59*1024,f);fclose(f);f=fopen(v[2],"rb");if(fread(sf,1,sizeof sf,f)<sizeof sf)puts("short spi");fclose(f);if(getenv("LDR")){ldr=1;BASE=0x08000000;f=fopen(getenv("LDR"),"rb");if(fread(fl,1,5120,f)!=5120)return 9;fclose(f);flsize=65536;}
@@ -262,9 +280,11 @@ int main(int c,char**v){ // emu fw.bin spi.bin  < script
     else if(!strcmp(a[0],"tx")){FILE*t=fopen(a[1],"rb");int k;while((k=fgetc(t))!=EOF)rxq[rxt++]=k;fclose(t);}
     else if(!strcmp(a[0],"rxsave")){FILE*t=fopen(a[1],"wb");fwrite(txbuf,1,txn,t);fclose(t);printf("uart out %ld bytes\n",txn);txn=0;}
     else if(!strcmp(a[0],"savesf")){FILE*t=fopen(a[1],"wb");fwrite(sf,1,sizeof sf,t);fclose(t);}
+    else if(!strcmp(a[0],"lit")){printf("lit %.2f%% idle-colors %d\n",100.0*(litc-lit0)/(cyc-litt),idm);lit0=litc;litt=cyc;}
     else if(!strcmp(a[0],"stat"))printf("t=%.1fms inst=%ld faults=%d minsp=%08x erase=%ld prog=%ld pix=%u pc=%08x lit=%d\n",cyc/72000.0,ninst,faults,minsp,sferase,sfprog,lpix,R[15],P[0].odt>>5&1);
     else if(!strcmp(a[0],"pty")){ptyfd=posix_openpt(O_RDWR|O_NOCTTY|O_NONBLOCK);grantpt(ptyfd);unlockpt(ptyfd);int q=open(ptsname(ptyfd),O_RDWR|O_NOCTTY);struct termios t;tcgetattr(q,&t);cfmakeraw(&t);tcsetattr(q,TCSANOW,&t);FILE*z=fopen("pty.name","w");fputs(ptsname(ptyfd),z);fclose(z);ptyrun();close(ptyfd);ptyfd=-1;}
     else if(!strcmp(a[0],"pttd"))ptt=atoi(a[1]);else if(!strcmp(a[0],"idle"))idle=atoi(a[1]);else if(!strcmp(a[0],"cutat"))cutat=atol(a[1]);else if(!strcmp(a[0],"side")){s1=s2=atoi(a[1]);}
     else if(!strcmp(a[0],"savefl")){FILE*t=fopen(a[1],"wb");fwrite(fl,1,sizeof fl,t);fclose(t);printf("flash prog %ld erase %ld\n",fprog,ferase);}
+    else if(!strcmp(a[0],"mic"))micv=atoi(a[1]); else if(!strcmp(a[0],"fmlog"))fmlog=atoi(a[1]); else if(!strcmp(a[0],"fmdead"))fmdead=atoi(a[1]); else if(!strcmp(a[0],"fmmin")){printf("FM shortest clock phase %.2f us\n",fmmin);}
     else if(!strcmp(a[0],"echo"))printf("%s",ln+5); else printf("?? %s",ln);
   } return faults?2:0;}

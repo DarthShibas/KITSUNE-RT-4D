@@ -34,7 +34,7 @@ aside h2{font-size:15px;margin:0 0 10px}aside fieldset{border:0;padding:0;margin
 aside label{color:var(--ink2)}aside .wide{grid-column:1/3}aside .note,.note{color:var(--ink2);font-size:13px}.lnk{display:flex;gap:6px;flex-wrap:wrap}
 .lcd{background:var(--lcd);border-radius:6px;padding:9px 12px;margin-bottom:12px;font-variant-numeric:tabular-nums}.lcd b{display:block;font-size:19px;min-height:1.4em}
 .ticks{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0 0 12px;color:var(--ink2)}.ticks span{width:104px}.ticks label{display:flex;gap:3px;align-items:center;color:var(--ink)}
-.set fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:170px minmax(0,260px);gap:7px 12px;align-items:center}.set fieldset input[type=checkbox]{justify-self:start}
+.set fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:236px minmax(0,260px);gap:7px 12px;align-items:center}.set fieldset input[type=checkbox]{justify-self:start}
 .mem{border:1px solid var(--line);border-radius:6px;max-height:300px;overflow:auto;margin:6px 0}.mem div{display:flex;gap:4px;align-items:center;padding:2px 6px;border-bottom:1px solid var(--line)}
 .mem div span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mem button{padding:0 7px;border:0;background:none}
 .empty{max-width:62ch;margin:7vh auto;padding:0 20px}.empty h2{font-size:22px;margin:0 0 8px}.empty .lnk{margin:18px 0}
@@ -59,6 +59,8 @@ const $=s=>document.querySelector(s),el=(t,p={},...k)=>{const e=document.createE
 const KEY=new URLSearchParams(location.search).get('k')||'';
 /* ---------- the radios ---------- */
 const RADIOS=[];let R=null,img=null,fname='',dirty=false,extra=null;	// the radio in the menu and its open file (extra: what the file holds besides the memory image)
+// The same color themes on every radio with a color screen, in this order: see radios/THEMES.txt
+const THEMES=['Default','Spring','Summer','Autumn','Winter','Sunset','Neon','Halloween','Holidays','Shiba Inu','Night Red','Night Green'];
 const addRadio=r=>{r.doc=null;RADIOS.push(r)};
 const hasCh=i=>R.hasCh(i),getCh=i=>R.getCh(i),setCh=(i,c)=>R.setCh(i,c),keep=()=>{if(R)R.doc=img?{img,fname,dirty,extra}:null};
 function use(r){keep();R=r;const d=r.doc;img=d?d.img:null;fname=d?d.fname:'';dirty=d?d.dirty:false;extra=d?d.extra:null;sel=-1;find='';if(!TABS().includes(tab))tab='Channels';try{localStorage.radio=r.id}catch(e){}document.title=`KITSUNE CPS: ${r.name}`;draw()}
@@ -96,32 +98,38 @@ const inp=(v,f,p={})=>{const e=el('input',{value:v,...p,onchange(){const ok=f(e.
 const sl=(v,o,f)=>{const e=el('select',{onchange(){f(e.value)}},...o.map(([a,b])=>el('option',{value:a,textContent:b,selected:String(a)===String(v)})));return e};
 const CTC=[67,69.3,71.9,74.4,77,79.7,82.5,85.4,88.5,91.5,94.8,97.4,100,103.5,107.2,110.9,114.8,118.8,123,127.3,131.8,136.5,141.3,146.2,151.4,156.7,162.2,167.9,173.8,179.9,186.2,192.8,203.5,206.5,210.7,218.1,225.7,229.1,233.6,241.8,250.3,254.1].map(x=>x.toFixed(1));
 function shift(c){const d=c.tx-c.rx;return d===0?'Simplex':(d>0?'+':'−')+(Math.abs(d)/1e5).toFixed(3).replace(/\.?0+$/,'')}
+// The US amateur bands, MHz. A channel that is added outside them is receive only; Allow can change that for one channel
+const HAM=[[1.8,2],[3.5,4],[5.3305,5.4065],[7,7.3],[10.1,10.15],[14,14.35],[18.068,18.168],[21,21.45],[24.89,24.99],[28,29.7],[50,54],[144,148],[222,225],[420,450],[902,928],[1240,1300]];
+const ham=f=>HAM.some(([a,b])=>f>=Math.round(a*1e5)&&f<=Math.round(b*1e5));
+const hamRule=c=>{if(c.perm===1||!c.tx||ham(c.tx))return false;c.perm=1;return true};
+const moved=(c,was)=>{if(hamRule(c))say('Outside the US ham bands: set to receive only.');else if(was&&!ham(was)&&c.perm===1&&c.mode!=='AM'&&ham(c.tx||c.rx)){c.perm=0;c.tx=c.tx||c.rx}};
 const rxOnly=c=>c.perm===1||!c.tx;
 const newCh=()=>({name:'',rx:14652000,tx:14652000,mode:'FM',narrow:false,rxt:'',txt:'',high:true,scan:true,perm:0,cc:1,ts:0,contact:-1,group:-1});
 function channels(m){listview(m,[['Slot','n'],['Name'],['Receive MHz','n'],['Transmit','n'],['Mode'],['TX tone','n'],['RX tone','n'],['Scan']],all(R.nch,hasCh),i=>{const c=getCh(i);return[i+1,c.name,mhz(c.rx),rxOnly(c)?'RX only':shift(c),c.mode+(c.mode==='DMR'?` CC${c.cc} TS${c.ts+1}`:c.narrow?' 12.5k':c.mode==='FM'?' 25k':''),c.txt,c.rxt,c.scan?'yes':'']},
- [btn('New channel',()=>{const i=free(R.nch,hasCh);if(i<0)return say(`All ${R.nch.toLocaleString()} channels are used.`);const c=newCh();c.name='CH '+(i+1);setCh(i,c);find='';touch();pick(i);$('tr.sel')?.scrollIntoView({block:'center'})}),btn('Import CSV',importCsv),btn('Export CSV',exportCsv),...others().map(r=>btn(`Copy from ${r.short}…`,()=>copyFrom(r)))],()=>chSide(sel))}
+ [btn('New channel',()=>{const i=free(R.nch,hasCh);if(i<0)return say(`All ${R.nch.toLocaleString()} channels are used.`);const c=newCh();c.name='CH '+(i+1);setCh(i,c);find='';touch();pick(i);$('tr.sel')?.scrollIntoView({block:'center'})}),btn('Non-ham to receive only',hamAll),btn('Import CSV',importCsv),btn('Export CSV',exportCsv),...others().map(r=>btn(`Copy from ${r.short}…`,()=>copyFrom(r)))],()=>chSide(sel))}
 function chSide(i){if(!hasCh(i))return[];const c=getCh(i),up=()=>{setCh(i,c);touch();draw()},dl=el('datalist',{id:'tones'},...CTC.map(t=>el('option',{value:t})));
  const tone=k=>inp(c[k],(v)=>{const t=tenc(v);if(t===null){say('A tone is 60.0 to 260.0 Hz, or a DCS code such as D023N.');return false}c[k]=tdec(t);up()},{list:'tones',placeholder:'none'});
- const fr=k=>inp(mhz(c[k]),v=>{const h=hz(v);if(h===null){say('Enter a frequency in MHz, such as 146.52.');return false}if(k==='rx'){const d=c.tx?c.tx-c.rx:0;c.rx=h;if(c.tx)c.tx=h+d}else c.tx=h;up()},{inputMode:'decimal'});
+ const fr=k=>inp(mhz(c[k]),v=>{const h=hz(v);if(h===null){say('Enter a frequency in MHz, such as 146.52.');return false}const was=c.tx||c.rx;if(k==='rx'){const d=c.tx?c.tx-c.rx:0;c.rx=h;if(c.tx)c.tx=h+d}else c.tx=h;moved(c,was);up()},{inputMode:'decimal'});
  return[el('h2',{textContent:'Channel '+(i+1)}),el('div',{className:'lcd'},el('b',{textContent:c.name}),`${mhz(c.rx)} MHz  ${rxOnly(c)?'RX only':shift(c)}`),dl,
  el('fieldset',{},...field('Name',inp(c.name,v=>{c.name=v;up()},{maxLength:R.nameLen})),...field('Receive',fr('rx')),...field('Transmit',fr('tx')),
-  ...field('Shift',sl('',[['','Set to…'],['0','Simplex'],['60000','+0.6 MHz'],['-60000','−0.6 MHz'],['500000','+5 MHz'],['-500000','−5 MHz']],v=>{if(v!==''){c.tx=c.rx+ +v;up()}})),
+  ...field('Shift',sl('',[['','Set to…'],['0','Simplex'],['60000','+0.6 MHz'],['-60000','−0.6 MHz'],['500000','+5 MHz'],['-500000','−5 MHz']],v=>{if(v!==''){const was=c.tx||c.rx;c.tx=c.rx+ +v;moved(c,was);up()}})),
   ...field('Mode',sl(c.mode,R.modes.some(m=>m[0]===c.mode)?R.modes:[...R.modes,[c.mode,c.mode]],v=>{c.mode=v;if(v==='AM')c.perm=1;up()})),
   ...(c.mode==='DMR'?R.dmrRows(c,up)
    :[...field('Width',sl(+c.narrow,[[0,'25 kHz'],[1,'12.5 kHz']],v=>{c.narrow=v==='1';up()})),...field('TX tone',tone('txt')),...field('RX tone',tone('rxt'))]),
   ...field('Power',sl(+c.high,[[1,'High'],[0,'Low']],v=>{c.high=v==='1';up()})),...field('Allow',sl(c.perm,[[0,'Receive and transmit'],[1,'Receive only'],...(c.perm===2?[[2,'Transmit only']]:[])],v=>{c.perm=+v;if(!c.perm&&!c.tx)c.tx=c.rx;up()})),
   ...field('Scan',el('input',{type:'checkbox',checked:c.scan,onchange(e){c.scan=e.target.checked;up()}}))),
- ...R.side(c,up),...R.notes(c).map(t=>el('p',{className:'note',textContent:t})),
+ ...(c.tx&&c.perm!==1&&!ham(c.tx)?[el('p',{className:'note',textContent:'Transmits outside the US ham bands.'})]:[]),...R.side(c,up),...R.notes(c).map(t=>el('p',{className:'note',textContent:t})),
  el('div',{className:'lnk'},btn('Duplicate',()=>{const j=free(R.nch,hasCh);if(j<0)return say('All channels are used.');R.dupCh(i,j);touch();pick(j)}),btn('Move to slot…',async()=>{const e=el('input',{type:'number',min:1,max:R.nch,value:i+1});if(await ask('Move channel',`The channel that is in that slot now comes here. ${R.setWord} follow both.`,[['Cancel',0],['Move',1,'go']],e)){const j=+e.value-1;if(j>=0&&j<R.nch&&j!==i){R.swapCh(i,j);touch();pick(j)}}}),btn('Delete',()=>{R.delCh(i);touch();sel=-1;draw()},'del')),
  el('p',{className:'note',textContent:`In ${R.setWord.toLowerCase()}: `+(R.sets().filter(z=>z.m.includes(i)).map(z=>z.name).join(', ')||'none')})]}
+async function hamAll(){const L=all(R.nch,hasCh).filter(i=>hamRule(getCh(i)));if(!L.length)return say('Every channel that transmits is inside the US ham bands.');if(!await ask('Receive only',`${L.length} channels transmit outside the US ham bands: ${L.slice(0,12).map(i=>getCh(i).name).join(', ')}${L.length>12?'…':''}\nSet them to receive only?`,[['Cancel',0],['Receive only',1,'go']]))return;for(const i of L){const c=getCh(i);hamRule(c);setCh(i,c)}touch();draw();say(`${L.length} channels are receive only now.`)}
 /* ---------- from one radio to another ---------- */
 const others=()=>{keep();return RADIOS.filter(r=>r!==R&&r.doc&&inDoc(r,()=>all(r.nch,hasCh).length))};
 async function copyFrom(r){const sets=inDoc(r,()=>r.sets()),s=sl('all',[['all','All channels'],...sets.map((z,k)=>[k,`${z.name} (${z.m.length})`])],()=>{});
  if(!await ask(`Copy channels from the ${r.short}`,'Which ones?',[['Cancel',0],['Continue',1,'go']],s))return;const z=s.value==='all'?null:sets[+s.value];
  const L=inDoc(r,()=>(z?z.m.filter(hasCh):all(r.nch,hasCh)).map(i=>getCh(i)));await place(L,z?z.name:'',`${L.length} channels on the ${r.short}.`)}
 // Puts channels into free slots, after saying what the radio can't take
-async function place(list,name,said){const ok=[],why={};for(const c of list){const w=R.fit({...c,contact:-1,group:-1,...(c.own?{contact:c.contact,group:c.group}:{})});if(typeof w==='string')why[w]=(why[w]||0)+1;else ok.push(w)}const room=R.nch-all(R.nch,hasCh).length,p=R.picker(name);
- const a=await ask('Add channels',`${said}${Object.entries(why).map(([w,n])=>`\n${n} left out: ${w}.`).join('')}${ok.length>room?`\nOnly ${room} free slots are left, so the first ${room} are taken.`:''}\nThey go into free slots. ${p.say}`,[['Cancel',0],['Add',1,'go']],p.el);if(!a||!ok.length)return;
+async function place(list,name,said){const ok=[],why={};for(const c of list){const w=R.fit({...c,contact:-1,group:-1,...(c.own?{contact:c.contact,group:c.group}:{})});if(typeof w==='string')why[w]=(why[w]||0)+1;else ok.push(w)}let ro=0;for(const c of ok)if(hamRule(c))ro++;const room=R.nch-all(R.nch,hasCh).length,p=R.picker(name);
+ const a=await ask('Add channels',`${said}${Object.entries(why).map(([w,n])=>`\n${n} left out: ${w}.`).join('')}${ro?`\n${ro} transmit outside the US ham bands: they are added as receive only.`:''}${ok.length>room?`\nOnly ${room} free slots are left, so the first ${room} are taken.`:''}\nThey go into free slots. ${p.say}`,[['Cancel',0],['Add',1,'go']],p.el);if(!a||!ok.length)return;
  const put=[];for(const c of ok){const i=free(R.nch,hasCh);if(i<0)break;setCh(i,{...newCh(),...c});put.push(i)}p.done(put);touch();sel=-1;draw();say(`${put.length} channels added.`)}
 /* ---------- CSV ---------- */
 const COLS=['Slot','Name','Receive','Transmit','Mode','Width','TX tone','RX tone','Power','Allow','Scan','Color code','Timeslot','Contact','RX group'];
@@ -172,7 +180,7 @@ const word=(d,o)=>(d[o]|d[o+1]<<8|d[o+2]<<16|d[o+3]<<24)>>>0;
 async function flash(own){let d,n=R.fw.name;if(own)d=new Uint8Array(await(await api('/firmware?f='+encodeURIComponent(R.fw.file))).arrayBuffer());else{const f=await choose('.bin');if(!f)return;d=new Uint8Array(await f.arrayBuffer());n=f.name}const e=R.fw.check(d);if(e)return ask('Can’t install this file',e,[['OK',1,'go']]);
  const p=await port('Install '+n,`For the ${R.name}. ${R.fw.enter}\n${R.fw.warn}`);if(!p)return;
  await run('Install '+n,async()=>{await api('/open?port='+encodeURIComponent(p));await R.fw.write(d);await api('/close');await ask('Installed',own?R.fw.done:'Switch the radio off and on.',[['Done',1,'go']])},true)}
-function help(m){const H=(t,...p)=>[el('h2',{textContent:t}),...p.map(x=>el('p',{textContent:x}))];m.replaceChildren(el('div',{className:'page'},el('div',{},...R.help.flatMap(h=>H(...h)),...H('Several radios','The menu at the top chooses the radio. Each keeps its own open file, so you can switch back and forth. With files open for two radios, the Channels page offers to copy channels from one to the other.'),...H('CSV files','Import CSV reads lists from CHIRP and from Export CSV.'),...H('Backups','Every write first saves what was on the radio.'),btn('Show backups',()=>api('/folder').catch(e=>say(e.message))),...H('About','KITSUNE CPS 1.7, MIT license. An independent program, not made by Radtel or by the authors of REFW.'),btn('Quit KITSUNE CPS',async()=>{if(!await leaveAll())return;img=null;dirty=false;for(const r of RADIOS)r.doc=null;try{await api('/quit')}catch(e){}document.body.replaceChildren(el('p',{className:'empty',textContent:'KITSUNE CPS has stopped. You can close this tab.'}))}))))}
+function help(m){const H=(t,...p)=>[el('h2',{textContent:t}),...p.map(x=>el('p',{textContent:x}))];m.replaceChildren(el('div',{className:'page'},el('div',{},...R.help.flatMap(h=>H(...h)),...H('Several radios','The menu at the top chooses the radio. Each keeps its own open file, so you can switch back and forth. With files open for two radios, the Channels page offers to copy channels from one to the other.'),...H('CSV files','Import CSV reads lists from CHIRP and from Export CSV.'),...H('Backups','Every write first saves what was on the radio.'),btn('Show backups',()=>api('/folder').catch(e=>say(e.message))),...H('About','KITSUNE CPS 1.8, MIT license. An independent program, not made by Radtel or by the authors of REFW.'),btn('Quit KITSUNE CPS',async()=>{if(!await leaveAll())return;img=null;dirty=false;for(const r of RADIOS)r.doc=null;try{await api('/quit')}catch(e){}document.body.replaceChildren(el('p',{className:'empty',textContent:'KITSUNE CPS has stopped. You can close this tab.'}))}))))}
 const unsaved=()=>{keep();return RADIOS.filter(r=>r.doc&&r.doc.dirty)};
 const leaveAll=async()=>!unsaved().length||await ask('Changes not saved',`Not in a file yet: ${unsaved().map(r=>r.short).join(', ')}.`,[['Keep editing',false],['Discard them',true,'del']]);
 </script>

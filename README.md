@@ -5,7 +5,7 @@
 Two things for Radtel radios:
 
 - **KITSUNE v1.4**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 1.7**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D** and the **RT-890**
+- **KITSUNE CPS 1.8**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D** and the **RT-890**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -15,8 +15,8 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-1.7.dmg](downloads/KITSUNE-CPS-1.7.dmg) | The Mac program. Contains both firmware files |
-| [KITSUNE-CPS-1.7-mac.zip](downloads/KITSUNE-CPS-1.7-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-1.8.dmg](downloads/KITSUNE-CPS-1.8.dmg) | The Mac program. Contains both firmware files |
+| [KITSUNE-CPS-1.8-mac.zip](downloads/KITSUNE-CPS-1.8-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v1.4_RT-4D.bin](firmware/KITSUNE_v1.4_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -39,7 +39,15 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on |
 | Reading and writing channels | Hold DOWN while switching on (KITSUNE), or switch on normally (other firmware) | Switch on normally |
 
-## New in v1.4
+## New in CPS 1.8
+
+- RT-890: every setting of the radio's menu, scan list names, FM stations with names, and MIKA v2.2
+- Both radios: a channel added outside the US amateur bands is set to receive only. **Allow** changes that for one channel;
+  **Non-ham to receive only** does it for the channels that are there already
+- One set of twelve color themes for every radio with a color screen: [cps/radios/THEMES.txt](cps/radios/THEMES.txt).
+  The RT-4D's screen is black and white
+
+## New in KITSUNE v1.4
 
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs. In v1.3 it
   could stay on the air
