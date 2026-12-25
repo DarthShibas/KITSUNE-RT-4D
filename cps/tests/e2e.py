@@ -7,7 +7,7 @@ def emu(exe,script,fw,sp):
     while not os.path.exists('pty.name'): time.sleep(.2)
     time.sleep(.5); return p,open('pty.name').read()
 mode=sys.argv[1]
-if mode=='rw': r,pt=emu('./emu4d','key DOWN 3500 10\npty\nshot s0.ppm\nrun 9000\nshot s1.ppm\nsavesf r4.bin\nstat\n','k1.bin','r1.bin')
+if mode=='rw': r,pt=emu('./emuVf','key DOWN 3500 10\npty\nshot s0.ppm\nrun 9000\nshot s1.ppm\nsavesf r4.bin\nstat\n','kn.bin','rn.bin')
 else: r,pt=emu('./emu4l','ptt 1\nrun 300\nptt 0\npty\nsavefl fl.bin\ncut\nrun 9000\nshot s0.ppm\nsavesf r5.bin\nstat\n','old.bin','user.bin')
 s=subprocess.Popen(['perl','/home/claude/rt4d/cps/res/server.pl'],env={**os.environ,'KITSUNE_NO_OPEN':'1','KITSUNE_PORTS':pt,'KITSUNE_STORE':'/tmp/kbk'},stdout=subprocess.PIPE,text=True)
 url=s.stdout.readline().strip()
@@ -26,7 +26,7 @@ with sync_playwright() as P:
         want=bytes(pg.evaluate('Array.from(img)')); pg.click('dialog >> text=Done')
         open('want.4rdmf','wb').write(want)
     else:
-        pg.click('nav >> text=Firmware'); pg.screenshot(path='c4.png'); pg.click('button:has-text("Install KITSUNE v1.3")'); pg.click('dialog >> text=Continue')
+        pg.click('nav >> text=Firmware'); pg.screenshot(path='c4.png'); pg.click('button:has-text("Install KITSUNE v1.4")'); pg.click('dialog >> text=Continue')
         pg.wait_for_selector('dialog >> text=/^(Done|OK)$/',timeout=300000); print('flash %.1fs'%(time.time()-t)); print(pg.inner_text('#dlg')); pg.screenshot(path='c5.png'); pg.click('dialog button.go')
     print('errors',errs); pg.close(); b.close()
 r.wait(); time.sleep(6); print('helper exited',s.poll()); print(open('l.txt').read())

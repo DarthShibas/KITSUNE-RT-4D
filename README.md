@@ -4,8 +4,8 @@
 
 Two things for Radtel radios:
 
-- **KITSUNE v1.3**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 1.6**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D** and the **RT-890**
+- **KITSUNE v1.4**, firmware for the Radtel **RT-4D**
+- **KITSUNE CPS 1.7**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D** and the **RT-890**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -15,9 +15,9 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-1.6.dmg](downloads/KITSUNE-CPS-1.6.dmg) | The Mac program. Contains both firmware files |
-| [KITSUNE-CPS-1.6-mac.zip](downloads/KITSUNE-CPS-1.6-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v1.3_RT-4D.bin](firmware/KITSUNE_v1.3_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE-CPS-1.7.dmg](downloads/KITSUNE-CPS-1.7.dmg) | The Mac program. Contains both firmware files |
+| [KITSUNE-CPS-1.7-mac.zip](downloads/KITSUNE-CPS-1.7-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE_v1.4_RT-4D.bin](firmware/KITSUNE_v1.4_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 MIKA, the RT-890 firmware, has its own page: [mika-rt890](https://github.com/DarthShibas/mika-rt890).
@@ -39,15 +39,24 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on |
 | Reading and writing channels | Hold DOWN while switching on (KITSUNE), or switch on normally (other firmware) | Switch on normally |
 
-## DMR in v1.3
+## New in v1.4
+
+- The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs. In v1.3 it
+  could stay on the air
+- After you transmit, a channel with an RX tone receives correctly again without changing channels
+- A caller's name can no longer be garbled while a setting is being saved
+- Monitor on the upper side key and in the quick menu; the three side keys can be changed in Settings > Keys
+- Mic gain works on FM. Menu entries that did nothing on this radio, and all leftovers of other firmware, are gone
+
+Settings and channels of v1.3 are kept.
+
+## DMR
 
 - Transmit and receive through repeaters and simplex: talkgroups, private calls, all calls
 - Caller names from your contacts and the radio's own address book
 - Digital monitor, Low and High power, DMR in the VFO, dual watch
 
-v1.2's page said it listened on DMR. Its audio was most likely never connected to the speaker, so use v1.3.
-
-## What KITSUNE v1.3 can't do
+## What it can't do
 
 FM has one, low, transmit level. No encrypted DMR (channels with a key stay receive only) and no DMR text messages. DMR
 hasn't been tried on the air yet: make the first call on low power to a parrot or somebody nearby.
@@ -57,7 +66,7 @@ Transmit only where you are licensed to.
 
 ## Build it yourself
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-1.3.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-1.4.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).

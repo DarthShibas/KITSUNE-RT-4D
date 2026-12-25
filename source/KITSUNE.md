@@ -1,11 +1,30 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v1.3 for the Radtel RT-4D
+# KITSUNE v1.4 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
 **Tested in an emulator only, not yet on a radio.**
+
+## New in v1.4
+
+A check of the whole firmware: every file read, a static analyzer, and faults set off on purpose in the emulator.
+
+| Fault found in v1.3 | Now |
+|---|---|
+| After a crash while transmitting the transmitter stayed on until the restart was finished (about 0.4 s in the emulator) | Off within about 2 ms |
+| A DMR module that died in the middle of a transmission was switched off, but the transceiver it had keyed was not: on the air until the radio was switched off | Stopped after about 1.4 s, when the module has failed to answer three times |
+| Nothing noticed a radio task that waits for ever, which alone can end a transmission | The watchdog restarts the radio after about 15 s |
+| After an FM transmission the receiver kept the transmitter's tone and power words, so a channel with an RX CTCSS or DCS tone could stay silent, or open for the wrong tone, until the channel was changed | The whole receive set-up is written again |
+| A caller's name looked up while a setting was being saved could read garbage: two tasks on one memory bus | One at a time |
+| Battery saver, auto power off, key tones, mic gain, VOX, messages, privacy, location, hotspot, roaming, APRS and other menu entries did nothing on this radio | Mic gain works on FM. The others are gone from the menus |
+| "Default squelch" showed 5 while 3 was in use | Shows the one in use |
+
+Also new: a monitor (quick menu 5, or the upper side key; on DMR it is the digital monitor), and Settings > Keys gives the
+three side keys other functions. Removed: names of other firmware on the screens, the encryption key reader, the serial
+debug link, the patches for the module's firmware, the unused self-updater and the board code of features that were never
+connected. Settings and channels of v1.3 are kept.
 
 ## Changed from the RT-4D port
 
@@ -48,7 +67,7 @@ The first DMR channel after switching on takes about two seconds until the modul
 
 DMR is unproven on air. FM has one transmit level, the port's low bench setting. No encrypted DMR: a channel with a key in
 the codeplug stays receive only, so it can't go out in the clear by mistake. No DMR texting, talker alias or roaming, no
-beeps, no P25 or NXDN, no SSB, no broadcast FM.
+beeps, no VOX, no P25 or NXDN, no SSB, no broadcast FM.
 
 ## Keys at power on
 
@@ -57,8 +76,11 @@ PTT: the factory loader's update mode. DOWN: PC link. UP: copy the channels agai
 ## Build
 
 ```
-make BOARD=rt4d CONFIG_P25=n CONFIG_NXDN=n BOARD_P25_VOICE_LEND=n CONFIG_CHANNEL_LIST=y CONFIG_CONTACT_EDIT=y \
-	CONFIG_KEY_ASSIGN=y CONFIG_VFO_DMR=y
+make BOARD=rt4d
 ```
 
-v1.3 was built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 was built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+
+## Third-party parts
+
+FreeRTOS (MIT), CMSIS headers (Apache-2.0), Spleen font (BSD-2-Clause).
