@@ -5,7 +5,7 @@
 Two things for Radtel radios:
 
 - **KITSUNE v1.4**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 1.8**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D** and the **RT-890**
+- **KITSUNE CPS 1.9**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890** and the **RT-752**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -15,12 +15,12 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-1.8.dmg](downloads/KITSUNE-CPS-1.8.dmg) | The Mac program. Contains both firmware files |
-| [KITSUNE-CPS-1.8-mac.zip](downloads/KITSUNE-CPS-1.8-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-1.9.dmg](downloads/KITSUNE-CPS-1.9.dmg) | The Mac program. Contains all three firmware files |
+| [KITSUNE-CPS-1.9-mac.zip](downloads/KITSUNE-CPS-1.9-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v1.4_RT-4D.bin](firmware/KITSUNE_v1.4_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
-MIKA, the RT-890 firmware, has its own page: [mika-rt890](https://github.com/DarthShibas/mika-rt890).
+MIKA has its own pages: [mika-rt890](https://github.com/DarthShibas/mika-rt890) and [MIKA-RT-752](https://github.com/DarthShibas/MIKA-RT-752).
 
 ## Install the Mac program
 
@@ -34,10 +34,15 @@ MIKA, the RT-890 firmware, has its own page: [mika-rt890](https://github.com/Dar
 
 Open the **Firmware** tab. It has a full backup, the install button and the steps for the radio you chose.
 
-| | RT-4D | RT-890 |
-|---|---|---|
-| Update mode | Hold PTT while switching on | Hold both side keys while switching on |
-| Reading and writing channels | Hold DOWN while switching on (KITSUNE), or switch on normally (other firmware) | Switch on normally |
+| | RT-4D | RT-890 | RT-752 |
+|---|---|---|---|
+| Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on |
+| Reading and writing channels | Hold DOWN while switching on (KITSUNE), or switch on normally (other firmware) | Switch on normally | Switch on normally |
+
+## New in CPS 1.9
+
+- **Radtel RT-752**: channels of both sides, full backup, and MIKA v0.1, the first test version of a new firmware for it. The full
+  backup also brings the old firmware back
 
 ## New in CPS 1.8
 
