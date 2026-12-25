@@ -53,8 +53,9 @@ static void gpio(int p,u32 nv){if(p==1&&bblog&&((P[1].odt^nv)>>1&1))printf("PB1=
   if(f>>12&1){sfn=0;sfcmd=0;} if(r>>12&1)sfend(); if((r>>13&1)&&!(nv>>12&1))sfedge(nv>>15&1);
   if(f>>8&1){bkn=0;bksh=0;} if((r>>9&1)&&!(nv>>8&1))bkedge(nv>>7&1);}}
 /* matrix: cols PA0 PA1 PF0 PB0 driven low; rows PF1 PA8 PA9 PB11. key bit = col*4+row; 16..18 direct to rows 0..2 */
+static bool uartlow(void);
 static u32 gpioin(int p){bool low[4]={!(P[0].odt&1),!(P[0].odt>>1&1),!(P[5].odt&1),!(P[1].odt&1)},row[4]={0};for(int c=0;c<4;c++)if(low[c])for(int r=0;r<4;r++)if(keys>>(c*4+r)&1)row[r]=1;for(int r=0;r<3;r++)if(keys>>(16+r)&1)row[r]=1;
- u32 v=P[p].odt; if(p==0){v&=~0x1300u;if(!row[1])v|=1<<8;if(!row[2])v|=1<<9;if(!ptt)v|=1<<12;} if(p==1){v&=~0x4880u;if(!row[3])v|=1<<11;if(bksda)v|=1<<7;if(sfso)v|=1<<14;} if(p==5){v&=~2u;if(!row[0])v|=2;} return v;}
+ u32 v=P[p].odt; if(p==0){v&=~0x1300u;if(!row[1])v|=1<<8;if(!row[2])v|=1<<9;if(!ptt&&!uartlow())v|=1<<12;} if(p==1){v&=~0x4880u;if(!row[3])v|=1<<11;if(bksda)v|=1<<7;if(sfso)v|=1<<14;} if(p==5){v&=~2u;if(!row[0])v|=2;} return v;}
 /* HF6853 on USART3: ack every 0x68 frame as the project's contract mock does */
 static int ptyfd=-1; static u64 ptyact;
 static u8 bbf[2048]; static int bbn; static u8 q3[4096],q6[65536]; static int q3h,q3t,q6h,q6t; static u64 n3,n6; static bool bbdead; static long bbframes; static u8 tx6[65536]; static int tx6n;
@@ -252,7 +253,7 @@ static void step(void){ if(!(ninst&31))timers();
  if(wdt_on&&cyc>=wdt_at){reset("WATCHDOG");return;}
  if(stk_en&&(cyc-stk_t0)/stk_div>=stk_load){stk_t0+=(u64)(stk_load+1)*stk_div;if(stk_t0+(u64)stk_load*stk_div<cyc)stk_t0=cyc;stk_flag=1;if(stk_int)pendst=1;}
  if(q3h!=q3t&&cyc>=n3&&(per[0x480C/4]>>5&1))ipend[1]|=1u<<(39-32);else ipend[1]&=~(1u<<(39-32));
- if(q6h!=q6t&&cyc>=n6&&(per[0x1140C/4]>>5&1))ipend[2]|=1u<<(71-64);else ipend[2]&=~(1u<<(71-64));
+ if(q6h!=q6t&&cyc>=n6&&!(per[0x1140C/4]>>2&1)){q6h++;n6=cyc+HZ/11520;}if(q6h!=q6t&&cyc>=n6&&(per[0x1140C/4]>>5&1))ipend[2]|=1u<<(71-64);else ipend[2]&=~(1u<<(71-64));
  if(pendsv||pendst||svcp||(ipend[0]&iser[0])||(ipend[1]&iser[1])||(ipend[2]&iser[2])){int best=0,bp=256;
   if(svcp){best=11;bp=prio(11);} if(pendst&&prio(15)<bp){best=15;bp=prio(15);} if(pendsv&&prio(14)<bp){best=14;bp=prio(14);} for(int i=0;i<96;i++)if((ipend[i>>5]&iser[i>>5])>>(i&31)&1&&ipr[i]<bp){best=16+i;bp=ipr[i];}
   int cp=256;if(ipsr)cp=prio(ipsr);if(basepri&&basepri<cp)cp=basepri; if(best==11&&(primask||bp>=cp)){fault("SVC blocked: HardFault",0);reset("escalated svc");return;}
@@ -264,7 +265,9 @@ static u32 skippc0; u32 pc=R[15];curpc=pc;if(skippc&&pc==skippc){R[15]=R[14]&~1u
  cyc++;ninst++; if((h>>11)>=0x1d){u32 l=fl[pc-0x07fffffe]|fl[pc-0x07fffffd]<<8;R[15]=pc+4;if(ex)t32(h,l);}else{R[15]=pc+2;if(ex)t16(h);}
  if(R[13]-0x20000000>=RAMSZ+4){fault("SP outside RAM",R[13]);reset("sp");}
 }
-static void ptyrun(void){ptyact=cyc+(u64)HZ*60;u64 nx=0;while((s64)(cyc-ptyact)<(s64)HZ*8){if(cyc>=nx){nx=cyc+HZ/2000;u8 t[256];int k=read(ptyfd,t,256);if(k>0){if(q6h==q6t)n6=cyc;for(int i=0;i<k;i++)q6[q6t++&65535]=t[i];ptyact=cyc;}else if(q6h==q6t)usleep(100);}step();}}
+/* the byte on its way to USART6 as PA12 sees it: start bit, eight data bits, stop bit */
+static bool uartlow(void){if(q6h==q6t||cyc>=n6)return 0;u64 L=HZ/11520;if(n6-cyc>L)return 0;int k=(int)((L-(n6-cyc))*10/L);return k==0||(k<9&&!(q6[q6h&65535]>>(k-1)&1));}
+static void ptyrun(void){ptyact=cyc+(u64)HZ*60;u64 nx=0;while((s64)(cyc-ptyact)<(s64)HZ*8){if(cyc>=nx){nx=cyc+HZ/2000;u8 t[256];int k=read(ptyfd,t,256);if(k>0){if(q6h==q6t)n6=cyc+HZ/11520;for(int i=0;i<k;i++)q6[q6t++&65535]=t[i];ptyact=cyc;}else if(q6h==q6t)usleep(100);}step();}}
 static void run(double m){u64 e=cyc+(u64)(m*HZ/1000);while(cyc<e)step();}
 static void shot(const char*f){FILE*o=fopen(f,"wb");int K=4;fprintf(o,"P6\n%d %d\n255\n",128*K,64*K);for(int y=0;y<64;y++)for(int k=0;k<K;k++)for(int x=0;x<128;x++){int pg=7-(y>>3);bool on=lcd[pg][x]>>(getenv("LSB")?(y&7):7-(y&7))&1;u8 c=on?20:225;for(int i=0;i<K;i++){fputc(c,o);fputc(c+8,o);fputc(c,o);}}fclose(o);}
 static int kidx(const char*k){static const char*n[]={"MENU","1","4","7","UP","2","5","8","DOWN","3","6","9","EXIT","*","0","#","F2","F1","MONI"};for(int i=0;i<19;i++)if(!strcmp(n[i],k))return i;return -1;}

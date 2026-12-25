@@ -1,11 +1,22 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v1.5 for the Radtel RT-4D
+# KITSUNE v1.6 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
-**v1.5 was tested in an emulator only.**
+**v1.6 was tested in an emulator only.**
+
+## New in v1.6
+
+| Before (v1.5) | Now |
+|---|---|
+| Reading and writing needed DOWN held while switching on | The radio only has to be on. The serial port listens on PA12 all the time; a program's first request (`52 00 00 52` or `34 00 00 10 44`) saves the settings and restarts the radio into the link. It goes back to normal when the program is done, or after 10 s of silence |
+| Bytes from the cable, which shares its pin with PTT, could key the transmitter of a radio that was simply on (seen in the emulator) | PTT counts only when the line is low for 200 us without a break, which no byte is, and not within 40 ms of a whole byte |
+| - | Key Define: holding 0-9 on Home starts a function |
+| Scan mode, scan dwell and busy lock were fixed | Basic Set and Analog Set, and over the cable |
+
+New numbers in the settings block: 25 dual standby, 26 scan mode, 27 scan dwell, 28 busy lock, 29-38 holding 0-9.
 
 ## New in v1.5
 
@@ -65,7 +76,7 @@ connected. Settings and channels of v1.3 are kept.
 | - | Copies channels, zones, contacts, group lists and DMR ID from a REFW beta 41+ codeplug at the first start |
 | Receive and transmit frequency, timeslot and power read from the wrong fields | Corrected |
 | Microphone off on every channel with CTCSS or DCS | On |
-| PTT dead: its pin was given to the cable | PTT works; the cable has its own start-up mode (hold DOWN) |
+| PTT dead: its pin was given to the cable | PTT works, and the cable too |
 | Speaker opened at every tune, squelch or not | Follows the squelch |
 | RX CTCSS / DCS ignored | Checked |
 | A VFO never opened its squelch in a build without P25 | Fixed |
@@ -102,7 +113,7 @@ beeps, no VOX, no P25 or NXDN, no SSB, no broadcast FM.
 
 ## Keys at power on
 
-PTT: the factory loader's update mode. DOWN: PC link. UP: copy the channels again.
+PTT: the factory loader's update mode. UP: copy the channels again.
 
 ## Build
 
@@ -110,7 +121,7 @@ PTT: the factory loader's update mode. DOWN: PC link. UP: copy the channels agai
 make BOARD=rt4d
 ```
 
-v1.4 and v1.5 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v1.6 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

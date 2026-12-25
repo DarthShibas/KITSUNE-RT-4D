@@ -1,10 +1,10 @@
 KITSUNE-CPS-UPDATE 1
-version 2.10
-bundle KITSUNE-CPS-2.10.bundle 622571 34d75ce49ea37a4fd238e902a779081f638a43ba93161ba1f3b6bf11bf0a8ca4
-fw rt4d KITSUNE v1.5
+version 2.11
+bundle KITSUNE-CPS-2.11.bundle 627296 ef18c20b67261edec62f2751c18533e35456dc495af9ab9afbf99c7eaee67622
+fw rt4d KITSUNE v1.6
 fw rt752 MIKA v0.6
 fw rt890 MIKA v2.4
 fw uv60d KITSUNE v1.0
-note RT-752: MIKA v0.6 with 999 channels instead of 512. Your channels are copied into the new list when it first starts
-note RT-752: a Zones page. Ten zones with names keep the knob, the channel list and the scan inside a group of channels
-note RT-752: vibration when a signal comes, three ways to resume a scan, and automatic repeater shift
+note RT-4D: KITSUNE v1.6. Read radio and Write radio work while the radio is simply switched on, with no key to hold. Up to v1.5, keep holding DOWN: without it the cable can make those versions transmit
+note RT-4D: a Buttons page: what the side keys do, pressed and held, and what holding 0 to 9 does
+note RT-4D: Settings also has dual standby, scan mode, scan dwell and busy lock
