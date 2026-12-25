@@ -30,7 +30,7 @@ played nothing. v1.3 does DMR through the HF6853 module's own firmware, as the f
 | Part | What it does |
 |---|---|
 | Transmit | Group, private and all calls, through repeaters and simplex, with the channel's timeslot, color code and Low or High power. A repeater that doesn't answer is asked twice, then the screen says so |
-| Receive | The channel's receive group list, the talkgroup PTT goes to, and private calls. Signal level in dBm |
+| Receive | Only what is on the channel: its receive group list, the talkgroup PTT goes to, and private calls to you. Checked by the module and again by the firmware. Signal level in dBm |
 | Digital monitor | Every call on the channel's timeslot and color code (quick menu, 5) |
 | Names | From the contacts, then from the factory address book in the memory chip (269,372 entries in the copy tested) |
 | Reply | PTT within the reply window answers the last caller; choosing another target ends the window |

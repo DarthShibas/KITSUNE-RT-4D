@@ -1,6 +1,6 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 0000000..45bb3cc
+index 0000000..8d494bf
 --- /dev/null
 +++ b/KITSUNE.md
 @@ -0,0 +1,64 @@
@@ -36,7 +36,7 @@ index 0000000..45bb3cc
 +| Part | What it does |
 +|---|---|
 +| Transmit | Group, private and all calls, through repeaters and simplex, with the channel's timeslot, color code and Low or High power. A repeater that doesn't answer is asked twice, then the screen says so |
-+| Receive | The channel's receive group list, the talkgroup PTT goes to, and private calls. Signal level in dBm |
++| Receive | Only what is on the channel: its receive group list, the talkgroup PTT goes to, and private calls to you. Checked by the module and again by the firmware. Signal level in dBm |
 +| Digital monitor | Every call on the channel's timeslot and color code (quick menu, 5) |
 +| Names | From the contacts, then from the factory address book in the memory chip (269,372 entries in the copy tested) |
 +| Reply | PTT within the reply window answers the last caller; choosing another target ends the window |
@@ -3366,10 +3366,10 @@ index 191a2fd..782c6a3 100644
  	rec[2] = 0x4E & ~0x40;
 diff --git a/boards/rt4d/tests/dmrModuleTest.c b/boards/rt4d/tests/dmrModuleTest.c
 new file mode 100644
-index 0000000..26503fa
+index 0000000..c9fbd97
 --- /dev/null
 +++ b/boards/rt4d/tests/dmrModuleTest.c
-@@ -0,0 +1,181 @@
+@@ -0,0 +1,197 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +// The DMR module's payloads against the ones seen on a radio's own link, its reports, and the call logic over it
@@ -3521,6 +3521,22 @@ index 0000000..26503fa
 +	v = run(1000);
 +	assert(v->state == DMR_CALL_STATE_IDLE);
 +
++	// Another talkgroup, or somebody else's private call: nothing shown, unless digital monitor is on
++	put(HAL_DMR_MODULE_CALL, true, 92, 3100001);
++	put(HAL_DMR_MODULE_CALL, false, 3100002, 3100001);
++	v = run(100);
++	assert(v->state == DMR_CALL_STATE_IDLE && v->last_heard.dst != 92 && !v->reply_active);
++	c.listen.hear_all = true;
++	dmr_call_configure(&c);
++	run(20);
++	put(HAL_DMR_MODULE_CALL, true, 92, 3100001);
++	v = run(100);
++	assert(have.hear_all && v->state == DMR_CALL_STATE_RX && v->caller.dst == 92);
++	put(HAL_DMR_MODULE_CALL_END, false, 0, 0);
++	c.listen.hear_all = false;
++	dmr_call_configure(&c);
++	run(20);
++
 +	// A signal lost without an end, a restart, and a module that doesn't answer
 +	put(HAL_DMR_MODULE_CALL, false, 1234567, 3100002);
 +	v = run(100);
@@ -3652,10 +3668,10 @@ index a069e38..471748f 100644
 +#endif
 diff --git a/core/dmr/call/dmr_call_module.c b/core/dmr/call/dmr_call_module.c
 new file mode 100644
-index 0000000..06dc9f0
+index 0000000..ef9af6b
 --- /dev/null
 +++ b/core/dmr/call/dmr_call_module.c
-@@ -0,0 +1,518 @@
+@@ -0,0 +1,539 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +// The DMR call stack's interface (dmr_call.h) over a module that runs calls by itself (hal_dmr_module.h). The radio
@@ -3887,6 +3903,24 @@ index 0000000..06dc9f0
 +	}
 +}
 +
++// The module has the channel's list and filters by itself. Checked again: a call of another talkgroup is never shown
++// or played, whatever a module's firmware reports
++static bool for_us(const hal_dmr_module_event_t *e)
++{
++	if (s.last.hear_all || e->dst == 0xFFFFFFu) {
++		return true;
++	}
++	if (!e->group) {
++		return e->dst == s.cfg.own_id;
++	}
++	for (uint8_t i = 0; i < s.last.group_count; i++) {
++		if (s.last.groups[i] == e->dst) {
++			return true;
++		}
++	}
++	return false;
++}
++
 +// The module is off the air
 +static void tx_gone(void)
 +{
@@ -3929,6 +3963,9 @@ index 0000000..06dc9f0
 +		bool again = s.v.state == DMR_CALL_STATE_RX && c->src == e->src && c->dst == e->dst && c->group == e->group;
 +		s.heard = true;
 +		s.heard_ms = s.now;
++		if (!for_us(e)) {
++			break;
++		}
 +		s.gone = false;
 +		if (again) {
 +			break;
