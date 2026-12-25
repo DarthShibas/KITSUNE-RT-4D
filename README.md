@@ -5,7 +5,7 @@
 Two things:
 
 - **KITSUNE v1.5**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.9**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
+- **KITSUNE CPS 2.10**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -15,8 +15,8 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.9.dmg](downloads/KITSUNE-CPS-2.9.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.9-mac.zip](downloads/KITSUNE-CPS-2.9-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.10.dmg](downloads/KITSUNE-CPS-2.10.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.10-mac.zip](downloads/KITSUNE-CPS-2.10-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v1.5_RT-4D.bin](firmware/KITSUNE_v1.5_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -41,6 +41,12 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 |---|---|---|---|---|
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on | Hold PTT while switching on |
 | Reading and writing channels | Hold DOWN while switching on (KITSUNE), or switch on normally (other firmware) | Switch on normally | Switch on normally | Switch on normally |
+
+## New in CPS 2.10
+
+- RT-752: MIKA v0.6 with 999 channels instead of 512. Your channels are copied into the new list when it first starts
+- RT-752: a Zones page. Ten zones with names keep the knob, the channel list and the scan inside a group of channels
+- RT-752: vibration when a signal comes, three ways to resume a scan, and automatic repeater shift
 
 ## New in CPS 2.9
 

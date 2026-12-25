@@ -1,9 +1,10 @@
 KITSUNE-CPS-UPDATE 1
-version 2.9
-bundle KITSUNE-CPS-2.9.bundle 617762 2e3f13a185ae92d5f75c56af1f400aa3add218bec3f8de3886c83188295c17e8
+version 2.10
+bundle KITSUNE-CPS-2.10.bundle 622571 34d75ce49ea37a4fd238e902a779081f638a43ba93161ba1f3b6bf11bf0a8ca4
 fw rt4d KITSUNE v1.5
-fw rt752 MIKA v0.5
+fw rt752 MIKA v0.6
 fw rt890 MIKA v2.4
 fw uv60d KITSUNE v1.0
-note RT-752: MIKA v0.5. The audio works now: earlier versions never switched the radio chip's audio output on
-note RT-752: the keys match what is printed on them (hold the star key to lock, # for channels or VFO), and FM broadcast with ten presets
+note RT-752: MIKA v0.6 with 999 channels instead of 512. Your channels are copied into the new list when it first starts
+note RT-752: a Zones page. Ten zones with names keep the knob, the channel list and the scan inside a group of channels
+note RT-752: vibration when a signal comes, three ways to resume a scan, and automatic repeater shift
