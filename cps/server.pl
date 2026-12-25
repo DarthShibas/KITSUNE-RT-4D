@@ -11,22 +11,92 @@ use IO::Select;
 use POSIX ();
 use Fcntl qw(O_RDWR O_NOCTTY O_NONBLOCK);
 use File::Basename qw(dirname);
-use File::Path qw(make_path);
+use File::Path qw(make_path remove_tree);
 use Time::HiRes qw(time sleep);
+use Digest::SHA ();
 
 my $dir = dirname(__FILE__);
 my $mac = $^O eq 'darwin';
 my $store = $mac ? "$ENV{HOME}/Library/Application Support/KITSUNE CPS/Backups" : ($ENV{KITSUNE_STORE} || "/tmp/kitsune-backups");
-my $key = '';
-if (open my $r, '<:raw', '/dev/urandom') { read $r, my $b, 16; $key = unpack 'H*', $b; close $r }
+
+# ---- updates ----
+# They go beside the backups, one folder per version, laid out like this one. The app itself is never changed.
+my $support = $mac ? "$ENV{HOME}/Library/Application Support/KITSUNE CPS/Updates" : ($ENV{KITSUNE_UPDATES} || "/tmp/kitsune-updates");
+my $from = 'https://raw.githubusercontent.com/DarthShibas/KITSUNE-RT-4D/main/update';
+$from = $ENV{KITSUNE_FROM} if !$mac && $ENV{KITSUNE_FROM};	# tests
+
+sub slurp { my $f = shift; open my $h, '<:raw', $f or return undef; local $/; my $d = <$h>; close $h; return $d }
+sub spew { my ($f, $d) = @_; open my $h, '>:raw', $f or return 0; print {$h} $d; return close $h }
+sub version { my $p = slurp("$_[0]/index.html") // ''; return $p =~ /id="ver">Version (\d+(?:\.\d+)+)</ ? $1 : '0' }
+sub newer { my @a = split /\./, $_[0]; my @b = split /\./, $_[1]; for (0 .. 3) { my $c = ($a[$_] || 0) <=> ($b[$_] || 0); return $c > 0 if $c } return 0 }
+sub versions { opendir my $d, $support or return (); my @v = sort { newer($a, $b) ? -1 : 1 } grep { /^\d+(\.\d+)+$/ } readdir $d; closedir $d; return @v }	# newest first
+my $mine = version($dir);
+
+# The app starts the newest version there is. One that was started twice without its page ever showing is passed over.
+unless ($ENV{KITSUNE_CHILD}) {
+	for my $v (versions()) {
+		my $n = "$support/$v";
+		if (!newer($v, $mine)) { remove_tree($n); next }	# the app is as new, or newer
+		my $t = slurp("$n/tries") // '0';
+		next if $t !~ /^[01]$/ || version($n) ne $v || system($^X, '-c', "$n/server.pl") != 0;
+		spew("$n/tries", $t + 1) or next;
+		$ENV{KITSUNE_CHILD} = 1;
+		exec { $^X } $^X, "$n/server.pl";
+	}
+}
+delete $ENV{KITSUNE_CHILD};
+
+sub fetch {	# with the curl every Mac has: https only, and its certificate is checked
+	my ($what, $max, $secs) = @_;
+	my @c = ($mac ? '/usr/bin/curl' : 'curl', qw(--fail --silent --location --max-redirs 3), '--proto', $from =~ /^https:/ ? '=https' : '=http', '--proto-redir', '=https',
+		'--connect-timeout', 5, '--max-time', $secs, '--max-filesize', $max, "$from/$what");
+	open my $h, '-|', @c or return undef;
+	binmode $h; local $/; my $d = <$h>;
+	return close($h) && defined $d && length $d <= $max ? $d : undef;
+}
+sub news { my $t = fetch('latest.txt', 20000, $_[0]) // return undef; return $t =~ /\AKITSUNE-CPS-UPDATE 1\nversion \d+(?:\.\d+)+\nbundle [\w.-]+ \d+ [0-9a-f]{64}\n/ ? $t : undef }
+
+# Gets the new version, checks every file, and puts it in place in one step. Gives back an error, or nothing.
+sub update {
+	my $t = news(20) // return "Couldn't reach GitHub, or it had no update information. Check the internet connection and try again.";
+	my ($v, $file, $size, $sum) = $t =~ /^version (\S+)\nbundle (\S+) (\d+) (\S+)$/m;
+	return 'This is already the newest version.' unless newer($v, $mine);
+	return 'The update is not what was announced. Nothing was changed.' if $size > 15_000_000 || $file =~ /^\./;
+	my $b = fetch($file, $size, 180) // return "The download didn't finish. Nothing was changed; try again in a few minutes.";
+	return "The download doesn't match its checksum, so it was thrown away. Nothing was changed; try again in a few minutes."
+		unless length $b == $size && Digest::SHA::sha256_hex($b) eq $sum;
+	my $e = index $b, "\n\n";
+	return 'The update is damaged. Nothing was changed.' if $e < 0;
+	my ($at, $tmp, $err) = ($e + 2, "$support/.new", '');
+	remove_tree($tmp);
+	for my $l (split /\n/, substr $b, 0, $e) {
+		my ($h, $n, $p) = $l =~ m{^([0-9a-f]{64}) (\d+) ((?:(?:radios|firmware)/)?[A-Za-z0-9][A-Za-z0-9 ._-]*)$} or do { $err = 'a name'; last };
+		my $d = substr $b, $at, $n;
+		$at += $n;
+		if (length $d != $n || Digest::SHA::sha256_hex($d) ne $h) { $err = $p; last }
+		eval { make_path(dirname("$tmp/$p")); 1 } && spew("$tmp/$p", $d) or do { $err = "$p: $!"; last };
+	}
+	$err ||= 'its length' if $at != length $b;
+	$err ||= 'its version' if version($tmp) ne $v;
+	$err ||= 'its helper' if !$err && system($^X, '-c', "$tmp/server.pl") != 0;
+	if (!$err) { remove_tree("$support/$v"); rename $tmp, "$support/$v" or $err = "$!" }
+	if ($err) { remove_tree($tmp); return "The update couldn't be installed ($err). Nothing was changed." }
+	return '';
+}
+
+my $key = $ENV{KITSUNE_KEY} // '';	# after an update, the new helper goes on for the same page
+my $lport = $key =~ /^[0-9a-f]{32}$/ ? int($ENV{KITSUNE_LPORT} || 0) : 0;
+delete @ENV{qw(KITSUNE_KEY KITSUNE_LPORT)};
+if (!$lport && open my $r, '<:raw', '/dev/urandom') { read $r, my $b, 16; $key = unpack 'H*', $b; close $r }
 die "no random source\n" unless length $key == 32;
 
-my $srv = IO::Socket::INET->new(LocalAddr => '127.0.0.1', LocalPort => 0, Proto => 'tcp', Listen => 16, ReuseAddr => 1)
+my $srv = IO::Socket::INET->new(LocalAddr => '127.0.0.1', LocalPort => $lport, Proto => 'tcp', Listen => 16, ReuseAddr => 1)
 	or die "cannot listen: $!\n";
 my $port = $srv->sockport;
 my $url = "http://127.0.0.1:$port/?k=$key";
 $SIG{PIPE} = 'IGNORE';
-if ($ENV{KITSUNE_NO_OPEN}) { $| = 1; print "$url\n" } else { system('/usr/bin/open', $url) }
+if ($lport) { }
+elsif ($ENV{KITSUNE_NO_OPEN}) { $| = 1; print "$url\n" } else { system('/usr/bin/open', $url) }
 
 my ($fd, $openname) = (undef, '');
 
@@ -102,8 +172,6 @@ sub reply {
 }
 sub fail { reply($_[0], '409 Conflict', 'text/plain; charset=utf-8', $_[1]) }
 
-sub slurp { my $f = shift; open my $h, '<:raw', $f or return undef; local $/; my $d = <$h>; close $h; return $d }
-
 sub arg { my ($q, $n) = @_; return '' unless $q =~ /(?:^|&)\Q$n\E=([^&]*)/; my $v = $1; $v =~ s/%([0-9A-Fa-f]{2})/chr hex $1/ge; return $v }
 
 # The page, with every radio in radios/ put into it
@@ -128,6 +196,26 @@ sub handle {
 	return reply($c, '405 Method Not Allowed', 'text/plain', '') unless $method eq 'POST';
 	if ($path eq '/ping') { return reply($c, '200 OK', 'text/plain', 'ok') }
 	if ($path eq '/firmware') { my $n = arg($q, 'f'); my $f = $n =~ /^[A-Za-z0-9][A-Za-z0-9 ._-]*\.bin$/ ? slurp("$dir/firmware/$n") : undef; return defined $f ? reply($c, '200 OK', 'application/octet-stream', $f) : fail($c, 'The firmware file is missing from the app.') }
+	if ($path eq '/ready') {	# the page works: the versions before the one before aren't needed any more
+		if (-e "$dir/tries") { spew("$dir/tries", 0); my (undef, @old) = grep { newer($mine, $_) } versions(); remove_tree("$support/$_") for @old }
+		return reply($c, '200 OK', 'text/plain', '');
+	}
+	if ($path eq '/news') { my $t = news(6); return defined $t ? reply($c, '200 OK', 'text/plain; charset=utf-8', $t) : fail($c, "Couldn't reach GitHub. Check the internet connection and try again.") }
+	if ($path eq '/update') {
+		return fail($c, 'The cable is in use.') if defined $fd;
+		my $e = update();
+		return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '');
+	}
+	if ($path eq '/restart') {
+		return fail($c, 'The cable is in use.') if defined $fd;
+		reply($c, '200 OK', 'text/plain', '');
+		my ($n) = grep { newer($_, $mine) } versions();
+		return unless defined $n;
+		spew("$support/$n/tries", 1);
+		close $c; close $srv;
+		@ENV{qw(KITSUNE_KEY KITSUNE_LPORT KITSUNE_CHILD)} = ($key, $port, 1);
+		exec { $^X } $^X, "$support/$n/server.pl";
+	}
 	if ($path eq '/ports') { return reply($c, '200 OK', 'text/plain', join("\n", ports())) }
 	if ($path eq '/open') { my $b = arg($q, 'baud') eq '38400' ? 38400 : 115200; my $e = ser_open(arg($q, 'port'), $b); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/close') { ser_close(); return reply($c, '200 OK', 'text/plain', '') }

@@ -1,4 +1,4 @@
-KITSUNE CPS 2.3 for macOS
+KITSUNE CPS 2.4 for macOS
 Radtel RT-4D (KITSUNE, REFW), RT-890 (MIKA), RT-752 (MIKA)
 and KSUN UV60D (KITSUNE), the same radio as the Quansheng UV-K5
 
@@ -11,3 +11,5 @@ and KSUN UV60D (KITSUNE), the same radio as the Quansheng UV-K5
      - next to "KITSUNE CPS" choose Open Anyway, then confirm
 3. The editor opens in your usual browser. Everything stays on this Mac.
 4. Choose your radio in the menu at the top left of the page.
+5. From now on, the button at the top of the page updates the program and
+   the radio firmware in it. macOS doesn't ask again.

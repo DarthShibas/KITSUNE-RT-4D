@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Makes everything a new version of KITSUNE CPS needs: the .dmg and .zip in downloads/, the files behind the
+Update button in update/, and SHA256SUMS. Then commit and push; the button finds it a few minutes later.
+
+Before: put the new version in index.html ("Version x.y"), Info.plist, "Read me first.txt" and README.md, and
+write a "## New in CPS x.y" section in README.md: its points are what the Update button shows.
+Any new firmware file needs a new CPS version too, or nobody is offered it."""
+import glob, hashlib, os, re, subprocess, sys, zipfile
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+rd = lambda p: open(p, "rb").read()
+sha = lambda b: hashlib.sha256(b).hexdigest()
+V = re.search(r'id="ver">Version ([\d.]+)<', rd("index.html").decode())[1]
+readme = rd("../README.md").decode()
+for f, t in (("Info.plist", f"<string>{V}</string>"), ("Read me first.txt", f"CPS {V} "), ("../README.md", f"KITSUNE-CPS-{V}.dmg")):
+    if t not in rd(f).decode(): sys.exit(f"{f} doesn't say {V}")
+sec = re.search(rf"## New in CPS {re.escape(V)}\n(.*?)(?=\n## |\Z)", readme, re.S)
+if not sec: sys.exit(f"README.md has no section New in CPS {V}")
+notes = [re.sub(r"[*`]", "", " ".join(x.split())) for x in re.split(r"^- ", sec[1], flags=re.M)[1:]]
+subprocess.run(["perl", "-c", "server.pl"], check=True)
+# the bundle: a line for each file (checksum, size, name), an empty line, then the files one after another
+files = ["index.html", "server.pl"] + sorted(glob.glob("radios/*") + glob.glob("firmware/*.bin")) + sorted(glob.glob("licenses/*"))
+head, body = [], b""
+for f in files:
+    n = f.replace("licenses/", ""); d = rd(f)
+    assert re.fullmatch(r"(?:(?:radios|firmware)/)?[A-Za-z0-9][A-Za-z0-9 ._-]*", n), n
+    head.append(f"{sha(d)} {len(d)} {n}"); body += d
+b = "\n".join(head).encode() + b"\n\n" + body
+fw = []
+for f in sorted(glob.glob("radios/*.js")):
+    s = rd(f).decode(); i = re.search(r"addRadio\(\{id:'(\w+)'", s); m = re.search(r"fw:\{name:'([^']+)',\s*file:'([^']+)'", s)
+    if i and m:
+        assert os.path.exists("firmware/" + m[2]), m[2]
+        fw.append(f"fw {i[1]} {m[1]}")
+os.makedirs("../update", exist_ok=True)
+name = f"KITSUNE-CPS-{V}.bundle"
+old = sorted(glob.glob("../update/*.bundle"), key=lambda p: [int(x) for x in re.findall(r"\d+", os.path.basename(p))])
+for p in [p for p in old if os.path.basename(p) != name][:-1]: os.remove(p)  # the one before stays for a while
+open("../update/" + name, "wb").write(b)
+open("../update/latest.txt", "w").write("\n".join(["KITSUNE-CPS-UPDATE 1", f"version {V}", f"bundle {name} {len(b)} {sha(b)}", *fw, *("note " + n for n in notes)]) + "\n")
+subprocess.run(["bash", "build.sh"], check=True)
+for p in glob.glob("../downloads/KITSUNE-CPS-*"): os.remove(p)
+os.rename("build/KITSUNE-CPS.dmg", f"../downloads/KITSUNE-CPS-{V}.dmg")
+with zipfile.ZipFile(f"../downloads/KITSUNE-CPS-{V}-mac.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    os.chdir("build/dmg")
+    for r, _, fs in sorted(os.walk("KITSUNE CPS.app")):
+        for n in sorted(fs):
+            p = os.path.join(r, n); i = zipfile.ZipInfo(p, (2026, 1, 1, 0, 0, 0)); i.compress_type = 8
+            i.external_attr = (0o100755 if n == "kitsune-cps" else 0o100644) << 16; z.writestr(i, rd(p))
+    z.write("Read me first.txt")
+    os.chdir("../..")
+subprocess.run(["rm", "-rf", "build"])
+os.chdir("..")
+S = sorted(glob.glob("downloads/*") + glob.glob("firmware/*.bin") + glob.glob("cps/firmware/*.bin") + glob.glob("update/*.bundle"))
+open("SHA256SUMS", "w").write("".join(f"{sha(rd(p))}  {p}\n" for p in S))
+print(f"KITSUNE CPS {V}:", len(files), "files,", len(b), "bytes;", ", ".join(fw)); print("\n".join(notes))

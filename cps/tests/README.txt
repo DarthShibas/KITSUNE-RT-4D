@@ -2,3 +2,5 @@ How the program was tested, kept for reference. The paths are those of the test 
 and factory loaders the scripts use are not included: they belong to Radtel or hold somebody's own data.
 ui2.py: the page with files of both radios. e2e.py: RT-4D over an emulated cable. e890.py, race.py: RT-890.
 emu890.c: the RT-890 emulator. The RT-4D one is source/tools-kitsune/emu4d.c.
+
+update.py: the Update button against a local copy of update/, with good and damaged updates.

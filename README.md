@@ -5,7 +5,7 @@
 Two things:
 
 - **KITSUNE v1.4**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.3**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
+- **KITSUNE CPS 2.4**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -15,8 +15,8 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.3.dmg](downloads/KITSUNE-CPS-2.3.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.3-mac.zip](downloads/KITSUNE-CPS-2.3-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.4.dmg](downloads/KITSUNE-CPS-2.4.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.4-mac.zip](downloads/KITSUNE-CPS-2.4-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v1.4_RT-4D.bin](firmware/KITSUNE_v1.4_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -30,6 +30,8 @@ The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/Darth
    open **System Settings > Privacy & Security**, and choose **Open Anyway**.
 3. It opens in your usual browser. Everything stays on your Mac.
 4. Choose your radio in the menu at the top left.
+5. Later versions: use the **Update** button at the top. It brings the program and the firmware for every radio, and macOS
+   doesn't ask again. Checking for updates asks this GitHub page for one small file; nothing about you or your radios is sent.
 
 ## Back up and install firmware
 
@@ -39,6 +41,10 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 |---|---|---|---|---|
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on | Hold PTT while switching on |
 | Reading and writing channels | Hold DOWN while switching on (KITSUNE), or switch on normally (other firmware) | Switch on normally | Switch on normally | Switch on normally |
+
+## New in CPS 2.4
+
+- **Update button**: gets the newest program and radio firmware from here, checks it, and starts it. macOS doesn't ask again
 
 ## New in CPS 2.3
 
