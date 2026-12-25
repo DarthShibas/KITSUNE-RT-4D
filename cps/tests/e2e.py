@@ -26,7 +26,7 @@ with sync_playwright() as P:
         want=bytes(pg.evaluate('Array.from(img)')); pg.click('dialog >> text=Done')
         open('want.4rdmf','wb').write(want)
     else:
-        pg.click('nav >> text=Firmware'); pg.screenshot(path='c4.png'); pg.click('button:has-text("Install KITSUNE v1.2")'); pg.click('dialog >> text=Continue')
+        pg.click('nav >> text=Firmware'); pg.screenshot(path='c4.png'); pg.click('button:has-text("Install KITSUNE v1.3")'); pg.click('dialog >> text=Continue')
         pg.wait_for_selector('dialog >> text=/^(Done|OK)$/',timeout=300000); print('flash %.1fs'%(time.time()-t)); print(pg.inner_text('#dlg')); pg.screenshot(path='c5.png'); pg.click('dialog button.go')
     print('errors',errs); pg.close(); b.close()
 r.wait(); time.sleep(6); print('helper exited',s.poll()); print(open('l.txt').read())

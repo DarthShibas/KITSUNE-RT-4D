@@ -44,7 +44,7 @@ with sync_playwright() as P:
     pg.evaluate("dirty=false;for(const r of RADIOS)if(r.doc)r.doc.dirty=false")
     with pg.expect_file_chooser() as f: pg.click('header >> text=Open…')
     f.value.set_files(E+'user1.img'); pg.wait_for_selector('dialog >> text=/Open it for/'); print(pg.inner_text('#dlg').replace('\n',' | ')); pg.click('dialog >> text=/Open it for/'); pg.wait_for_timeout(400); print(pg.input_value('#radio'),pg.inner_text('.bar span'))
-    fw={'mika':'res/firmware/MIKA_v1.2_RT-890_pcb2.0.bin','kit':'res/firmware/KITSUNE_v1.2_RT-4D.bin'}
+    fw={'mika':'res/firmware/MIKA_v1.2_RT-890_pcb2.0.bin','kit':'res/firmware/KITSUNE_v1.3_RT-4D.bin'}
     for r in ('rt4d','rt890'):
         for k,p in fw.items(): print(r,k,pg.evaluate("([r,a])=>RADIOS.find(x=>x.id===r).fw.check(Uint8Array.from(a))",[r,list(open(p,'rb').read())]) or 'accepted')
     pg.evaluate("dirty=false;for(const r of RADIOS)if(r.doc)r.doc.dirty=false"); print('errors',errs); pg.close(); b.close()
