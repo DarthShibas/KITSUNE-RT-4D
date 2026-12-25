@@ -1,11 +1,42 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v1.4 for the Radtel RT-4D
+# KITSUNE v1.5 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
-**Tested in an emulator only, not yet on a radio.**
+**v1.5 was tested in an emulator only.**
+
+## New in v1.5
+
+Keys, screen and menu follow the RT-4D's own printed manual again (`CONFIG_HOME_CLASSIC`). Only the public manual was used
+for that, no code of another firmware.
+
+| Before (v1.4) | Now |
+|---|---|
+| The four-squares key did nothing on a tap; held, it opened a "Mode" list without use on this radio | It is MENU and OK, on a tap |
+| A key pressed while the light was off only switched the light on | It does its job too |
+| Home had a layout of its own | Icons; zone or VFO MODE; the main channel large with its marker; the second line; channel, mode, tone, power, width |
+| The other channel of dual watch only on a screen of its own | Under the main channel, in the same place. A second marker shows a call there |
+| Menu: Contacts, Recent, Zones, Channels, Tools, Settings | Basic Set, Key Define, Analog Set, Digital Set, Channel Set, Zone Set, Contacts, Channel List, Last Calls, Scan; the digit opens a row |
+| `#` did nothing in names and lists that ask for it | Works |
+| Writing channels from the computer reset what the side keys do | Kept |
+| No radio settings over the cable | All of them (below) |
+
+| Key | Tap | Hold |
+|---|---|---|
+| Four squares | Menu, OK | Save the channel's changes |
+| Green | OK; Home on a DMR channel: who to call | As above |
+| Orange | Exit; Home: channel A / B | Home from anywhere |
+| `*` | Home: name, frequency or number | Lock |
+| `#` | Home: quick settings | VFO / channel |
+| Side key 1, 2 | Monitor; FM / DMR in the VFO | -; VFO / channel |
+
+### Settings over the PC link
+
+Read block `52 4B 53`, write region `A5 00 00`: 1 KB, `KSET`, version 1, the count, two spare bytes, then four bytes a
+setting: number, 0, value (signed, least significant byte first). `boards/rt4d/kitsune_set.c` has the numbers and ranges.
+Unknown numbers and values out of range are passed over. Refused (`FF`) by a radio that hasn't started normally once.
 
 ## New in v1.4
 
@@ -50,10 +81,10 @@ played nothing. v1.3 does DMR through the HF6853 module's own firmware, as the f
 |---|---|
 | Transmit | Group, private and all calls, through repeaters and simplex, with the channel's timeslot, color code and Low or High power. A repeater that doesn't answer is asked twice, then the screen says so |
 | Receive | Only what is on the channel: its receive group list, the talkgroup PTT goes to, and private calls to you. Checked by the module and again by the firmware. Signal level in dBm |
-| Digital monitor | Every call on the channel's timeslot and color code (quick menu, 5) |
+| Digital monitor | Every call on the channel's timeslot and color code (quick settings, 5) |
 | Names | From the contacts, then from the factory address book in the memory chip (269,372 entries in the copy tested) |
 | Reply | PTT within the reply window answers the last caller; choosing another target ends the window |
-| VFO | FM or DMR (side key below PTT) |
+| VFO | FM or DMR (tap side key 2) |
 | Transceiver hand-over | The BK4819 belongs to the module in DMR and to the processor in FM; the pins are released before the other side starts |
 | Faults | A module that stops answering is power cycled. If it doesn't confirm the end of a transmission after three tries its power is cut. Without the module FM works as before |
 
@@ -79,7 +110,7 @@ PTT: the factory loader's update mode. DOWN: PC link. UP: copy the channels agai
 make BOARD=rt4d
 ```
 
-v1.4 was built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 and v1.5 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

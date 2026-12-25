@@ -1,8 +1,10 @@
 KITSUNE-CPS-UPDATE 1
-version 2.7
-bundle KITSUNE-CPS-2.7.bundle 621483 8ffab8ac212cb135caab6dd999ef8dc92d823a948a4a41cdb3a91cb5c3efe96e
-fw rt4d KITSUNE v1.4
+version 2.8
+bundle KITSUNE-CPS-2.8.bundle 616718 9f3b37902c3af0fde84b8f000c470f2de8cd843e001f051de2e3bbe85a8ddd23
+fw rt4d KITSUNE v1.5
 fw rt752 MIKA v0.4
 fw rt890 MIKA v2.4
 fw uv60d KITSUNE v1.0
-note After an update, a message says that it worked, what is new, and which radio firmware is new
+note RT-4D: KITSUNE v1.5. The four-squares key opens the menu on a tap, and the keys, screen and menu are laid out as in the radio's own manual. Your settings and channels stay
+note RT-4D: a Settings page with the settings of the radio's menu, side keys and DMR ID included. It needs KITSUNE v1.5 on the radio
+note RT-4D files now hold the settings too, which makes them 1 KB longer. Save without settings makes one for RT4D Editor

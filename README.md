@@ -4,8 +4,8 @@
 
 Two things:
 
-- **KITSUNE v1.4**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.7**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
+- **KITSUNE v1.5**, firmware for the Radtel **RT-4D**
+- **KITSUNE CPS 2.8**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -15,9 +15,9 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.7.dmg](downloads/KITSUNE-CPS-2.7.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.7-mac.zip](downloads/KITSUNE-CPS-2.7-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v1.4_RT-4D.bin](firmware/KITSUNE_v1.4_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE-CPS-2.8.dmg](downloads/KITSUNE-CPS-2.8.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.8-mac.zip](downloads/KITSUNE-CPS-2.8-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE_v1.5_RT-4D.bin](firmware/KITSUNE_v1.5_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
@@ -41,6 +41,35 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 |---|---|---|---|---|
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on | Hold PTT while switching on |
 | Reading and writing channels | Hold DOWN while switching on (KITSUNE), or switch on normally (other firmware) | Switch on normally | Switch on normally | Switch on normally |
+
+## New in CPS 2.8
+
+- RT-4D: KITSUNE v1.5. The four-squares key opens the menu on a tap, and the keys, screen and menu are laid out as in the
+  radio's own manual. Your settings and channels stay
+- RT-4D: a **Settings** page with the settings of the radio's menu, side keys and DMR ID included. It needs KITSUNE v1.5 on the
+  radio
+- RT-4D files now hold the settings too, which makes them 1 KB longer. **Save without settings** makes one for RT4D Editor
+
+## New in KITSUNE v1.5
+
+- **The four-squares key is the menu again, on a tap.** Before, it only did something when held
+- Keys also work while the screen is dark; the first press used to be lost
+- The screen is laid out as in the RT-4D's own manual: the zone, the main channel large, the second line, an info line
+- The orange key changes between channel A and B on the main screen; both are shown
+- The menu has the original groups: Basic Set, Key Define, Analog Set, Digital Set, Channel Set, Zone Set
+- Side key functions survive a write from the computer
+
+| Key | Tap | Hold |
+|---|---|---|
+| Four squares | Menu, OK | Save the channel's changes |
+| Green | OK. On a DMR channel's main screen: who to call | |
+| Orange | Exit. On the main screen: channel A / B | Main screen, from anywhere |
+| `*` | Channel name, frequency or number | Lock the keys |
+| `#` | Quick settings: power, squelch, tone, monitor | VFO / channel |
+| Side key 1 | Monitor | |
+| Side key 2 | FM / DMR in the VFO | VFO / channel |
+
+Settings and channels of v1.4 are kept.
 
 ## New in CPS 2.7
 
@@ -122,7 +151,7 @@ Transmit only where you are licensed to.
 
 ## Build it yourself
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-1.4.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-1.5.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).
