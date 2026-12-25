@@ -1,5 +1,5 @@
-KITSUNE CPS 1.4 for macOS
-Radtel RT-4D (KITSUNE, REFW) and Radtel RT-890 (MIKA, M7OCM)
+KITSUNE CPS 1.5 for macOS
+Radtel RT-4D (KITSUNE, REFW) and Radtel RT-890 (MIKA)
 
 1. Drag KITSUNE CPS onto Applications. If an older version is there, quit it
    first (Help > Quit KITSUNE CPS) and choose Replace.

@@ -1,4 +1,8 @@
-MIKA v1.2 for the Radtel RT-890 (PCB 2.0)
-Unofficial modification of M7OCM Evolution X r3 (legacy, PCB 2.0/2.1), which is based on
-OEFW-community and DualTachyon's OEFW. Apache License 2.0, see LICENSE. Not made or endorsed by M7OCM.
-us1.c = new routines, patch.py = every byte changed (checks original bytes first), emu.c = test emulator.
+MIKA v2.0 for the Radtel RT-890
+
+Copyright 2026 The MIKA Project. Licensed under the Apache License 2.0, see LICENSE.
+
+MIKA is built from open source: "radtel-rt-890-oefw", Copyright 2023 Dual Tachyon
+(https://github.com/DualTachyon), as continued by the OEFW-community contributors
+(RT-890-custom-firmware). The files were changed for MIKA; the screens, themes and pictures are new.
+Not made or endorsed by them or by Radtel.

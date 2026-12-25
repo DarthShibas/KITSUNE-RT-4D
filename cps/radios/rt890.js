@@ -2,7 +2,7 @@
 // Copyright (c) 2026 The KITSUNE Project
 // Radtel RT-890: the 40 KB the radio keeps at 0x3C1000 (settings, 999 channels, DTMF), as CHIRP's .img files hold it.
 // Layout and cable commands follow the Apache-2.0 open firmware for this radio and the published CHIRP memory map.
-// MIKA, M7OCM, OEFW and Radtel's own firmware share both.
+// MIKA and Radtel's own firmware share both.
 (()=>{
 'use strict';
 const SIZE=0xA000,BASE=0x3C1000,NCH=999,LISTS=8,NOTX=1000000;	// NOTX: 10 MHz, below 136 MHz, where the firmware refuses to key
@@ -28,13 +28,13 @@ function parse(d){if(d.length>=0x400000){const s=d.slice(BASE,BASE+SIZE);return 
  if(d.length<SIZE||d.length>0x40000||d.length===0x43400)return null;const s=d.slice(0,SIZE);if(!looks(s))return null;let ex=null;
  for(let i=SIZE;i<=Math.min(d.length-MAGIC.length,SIZE+256);i++)if(MAGIC.every((m,k)=>d[i+k]===m)){try{ex=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(new TextDecoder().decode(d.slice(i+MAGIC.length))),c=>c.charCodeAt(0))))}catch(e){}break}
  if(d.length!==SIZE&&!ex&&d.length!==SIZE+128)return null;return{img:s,extra:ex}}
-// As CHIRP writes it, so the file opens there too (with the RT-890 M7OCM driver)
+// As CHIRP writes it, so the file opens there too (this is the name of CHIRP's RT-890 driver)
 function build(m,plainFile){const meta=!plainFile&&extra&&extra.vendor?extra:{mem_extra:{},rclass:'DynamicRadioAlias',vendor:'Radtel',model:'RT-890 M7OCM',variant:'',chirp_version:'next-20260220'};
  return[m,new Uint8Array(MAGIC),btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(meta).replace(/[\u0080-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))))]}
 /* ---------- settings ---------- */
 const bits=(a,s,n)=>[()=>img[a]>>s&(1<<n)-1,v=>{const m=(1<<n)-1<<s;img[a]=img[a]&~m|v<<s&m}];
 const TIMER=['Off','5 s','10 s',...[...Array(40)].map((_,k)=>{const s=15*(k+1);return s<60?s+' s':Math.floor(s/60)+' min'+(s%60?` ${s%60} s`:'')})];
-const KEYS=['None','Monitor','Frequency detect','Repeater mode','Preset channel','Local alarm','Remote alarm','Weather channels','Send tone','Roger beep','FM radio','Scan','Flashlight','AM fix','VOX','TX power','Squelch level','Dual standby','Backlight','Frequency step','Key beep','Next scan list','DTMF decode','Dual display','Show TX frequency','Lock','Spectrum','Dark mode','AGC mode','Register edit','Mic gain','Modulation','Bandwidth','TX tone','TX priority','Prohibit TX'];
+const KEYS=['None','Monitor','Frequency detect','Repeater mode','Preset channel','Local alarm','Remote alarm','Weather channels','Send tone','Roger beep','FM radio','Scan','Flashlight','AM fix','VOX','TX power','Squelch level','Dual standby','Backlight','Frequency step','Key beep','Scan list on/off','DTMF decode','Dual display','Show TX frequency','Lock','Spectrum','Next color theme','AGC mode','Register edit','Mic gain','Modulation','Bandwidth'];
 const num=n=>[...Array(n)].map((_,i)=>String(i)),hasSet=()=>!blank(0x30,0x20)&&img.subarray(0x30,0x50).some(x=>x);
 const SETS=[['Sound and display',[['Squelch',bits(0x32,4,4),num(10)],['Key beep',bits(0x30,1,1),0],['Voice prompts',bits(0x30,2,1),0],['Start-up tone',bits(0x30,3,1),0],['Dual display',bits(0x32,0,1),0],['Backlight',bits(0x33,0,8),TIMER],['Key lock after',bits(0x34,0,8),TIMER],['Frequency step',bits(0x31,0,4),['10 Hz','250 Hz','1.25 kHz','2.5 kHz','5 kHz','6.25 kHz','8.33 kHz','10 kHz','12.5 kHz','20 kHz','25 kHz','50 kHz','100 kHz','500 kHz','1 MHz','5 MHz']]]],
  ['Receiving',[['Start in channel mode',bits(0x3b,1,1),0],['Dual standby',bits(0x3b,6,1),0],['Weather alert watch',bits(0x32,1,1),0],['Power save',bits(0x31,4,1),0]]],
@@ -45,7 +45,7 @@ function settings(m){if(!hasSet())return m.replaceChildren(el('div',{className:'
  const top=$('.page')?.scrollTop||0,txt=(a,n)=>inp(gname(a,n).trimEnd(),v=>{pname(a,n,v,32);touch();draw()},{maxLength:n}),ctl=([,[get,set],opt])=>opt?sl(get(),[...opt.map((t,k)=>[k,t]),...(get()>=opt.length?[[get(),`Other (${get()})`]]:[])],v=>{set(+v);touch()}):el('input',{type:'checkbox',checked:!!get(),onchange(e){set(+e.target.checked);touch()}});
  m.replaceChildren(el('div',{className:'page set'},el('div',{},el('h2',{textContent:'Names'}),el('fieldset',{},...field('Start-up text',txt(0,32)),...field('ID',txt(0x20,16))),
   ...SETS.flatMap(([t,L])=>[el('h2',{textContent:t}),el('fieldset',{},...L.flatMap(x=>field(x[0],ctl(x))))]),
-  el('p',{className:'note',textContent:'“Transmit allowed” opens bands outside the radio’s rated 136–174 and 400–480 MHz. Transmit only where your license lets you. MIKA also has “Prohibit TX” in menu 22, which stays on after a first install until you turn it off on the radio.'}),el('p',{className:'note',textContent:'Settings reach the radio when you choose “Channels and settings” in Write radio.'}))));$('.page').scrollTop=top}
+  el('p',{className:'note',textContent:'“Transmit allowed” opens bands outside the radio’s rated 136–174 and 400–480 MHz. Transmit only where your license lets you.'}),el('p',{className:'note',textContent:'Settings reach the radio when you choose “Channels and settings” in Write radio.'}))));$('.page').scrollTop=top}
 /* ---------- scan lists ---------- */
 const inList=l=>all890().filter(i=>img[o(i)+19]>>l&1);
 function lists(m){listview(m,[['#','n'],['Scan list'],['Channels','n']],[...Array(LISTS).keys()],l=>[l+1,`List ${l+1}`,inList(l).length],[],()=>{const l=sel,M=inList(l),flip=(i,on)=>{img[o(i)+19]=img[o(i)+19]&~(1<<l)|(on?1<<l:0);touch();draw()};
@@ -58,7 +58,7 @@ async function hello(p){await api('/open?port='+encodeURIComponent(p));for(let t
 const bye=async()=>{try{await xf([0x35,0x38,5,0xee,0x60],0,1)}catch(e){}try{await api('/close')}catch(e){}};
 async function readAll(name,f0,f1){const n=new Uint8Array(SIZE);for(let i=0;i<SIZE;i+=128){if(stop)throw new Err('');n.set(await read((BASE+i)/128),i);if(!(i&1023))step(name,f0+(f1-f0)*i/SIZE)}if(!looks(n))throw new Err('What the radio sent doesn’t look like an RT-890’s memory, so it is left alone.');return n}
 // The radio erases all 40 KB when the first block comes, so all of it is always sent
-// M7OCM and MIKA save their own settings some 4.6 s after switching on, over whatever the cable just wrote: wait until that is past
+// Some firmware saves its own settings some 4.6 s after switching on, over whatever the cable just wrote: wait until that is past
 async function put(d,f0,f1){while(Date.now()-since<7000){step('Waiting until the radio has started…',f0);await new Promise(f=>setTimeout(f,250))}for(let i=0;i<SIZE;i+=128){const k=i/128,c=new Uint8Array(132);c[0]=0x49;c[1]=k>>8;c[2]=k&255;c.set(d.subarray(i,i+128),3);c[131]=sum(c,131);const r=await xf(c,1,i?3000:15000,true);if(r[0]!==6)throw new Err(`The radio ${r.length?'refused':'didn’t confirm'} a block. Its memory is now incomplete. Don’t switch it off: choose Write radio again. The backup made just before is in the backups folder.`);if(!(i&1023))step('Writing…',f0+(f1-f0)*i/SIZE)}}
 function plan(old,how){let want=img.slice();if(how==='channels'||!hasSet()){want=old.slice();want.set(img.subarray(0x1000,0x1000+32*NCH),0x1000)}else if(img.subarray(0x8d20,0x8e60).every(x=>x===255))want.set(old.subarray(0x8ce0,0x8e60),0x8ce0);
  // A slot the radio starts on, or a preset, that is empty now: the first channel instead
@@ -73,7 +73,7 @@ async function write(d){let ok=false;for(let i=0;i<60&&!ok;i++){if(stop)throw ne
  for(let a=0;a<FW;a+=128){const c=new Uint8Array(132);c[0]=0x57;c[1]=a>>8;c[2]=a&255;c.set(d.subarray(a,a+128),3);c[131]=sum(c,131);const r=await xf(c,1,5000,true);if(r[0]!==6)throw new Err(`The radio didn’t confirm block ${a/128+1} of 472. The firmware on it is incomplete, which can be repaired: switch it off, hold both side keys, switch it on and install again.`);if(!(a&1023))step(`Writing ${a/1024+1} of 59 KB…`,.05+.95*a/FW)}}
 addRadio({id:'rt890',name:'Radtel RT-890',short:'RT-890',nch:NCH,nameLen:10,ext:'.img',accept:'.img,.updat,.bin',setWord:'Scan lists',
  modes:MODES.map(m=>[m,m]),tabs:{'Scan lists':lists,Settings:settings},
- startText:'For radios with MIKA, M7OCM, OEFW or Radtel’s own firmware. Opens the .img files CHIRP saves, the .updat files of Radtel’s program and full memory backups. Files saved here are CHIRP .img files.',
+ startText:'For radios with MIKA or Radtel’s own firmware. Opens the .img files CHIRP saves, the .updat files of Radtel’s program and full memory backups. Files saved here are CHIRP .img files.',
  startNote:'Switch the radio on normally and plug in the cable. No keys to hold.',
  fileHint:'An RT-890 .img or .updat file starts at 40,960 bytes, a full memory backup has 4,194,304.',
  how:'Switch the radio on normally and wait until it shows its frequencies. No keys to hold, and don’t press any until it is finished.',after:'The radio restarts by itself.',
@@ -90,11 +90,11 @@ addRadio({id:'rt890',name:'Radtel RT-890',short:'RT-890',nch:NCH,nameLen:10,ext:
  async askWrite(){if(!hasSet())return'channels';const s=sl('channels',[['channels','Channels and scan lists'],['all','Channels and settings']],()=>{});return await ask('Write radio','What should go to the radio? Settings that you leave out stay as they are on it.',[['Cancel',0],['Continue',1,'go']],s)?s.value:null},
  hello,bye,readAll,plan,
  memory:{size:0x400000,unit:128,read,say:'This reads all 4 MB: calibration, settings, channels, fonts and voice. It takes 10 to 15 minutes.'},
- fw:{name:'MIKA v1.2',file:'MIKA_v1.2_RT-890_pcb2.0.bin',check,write,enter,
-  about:['MIKA is a modified M7OCM Evolution X r3 with US weather channels, a waterfall and several fixes. Your channels and settings stay.','It is for radios with circuit board 2.0. Boards marked 2.1Q need different firmware.'],
+ fw:{name:'MIKA v2.0',file:'MIKA_v2.0_RT-890.bin',check,write,enter,
+  about:['MIKA v2.0 is a new firmware built from open source. It replaces whatever is on the radio, starts with its own fresh settings and keeps your channels. Nine color themes, US weather channels, spectrum and waterfall.','It is for radios with circuit board 2.0. Boards marked 2.1Q need different firmware.'],
   warn:'Have you made the full backup? MIKA was tested in an emulator, not yet on a real radio.',
-  done:'The radio starts MIKA by itself. Transmitting is blocked at first: turn “Prohibit TX” off in menu 22. Menu 81 should say PCB 2.0.',
-  back:'Install the .bin of M7OCM’s or Radtel’s own firmware here in the same way. No firmware replaces the update mode, so a failed or interrupted update can always be repeated.'},
- help:[['Changing channels on an RT-890','Switch the radio on normally, then Read radio, edit, Write radio. The radio restarts by itself after a write.','A channel set to “Receive only” doesn’t transmit when you press PTT. This was checked with MIKA; other firmware may differ, so try it with a dummy load first.'],['Keys while switching on','Both side keys: firmware update mode.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP with the RT-890 M7OCM driver.']],
+  done:'The radio starts MIKA by itself. You see the MIKA picture, and PTT transmits right away. Menu 42 changes the colors; menu 71 should say MIKA V2.0.',
+  back:'Install the .bin of Radtel’s own firmware here in the same way. No firmware replaces the update mode, so a failed or interrupted update can always be repeated.'},
+ help:[['Changing channels on an RT-890','Switch the radio on normally, then Read radio, edit, Write radio. The radio restarts by itself after a write.','A channel set to “Receive only” doesn’t transmit when you press PTT. This was checked with MIKA; other firmware may differ, so try it with a dummy load first.'],['Keys while switching on','Both side keys: firmware update mode.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP with its RT-890 driver.']],
 });
 })();

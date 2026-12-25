@@ -168,6 +168,11 @@ static void t32(u32 h,u32 l){u32 op=h<<16|l;int rn=h&15,rt=l>>12,rdd=l>>8&15,rm=
     if((h&0x0700)==0x0200){
       if((l&0xf0f0)==0xf000){u32 v=shift(R[rm&15==0?0:rm],h>>5&3,R[rm]&0xff,1);v=shift(R[rn],h>>5&3,R[rm]&0xff,1);R[rdd]=v;if(h&0x10){nz(v);C=sc;}return;}
       if((l&0xf080)==0xf080&&!(h&0x80)){int r=(l>>4&3)*8;u32 v=R[rm];if(r)v=v>>r|v<<(32-r);u32 b=rn==15?0:R[rn];switch(h>>4&7){case 0:v=(s32)(int16_t)v;break;case 1:v&=0xffff;break;case 4:v=(s32)(int8_t)v;break;case 5:v&=0xff;break;default:undef(op);}R[rdd]=b+v;return;}
+      if((h&0xffa0)==0xFA80&&(l&0xf0f0)==0xF050){
+        int sub=(h>>6)&1, half=(h>>4)&1; u32 a=R[h&15],b=R[l&15],o=0;
+        int w=half?16:8; u32 m=(1u<<w)-1;
+        for(int k=0;k<32;k+=w){long x=(a>>k)&m,y=(b>>k)&m;long z=sub?x-y:x+y;if(z<0)z=0;if(z>(long)m)z=m;o|=(u32)z<<k;}
+        R[(l>>8)&15]=o;return;}
       if((h&0xfff0)==0xFAB0){R[rdd]=R[rm]?__builtin_clz(R[rm]):32;return;}
       if((h&0xfff0)==0xFA90){u32 v=R[rm];switch(l>>4&3){case 0:v=__builtin_bswap32(v);break;case 1:v=(v>>8&0xff00ff)|(v<<8&0xff00ff00);break;case 2:{u32 x=0;for(int i=0;i<32;i++)x|=(v>>i&1)<<(31-i);v=x;break;}default:v=(s32)(int16_t)__builtin_bswap16(v);}R[rdd]=v;return;}
       undef(op);return;}
@@ -221,7 +226,7 @@ static void step(void){
   if(!ipsr&&!primask){if(pendT&&nvic>>13&1){pendT=0;enter(29);}else if(pendU&&nvic>>27&1){pendU=0;enter(43);}}
   u32 pc=R[15];curpc=pc;
   if(pc<BASE||pc>=BASE+flsize){printf("PC out of image %08x lr=%08x\n",pc,R[14]);faults++;exit(4);}
-  for(int i=0;i<nbp;i++)if(pc==bps[i])printf("BP %08x r0=%x r1=%x r2=%x r3=%x lr=%08x t=%.1f\n",pc,R[0],R[1],R[2],R[3],R[14],cyc/72000.0);
+  for(int i=0;i<nbp;i++)if(pc==bps[i])printf("BP %08x r0=%x r1=%x r2=%x r3=%x r4=%x r5=%x lr=%08x t=%.1f\n",pc,R[0],R[1],R[2],R[3],R[4],R[5],R[14],cyc/72000.0);
   u32 h=fl[pc-0x08000000]|fl[pc-0x08000000+1]<<8;bool ex=1;inIT=0;
   if(itst){inIT=1;ex=cond(itst>>4);if((itst&7)==0)itst=0;else itst=(itst&0xe0)|((itst<<1)&0x1f);}
   cyc++;ninst++;
