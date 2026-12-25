@@ -7,9 +7,9 @@ def emu(script,fw,sp,env={}):
     while not os.path.exists('pty.name'): time.sleep(.2)
     time.sleep(.3); return p,open('pty.name').read()
 LD='/home/claude/ref/OEFW-community_RT-890-custom-firmware/bootloader/rt890_bootloader_0x08000000.bin'
-if mode=='rw': r,pt=emu('run 4000\nshot s0.ppm\npty\nrun 4000\nshot s1.ppm\nsavesf w8.bin\nstat\n','../mika/MIKA_v2.0_RT-890.bin',sys.argv[2] if len(sys.argv)>2 else 'spi_u2.bin')
+if mode=='rw': r,pt=emu('run 4000\nshot s0.ppm\npty\nrun 4000\nshot s1.ppm\nsavesf w8.bin\nstat\n','../mika/MIKA_v2.1_RT-890.bin',sys.argv[2] if len(sys.argv)>2 else 'spi_u2.bin')
 elif mode=='fl': r,pt=emu('side 1\nreset\nrun 300\nside 0\npty\nsavefl fl8.bin\nrun 6000\nshot s2.ppm\nsavesf w9.bin\nstat\n',os.environ.get('FW','us1.bin'),'spi_u2.bin',{'LDR':LD})
-elif mode=='bk': r,pt=emu('run 6000\npty\nstat\n','../mika/MIKA_v2.0_RT-890.bin','spi_u2.bin')
+elif mode=='bk': r,pt=emu('run 6000\npty\nstat\n','../mika/MIKA_v2.1_RT-890.bin','spi_u2.bin')
 elif mode=='norm': r,pt=emu('run 4000\nidle 3\npty\nsavefl fl8.bin\nstat\n','r3.bin','spi_u2.bin',{'LDR':LD})
 s=subprocess.Popen(['perl','/home/claude/rt4d/cps/res/server.pl'],env={**os.environ,'KITSUNE_NO_OPEN':'1','KITSUNE_PORTS':pt,'KITSUNE_STORE':'/tmp/kbk8'},stdout=subprocess.PIPE,text=True); url=s.stdout.readline().strip()
 with sync_playwright() as P:
@@ -35,6 +35,6 @@ with sync_playwright() as P:
     elif mode=='bk':
         pg.click('nav >> text=Firmware'); pg.click('text=Back up 4 MB'); pg.click('dialog >> text=Continue'); pg.wait_for_timeout(9000); print(pg.inner_text('#dlg')); pg.wait_for_selector('dialog >> text=Backup complete',timeout=560000); print('%.1fs'%(time.time()-t),pg.inner_text('#dlg'))
     else:
-        pg.click('nav >> text=Firmware'); pg.click('button:has-text("Install MIKA v2.0")'); pg.click('dialog >> text=Continue'); pg.wait_for_selector('dialog >> text=/^(Done|OK|Close)$/',timeout=300000); print('%.1fs'%(time.time()-t),pg.inner_text('#dlg')); pg.screenshot(path='c9.png')
+        pg.click('nav >> text=Firmware'); pg.click('button:has-text("Install MIKA v2.1")'); pg.click('dialog >> text=Continue'); pg.wait_for_selector('dialog >> text=/^(Done|OK|Close)$/',timeout=300000); print('%.1fs'%(time.time()-t),pg.inner_text('#dlg')); pg.screenshot(path='c9.png')
     print('errors',errs); pg.close(); b.close()
 r.wait(); s.kill(); print(open('l8.txt').read())

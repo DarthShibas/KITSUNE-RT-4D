@@ -5,7 +5,7 @@
 Two things for Radtel radios:
 
 - **KITSUNE v1.3**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 1.5**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D** and the **RT-890**
+- **KITSUNE CPS 1.6**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D** and the **RT-890**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -15,8 +15,8 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-1.5.dmg](downloads/KITSUNE-CPS-1.5.dmg) | The Mac program. Contains both firmware files |
-| [KITSUNE-CPS-1.5-mac.zip](downloads/KITSUNE-CPS-1.5-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-1.6.dmg](downloads/KITSUNE-CPS-1.6.dmg) | The Mac program. Contains both firmware files |
+| [KITSUNE-CPS-1.6-mac.zip](downloads/KITSUNE-CPS-1.6-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v1.3_RT-4D.bin](firmware/KITSUNE_v1.3_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.

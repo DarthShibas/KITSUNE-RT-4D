@@ -146,7 +146,7 @@ static void t32(u32 h,u32 l){u32 op=h<<16|l;int rn=h&15,rt=l>>12,rdd=l>>8&15,rm=
     if(l&0x8000){ // branches/misc
       if((l&0xD000)==0xD000||(l&0xD000)==0x9000){u32 S=h>>10&1,j1=l>>13&1,j2=l>>11&1;u32 i1=!(j1^S),i2=!(j2^S);u32 o=(S?0xff000000:0)|i1<<23|i2<<22|(h&0x3ff)<<12|(l&0x7ff)<<1;if(l&0x4000)R[14]=R[15]|1;R[15]+=o;return;}
       if((l&0xD000)==0x8000&&(h>>7&7)!=7){u32 S=h>>10&1;u32 o=(S?0xfff00000:0)|(l>>11&1)<<19|(l>>13&1)<<18|(h&0x3f)<<12|(l&0x7ff)<<1;if(cond(h>>6&15))R[15]+=o;return;}
-      if((h&0xfff0)==0xF3B0)return; if((h&0xfff0)==0xF3A0)return; if(h==0xF3EF){R[rdd]=0;return;} if((h&0xffe0)==0xF380){if((l&255)==8)R[13]=R[h&15]&~3u;return;} undef(op);return;}
+      if((h&0xfff0)==0xF3B0)return; if((h&0xfff0)==0xF3A0)return; if(h==0xF3EF){R[rdd]=(l&255)==16?primask:(l&255)==5?ipsr:0;return;} if((h&0xffe0)==0xF380){if((l&255)==16)primask=R[h&15]&1; else if((l&255)==8)R[13]=R[h&15]&~3u;return;} undef(op);return;}
     if(!(h>>9&1)){u32 b=timm(h,l,&co);dp(h>>5&15,rn,rdd,h>>4&1,b,co);return;}
     {u32 i12=(h>>10&1)<<11|(l>>12&7)<<8|(l&0xff),i16=(h&15)<<12|i12;int o=h>>4&31;int lsb=(l>>12&7)<<2|(l>>6&3),w=l&31;
      switch(o){case 0:R[rdd]=(rn==15?R[15]&~3u:R[rn])+i12;return;case 10:R[rdd]=(rn==15?R[15]&~3u:R[rn])-i12;return;case 4:R[rdd]=i16;return;case 12:R[rdd]=(R[rdd]&0xffff)|i16<<16;return;
@@ -251,6 +251,7 @@ int main(int c,char**v){ // emu fw.bin spi.bin  < script
     else if(!strcmp(a[0],"nosig"))nsig=0; else if(!strcmp(a[0],"noise"))noise=atoi(a[1]); else if(!strcmp(a[0],"adc"))adc=atoi(a[1]);
     else if(!strcmp(a[0],"bklog"))bklog=atoi(a[1]); else if(!strcmp(a[0],"bp"))bps[nbp++]=strtoul(a[1],0,16);else if(!strcmp(a[0],"nobp"))nbp=0;
     else if(!strcmp(a[0],"watch"))watch=strtoul(a[1],0,16);
+    else if(!strcmp(a[0],"setreg"))bk[strtoul(a[1],0,16)]=strtoul(a[2],0,16);
     else if(!strcmp(a[0],"reg")){int r=strtoul(a[1],0,16);printf("bk[%02x]=%04x\n",r,bk[r]);}
     else if(!strcmp(a[0],"poke")){u32 p=strtoul(a[1],0,16);ram[p-0x20000000]=strtoul(a[2],0,16);}
     else if(!strcmp(a[0],"peek")){u32 p=strtoul(a[1],0,16);int k=atoi(a[2]);printf("%08x:",p);for(int i=0;i<k;i++)printf(" %02x",p>=0x20000000?ram[p-0x20000000+i]:fl[p-0x08000000+i]);puts("");}

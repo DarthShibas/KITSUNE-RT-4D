@@ -4,8 +4,8 @@
 <key>CFBundleName</key><string>KITSUNE CPS</string>
 <key>CFBundleDisplayName</key><string>KITSUNE CPS</string>
 <key>CFBundleIdentifier</key><string>io.github.kitsune-rt4d.cps</string>
-<key>CFBundleVersion</key><string>1.5</string>
-<key>CFBundleShortVersionString</key><string>1.5</string>
+<key>CFBundleVersion</key><string>1.6</string>
+<key>CFBundleShortVersionString</key><string>1.6</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 <key>CFBundleExecutable</key><string>kitsune-cps</string>
