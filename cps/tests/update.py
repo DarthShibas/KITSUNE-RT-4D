@@ -42,7 +42,7 @@ with sync_playwright() as P:
     t = p.inner_text('#dlg'); say('says that it worked, once', 'Updated to 90.0' in t and 'no need to close' in t and 'A test note' in t and 'New radio firmware' not in t, t); p.click('dialog button.go')
     p.reload(); p.wait_for_timeout(1500); say('not again after a reload', not p.is_visible('#dlg'))
     say('new version runs in the same tab', ver(p) == '90.0' and p.url == u and not p.errs, p.errs); say('marked as good', open(UPD + '/90.0/tries').read() == '0')
-    say('firmware comes from the update', p.evaluate("async()=>(await(await api('/firmware?f=MIKA_v0.4_RT-752.bin')).arrayBuffer()).byteLength") == 122880)
+    say('firmware comes from the update', p.evaluate("async()=>(await(await api('/firmware?f=MIKA_v0.5_RT-752.bin')).arrayBuffer()).byteLength") == 122880)
     say('app itself unchanged', subprocess.run(['diff', '-r', CPS, APP]).returncode == 0)
     p.evaluate("api('/quit').catch(()=>{})"); s.wait(5); p.close()
     s, u = launch(); p = page(u); say('opened again: starts the new version, no message', ver(p) == '90.0' and not p.is_visible('#dlg'))
