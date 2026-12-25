@@ -20,7 +20,7 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 | [KITSUNE_v1.4_RT-4D.bin](firmware/KITSUNE_v1.4_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
-MIKA has its own pages: [mika-rt890](https://github.com/DarthShibas/mika-rt890) and [MIKA-RT-752](https://github.com/DarthShibas/MIKA-RT-752).
+MIKA has its own pages: [MIKA-RT-890](https://github.com/DarthShibas/MIKA-RT-890) and [MIKA-RT-752](https://github.com/DarthShibas/MIKA-RT-752).
 
 ## Install the Mac program
 
