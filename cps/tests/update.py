@@ -40,7 +40,7 @@ with sync_playwright() as P:
     p.reload(); p.wait_for_timeout(1500); say('button offers it', p.inner_text('#bupd') == 'Update to 90.0'); t = press(p); say('shows news and firmware', 'A test note' in t and 'RT-752: MIKA v9.9' in t, t); p.screenshot(path='/tmp/upd.png')
     p.click('dialog >> text=/^Update$/'); p.wait_for_selector('#ver:text-is("Version 90.0")', timeout=60000); p.wait_for_timeout(1500)
     say('new version runs in the same tab', ver(p) == '90.0' and p.url == u and not p.errs, p.errs); say('marked as good', open(UPD + '/90.0/tries').read() == '0')
-    say('firmware comes from the update', p.evaluate("async()=>(await(await api('/firmware?f=MIKA_v0.3_RT-752.bin')).arrayBuffer()).byteLength") == 122880)
+    say('firmware comes from the update', p.evaluate("async()=>(await(await api('/firmware?f=MIKA_v0.4_RT-752.bin')).arrayBuffer()).byteLength") == 122880)
     say('app itself unchanged', subprocess.run(['diff', '-r', CPS, APP]).returncode == 0)
     p.evaluate("api('/quit').catch(()=>{})"); s.wait(5); p.close()
     s, u = launch(); p = page(u); say('opened again: starts the new version', ver(p) == '90.0')

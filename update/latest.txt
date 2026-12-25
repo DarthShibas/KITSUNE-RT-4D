@@ -1,8 +1,9 @@
 KITSUNE-CPS-UPDATE 1
-version 2.5
-bundle KITSUNE-CPS-2.5.bundle 612088 1e9a7c2cbcbfc8c8de9831d4cdfd47d1928264a49cead96611733074c17584b1
+version 2.6
+bundle KITSUNE-CPS-2.6.bundle 620134 4f335dfa0a68f34255f77788276b6a3ad2d8bfc0bf6d0a03ea85c4efdaee2172
 fw rt4d KITSUNE v1.4
-fw rt752 MIKA v0.3
+fw rt752 MIKA v0.4
 fw rt890 MIKA v2.4
 fw uv60d KITSUNE v1.0
-note Open, Save, Read radio and Write radio are on the left now, just above the Channels tab
+note RT-752: a Settings page and a Buttons page. You choose what each button does, pressed and held
+note RT-752: MIKA v0.4, which the Buttons page needs. Your settings and channels stay

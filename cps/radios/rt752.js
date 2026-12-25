@@ -25,17 +25,55 @@ const delCh=i=>img.fill(255,o(i),o(i)+32);
 const own=i=>{const a=o(i);if(i>=OLD&&img[a]!==255&&!mine(a))img[a+19]=0xa0};	// up there a channel needs MIKA's mark
 const swapCh=(a,b)=>{const t=img.slice(o(a),o(a)+32);img.copyWithin(o(a),o(b),o(b)+32);img.set(t,o(b));own(a);own(b)};
 const strange=d=>{for(let i=0;i<12;i++){const e=d.subarray(BASE+32*i,BASE+32*i+32);if((e[19]&0xf0)!==0xa0&&!e.every(x=>x===255)&&!e.every(x=>x===0))return true}return false};	// something of the factory's is there
+/* ---------- MIKA's settings ---------- */
+// Kept in two copies that MIKA writes in turn, with a checksum. In the image: the newer one, behind the channels.
+// v0.2 and v0.3 have 104 bytes; since v0.4 what the buttons do comes before the checksum
+const MS=SIZE,MLEN=124,IMG=SIZE+MLEN,MADR=0x3f0000,MAG3=0x4d4b3736,MAG=0x4d4b3738,DT=84,BT=102,NB=17;
+const send=d=>word(d,0)===MAG?120:word(d,0)===MAG3?102:0;	// where the checksum is
+const msum=d=>{let c=0x5aa5;for(let i=0,n=send(d);i<n;i++)c=((c<<1|c>>15)&0xffff)+d[i]&0xffff;return c},seal=d=>{const c=msum(d),n=send(d);d[n]=c&255;d[n+1]=c>>8};
+const mok=d=>d.length===MLEN&&send(d)>0&&msum(d)===(d[send(d)]|d[send(d)+1]<<8),mseq=d=>d[4]|d[5]<<8;
+const newest=(a,b)=>mok(a)&&mok(b)?((mseq(b)-mseq(a)&0xffff)-1<0x7fff&&mseq(a)!==mseq(b)?b:a):mok(a)?a:mok(b)?b:new Uint8Array(MLEN).fill(255);
+const hasSet=()=>img.length===IMG&&send(img.subarray(MS))>0,hasBtn=()=>hasSet()&&rd32(MS)===MAG;
+const LIMITS=[9,9,1,11,6,1,6,1,17,17,1,1,4,1,1,4,3,1,1,4,1,1];	// as in the firmware
+const KEYS=['Nothing','Monitor','Scan','Spectrum','PTT on side B','Power','Side A/B','Next theme','Night Red','Channel list','Copy frequency','Last heard','Weather','Listen on input','DTMF code','Lock keys','Channels / VFO','Key list'];
+const five=[1,2,3,4,5].map(k=>k+' of 5'),V=(n,i,o,m)=>[n,i,o,m];
+// heading, rows: name, place in the settings, choices (0: on or off), number in the radio's menu
+const SETS=()=>[['Receiving',[V('Squelch',0,['0 (open)',1,2,3,4,5,6,7,8,9].map(String),1),V('Frequency step',1,['2.5','5','6.25','8.33','10','12.5','25','50','100','1000'].map(x=>x+' kHz'),2),V('Dual watch',2,0,13),V('Weather alert',18,0,14)]],
+ ['Transmitting',[V('Time limit',6,['Off','30 s','1 min','2 min','3 min','4 min','5 min'],17),V('Microphone',12,five,18),V('Busy lock',7,0,15),V('Quiet tail',11,0,16),V('Roger beep',13,0,19)]],
+ ['Screen and sound',[V('Color theme',3,THEMES,20),V('Brightness',15,five,21),V('Light goes off after',4,['Always on','5 s','10 s','20 s','30 s','60 s','Always off'],22),V('Standby screen',16,['Black','Very dim','Dim','Less dim'],23),V('Channels show',10,['Name','Number only'],28),V('Menu closes after',19,['Never','10 s','20 s','30 s','60 s'],26),V('Receive lamp',17,0,24),V('Key beep',5,0,25),V('Battery saver',14,0,27)]]];
+function settings(m){const P=(...k)=>m.replaceChildren(el('div',{className:'page set'},el('div',{},...k)));
+ if(!hasSet())return P(el('h2',{textContent:'Settings'}),el('p',{textContent:'There are no MIKA settings in what is open. They are there after MIKA v0.3 has been installed and has started once: then choose Read radio.'}),el('p',{textContent:'The settings of Radtel’s own firmware can’t be edited here. The channels work with both.'}));
+ const top=$('.page')?.scrollTop||0,at=i=>MS+6+i;
+ const ctl=([,i,O])=>O?sl(img[at(i)],O.map((t,k)=>[k,t]),v=>{img[at(i)]=+v;touch()}):el('input',{type:'checkbox',checked:!!img[at(i)],onchange(e){img[at(i)]=e.target.checked?1:0;touch()}});
+ P(el('p',{className:'note',textContent:'What the buttons do is on the Buttons page.'}),...SETS().flatMap(([t,L])=>[el('h2',{textContent:t}),el('fieldset',{},...L.flatMap(x=>field(`${x[0]}  (menu ${x[3]})`,ctl(x))))]),
+  el('h2',{textContent:'DTMF'}),el('fieldset',{},...field('Code  (hold MODE to send)',inp(gname(MS+DT,16),v=>{v=v.toUpperCase().replace(/\s/g,'');if(/[^0-9A-D*#]/.test(v)){say('DTMF has 0 to 9, A to D, * and #.');return false}pname(MS+DT,16,v,0);img[MS+DT+16]=0;touch();draw()},{maxLength:16}))),
+  el('p',{className:'note',textContent:'Power, bandwidth, tones, shift, mode and “in scan” belong to a channel: they are on the Channels page.'}),
+  el('p',{className:'note',textContent:'Write radio sends the settings together with the channels.'}));$('.page').scrollTop=top}
+const KDEF=[9,2,3,10,5,1,11,8,7,12,1,1,13,0,14,2,6],SK=MS+14,B=i=>MS+BT+i;
+// button, where its press and its hold are kept; text: fixed
+const BTNS=()=>[['Side key 1',SK,B(10)],['Side key 2',SK+1,B(11)],['*',B(15),B(12)],['A/B',B(16),B(13)],['MODE','Channels / VFO',B(14)],['MENU','Menu','Key list'],['#','–','Lock keys'],...[1,2,3,4,5,6,7,8,9,0].map(k=>[String(k),'Digit',B(k)])];
+function buttons(m){const P=(...k)=>m.replaceChildren(el('div',{className:'page set'},el('div',{},...k)));
+ if(!hasBtn())return P(el('h2',{textContent:'Buttons'}),el('p',{textContent:hasSet()?'Changing the buttons needs MIKA v0.4 on the radio. Install it on the Firmware page, let the radio start once, then choose Read radio.':'There are no MIKA settings in what is open. They are there after MIKA has been installed and has started once: then choose Read radio.'}));
+ const top=$('.page')?.scrollTop||0,ch=()=>{touch();draw()},swap=(a,b)=>{const t=img[a];img[a]=img[b];img[b]=t};
+ const pick=a=>typeof a==='string'?el('span',{className:'note',textContent:a}):sl(img[a],KEYS.map((t,k)=>[k,t]).filter(([k])=>k!==4||a===SK||a===SK+1),v=>{img[a]=+v;touch()});
+ const g=el('fieldset',{},...['Button','Short press','Hold down'].map(t=>el('b',{textContent:t})),...BTNS().flatMap(([n,p,h])=>[el('span',{textContent:n}),pick(p),pick(h)]));g.style.gridTemplateColumns='110px 1fr 1fr';
+ const dir=(t,i,O)=>field(t,sl(img[MS+6+i],O.map((x,k)=>[k,x]),v=>{img[MS+6+i]=+v;touch()}));
+ P(el('h2',{textContent:'Buttons'}),g,el('p',{className:'note',textContent:'“PTT on side B” works on a short press only: that side key then transmits while you hold it, and its “Hold down” is not used.'}),
+  el('h2',{textContent:'If something is the wrong way round'}),el('div',{className:'lnk'},btn('Swap side key 1 and 2',()=>{swap(SK,SK+1);swap(B(10),B(11));ch()}),btn('Swap press and hold on the side keys',()=>{if([SK,SK+1].some(a=>img[a]===4))return say('PTT on side B can’t be on “Hold down”. Choose something else for it first.');swap(SK,B(10));swap(SK+1,B(11));ch()}),btn('Standard buttons',()=>{img[SK]=1;img[SK+1]=2;KDEF.forEach((v,i)=>img[B(i)]=v);img[MS+26]=img[MS+27]=0;ch()})),
+  el('h2',{textContent:'Direction'}),el('fieldset',{},...dir('UP and DOWN',20,['Normal','Swapped']),...dir('Knob',21,['Normal','Reversed'])),
+  el('p',{className:'note',textContent:'Write radio sends this together with the channels and settings. On the radio itself it is in the menu, from 29 on.'}));$('.page').scrollTop=top}
 /* ---------- files ---------- */
 const MAGIC=[0,255,...[...'chirp'].map(c=>c.charCodeAt(0)),0xee,...[...'img'].map(c=>c.charCodeAt(0)),0,1];
 const looks=d=>{let ok=0,bad=0;for(let i=0;i<OLD;i++){const a=32*i;if(d[a]===255)continue;let g=true;for(let k=0;k<8;k++)if(d[a+k]>0x99||(d[a+k]&15)>9)g=false;g?ok++:bad++}return bad<=2};
-const parts=(d,b)=>{const n=new Uint8Array(SIZE);n.set(d.subarray(b+0x8000,b+0x9f40));n.set(d.subarray(b+0xa000,b+0xbf40),8000);n.set(d.subarray(b+0x4000,b+0x4400),SET);n.set(d.subarray(b+0x9f40,b+0xa000),BASE);n.set(d.subarray(b+0xbf40,b+0xc000),BASE+192);return n};
+const parts=(d,b)=>{const n=new Uint8Array(IMG);n.set(d.subarray(b+0x8000,b+0x9f40));n.set(d.subarray(b+0xa000,b+0xbf40),8000);n.set(d.subarray(b+0x4000,b+0x4400),SET);n.set(d.subarray(b+0x9f40,b+0xa000),BASE);n.set(d.subarray(b+0xbf40,b+0xc000),BASE+192);n.set(d.length>b+MADR+0x1000?newest(d.subarray(b+MADR,b+MADR+MLEN),d.subarray(b+MADR+0x1000,b+MADR+0x1000+MLEN)):new Uint8Array(MLEN).fill(255),MS);return n};
 function parse(d){if(d.length===0x440000){const s=parts(d,0x40000);return looks(s)?{img:s}:null}
- if(d.length<BASE||d.length>BASE+8192)return null;const s=new Uint8Array(SIZE).fill(255);s.set(d.subarray(0,BASE));if(!looks(s))return null;let ex=null;
+ if(d.length<BASE||d.length>BASE+8192)return null;const s=new Uint8Array(IMG).fill(255);s.set(d.subarray(0,BASE));if(!looks(s))return null;let ex=null;
  for(let i=BASE;i<=d.length-MAGIC.length;i++)if(MAGIC.every((m,k)=>d[i+k]===m)){try{ex=JSON.parse(atob(new TextDecoder().decode(d.slice(i+MAGIC.length))))}catch(e){}break}
- if(ex&&ex.model==='RT-752'){try{const x=atob(ex.mika_501_512||'');if(x.length===384)s.set(Uint8Array.from(x,c=>c.charCodeAt(0)),BASE)}catch(e){}delete ex.mika_501_512}else ex=null;
+ if(ex&&ex.model==='RT-752'){try{const x=atob(ex.mika_501_512||'');if(x.length===384)s.set(Uint8Array.from(x,c=>c.charCodeAt(0)),BASE)}catch(e){}delete ex.mika_501_512;try{const x=Uint8Array.from(atob(ex.mika_settings||''),c=>c.charCodeAt(0));if(mok(x))s.set(x,MS)}catch(e){}delete ex.mika_settings}else ex=null;
  return{img:s,extra:ex}}
 function build(m){const meta={mem_extra:{},...(extra||{}),rclass:'rt752',vendor:'RADTEL',model:'RT-752',variant:'',chirp_version:'next-20250221'};
- const x=m.subarray(BASE);if(x.some(v=>v!==255))meta.mika_501_512=btoa(String.fromCharCode(...x));
+ const x=m.subarray(BASE,SIZE);if(x.some(v=>v!==255))meta.mika_501_512=btoa(String.fromCharCode(...x));
+ const y=m.slice(MS);if(y.length===MLEN&&send(y)){seal(y);meta.mika_settings=btoa(String.fromCharCode(...y))}
  return[m.slice(0,BASE),new Uint8Array(MAGIC),btoa(JSON.stringify(meta).replace(/[\u0080-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))]}
 /* ---------- cable ---------- */
 const hex=s=>s.match(/../g).map(x=>parseInt(x,16)),be=(v,n)=>[...Array(n)].map((_,i)=>v>>>8*(n-1-i)&255),nap=t=>new Promise(f=>setTimeout(f,t));
@@ -53,14 +91,21 @@ async function rd(a,n){const h=[...be(a,4),...be(n,2)];for(let t=0;t<5;t++){cons
 async function wr(a,d){if(a>=CAL&&a<CAL+0x200||a+d.length>CAL&&a<CAL)throw new Err('The calibration is never written.');const n=d.length,k=1+Math.floor(Math.random()*254),h=[...be(a,4),...be(n,2)],b=[...h,...Array.from(d,(x,i)=>SEQ[x]+RND[i&255]-CODE[k]&255),k],c=chk(b);
  for(let t=0;t<5;t++){const r=await pkt([...hex('5a4588795296'),...b,...c],10,2500);if(is(r,'5a5488972569'))return;await pkt(HELLO,6,200)}throw new Err('The radio didn’t confirm a block. Leave the cable in and choose the same thing again.')}
 async function readAll(name,f0,f1){const d=new Uint8Array(0xc000);const L=[[0x4000,1024]];for(const b of[0x8000,0xa000])for(let a=0;a<0x1f40;a+=1024)L.push([b+a,Math.min(1024,0x1f40-a)]);L.push([0x9f40,192],[0xbf40,192]);
- let k=0;for(const[a,n]of L){if(stop)throw new Err('');step(name,f0+(f1-f0)*k++/L.length);d.set(await rd(0x40000+a,n),a)}const s=parts(d,0);if(!looks(s))throw new Err('What the radio sent doesn’t look like an RT-752’s memory, so it is left alone.');return s}
+ let k=0;for(const[a,n]of L){if(stop)throw new Err('');step(name,f0+(f1-f0)*k++/L.length);d.set(await rd(0x40000+a,n),a)}const s=parts(d,0);if(!looks(s))throw new Err('What the radio sent doesn’t look like an RT-752’s memory, so it is left alone.');
+ s.set(newest(await rd(0x40000+MADR,MLEN),await rd(0x41000+MADR,MLEN)),MS);return s}
 const eq=(a,b)=>a.every((x,i)=>x===b[i]);
 // Always a whole list with the room behind it, from the start: the loader may erase in blocks of 4 KB
+// Only the menu, the buttons and the DTMF code: which channel the radio is on, and its VFOs, stay as they are on the radio
+function setPlan(old){const o=old.slice(MS);if(!hasSet()||!mok(o))return[];const w=o.slice(),mine=img.subarray(MS),full=send(o)===120,L=[[DT,DT+18]];
+ if(full&&hasBtn())L.push([6,28],[BT,BT+NB]);else L.push([6,26]);	// v0.3 knows no buttons and has fewer choices for the side keys
+ for(const[a,b]of L)for(let i=a;i<b;i++){const v=mine[i],max=i<28?(i===14||i===15)&&!full?14:LIMITS[i-6]:i>=BT?17:255;if(v<=max)w[i]=v}
+ const same=d=>L.every(([a,b])=>eq(w.subarray(a,b),d.subarray(a,b)));if(same(o))return[];
+ let q=mseq(o);return[{name:'Settings and buttons',size:1024,write:async()=>{q=q+1&0xffff;w[4]=q&255;w[5]=q>>8;seal(w);const b=new Uint8Array(1024).fill(255);b.set(w.subarray(0,send(w)+2));await wr(0x40000+MADR+(q&1)*0x1000,b)},good:now=>same(now.subarray(MS))}]}
 function plan(old){const want=img.slice();want.set(old.subarray(SET,BASE),SET);
- if(strange(old)){if(all(NCH,hasCh).some(i=>i>=OLD))throw new Err('This radio keeps something of its own behind the channel list, so it has 500 channels, not 512. Move the channels from 501 on to lower slots and write again. Nothing was changed.');want.set(old.subarray(BASE),BASE)}
+ if(strange(old)){if(all(NCH,hasCh).some(i=>i>=OLD))throw new Err('This radio keeps something of its own behind the channel list, so it has 500 channels, not 512. Move the channels from 501 on to lower slots and write again. Nothing was changed.');want.set(old.subarray(BASE,SIZE),BASE)}
  const half=(m,s)=>{const w=new Uint8Array(8192);w.set(m.subarray(8000*s,8000*s+8000));w.set(m.subarray(BASE+192*s,BASE+192*s+192),8000);return w};
- return[0,1].map(s=>{const w=half(want,s);return{name:s?'Channels 251 to 500 and 507 to 512':'Channels 1 to 250 and 501 to 506',size:8192,same:eq(w,half(old,s)),
-  write:async(a,b)=>{for(let i=0;i<8192;i+=1024){step('Writing…',a+(b-a)*i/8192);await wr(0x48000+0x2000*s+i,w.subarray(i,i+1024))}},good:now=>eq(w,half(now,s))}}).filter(t=>!t.same)}
+ return[...[0,1].map(s=>{const w=half(want,s);return{name:s?'Channels 251 to 500 and 507 to 512':'Channels 1 to 250 and 501 to 506',size:8192,same:eq(w,half(old,s)),
+  write:async(a,b)=>{for(let i=0;i<8192;i+=1024){step('Writing…',a+(b-a)*i/8192);await wr(0x48000+0x2000*s+i,w.subarray(i,i+1024))}},good:now=>eq(w,half(now,s))}}).filter(t=>!t.same),...setPlan(old)]}
 /* ---------- firmware ---------- */
 const FW=0x1e000,body=d=>d.length===0x440000?d.subarray(0x2000,0x20000):d;
 function check(d){const f=body(d);if(f.length!==FW)return`RT-752 firmware has exactly ${FW.toLocaleString()} bytes, a full backup of this program 4,456,448; this file has ${d.length.toLocaleString()}.`;
@@ -71,11 +116,11 @@ async function write(d){const f=body(d);step('Looking for the radio…',0);await
  for(let a=0;a<FW-1024;a+=1024){step(`Writing ${a/1024+1} of 120 KB…`,.02+.6*a/FW);await wr(0x2000+a,f.subarray(a,a+1024))}
  for(let a=0;a<FW-1024;a+=1024){step(`Checking ${a/1024+1} of 120 KB…`,.62+.36*a/FW);if(!eq(f.subarray(a,a+1024),await rd(0x2000+a,1024))){await wr(0x2000+a,f.subarray(a,a+1024));if(!eq(f.subarray(a,a+1024),await rd(0x2000+a,1024)))throw new Err('A block reads back wrong. The radio waits in its update mode: choose Install again.')}}
  await wr(0x1fc00,f.subarray(FW-1024));await pkt(hex('5a1322432557'),6,300)}
-addRadio({id:'rt752',name:'Radtel RT-752',short:'RT-752',nch:NCH,nameLen:12,ext:'.img',accept:'.img,.bin',setWord:'',power3:true,modes:[['FM','FM'],['AM','AM']],tabs:{},
+addRadio({id:'rt752',name:'Radtel RT-752',short:'RT-752',nch:NCH,nameLen:12,ext:'.img',accept:'.img,.bin',setWord:'',power3:true,modes:[['FM','FM'],['AM','AM']],tabs:{Settings:settings,Buttons:buttons},
  startText:'For radios with MIKA or Radtel’s own firmware. Opens the .img files CHIRP saves and full memory backups. Files saved here are CHIRP .img files.',
  startNote:'Switch the radio on normally and plug in the cable. No keys to hold.',fileHint:'An RT-752 .img file starts at 17,024 bytes, a full memory backup has 4,456,448.',
  how:'Switch the radio on normally. No keys to hold. Its screen goes dark while the computer talks to it.',after:'The radio restarts by itself.',
- blank(){return new Uint8Array(SIZE).fill(255)},parse,build,summary:()=>`${all(NCH,hasCh).length} channels.`,
+ blank(){return new Uint8Array(IMG).fill(255)},parse,build,summary:()=>`${all(NCH,hasCh).length} channels.`,
  hasCh,getCh,setCh,delCh,swapCh,dupCh(i,j){img.copyWithin(o(j),o(i),o(i)+32);own(j)},
  sets:()=>[],names:()=>['',''],byName(){},dmrRows:()=>[],
  side(c,up){return[el('fieldset',{},...field('Power',sl(c.high?2:c.mid?1:0,[[2,'High'],[1,'Mid'],[0,'Low']],v=>{c.high=+v===2;c.mid=+v===1;up()})))]},
@@ -83,10 +128,10 @@ addRadio({id:'rt752',name:'Radtel RT-752',short:'RT-752',nch:NCH,nameLen:12,ext:
  fit(c){if(!['FM','AM'].includes(c.mode))return c.mode+', which this radio can’t do';if(c.rx<1800000||c.rx>58000000)return'outside this radio’s range';return{...c,name:plain(c.name).slice(0,12).trimEnd()}},
  picker(){return{el:el('span'),say:'The first free slots are used.',done(){}}},problems:()=>[],askWrite:async()=>'channels',hello,bye,readAll,plan,
  memory:{size:0x440000,unit:1024,/* nothing is between the program memory and the flash chip */read:async i=>i>=128&&i<256?new Uint8Array(1024).fill(255):rd(i*1024,1024),say:'This reads everything: the firmware that is on the radio now, calibration, settings, channels, pictures and voice. It takes about 10 minutes. The same file brings the old firmware back.'},
- fw:{name:'MIKA v0.3',file:'MIKA_v0.3_RT-752.bin',check,write,enter:'With MIKA v0.1 or v0.2 on it (dark screen, vibrating): switch the radio off, hold PTT and both side keys, and switch it on. The screen stays dark and nothing vibrates: that is the update mode. Then let go. With any other firmware, just switch the radio on normally.',
-  about:['Version 0.3 repairs v0.1 and v0.2, which left the screen dark and the vibration motor on.','MIKA v0.3 is a new firmware for the RT-752, written from scratch. It uses the channels that are on the radio and doesn’t change Radtel’s settings or the calibration.','New: one list of 512 channels for both sides, a channel list on the screen, spectrum by band with Up and Down going from signal to signal, weather radio with alert, frequency copy, last heard, DTMF codes, roger beep, channel names on the radio, S meter, brightness, a dim standby screen, a menu time out and a battery saver.','Hold MENU on the radio to see what each key does when it is held.','Not in this version: voice prompts, recording, VOX, vibration.'],
+ fw:{name:'MIKA v0.4',file:'MIKA_v0.4_RT-752.bin',check,write,enter:'With MIKA v0.1 or v0.2 on it (dark screen, vibrating): switch the radio off, hold PTT and both side keys, and switch it on. The screen stays dark and nothing vibrates: that is the update mode. Then let go. With any other firmware, just switch the radio on normally.',
+  about:['New in v0.4: you choose what the buttons do, pressed and held, and which way UP, DOWN and the knob go. In the radio’s menu from 29 on, or on the Buttons page here. Your settings stay.','MIKA v0.4 is a new firmware for the RT-752, written from scratch. It uses the channels that are on the radio and doesn’t change Radtel’s settings or the calibration.','It has one list of 512 channels for both sides, a channel list on the screen, spectrum by band with Up and Down going from signal to signal, weather radio with alert, frequency copy, last heard, DTMF codes, roger beep, channel names on the radio, S meter, brightness, a dim standby screen, a menu time out and a battery saver.','Hold MENU on the radio to see what each key does when it is held.','Not in this version: voice prompts, recording, VOX, vibration.'],
   warn:'Have you made the full backup? It is the way back to the old firmware. This version has run in an emulator only.',done:'The radio starts MIKA by itself. You see a fox and your channels. Try receiving first, then a short transmission on low power.',
   back:'Choose “Install another .bin” and take the full backup you made: only the firmware in it is put back. An interrupted update can always be repeated, because the radio’s update mode is never overwritten.'},
- help:[['Channels on an RT-752','One list of 512 channels. Side A and side B can each be on any of them. With Radtel’s own firmware, 1 to 250 are side A, 251 to 500 side B, and 501 to 512 don’t show.','“Save to channel” in the radio’s menu puts a VFO into the first free channel.'],['Keys held down on MIKA','0 channel list, 1 scan, 2 spectrum, 3 copy frequency, 4 power, 5 monitor, 6 last heard, 7 Night Red, 8 next theme, 9 weather, * listen on the repeater’s input, # lock, MODE DTMF code, MENU this list.'],['Update mode','Hold PTT and both side keys while switching on.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP with its RT-752 driver.']],
+ help:[['Channels on an RT-752','One list of 512 channels. Side A and side B can each be on any of them. With Radtel’s own firmware, 1 to 250 are side A, 251 to 500 side B, and 501 to 512 don’t show.','“Save to channel” in the radio’s menu puts a VFO into the first free channel.'],['Keys held down on MIKA','0 channel list, 1 scan, 2 spectrum, 3 copy frequency, 4 power, 5 monitor, 6 last heard, 7 Night Red, 8 next theme, 9 weather, * listen on the repeater’s input, # lock, MODE DTMF code, MENU this list.'],['Settings','The Settings page needs MIKA v0.3 or newer on the radio, the Buttons page v0.4. Choose Read radio first, change what you like, then Write radio: settings and channels go together. The number behind each one is its place in the radio’s own menu.'],['Update mode','Hold PTT and both side keys while switching on.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP with its RT-752 driver.']],
 });
 })();
