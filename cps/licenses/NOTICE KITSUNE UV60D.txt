@@ -1,0 +1,12 @@
+KITSUNE v1.0 for the KSUN UV60D (Quansheng UV-K5)
+
+Copyright 2026 The KITSUNE Project. Licensed under the Apache License 2.0, see LICENSE.
+
+A changed version of the UV-K5 firmware of Armel F4HWN, v4.3
+(https://github.com/armel/uv-k5-firmware-custom, Apache License 2.0), which comes from those of
+  DualTachyon   https://github.com/DualTachyon/uv-k5-firmware
+  OneOfEleven   https://github.com/OneOfEleven/uv-k5-firmware-custom
+  egzumer       https://github.com/egzumer/uv-k5-firmware-custom
+with work by fagci, piotr022, kamilsss655, Manuel Jinger, Tunas1337 and other contributors.
+The changes are listed at https://github.com/DarthShibas/KITSUNE-UV-60D
+Not made or endorsed by any of them, nor by KSUN or Quansheng.

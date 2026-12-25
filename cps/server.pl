@@ -46,7 +46,7 @@ sub ser_open {
 	return "Couldn't open $name: $!" unless defined $fd;
 	my $t = POSIX::Termios->new;
 	unless ($t->getattr($fd)) { my $e = "$!"; ser_close(); return "Not a serial port: $e" }
-	my $sp = $mac ? $baud : { 115200 => 0010002 }->{$baud};	# the BSD speeds are the plain numbers
+	my $sp = $mac ? $baud : { 115200 => 0010002, 38400 => 0000017 }->{$baud};	# the BSD speeds are the plain numbers
 	$t->setiflag(0); $t->setoflag(0); $t->setlflag(0);
 	$t->setcflag(POSIX::CS8() | POSIX::CREAD() | POSIX::CLOCAL());	# 8N1, no flow control
 	$t->setcc(POSIX::VMIN(), 0); $t->setcc(POSIX::VTIME(), 0);
@@ -129,7 +129,7 @@ sub handle {
 	if ($path eq '/ping') { return reply($c, '200 OK', 'text/plain', 'ok') }
 	if ($path eq '/firmware') { my $n = arg($q, 'f'); my $f = $n =~ /^[A-Za-z0-9][A-Za-z0-9 ._-]*\.bin$/ ? slurp("$dir/firmware/$n") : undef; return defined $f ? reply($c, '200 OK', 'application/octet-stream', $f) : fail($c, 'The firmware file is missing from the app.') }
 	if ($path eq '/ports') { return reply($c, '200 OK', 'text/plain', join("\n", ports())) }
-	if ($path eq '/open') { my $e = ser_open(arg($q, 'port'), 115200); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
+	if ($path eq '/open') { my $b = arg($q, 'baud') eq '38400' ? 38400 : 115200; my $e = ser_open(arg($q, 'port'), $b); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/close') { ser_close(); return reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/xfer') {
 		my ($n, $ms) = (int(arg($q, 'n') || 0), int(arg($q, 'ms') || 1000));

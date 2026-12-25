@@ -2,10 +2,10 @@
 
 # KITSUNE
 
-Two things for Radtel radios:
+Two things:
 
 - **KITSUNE v1.4**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.2**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890** and the **RT-752**
+- **KITSUNE CPS 2.3**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -15,12 +15,13 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.2.dmg](downloads/KITSUNE-CPS-2.2.dmg) | The Mac program. Contains all three firmware files |
-| [KITSUNE-CPS-2.2-mac.zip](downloads/KITSUNE-CPS-2.2-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.3.dmg](downloads/KITSUNE-CPS-2.3.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.3-mac.zip](downloads/KITSUNE-CPS-2.3-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v1.4_RT-4D.bin](firmware/KITSUNE_v1.4_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
-MIKA has its own pages: [MIKA-RT-890](https://github.com/DarthShibas/MIKA-RT-890) and [MIKA-RT-752](https://github.com/DarthShibas/MIKA-RT-752).
+The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
+[MIKA-RT-890](https://github.com/DarthShibas/MIKA-RT-890) and [MIKA-RT-752](https://github.com/DarthShibas/MIKA-RT-752).
 
 ## Install the Mac program
 
@@ -34,10 +35,15 @@ MIKA has its own pages: [MIKA-RT-890](https://github.com/DarthShibas/MIKA-RT-890
 
 Open the **Firmware** tab. It has a full backup, the install button and the steps for the radio you chose.
 
-| | RT-4D | RT-890 | RT-752 |
-|---|---|---|---|
-| Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on |
-| Reading and writing channels | Hold DOWN while switching on (KITSUNE), or switch on normally (other firmware) | Switch on normally | Switch on normally |
+| | RT-4D | RT-890 | RT-752 | UV60D |
+|---|---|---|---|---|
+| Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on | Hold PTT while switching on |
+| Reading and writing channels | Hold DOWN while switching on (KITSUNE), or switch on normally (other firmware) | Switch on normally | Switch on normally | Switch on normally |
+
+## New in CPS 2.3
+
+- **KSUN UV60D** (the same radio as the Quansheng UV-K5): channels, names and scan lists, CHIRP's .img files, a backup of the whole
+  memory, and **KITSUNE v1.0**, a new firmware for it. The calibration and the settings are never written
 
 ## New in CPS 2.2
 
@@ -105,5 +111,5 @@ Transmit only where you are licensed to.
 ## License
 
 MIT. The firmware is based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry): `LICENSE`, `AUTHORS` and
-`CONTRIBUTORS` are theirs. The RT-4D port and the DMR module's start-up order are KC1WSO's work there. The MIKA firmware inside the Mac program is under the Apache License 2.0; its license and notice
+`CONTRIBUTORS` are theirs. The RT-4D port and the DMR module's start-up order are KC1WSO's work there. The MIKA firmware and the UV60D's KITSUNE inside the Mac program are under the Apache License 2.0; their license and notices
 are in `cps/licenses/`.

@@ -15,7 +15,7 @@ page's menu lists what they register. The file calls addRadio({...}) once, with:
   hello(port) bye() readAll(text, from, to)             the cable
   problems() askWrite() plan(old, how)                  writing: a list of {name, size, write(from, to), good(now)}
   memory {size, unit, read(i), say}                     the full backup
-  fw {name, file, check, write, enter, about, warn, done, back}   firmware; file is in ../firmware
+  fw {name, file, check, write, enter, about, warn, done, back}   firmware; file is in ../firmware. baud if not 115200
 
 A channel is {name, rx, tx, mode, narrow, rxt, txt, high, scan, perm, ...}: frequencies in 10 Hz units, tones as text
 ('', '100.0', 'D023N'), perm 1 for receive only. Copying between radios and CSV files work from that alone.
