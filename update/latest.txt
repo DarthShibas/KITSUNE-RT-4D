@@ -1,8 +1,10 @@
 KITSUNE-CPS-UPDATE 1
-version 2.29
-bundle KITSUNE-CPS-2.29.bundle 670305 57ccfe326ae9fb8257f60baaaef68912b03d95797cdc23238b1923be62df29a6
+version 2.30
+bundle KITSUNE-CPS-2.30.bundle 670689 9c96c87f7ca368b14d0b5370a7e9f308dbe81e4abc1c5b8920873bfd564a7910
 fw rt4d KITSUNE v2.4
 fw rt752 MIKA v1.7
-fw rt890 MIKA v2.7
+fw rt890 MIKA v2.8
 fw uv60d KITSUNE v2.0
-note RT-752: MIKA v1.7. More power on GMRS channels 8 to 14: about 0.4 W instead of 0.11 W, still within their half watt
+note RT-890: MIKA v2.8. Wide and Narrow work: before, both used the same very narrow filter
+note RT-890: low power starts at about 1.1 W on 2 m and 1.4 W on 70 cm, as measured
+note RT-890: GMRS channels 8 to 14 transmit narrow with about 0.4 W, as the FCC's rules ask
