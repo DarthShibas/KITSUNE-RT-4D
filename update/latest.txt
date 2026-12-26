@@ -1,8 +1,8 @@
 KITSUNE-CPS-UPDATE 1
-version 2.20
-bundle KITSUNE-CPS-2.20.bundle 633392 d96e590a82d48a9e923dcdfbb4c8150d8363a5eb4a77c42d01fc375b948e8934
+version 2.21
+bundle KITSUNE-CPS-2.21.bundle 633478 2d1c433c4ef30669844d5a21156f99788201988757ade9986c95eca69dfb72eb
 fw rt4d KITSUNE v2.2
-fw rt752 MIKA v1.2
+fw rt752 MIKA v1.3
 fw rt890 MIKA v2.5
 fw uv60d KITSUNE v1.2
-note RT-752: MIKA v1.2. Themes and other settings are saved at once, so they are kept when the radio is switched off right after a change
+note RT-752: MIKA v1.3. No more random call letters on the FM page when a station has no RDS or is weak
