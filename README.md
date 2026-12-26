@@ -5,7 +5,7 @@
 Two things:
 
 - **KITSUNE v2.3**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.22**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
+- **KITSUNE CPS 2.23**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -17,8 +17,8 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.22.dmg](downloads/KITSUNE-CPS-2.22.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.22-mac.zip](downloads/KITSUNE-CPS-2.22-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.23.dmg](downloads/KITSUNE-CPS-2.23.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.23-mac.zip](downloads/KITSUNE-CPS-2.23-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.3_RT-4D.bin](firmware/KITSUNE_v2.3_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -43,6 +43,11 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 |---|---|---|---|---|
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on | Hold PTT while switching on |
 | Reading and writing channels | Switch on normally. KITSUNE v1.5 and older: hold DOWN while switching on | Switch on normally | Switch on normally | Switch on normally |
+
+## New in CPS 2.23
+
+- RT-752: MIKA v1.4 with VOX: speaking switches the transmitter on. Five levels, and how long it stays on
+- RT-752: a recorder. It keeps the calls you receive, up to about 4 minutes 45 seconds, and plays them on the radio
 
 ## New in CPS 2.22
 
