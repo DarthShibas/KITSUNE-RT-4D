@@ -1,8 +1,9 @@
 KITSUNE-CPS-UPDATE 1
-version 2.18
-bundle KITSUNE-CPS-2.18.bundle 633114 678b5dad44749e57c172aafd31f57eb71a27bc3badcbd62ba8e4956b3b869a6d
+version 2.19
+bundle KITSUNE-CPS-2.19.bundle 633277 beb451c9e562c3ca42a9641f86bc8ad3d11fa170468e3a14ad10fa9a92a2fd7c
 fw rt4d KITSUNE v2.2
-fw rt752 MIKA v1.0
+fw rt752 MIKA v1.1
 fw rt890 MIKA v2.5
 fw uv60d KITSUNE v1.2
-note RT-4D: KITSUNE v2.2. Radio Test shows the DMR module's version correctly, stays still in dual standby, and always shows the FM power levels and KITSUNE's version
+note RT-752: MIKA v1.1. When the scan stops on a station, the knob or UP and DOWN go on scanning in that direction, and EXIT ends the scan there
+note RT-752: RDS names change as a whole, and the text is complete sooner
