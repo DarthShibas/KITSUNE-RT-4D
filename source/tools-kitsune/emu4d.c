@@ -45,8 +45,17 @@ static void sftouch(u32 a,u32 n){if(a<wlo)wlo=a;if(a+n>whi)whi=a+n;}
 static void sfedge(int b){int bit=sfn&7,byte=sfn>>3; if(byte>0){if(bit==0){sfout=0xff;if(sfcmd==5)sfout=sfwel?2:0;else if(sfcmd==3&&byte>=4)sfout=sf[(sfaddr+byte-4)&0xffffff];else if(sfcmd==0x9f){static const u8 id[3]={0x85,0x20,0x18};sfout=byte<=3?id[byte-1]:0;}}sfso=(sfout>>(7-bit))&1;} sfsh=sfsh<<1|b;sfn++; if(!(sfn&7)){byte=(sfn>>3)-1;if(byte==0){sfcmd=sfsh;sfaddr=0;sfpn=0;if(sfcmd==6)sfwel=1;}else if(byte<=3)sfaddr=sfaddr<<8|sfsh;else if(sfcmd==2&&sfpn<256)sfpg[sfpn++]=sfsh;}}
 static void sfend(void){if(sfcmd==0x20&&sfn>=32){if(!sfwel)fault("erase without WEL",sfaddr);if(sflog)printf("SF erase %06x\n",sfaddr);memset(sf+(sfaddr&0xfff000),0xff,4096);sftouch(sfaddr&0xfff000,4096);sferase++;sfwel=0;} else if(sfn>=8&&(sfcmd==0xd8||sfcmd==0xc7||sfcmd==0x60||sfcmd==0x52||sfcmd==0x01||sfcmd==0x31))fault("dangerous flash command",sfcmd);
  if(sfcmd==2&&sfpn){u32 pg=sfaddr&0xffff00;for(int i=0;i<sfpn;i++)sf[pg|((sfaddr+i)&0xff)]&=sfpg[i];sftouch(sfaddr,sfpn);sfprog++;sfwel=0;}sfn=0;sfcmd=0;}
+static u32 modc(void);
+/* BK1080: SCL PC13, SDA PC14. Stations by 100 kHz channel from 87.5; "fmst CH" adds one, "fmclk N" the clock word it needs */
+static u16 fmr[64]; static int fmst[16],fmstn,fmneed=0x3197; static bool fmlog; static int ib=-1,iby; static u8 ish; static bool isda=1,ird; static u8 ireg; static u16 iout,iin; static bool iack;
+static u16 fmrd(int r){int ch=fmr[3]&0x3ff; bool st=0; if(fmr[0x10]==fmneed)for(int i=0;i<fmstn;i++)st|=fmst[i]==ch; if(r==0x0a)return 0x4000|(st?0x100|45:0x1000|6); if(r==7)return st?(3<<4|9):(0x700<<4); if(r==1)return 0x1080; return fmr[r&63];}
+static bool fmsda(void){return isda;}
+static void fmbus(u32 n,bool sdaout){static bool so=1; bool sn=n>>13&1; static bool ld=1; bool d=sdaout?(n>>14&1):1; if(so&&sn&&ld&&!d){ib=0;iby=0;isda=1;ird=0;} else if(so&&sn&&!ld&&d){ib=-1;isda=1;} ld=d; bool po=so; so=sn; if(ib<0)return;
+ if(!po&&sn){ if(ib<8){ish=ish<<1|(d&&isda);ib++;} else {ib=9; if(ird&&iby>=2&&d)ib=-1;} }
+ else if(po&&!sn){ if(ib==8){ if(iby==0)iack=ish==0x80; else if(iby==1){ireg=ish>>1;ird=ish&1;iout=fmrd(ireg);} else if(!ird){iin=iin<<8|ish; if(iby>=3&&(iby&1)){int ireg_=ireg+(iby-3)/2;fmr[ireg_&63]=iin; if(fmlog)printf("FM %02x=%04x t=%.1f\n",ireg_,iin,ms()); if(ireg_==3&&fmlog&&(iin>>15))printf("FM tune %.1f\n",87.5+(iin&0x3ff)/10.0);}} isda=!(iack&&(!ird||iby<2)); }
+  else if(ib==9){ib=0;iby++;isda=1;} if(ird&&iby>=2&&ib<8)isda=iout>>(15-((iby-2)*8+ib))&1; }}
 static u32 keys; static bool ptt; static int adc=1400;
-static void gpio(int p,u32 nv){if(p==1&&bblog&&((P[1].odt^nv)>>1&1))printf("PB1=%d t=%.1f\n",nv>>1&1,ms());u32 o=P[p].odt,r=nv&~o,f=o&~nv;P[p].odt=nv;
+static void gpio(int p,u32 nv){if(p==2)fmbus(nv,modc()==1);if(p==1&&bblog&&((P[1].odt^nv)>>1&1))printf("PB1=%d t=%.1f\n",nv>>1&1,ms());u32 o=P[p].odt,r=nv&~o,f=o&~nv;P[p].odt=nv;
  if(p==0&&(f>>15&1))lb=0;
  if(p==1&&(r>>1&1)){bbboot=cyc+HZ*3/2;} if(p==1&&(f>>1&1)){bbboot=0;bbown=0;}
  if(p==1){ if((r>>3&1)&&!(P[0].odt>>15&1)){lsh=lsh<<1|(nv>>5&1);if(++lb==8){lb=0;lcdbyte(lsh,nv>>4&1);}}
@@ -55,7 +64,7 @@ static void gpio(int p,u32 nv){if(p==1&&bblog&&((P[1].odt^nv)>>1&1))printf("PB1=
 /* matrix: cols PA0 PA1 PF0 PB0 driven low; rows PF1 PA8 PA9 PB11. key bit = col*4+row; 16..18 direct to rows 0..2 */
 static bool uartlow(void);
 static u32 gpioin(int p){bool low[4]={!(P[0].odt&1),!(P[0].odt>>1&1),!(P[5].odt&1),!(P[1].odt&1)},row[4]={0};for(int c=0;c<4;c++)if(low[c])for(int r=0;r<4;r++)if(keys>>(c*4+r)&1)row[r]=1;for(int r=0;r<3;r++)if(keys>>(16+r)&1)row[r]=1;
- u32 v=P[p].odt; if(p==0){v&=~0x1300u;if(!row[1])v|=1<<8;if(!row[2])v|=1<<9;if(!ptt&&!uartlow())v|=1<<12;} if(p==1){v&=~0x4880u;if(!row[3])v|=1<<11;if(bksda)v|=1<<7;if(sfso)v|=1<<14;} if(p==5){v&=~2u;if(!row[0])v|=2;} return v;}
+ u32 v=P[p].odt; if(p==0){v&=~0x1300u;if(!row[1])v|=1<<8;if(!row[2])v|=1<<9;if(!ptt&&!uartlow())v|=1<<12;} if(p==1){v&=~0x4880u;if(!row[3])v|=1<<11;if(bksda)v|=1<<7;if(sfso)v|=1<<14;} if(p==2){if(modc()!=1)v=(v&~0x4000u)|(fmsda()?0x4000:0);} if(p==5){v&=~2u;if(!row[0])v|=2;} return v;}
 /* HF6853 on USART3: ack every 0x68 frame as the project's contract mock does */
 static int ptyfd=-1; static u64 ptyact;
 static u8 bbf[2048]; static int bbn; static u8 q3[4096],q6[65536]; static int q3h,q3t,q6h,q6t; static u64 n3,n6; static bool bbdead; static long bbframes; static u8 tx6[65536]; static int tx6n;
@@ -68,6 +77,7 @@ static void bbbyte(u8 b){if(bbn==0&&b!=0x68)return;if(bbn<2048)bbf[bbn++]=b;if(b
 
 static u8 sprx;static bool sprdy; static void spx(u8 b){sprx=0;if(!(P[1].odt>>12&1))for(int i=7;i>=0;i--){sfedge(b>>i&1);sprx=sprx<<1|sfso;}sprdy=1;}
 static u32*pp(u32 a){return a>=0x40020000&&a<0x40028000?&per[0x18000/4+(a-0x40020000)/4]:&per[((a-0x40000000)&0x17fff)/4];}
+static u32 modc(void){return *pp(0x40020800)>>28&3;}
 static u32 pr(u32 a){
  if(a>=0x40020000&&a<0x40022000){int p=(a-0x40020000)>>10;u32 o=a&0x3ff;if(o==0x10)return gpioin(p);if(o==0x14)return P[p].odt;return *pp(a);}
  if(a==0xE0001004)return cyc-dwt0; if(a==0xE0001000)return 1|(4u<<28); if(a==0xE000EDFC)return 1u<<24;
@@ -85,7 +95,7 @@ static bool adcirq;
 #undef PER
 #define PER(a) (*pp(a))
 static void pw(u32 a,u32 v){
- if(a>=0x40020000&&a<0x40022000){int p=(a-0x40020000)>>10;u32 o=a&0x3ff;if(o==0x14)gpio(p,v&0xffff);else if(o==0x18)gpio(p,(P[p].odt&~(v>>16))|(v&0xffff));else if(o==0x28)gpio(p,P[p].odt&~v);else if(o==0x2c)gpio(p,P[p].odt^(v&0xffff));else *pp(a)=v;return;}
+ if(a>=0x40020000&&a<0x40022000){int p=(a-0x40020000)>>10;u32 o=a&0x3ff;if(o==0x14)gpio(p,v&0xffff);else if(o==0x18)gpio(p,(P[p].odt&~(v>>16))|(v&0xffff));else if(o==0x28)gpio(p,P[p].odt&~v);else if(o==0x2c)gpio(p,P[p].odt^(v&0xffff));else{*pp(a)=v;if(a==0x40020800)fmbus(P[2].odt,(v>>28&3)==1);}return;}
  if(a==0xE000E010){bool e=v&1;stk_div=(v&4)?1:8;if(e&&!stk_en)stk_t0=cyc;stk_en=e;stk_int=v>>1&1;return;} if(a==0xE000E014){stk_load=v&0xffffff;return;} if(a==0xE000E018){stk_t0=cyc;return;}
  if(a==0xE000ED08){vtor=v;return;} if(a==0xE000ED04){if(v>>28&1)pendsv=1;if(v>>27&1)pendsv=0;if(v>>26&1)pendst=1;if(v>>25&1)pendst=0;return;} if(a==0xE000ED0C){if((v>>16)==0x5fa&&(v&4))reset("software");return;}
  if(a>=0xE000ED18&&a<0xE000ED24){shpr[(a-0xE000ED18)/4]=v;return;} if(a>=0xE000E100&&a<0xE000E110){iser[(a>>2)&3]|=v;return;} if(a>=0xE000E180&&a<0xE000E190){iser[(a>>2)&3]&=~v;return;} if(a>=0xE000E200&&a<0xE000E210){ipend[(a>>2)&3]|=v;return;} if(a>=0xE000E280&&a<0xE000E290){ipend[(a>>2)&3]&=~v;return;}
@@ -274,7 +284,7 @@ static int kidx(const char*k){static const char*n[]={"MENU","1","4","7","UP","2"
 int main(int c,char**v){FILE*f=fopen(v[1],"rb");memset(fl,0xff,sizeof fl);flsize=fread(fl+0x2800,1,sizeof fl-0x2800,f);fclose(f);sf=malloc(16<<20);memset(sf,0xff,16<<20);if(c>2&&(f=fopen(v[2],"rb"))){if(fread(sf,1,16<<20,f)){}fclose(f);}
  setvbuf(stdout,0,_IOLBF,0);reset("power on");char ln[512];
  while(fgets(ln,sizeof ln,stdin)){char a[8][64];int n=sscanf(ln,"%63s %63s %63s %63s %63s",a[0],a[1],a[2],a[3],a[4]);if(n<1||a[0][0]=='/')continue;
-  if(!strcmp(a[0],"run"))run(atof(a[1])); else if(!strcmp(a[0],"key")){double m=n>2?atof(a[2]):80;if(!strcmp(a[1],"PTT")){ptt=1;run(m);ptt=0;}else{int k=kidx(a[1]);if(k<0){puts("badkey");continue;}keys|=1u<<k;run(m);keys=0;}run(n>3?atof(a[3]):250);}
+  if(!strcmp(a[0],"fmst"))fmst[fmstn++]=(int)(atof(a[1])*10-875+.5);else if(!strcmp(a[0],"fmclk"))fmneed=strtol(a[1],0,16);else if(!strcmp(a[0],"fmlog"))fmlog=atoi(a[1]);else if(!strcmp(a[0],"run"))run(atof(a[1])); else if(!strcmp(a[0],"key")){double m=n>2?atof(a[2]):80;if(!strcmp(a[1],"PTT")){ptt=1;run(m);ptt=0;}else{int k=kidx(a[1]);if(k<0){puts("badkey");continue;}keys|=1u<<k;run(m);keys=0;}run(n>3?atof(a[3]):250);}
   else if(!strcmp(a[0],"shot"))shot(a[1]); else if(!strcmp(a[0],"sig"))sig[nsig++]=(Sig){atoi(a[1]),atoi(a[2]),n>3?atoi(a[3]):500}; else if(!strcmp(a[0],"nosig"))nsig=0; else if(!strcmp(a[0],"pty")){ptyfd=posix_openpt(O_RDWR|O_NOCTTY|O_NONBLOCK);grantpt(ptyfd);unlockpt(ptyfd);int q=open(ptsname(ptyfd),O_RDWR|O_NOCTTY);struct termios t;tcgetattr(q,&t);cfmakeraw(&t);tcsetattr(q,TCSANOW,&t);FILE*z=fopen("pty.name","w");fputs(ptsname(ptyfd),z);fclose(z);ptyrun();close(ptyfd);ptyfd=-1;} else if(!strcmp(a[0],"tone"))tonebits=strtol(a[1],0,16); else if(!strcmp(a[0],"bklog"))bklog=atoi(a[1]); else if(!strcmp(a[0],"bblog"))bblog=atoi(a[1]); else if(!strcmp(a[0],"bbdead"))bbdead=1;else if(!strcmp(a[0],"bbslow"))bbslow=atoi(a[1]); else if(!strcmp(a[0],"adc"))adc=atoi(a[1]); else if(!strcmp(a[0],"sflog"))sflog=1;
   else if(!strcmp(a[0],"bp"))bps[nbp++]=strtoul(a[1],0,16);else if(!strcmp(a[0],"nobp"))nbp=0;else if(!strcmp(a[0],"watch"))watch=strtoul(a[1],0,16);else if(!strcmp(a[0],"cut"))reset("power cut");
   else if(!strcmp(a[0],"peek")){u32 p=strtoul(a[1],0,16);int k=atoi(a[2]);printf("%08x:",p);for(int i=0;i<k;i++)printf(" %02x",ram[p-0x20000000+i]);puts("");}

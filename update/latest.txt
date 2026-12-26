@@ -1,8 +1,11 @@
 KITSUNE-CPS-UPDATE 1
-version 2.21
-bundle KITSUNE-CPS-2.21.bundle 633478 2d1c433c4ef30669844d5a21156f99788201988757ade9986c95eca69dfb72eb
-fw rt4d KITSUNE v2.2
+version 2.22
+bundle KITSUNE-CPS-2.22.bundle 639032 f50bd1b14b0d5695de806b67d9c5ab26e088890cef17424bb53c45f876d9af20
+fw rt4d KITSUNE v2.3
 fw rt752 MIKA v1.3
 fw rt890 MIKA v2.5
 fw uv60d KITSUNE v1.2
-note RT-752: MIKA v1.3. No more random call letters on the FM page when a station has no RDS or is weak
+note RT-4D: KITSUNE v2.3 repairs FM transmit. The radio keyed up on 2 m and 70 cm, but the firmware never switched its power amplifier on. The receive filter for each band wasn't switched on either
+note RT-4D: FM broadcast radio. Hold 0 to open it; # changes between VFO and stored stations, Up/Down step, held they search, the menu key stores a station
+note RT-4D: the talkgroup no longer sticks when you change the channel during a DMR call
+note RT-4D: every channel shows its number, also with two channels on the screen

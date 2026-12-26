@@ -1,11 +1,47 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.2 for the Radtel RT-4D
+# KITSUNE v2.3 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
+
+## New in v2.3
+
+**FM transmits.** Up to v2.2 the transceiver was keyed, but the amplifier behind it never was. The BK4819's own output pins,
+register 0x33, switch this radio's front end, and neither this port nor KITSUNE had ever changed them from `0x0100`. How it was
+found: an unmodified image of a firmware that is known to transmit was run in the project's emulator, and the registers it writes
+and the pins it moves were recorded while PTT was pressed, on 13 frequencies from 125 to 900 MHz. Only that record was used.
+
+| 0x33 | Below 240 MHz | Above |
+|---|---|---|
+| Receive | `0x0102` | `0x0110` |
+| Transmit, once the carrier is up | `0x0104`, then `0x010C` | `0x0120`, then `0x0128` |
+| After PTT | `0x0108`, `0x0100` | the same |
+
+It also settled where the factory's level goes: register 0x36 is four times the level in the high byte (the amplifier's bias) and
+`0xFF` in the low one. The receive filter of each band is switched too now, which KITSUNE never did either.
+
+**FM broadcast radio** (`core/ui/ui_bcast.c`, `boards/rt4d/bcast_rt4d.c`), 87.5 to 108 MHz: hold 0, or the menu.
+
+| Key | |
+|---|---|
+| Up / Down | One step (the odd tenths; every tenth with "FM 0.1 steps" on); held: search. Between the stored stations in MEM |
+| Digits | The frequency in VFO, station 1 to 10 in MEM |
+| `#` | VFO or MEM |
+| Four squares | VFO: store, 20 places. MEM, held: remove |
+| `*` | Search upwards |
+| Exit, or 0 held | Back to the channels. PTT too, and it transmits on the channel |
+
+Channels aren't heard while it plays. No RDS: the BK1080 in the RT-4D has none, and its sound doesn't reach the processor.
+
+**The talkgroup follows the channel.** Changing the channel during a call took the call's talkgroup along, for as long as calls
+went on. The call now ends with the channel. When a call on another talkgroup of the RX group list was heard, the last line says
+for how long PTT answers it ("PTT:TG9 9s"); "Call hold time" 0 turns that off.
+
+Both channels show their number in dual standby. 400 to 420 MHz is receive only: 70 cm is 420 to 480 MHz on every KITSUNE and
+MIKA radio.
 
 ## New in v2.2
 
@@ -25,8 +61,7 @@ written):
 | 0x0000, copy at 0x1000 | 4 KB, first byte 0x9A, 32 bytes of header, then 112 bytes a band |
 | Band 0 from 135 MHz, band 1 from 400 MHz | At 0x10 of a band 16 levels for high power, at 0x20 16 for low power: 0 to 63, one every 5 MHz |
 
-Not confirmed on a radio: whether the level belongs in the amplifier's bias (bits 15-10) or the chip's own output (bits 5-0). It
-goes into both, which can't exceed the factory's setting either way. With PTT released the register is 0. A radio without a sound
+(v2.3 corrected how the level is written, see there.) With PTT released the register is 0. A radio without a sound
 table keeps the old bench level; Radio Test on an FM channel shows the levels (low/high at 146 and at 446 MHz) or "no table".
 
 The table's layout was found in the documentation of the GPL program rt4d-programmer (F4JCF, EA1NK); none of its code is used.
@@ -163,7 +198,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.2 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.3 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 
