@@ -1,11 +1,40 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.5 for the Radtel RT-4D
+# KITSUNE v2.6 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
+
+## New in v2.6
+
+**The buttons and settings of all MIKA and KITSUNE radios.** `core/input/keyassign.c` has the functions the keys come with,
+`share_settings()` in `boards/rt4d/board.c` sets them and the shared settings once, on the first start.
+
+| Key | Press | Hold |
+|---|---|---|
+| Side key 1, upper | Power | Spectrum |
+| Side key 2, lower | Weather | Monitor |
+| Orange, EXIT | Back; switch between A and B | Main screen |
+| `*` | Scan | Lock the keys |
+| `#` | Channels or VFO | Quick settings |
+| 0 to 9 | Digit | FM broadcast, scan, A/B, channels or VFO, copy the channel to the VFO, weather, power, FM or DMR in the VFO, reverse, call back |
+
+VOX, on 7 on the other radios, isn't possible: the microphone doesn't reach the processor.
+
+**Weather radio** (`core/ui/ui_weather.c`): the seven NOAA channels. It measures all seven and stays on the strongest. Up, Down or 1 to
+7 choose another one, `*` or the four squares look again. PTT transmits on the channel, not here.
+
+**40 FM stations with names**, in flash at 0x330000 (`kstore_fm_load`, `boards/rt4d/kitsune_store.c`); the 20 of older versions are taken
+over. Over the cable they are read with `52 4B 46 E3` and written as region `A7`. The keys are those of the other radios: Up and
+Down 0.1 MHz or the next station of the list, held search; `*` searches up; `#` list or frequency; the four squares save or remove;
+digits type a frequency; EXIT or 0 held leaves. "FM 0.1 steps" is gone: the search takes the odd tenths, tuning every tenth.
+
+**The menu** has the groups and names of the other radios: Receiving, Transmitting, Screen, Buttons, Digital.
+
+The settings block has three more: 39 `*` pressed, 40 `#` pressed, 41 `#` held (0: quick settings). Side keys and held digits are given as
+the function they have, not as 0 for "as it came".
 
 ## New in v2.5
 
@@ -229,7 +258,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.5 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.6 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

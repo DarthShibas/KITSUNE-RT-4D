@@ -1,13 +1,13 @@
 KITSUNE-CPS-UPDATE 1
-version 2.32
-bundle KITSUNE-CPS-2.32.bundle 669984 0ca9050a220d69ccc15d54987206858643a05883a842a7586876c6d6388d4d8b
-fw rt4d KITSUNE v2.5
-fw rt752 MIKA v1.8
-fw rt890 MIKA v2.9
-fw uv60d KITSUNE v2.2
-note All radios: three powers, Low, Medium and High, and nothing else. Low is 1 W, Medium about half of High, High all the radio has
-note RT-752: MIKA v1.8. RT-890: MIKA v2.9. UV60D: KITSUNE v2.2. RT-4D: KITSUNE v2.5. All four have the new powers
-note RT-890: Medium is new. The menus and settings for the strength of low power are gone
-note UV60D: User and the five finer low powers are gone. Channels that had them are on Low
-note RT-4D: Medium is new on FM. DMR has Low and High only, because the DMR module knows only these
-note RT-4D and UV60D: GMRS channels 8 to 14 transmit narrow with half a watt at most, as the RT-752 and RT-890 do
+version 2.33
+bundle KITSUNE-CPS-2.33.bundle 679440 968df395fe7f129f62e4f7211b86b2c613d6999df01fd0d0c4c8bd04daba808f
+fw rt4d KITSUNE v2.6
+fw rt752 MIKA v1.9
+fw rt890 MIKA v3.0
+fw uv60d KITSUNE v2.3
+note All radios: the same buttons and the same settings, see "Buttons and settings" in the README. The new firmware sets them once at its first start, so buttons and settings you had changed go back to the standard. Squelch, channels, zones and FM stations stay
+note All radios: 40 FM stations with names, also on the RT-4D, which has the FM memory page now
+note The Settings and Buttons pages have the same groups, names and order for every radio. The RT-890 has a Buttons page too
+note RT-752: MIKA v1.9. RT-890: MIKA v3.0. UV60D: KITSUNE v2.3. RT-4D: KITSUNE v2.6
+note RT-890: the menu has the order and the names of the other radios, so its numbers have changed
+note RT-4D: a weather radio for the seven NOAA channels, and the menu has the groups and names of the other radios
