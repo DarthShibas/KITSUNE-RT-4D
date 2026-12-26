@@ -1,10 +1,11 @@
 KITSUNE-CPS-UPDATE 1
-version 2.30
-bundle KITSUNE-CPS-2.30.bundle 670689 9c96c87f7ca368b14d0b5370a7e9f308dbe81e4abc1c5b8920873bfd564a7910
+version 2.31
+bundle KITSUNE-CPS-2.31.bundle 669246 b5e31e745218c4e2fe2e9e35291cea2f2016fc3bcfd9c5eb488e446608a92887
 fw rt4d KITSUNE v2.4
 fw rt752 MIKA v1.7
 fw rt890 MIKA v2.8
-fw uv60d KITSUNE v2.0
-note RT-890: MIKA v2.8. Wide and Narrow work: before, both used the same very narrow filter
-note RT-890: low power starts at about 1.1 W on 2 m and 1.4 W on 70 cm, as measured
-note RT-890: GMRS channels 8 to 14 transmit narrow with about 0.4 W, as the FCC's rules ask
+fw uv60d KITSUNE v2.1
+note UV60D: KITSUNE v2.1 has the menu of the other radios: the same order, names and plain values, 34 items instead of 83. The rest is behind "More settings"
+note UV60D: automatic repeater shift, receive lamp and menu time out, as on the RT-752. A frequency stays exactly as it was typed, and what the menu changes on a channel is kept
+note UV60D: the compander, the DTMF up and down codes, PTT ID and the DTMF decoder are gone. Cross band and sending DTMF codes stay
+note UV60D: the Settings page has the new order and numbers
