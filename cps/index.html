@@ -47,7 +47,7 @@ dialog h2{margin:0 0 8px;font-size:17px}progress{width:100%;height:10px;accent-c
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d2422"/><g transform="translate(14 14) scale(.72)"><path fill="#fff" d="M11 9l30 24h18L89 9v47L55 94H45L11 56z"/><path fill="none" stroke="#1d2422" stroke-width="2.6" d="M11 56l23 10 16 22 16-22 23-10"/><path fill="#1d2422" d="M23 50l17 8v8l-17-7zM77 50l-17 8v8l17-7zM45 86h10l-3 8h-4z"/></g></svg>
-<h1>KITSUNE CPS</h1><span id="ver">Version 2.11</span><button id="bupd">Check for updates</button><select id="radio" aria-label="Radio"></select><span id="file"></span>
+<h1>KITSUNE CPS</h1><span id="ver">Version 2.12</span><button id="bupd">Check for updates</button><select id="radio" aria-label="Radio"></select><span id="file"></span>
 <div id="acts"><button id="bopen">Open…</button><button id="bsave">Save</button><button id="bread">Read radio</button><button id="bwrite" class="go">Write radio</button></div></header>
 <nav role="tablist" id="tabs"></nav><main id="main"></main>
 <dialog id="dlg"><h2 id="dt"></h2><div id="dmsg"></div><div id="dx"></div><progress id="dp" max="1" value="0" hidden></progress><div class="row" id="db"></div></dialog>
@@ -99,11 +99,13 @@ const inp=(v,f,p={})=>{const e=el('input',{value:v,...p,onchange(){const ok=f(e.
 const sl=(v,o,f)=>{const e=el('select',{onchange(){f(e.value)}},...o.map(([a,b])=>el('option',{value:a,textContent:b,selected:String(a)===String(v)})));return e};
 const CTC=[67,69.3,71.9,74.4,77,79.7,82.5,85.4,88.5,91.5,94.8,97.4,100,103.5,107.2,110.9,114.8,118.8,123,127.3,131.8,136.5,141.3,146.2,151.4,156.7,162.2,167.9,173.8,179.9,186.2,192.8,203.5,206.5,210.7,218.1,225.7,229.1,233.6,241.8,250.3,254.1].map(x=>x.toFixed(1));
 function shift(c){const d=c.tx-c.rx;return d===0?'Simplex':(d>0?'+':'−')+(Math.abs(d)/1e5).toFixed(3).replace(/\.?0+$/,'')}
-// The US amateur bands, MHz. A channel that is added outside them is receive only; Allow can change that for one channel
+// The US amateur bands, MHz. A channel that is added outside them and GMRS is receive only; Allow can change that for one channel
 const HAM=[[1.8,2],[3.5,4],[5.3305,5.4065],[7,7.3],[10.1,10.15],[14,14.35],[18.068,18.168],[21,21.45],[24.89,24.99],[28,29.7],[50,54],[144,148],[222,225],[420,450],[902,928],[1240,1300]];
-const ham=f=>HAM.some(([a,b])=>f>=Math.round(a*1e5)&&f<=Math.round(b*1e5));
+// GMRS: its 30 channels. They need a GMRS license
+const gmrs=f=>(f>=46255000&&f<=46272500||f>=46755000&&f<=46772500)&&(f-46255000)%1250===0;
+const ham=f=>gmrs(f)||HAM.some(([a,b])=>f>=Math.round(a*1e5)&&f<=Math.round(b*1e5));
 const hamRule=c=>{if(c.perm===1||!c.tx||ham(c.tx))return false;c.perm=1;return true};
-const moved=(c,was)=>{if(hamRule(c))say('Outside the US ham bands: set to receive only.');else if(was&&!ham(was)&&c.perm===1&&c.mode!=='AM'&&ham(c.tx||c.rx)){c.perm=0;c.tx=c.tx||c.rx}};
+const moved=(c,was)=>{if(hamRule(c))say('Outside the US ham bands and GMRS: set to receive only.');else if(was&&!ham(was)&&c.perm===1&&c.mode!=='AM'&&ham(c.tx||c.rx)){c.perm=0;c.tx=c.tx||c.rx}};
 const rxOnly=c=>c.perm===1||!c.tx;
 const newCh=()=>({name:'',rx:14652000,tx:14652000,mode:'FM',narrow:false,rxt:'',txt:'',high:true,scan:true,perm:0,cc:1,ts:0,contact:-1,group:-1});
 // Undo: what the codeplug was before each change, for the file that is open
@@ -154,7 +156,7 @@ function channels(m){const q=find.toLowerCase(),used=all(R.nch,hasCh),body=el('t
  const srch=el('input',{type:'search',placeholder:'Find',value:find,'aria-label':'Find',oninput(){find=srch.value;const p=srch.selectionStart;draw();const n=$('.bar input[type=search]');n.focus();n.setSelectionRange(p,p)}});
  const old=$('.scroll')?.scrollTop||0,L=marked(),shown=used.length&&[...body.querySelectorAll('tr:not(.blank)')].map(idx),whole=el('input',{type:'checkbox','aria-label':'Mark all',checked:!!L.length&&!!shown&&shown.every(i=>marks.has(i)),onclick(e){if(e.target.checked)shown.forEach(i=>marks.add(i));else marks.clear();sel=marks.size===1?[...marks][0]:-1;draw()}});
  const sc=el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},el('th',{},whole),...cols.slice(1).map(c=>el('th',{textContent:c[0],className:c[1]||''})))),body));
- m.replaceChildren(el('div',{className:'list'},el('div',{className:'bar'},srch,btn('New channel',()=>newAt(sel>=0&&!hasCh(sel)?sel:free(R.nch,hasCh))),btn('Undo',undo),btn('Non-ham to receive only',hamAll),btn('Import CSV',importCsv),btn('Export CSV',exportCsv),...others().map(r=>btn(`Copy from ${r.short}…`,()=>copyFrom(r))),el('span',{textContent:`${used.length} of ${R.nch.toLocaleString()} used`})),sc),
+ m.replaceChildren(el('div',{className:'list'},el('div',{className:'bar'},srch,btn('New channel',()=>newAt(sel>=0&&!hasCh(sel)?sel:free(R.nch,hasCh))),btn('Undo',undo),btn('GMRS…',gmrsMenu),btn('Others to receive only',hamAll),btn('Import CSV',importCsv),btn('Export CSV',exportCsv),...others().map(r=>btn(`Copy from ${r.short}…`,()=>copyFrom(r))),el('span',{textContent:`${used.length} of ${R.nch.toLocaleString()} used`})),sc),
   el('aside',{},...(L.length>1?manySide(L):sel>=0&&hasCh(sel)?chSide(sel):sel>=0?[el('h2',{textContent:`Slot ${sel+1} is empty`}),btn('New channel here',()=>newAt(sel))]:[el('p',{className:'note',textContent:'Select a line to edit it. Mark several with the ticks, with Shift or with ⌘ to move or delete them together. Drag lines to move them.'})])));sc.scrollTop=old}
 function chSide(i){if(!hasCh(i))return[];const c=getCh(i),up=()=>{setCh(i,c);touch();draw()},dl=el('datalist',{id:'tones'},...CTC.map(t=>el('option',{value:t})));
  const tone=k=>inp(c[k],(v)=>{const t=tenc(v);if(t===null){say('A tone is 60.0 to 260.0 Hz, or a DCS code such as D023N.');return false}c[k]=tdec(t);up()},{list:'tones',placeholder:'none'});
@@ -167,10 +169,15 @@ function chSide(i){if(!hasCh(i))return[];const c=getCh(i),up=()=>{setCh(i,c);tou
    :[...field('Width',sl(+c.narrow,[[0,'25 kHz'],[1,'12.5 kHz']],v=>{c.narrow=v==='1';up()})),...field('TX tone',tone('txt')),...field('RX tone',tone('rxt'))]),
   ...(R.power3?[]:field('Power',sl(+c.high,[[1,'High'],[0,'Low']],v=>{c.high=v==='1';up()}))),...field('Allow',sl(c.perm,[[0,'Receive and transmit'],[1,'Receive only'],...(c.perm===2?[[2,'Transmit only']]:[])],v=>{c.perm=+v;if(!c.perm&&!c.tx)c.tx=c.rx;up()})),
   ...field('Scan',el('input',{type:'checkbox',checked:c.scan,onchange(e){c.scan=e.target.checked;up()}}))),
- ...(c.tx&&c.perm!==1&&!ham(c.tx)?[el('p',{className:'note',textContent:'Transmits outside the US ham bands.'})]:[]),...R.side(c,up),...R.notes(c).map(t=>el('p',{className:'note',textContent:t})),
+ ...(c.tx&&c.perm!==1&&!ham(c.tx)?[el('p',{className:'note',textContent:'Transmits outside the US ham bands and GMRS.'})]:[]),...R.side(c,up),...R.notes(c).map(t=>el('p',{className:'note',textContent:t})),
  el('div',{className:'lnk'},btn('Duplicate',()=>{const j=free(R.nch,hasCh);if(j<0)return say('All channels are used.');R.dupCh(i,j);touch();marks.clear();marks.add(j);pick(j);$('tr.sel')?.scrollIntoView({block:'nearest'})}),btn('Move to slot…',()=>moveTo([i])),btn('Delete',()=>remove([i]),'del')),
  ...(R.setWord?[el('p',{className:'note',textContent:`In ${R.setWord.toLowerCase()}: `+(R.sets().filter(z=>z.m.includes(i)).map(z=>z.name).join(', ')||'none')})]:[])]}
-async function hamAll(){const L=all(R.nch,hasCh).filter(i=>hamRule(getCh(i)));if(!L.length)return say('Every channel that transmits is inside the US ham bands.');if(!await ask('Receive only',`${L.length} channels transmit outside the US ham bands: ${L.slice(0,12).map(i=>getCh(i).name).join(', ')}${L.length>12?'…':''}\nSet them to receive only?`,[['Cancel',0],['Receive only',1,'go']]))return;for(const i of L){const c=getCh(i);hamRule(c);setCh(i,c)}touch();draw();say(`${L.length} channels are receive only now.`)}
+function gmrsList(){const L=[],c=(n,name,rx,tx,o)=>L.push({...newCh(),name:'GMRS '+name,rx,tx,mode:'FM',perm:0,scan:true,high:false,mid:false,narrow:false,...o});
+ for(let n=1;n<=7;n++)c(n,n,46256250+(n-1)*2500,46256250+(n-1)*2500,{mid:true,narrow:true});for(let n=8;n<=14;n++)c(n,n,46756250+(n-8)*2500,46756250+(n-8)*2500,{narrow:true});
+ for(let n=15;n<=22;n++)c(n,n,46255000+(n-15)*2500,46255000+(n-15)*2500,{high:true});for(let n=15;n<=22;n++)c(n,n+'R',46255000+(n-15)*2500,46755000+(n-15)*2500,{high:true});return L}
+async function gmrsMenu(){const L=all(R.nch,hasCh).filter(i=>{const c=getCh(i);return rxOnly(c)&&c.mode==='FM'&&gmrs(c.tx||c.rx)}),a=await ask('GMRS',`Transmitting on GMRS needs a GMRS license.\n\n“Add channels” adds all 30: GMRS 1 to 22, and 15R to 22R for repeaters. Add the repeater’s tone to those yourself.${L.length?`\n\n${L.length} GMRS channels in the list are set to receive only.`:''}`,[['Cancel',0],...(L.length?[[`Let ${L.length} transmit`,1]]:[]),['Add channels',2,'go']]);
+ if(a===1){for(const i of L){const c=getCh(i);c.perm=0;c.tx=c.tx||c.rx;setCh(i,c)}touch();draw();say(`${L.length} GMRS channels can transmit.`)}else if(a===2)place(gmrsList(),'GMRS','The 30 GMRS channels.')}
+async function hamAll(){const L=all(R.nch,hasCh).filter(i=>hamRule(getCh(i)));if(!L.length)return say('Every channel that transmits is inside the US ham bands or GMRS.');if(!await ask('Receive only',`${L.length} channels transmit outside the US ham bands and GMRS: ${L.slice(0,12).map(i=>getCh(i).name).join(', ')}${L.length>12?'…':''}\nSet them to receive only?`,[['Cancel',0],['Receive only',1,'go']]))return;for(const i of L){const c=getCh(i);hamRule(c);setCh(i,c)}touch();draw();say(`${L.length} channels are receive only now.`)}
 /* ---------- from one radio to another ---------- */
 const others=()=>{keep();return RADIOS.filter(r=>r!==R&&r.doc&&inDoc(r,()=>all(r.nch,hasCh).length))};
 async function copyFrom(r){const sets=inDoc(r,()=>r.sets()),s=sl('all',[['all','All channels'],...sets.map((z,k)=>[k,`${z.name} (${z.m.length})`])],()=>{});
@@ -178,7 +185,7 @@ async function copyFrom(r){const sets=inDoc(r,()=>r.sets()),s=sl('all',[['all','
  const L=inDoc(r,()=>(z?z.m.filter(hasCh):all(r.nch,hasCh)).map(i=>getCh(i)));await place(L,z?z.name:'',`${L.length} channels on the ${r.short}.`)}
 // Puts channels into free slots, after saying what the radio can't take
 async function place(list,name,said){const ok=[],why={};for(const c of list){const w=R.fit({...c,contact:-1,group:-1,...(c.own?{contact:c.contact,group:c.group}:{})});if(typeof w==='string')why[w]=(why[w]||0)+1;else ok.push(w)}let ro=0;for(const c of ok)if(hamRule(c))ro++;const room=R.nch-all(R.nch,hasCh).length,p=R.picker(name);
- const a=await ask('Add channels',`${said}${Object.entries(why).map(([w,n])=>`\n${n} left out: ${w}.`).join('')}${ro?`\n${ro} transmit outside the US ham bands: they are added as receive only.`:''}${ok.length>room?`\nOnly ${room} free slots are left, so the first ${room} are taken.`:''}\nThey go into free slots. ${p.say}`,[['Cancel',0],['Add',1,'go']],p.el);if(!a||!ok.length)return;
+ const a=await ask('Add channels',`${said}${Object.entries(why).map(([w,n])=>`\n${n} left out: ${w}.`).join('')}${ro?`\n${ro} transmit outside the US ham bands and GMRS: they are added as receive only.`:''}${ok.length>room?`\nOnly ${room} free slots are left, so the first ${room} are taken.`:''}\nThey go into free slots. ${p.say}`,[['Cancel',0],['Add',1,'go']],p.el);if(!a||!ok.length)return;
  const put=[];for(const c of ok){const i=free(R.nch,hasCh);if(i<0)break;setCh(i,{...newCh(),...c});put.push(i)}p.done(put);touch();sel=-1;draw();say(`${put.length} channels added.`)}
 /* ---------- CSV ---------- */
 const COLS=['Slot','Name','Receive','Transmit','Mode','Width','TX tone','RX tone','Power','Allow','Scan','Color code','Timeslot','Contact','RX group'];

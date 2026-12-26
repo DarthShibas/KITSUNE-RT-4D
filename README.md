@@ -5,7 +5,7 @@
 Two things:
 
 - **KITSUNE v1.6**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.11**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
+- **KITSUNE CPS 2.12**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -15,8 +15,8 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.11.dmg](downloads/KITSUNE-CPS-2.11.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.11-mac.zip](downloads/KITSUNE-CPS-2.11-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.12.dmg](downloads/KITSUNE-CPS-2.12.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.12-mac.zip](downloads/KITSUNE-CPS-2.12-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v1.6_RT-4D.bin](firmware/KITSUNE_v1.6_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -41,6 +41,13 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 |---|---|---|---|---|
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on | Hold PTT while switching on |
 | Reading and writing channels | Switch on normally. KITSUNE v1.5 and older: hold DOWN while switching on | Switch on normally | Switch on normally | Switch on normally |
+
+## New in CPS 2.12
+
+- RT-752: MIKA v0.7. Repairs the battery sign, which also kept the radio from transmitting. One knob click is one step, and nothing flashes during a scan
+- RT-752: FM broadcast is out again. The receiver in this radio can't take in such wide signals
+- All radios: GMRS counts as allowed, like the ham bands. The GMRS button adds its 30 channels, or lets the ones you have transmit
+- UV60D: KITSUNE v1.1 transmits on GMRS from the VFO too
 
 ## New in CPS 2.11
 
@@ -109,7 +116,7 @@ Settings and channels of v1.4 are kept.
 ## New in CPS 2.3
 
 - **KSUN UV60D** (the same radio as the Quansheng UV-K5): channels, names and scan lists, CHIRP's .img files, a backup of the whole
-  memory, and **KITSUNE v1.0**, a new firmware for it. The calibration and the settings are never written
+  memory, and **KITSUNE v1.1**, a new firmware for it. The calibration and the settings are never written
 
 ## New in CPS 2.2
 
@@ -137,8 +144,8 @@ Settings and channels of v1.4 are kept.
 ## New in CPS 1.8
 
 - RT-890: every setting of the radio's menu, scan list names, FM stations with names, and MIKA v2.2
-- Both radios: a channel added outside the US amateur bands is set to receive only. **Allow** changes that for one channel;
-  **Non-ham to receive only** does it for the channels that are there already
+- Both radios: a channel added outside the US amateur bands and GMRS is set to receive only. **Allow** changes that for one channel;
+  **Others to receive only** does it for the channels that are there already
 - One set of twelve color themes for every radio with a color screen: [cps/radios/THEMES.txt](cps/radios/THEMES.txt).
   The RT-4D's screen is black and white
 

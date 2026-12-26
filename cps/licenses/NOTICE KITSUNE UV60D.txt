@@ -1,4 +1,4 @@
-KITSUNE v1.0 for the KSUN UV60D (Quansheng UV-K5)
+KITSUNE v1.1 for the KSUN UV60D (Quansheng UV-K5)
 
 Copyright 2026 The KITSUNE Project. Licensed under the Apache License 2.0, see LICENSE.
 

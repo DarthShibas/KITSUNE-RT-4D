@@ -1,10 +1,11 @@
 KITSUNE-CPS-UPDATE 1
-version 2.11
-bundle KITSUNE-CPS-2.11.bundle 627296 ef18c20b67261edec62f2751c18533e35456dc495af9ab9afbf99c7eaee67622
+version 2.12
+bundle KITSUNE-CPS-2.12.bundle 628353 618df33fed518983c0dadac5be29c47c4390e421cf65a128158064795d2e2b30
 fw rt4d KITSUNE v1.6
-fw rt752 MIKA v0.6
+fw rt752 MIKA v0.7
 fw rt890 MIKA v2.4
-fw uv60d KITSUNE v1.0
-note RT-4D: KITSUNE v1.6. Read radio and Write radio work while the radio is simply switched on, with no key to hold. Up to v1.5, keep holding DOWN: without it the cable can make those versions transmit
-note RT-4D: a Buttons page: what the side keys do, pressed and held, and what holding 0 to 9 does
-note RT-4D: Settings also has dual standby, scan mode, scan dwell and busy lock
+fw uv60d KITSUNE v1.1
+note RT-752: MIKA v0.7. Repairs the battery sign, which also kept the radio from transmitting. One knob click is one step, and nothing flashes during a scan
+note RT-752: FM broadcast is out again. The receiver in this radio can't take in such wide signals
+note All radios: GMRS counts as allowed, like the ham bands. The GMRS button adds its 30 channels, or lets the ones you have transmit
+note UV60D: KITSUNE v1.1 transmits on GMRS from the VFO too
