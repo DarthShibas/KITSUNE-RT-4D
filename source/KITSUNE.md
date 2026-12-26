@@ -1,11 +1,29 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v1.6 for the Radtel RT-4D
+# KITSUNE v2.0 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
-**v1.6 was tested in an emulator only.**
+**v2.0 was tested in an emulator only.**
+
+## New in v2.0
+
+New screens (`core/ui/ui_screens.c`, `ui_spectrum.c`) in a typeface drawn for this panel, KITSUNE Block (`tools/blockfont.py`):
+strokes two dots thick, 8x13 dots a letter, the main line at twice that.
+
+| Before (v1.6) | Now |
+|---|---|
+| Menus in 5x8 letters | Four rows of 8x13. A row whose value doesn't fit beside its name takes two rows when it is chosen |
+| Two channels: one large, the other small | The same size, each with a line of details. A tag marks where PTT talks; the one receiving or transmitting is white on black |
+| One channel | Its name, then the frequency (the talkgroup on DMR) 20 dots high |
+| DMR calls: small print | The caller's call sign or ID large, the name, the talkgroup |
+| - | Spectrum: 64 steps of 5 to 100 kHz. Up/Down move the marker, `*` puts it on the strongest signal, `#` changes the step, the four squares tune to it. FM only: on DMR the module has the receiver |
+| Diagnostics: raw numbers | Radio Test: signal, transceiver, DMR module and its version, damaged frames, battery |
+| FM channels showed H or L | They don't: this driver has one FM transmit power. DMR has two |
+| Key hints setting | Gone; there is no hint row |
+
+`KEYFN_SPECTRUM` (23) can be put on a side key or a held digit.
 
 ## New in v1.6
 
@@ -121,7 +139,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v1.6 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.0 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

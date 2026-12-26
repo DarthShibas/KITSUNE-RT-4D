@@ -1,10 +1,10 @@
 KITSUNE-CPS-UPDATE 1
-version 2.14
-bundle KITSUNE-CPS-2.14.bundle 630168 9346177d0d8570357f4c5a665e6801bedd60075867d9af9aef2a57edba30b5be
-fw rt4d KITSUNE v1.6
+version 2.15
+bundle KITSUNE-CPS-2.15.bundle 631947 fe45532e92b3996980982cbd3d0ae7b5abb5c56a8e7eee2d872df3f10ff5f5bb
+fw rt4d KITSUNE v2.0
 fw rt752 MIKA v0.9
 fw rt890 MIKA v2.4
 fw uv60d KITSUNE v1.1
-note RT-752: MIKA v0.9 with RDS. The FM page shows the station's name, call letters and text. A full battery shows 100 %
-note RT-752: zones are chosen from a list, with All channels at the top
-note RT-4D: Write radio always adds a zone "All channels" with every channel, next to your own zones
+note RT-4D: KITSUNE v2.0 with new screens in large, bold letters: four menu rows at a time, both channels at the same size, and the one that receives or transmits white on black
+note RT-4D: a spectrum in the radio's menu, or on a key of your choice on the Buttons page
+note RT-4D: a Radio Test page in the radio's menu that shows which part of the radio answers

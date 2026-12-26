@@ -1,17 +1,35 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..d1be3f305
+index 000000000..175cd182a
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,146 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v1.6 for the Radtel RT-4D
++# KITSUNE v2.0 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 +from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 +
-+**v1.6 was tested in an emulator only.**
++**v2.0 was tested in an emulator only.**
++
++## New in v2.0
++
++New screens (`core/ui/ui_screens.c`, `ui_spectrum.c`) in a typeface drawn for this panel, KITSUNE Block (`tools/blockfont.py`):
++strokes two dots thick, 8x13 dots a letter, the main line at twice that.
++
++| Before (v1.6) | Now |
++|---|---|
++| Menus in 5x8 letters | Four rows of 8x13. A row whose value doesn't fit beside its name takes two rows when it is chosen |
++| Two channels: one large, the other small | The same size, each with a line of details. A tag marks where PTT talks; the one receiving or transmitting is white on black |
++| One channel | Its name, then the frequency (the talkgroup on DMR) 20 dots high |
++| DMR calls: small print | The caller's call sign or ID large, the name, the talkgroup |
++| - | Spectrum: 64 steps of 5 to 100 kHz. Up/Down move the marker, `*` puts it on the strongest signal, `#` changes the step, the four squares tune to it. FM only: on DMR the module has the receiver |
++| Diagnostics: raw numbers | Radio Test: signal, transceiver, DMR module and its version, damaged frames, battery |
++| FM channels showed H or L | They don't: this driver has one FM transmit power. DMR has two |
++| Key hints setting | Gone; there is no hint row |
++
++`KEYFN_SPECTRUM` (23) can be put on a side key or a held digit.
 +
 +## New in v1.6
 +
@@ -127,7 +145,7 @@ index 000000000..d1be3f305
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v1.6 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.0 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -2299,10 +2317,10 @@ index 3ddd5f551..4e22ab169 100644
  // and 5 at 0xFF while building
  uint16_t rt4d_baseband_sum(const uint8_t *frame, uint16_t len);
 diff --git a/boards/rt4d/board.c b/boards/rt4d/board.c
-index c94c3f05d..a52b388a5 100644
+index c94c3f05d..96507b0eb 100644
 --- a/boards/rt4d/board.c
 +++ b/boards/rt4d/board.c
-@@ -1,16 +1,20 @@
+@@ -1,16 +1,21 @@
  // SPDX-License-Identifier: MIT
 -// Draft RT-4D board descriptor. This is a registry placeholder, not a working board.
 +// Copyright (c) 2026 The RadioFoundry Authors
@@ -2321,6 +2339,7 @@ index c94c3f05d..a52b388a5 100644
  extern hal_flash_t rt4d_flash;
  extern const hal_power_t rt4d_power;
  #include "pins.h"
++#include "ui/fmt.h"
 +#include "hal_time.h"
 +#include "kitsune_store.h"
 +#include "rt4d_codeplug.h"
@@ -2328,7 +2347,7 @@ index c94c3f05d..a52b388a5 100644
  #include "platform.h"
  
  
-@@ -29,26 +33,48 @@ static const keymap_entry_t keymap[] = {
+@@ -29,26 +34,96 @@ static const keymap_entry_t keymap[] = {
  	{ KEY_9, ACT_DIGIT_9, ACT_DIGIT_9, false, false, '9' },
  	{ KEY_0, ACT_DIGIT_0, ACT_DIGIT_0, false, false, '0' },
  	{ KEY_STAR, ACT_QUICK, ACT_QUICK, false, false, '*' },
@@ -2375,14 +2394,62 @@ index c94c3f05d..a52b388a5 100644
 +	return c.power;
 +}
 +
++// Menu > Radio Test: each part of the radio in a line, for telling what doesn't answer
++static bool diag_line(uint8_t i, char *buf, uint8_t len)
++{
++	sbuf_t b;
++	sb_init(&b, buf, len);
++	uint8_t ver[4];
++	uint32_t frames, bad;
++	bool module_has_it;
++	switch (i) {
++	case 0:
++		sb_str(&b, "RF chip ");
++		if (rt4d_radio_chip_ok(&module_has_it))
++			sb_str(&b, "OK");
++		else
++			sb_str(&b, module_has_it ? "used by DMR" : "NO ANSWER");
++		return true;
++	case 1:
++		sb_str(&b, "DMR     ");
++		sb_str(&b, rt4d_module_state(ver, &frames, &bad));
++		if (ver[0] != 0u) {
++			for (int k = 0; k < 4; k++) {
++				sb_chr(&b, k ? '.' : ' ');
++				sb_u32(&b, ver[k], 1);
++			}
++		}
++		return true;
++	case 2:
++		sb_str(&b, "DMR data ");
++		(void)rt4d_module_state(ver, &frames, &bad);
++		sb_u32(&b, frames, 1);
++		sb_str(&b, " bad ");
++		sb_u32(&b, bad, 1);
++		return true;
++	case 3: {
++		uint16_t mv = rt4d_power.battery_mv();
++		sb_str(&b, "Battery ");
++		sb_u32(&b, mv / 1000u, 1);
++		sb_chr(&b, '.');
++		sb_u32(&b, mv % 1000u / 10u, 2);
++		sb_str(&b, " V");
++		return true;
++	}
++	default:
++		return false;
++	}
++}
++
  const board_t board = {
++	.diag_line = diag_line,
  	.name = "RT-4D",
 -	.caps = CAP_KEYPAD | CAP_NO_MONITOR,
 +	.caps = CAP_KEYPAD | CAP_MONITOR_CLEARS | CAP_AM_RX,
  	.default_brightness = 10,	// the panel is already bright at 10 %
  	.bands = bands,
  	.band_count = sizeof(bands) / sizeof(bands[0]),
-@@ -57,11 +83,15 @@ const board_t board = {
+@@ -57,11 +132,15 @@ const board_t board = {
  	.flash = &rt4d_flash,
  	.power = &rt4d_power,
  	.radio = &rt4d_radio,
@@ -2402,7 +2469,7 @@ index c94c3f05d..a52b388a5 100644
  	.keymap = keymap,
  	.keymap_len = sizeof(keymap) / sizeof(keymap[0]),
  };
-@@ -90,41 +120,82 @@ void board_init(void)
+@@ -90,41 +169,82 @@ void board_init(void)
  	// Power hardware: the battery pin as analogue and the ADC calibrated. The
  	// core never calls hal_power_t.init, so the board does it here.
  	rt4d_power.init();
@@ -2429,6 +2496,14 @@ index c94c3f05d..a52b388a5 100644
 +		ui_boot_status("Safe start");	// the stored data is left alone, the built-in channels are used
 +		hal_delay_ms(2500);
 +		return;
++	}
++	if (kitsune_link_asked()) {
++		kitsune_link(progress);
++	}
++	uint32_t held = 0;
++	for (uint8_t i = 0; i < 4u; i++) {
++		held = rt4d_input.scan();
++		hal_delay_ms(5);
  	}
 -#endif
 -	// The settings store needs the NOR's size before storage_init(). Probe it here, before the
@@ -2439,14 +2514,6 @@ index c94c3f05d..a52b388a5 100644
 -	// stay in RAM until it is verified separately.
 -	if (0 && board.flash != NULL && board.flash->init != NULL) {
 -		(void)board.flash->init();
-+	if (kitsune_link_asked()) {
-+		kitsune_link(progress);
-+	}
-+	uint32_t held = 0;
-+	for (uint8_t i = 0; i < 4u; i++) {
-+		held = rt4d_input.scan();
-+		hal_delay_ms(5);
-+	}
 +	bool again = held == 1u << KEY_UP;
 +	kstore_state_t st = kstore_start(again, progress);
 +	if (st == KSTORE_OCCUPIED) {
@@ -2514,7 +2581,7 @@ index c94c3f05d..a52b388a5 100644
 +	.openfw_end = KSTORE_END,
  };
 diff --git a/boards/rt4d/board.mk b/boards/rt4d/board.mk
-index 3757ff69f..d8955e27b 100644
+index 3757ff69f..91d45adf2 100644
 --- a/boards/rt4d/board.mk
 +++ b/boards/rt4d/board.mk
 @@ -1,6 +1,5 @@
@@ -2549,13 +2616,14 @@ index 3757ff69f..d8955e27b 100644
 -# The FreeRTOS heap is 24 KB by default (platform/at32f423/FreeRTOSConfig.h). 11 KB is what lets DMR with
 -# talker alias, texting and GPS sit beside P25 and NXDN in 48 KB of SRAM: measured 48,536 B, and make
 -# stack-check passes (the least free is the idle task's 24 B)
-+
-+# 128x64 monochrome panel; 12 KB of FreeRTOS heap out of the 48 KB of SRAM
- MCU_DEFS += -DconfigTOTAL_HEAP_SIZE=12288
+-MCU_DEFS += -DconfigTOTAL_HEAP_SIZE=12288
 -# Bring-up only: print each key's matrix bit on USART6 (PA11, 115200) to lock the physical key map
 -ifeq ($(KEY_PROBE),y)
 -MCU_DEFS += -DRT4D_KEY_PROBE
 -endif
++
++# 128x64 monochrome panel; 13 KB of FreeRTOS heap out of the 48 KB of SRAM
++MCU_DEFS += -DconfigTOTAL_HEAP_SIZE=13312 -DUI_TASK_STACK_WORDS=760
  MCU_DEFS += -DGFX_INDEXED=0 -DGFX_MAX_ROWS=64u -DGFX_FB_BYTES=1024u
  # The RT-4D's receiver is hot: level 3 is the usable default here, not the core's 5
  MCU_DEFS += -DRADIO_SQUELCH_DEFAULT=3
@@ -2906,10 +2974,10 @@ index e424e141d..000000000
 -#endif
 diff --git a/boards/rt4d/dmr_module_rt4d.c b/boards/rt4d/dmr_module_rt4d.c
 new file mode 100644
-index 000000000..0a5e64c68
+index 000000000..641acf189
 --- /dev/null
 +++ b/boards/rt4d/dmr_module_rt4d.c
-@@ -0,0 +1,584 @@
+@@ -0,0 +1,600 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +// Copyright (c) 2026 The RadioFoundry Authors, KC1WSO (the start-up order and its timing)
@@ -3075,6 +3143,8 @@ index 000000000..0a5e64c68
 +	uint8_t want;			// the command whose answer is waited for
 +	bool got;
 +	uint8_t status, reply0;
++	uint8_t version[4];		// from its answer to 25
++	uint32_t frames, bad;		// received from it: whole, and not
 +	hal_dmr_module_event_t ev[EVENTS];
 +	uint8_t ev_n;
 +	bool carrier, keyed, hear_all, high;
@@ -3120,7 +3190,12 @@ index 000000000..0a5e64c68
 +	hal_dmr_module_event_t e;
 +
 +	if (!rt4d_baseband_parse(m.in, m.n, &cmd, &dir, &status, &p, &len)) {
++		m.bad++;
 +		return;
++	}
++	m.frames++;
++	if (cmd == 0x25u && dir == 0u && len >= 4u) {
++		memcpy(m.version, p, 4);
 +	}
 +	if (cmd == 0x1Au) {
 +		if (m.state != BOOTING && m.state != READY) {
@@ -3372,6 +3447,15 @@ index 000000000..0a5e64c68
 +	forget();
 +}
 +
++const char *rt4d_module_state(uint8_t version[4], uint32_t *frames, uint32_t *bad)
++{
++	static const char *const names[] = { "off", "starting", "starting", "OK", "asleep", "NO ANSWER" };
++	memcpy(version, m.version, 4);
++	*frames = m.frames;
++	*bad = m.bad;
++	return names[m.state <= DEAD ? m.state : 0];
++}
++
 +bool rt4d_module_carrier(void) { return m.carrier; }
 +uint32_t rt4d_module_call_ms(void) { return m.call_ms; }
 +int16_t rt4d_module_dbm(void) { return m.carrier ? m.dbm : DBM_NONE; }
@@ -3496,10 +3580,10 @@ index 000000000..0a5e64c68
 +#endif
 diff --git a/boards/rt4d/dmr_module_rt4d.h b/boards/rt4d/dmr_module_rt4d.h
 new file mode 100644
-index 000000000..ad1feb101
+index 000000000..6563e3acb
 --- /dev/null
 +++ b/boards/rt4d/dmr_module_rt4d.h
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,33 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +// The HF6853 running DMR by itself: frames, start-up, and the hand-over of the transceiver between it and the
@@ -3516,6 +3600,8 @@ index 000000000..ad1feb101
 +void rt4d_module_wake(void);
 +// The module lets go of the transceiver. When it returns the bus is ours again
 +void rt4d_module_sleep(void);
++// For the test page: how it is, its firmware's version, the frames received whole and damaged
++const char *rt4d_module_state(uint8_t version[4], uint32_t *frames, uint32_t *bad);
 +bool rt4d_module_carrier(void);
 +uint32_t rt4d_module_call_ms(void);	// when its voice was put on the speaker path
 +int16_t rt4d_module_dbm(void);		// the last level read in this call, -130 without one
@@ -9066,7 +9152,7 @@ index 1efb93282..a7843fdd4 100644
  	.battery_pct = battery_pct,
  	.volume = volume,
 diff --git a/boards/rt4d/radio_rt4d.c b/boards/rt4d/radio_rt4d.c
-index f427690c7..4f74ebdf8 100644
+index f427690c7..701fa35aa 100644
 --- a/boards/rt4d/radio_rt4d.c
 +++ b/boards/rt4d/radio_rt4d.c
 @@ -1,10 +1,10 @@
@@ -9371,8 +9457,8 @@ index f427690c7..4f74ebdf8 100644
 -	diag_vfo_hz = hz;
 -	diag_vfo_on = on;
 -	diag_vfo_req = true;
--}
--
+ }
+ 
 -// K1 bench hook: queue an on-chip receive-simulation start/stop for the radio task.
 -void rt4d_diag_sim(uint8_t mode, uint8_t flags, uint32_t hz)
 -{
@@ -9402,8 +9488,8 @@ index f427690c7..4f74ebdf8 100644
 -	radio_req_vfo(true);
 -	radio_req_vfo_set(hz != 0u ? hz : 145500000u);
 -	radio_req_retune();
- }
- 
+-}
+-
 -static void sim_service(void)
 +static void set_mode(radio_mode_t mode)
  {
@@ -9467,7 +9553,9 @@ index f427690c7..4f74ebdf8 100644
 -		// On-chip simulator: the synthetic DMR stream detected the lock; keep the real HF6853 quiet
 -		// instead of sending stock-DMR 0x25/0x45/0x48/0x4C/B5 commands (which block status() for
 -		// 100 ms each when the module is quiet and fail the handoff in a lock/rearm loop).
--		dmr_on = false;
++		rt4d_audio_path(true, false);
++		rt4d_module_sleep();
+ 		dmr_on = false;
 -		return true;
 -	}
 -	uint8_t cc = hint != NULL && hint->cc != 0u ? hint->cc : vfo_dmr_hint.cc;
@@ -9475,7 +9563,10 @@ index f427690c7..4f74ebdf8 100644
 -	uint16_t tg = hint != NULL && hint->talkgroup != 0u ? hint->talkgroup : vfo_dmr_hint.talkgroup;
 -	if (cc > 15u) {
 -		cc = 15u;
--	}
++		rt4d_rf_claim();
++		rt4d_audio_path(false, false);
++		chip_setup();
+ 	}
 -	if (!rt4d_dmr_enter(0u, 0u)) {
 -		return false;
 -	}
@@ -9507,15 +9598,10 @@ index f427690c7..4f74ebdf8 100644
 -		if (!rt4d_sim_active()) {
 -			(void)rt4d_dmr_leave();
 -		}
-+		rt4d_audio_path(true, false);
-+		rt4d_module_sleep();
- 		dmr_on = false;
-+		rt4d_rf_claim();
-+		rt4d_audio_path(false, false);
-+		chip_setup();
- 	}
- }
- 
+-		dmr_on = false;
+-	}
+-}
+-
 -// Task 16b: P25 Phase 1 / NXDN auto-start. The core's VFO mode is switched (radio_req_mode); while the air mode runs
 -// the calibration stream stays up and the air provider supplies received symbol records to the detector above, with
 -// the voice path (P25 IMBE from the HF6853 audio bridge / NXDN frames) on the AT32. The request is asynchronous: the
@@ -9535,10 +9621,12 @@ index f427690c7..4f74ebdf8 100644
 -	(void)hz;
 -	return false;
 -#endif
--}
--
+ }
+ 
 -static bool vfo_enter_nxdn(uint32_t hz, uint32_t rate_hz, void *ctx)
--{
++// What the receiver may tune to: the synthesizer's two ranges, as board.c's bands. Transmitting asks in_band, always
++static bool rx_range(uint32_t hz)
+ {
 -	(void)ctx;
 -#if CONFIG_NXDN
 -#if CONFIG_AIR
@@ -9578,9 +9666,7 @@ index f427690c7..4f74ebdf8 100644
 -}
 -
 -static void vfo_fm_listen(bool on, void *ctx)
-+// What the receiver may tune to: the synthesizer's two ranges, as board.c's bands. Transmitting asks in_band, always
-+static bool rx_range(uint32_t hz)
- {
+-{
 -	(void)ctx;
 -	if (on) {
 -		rt4d_rx_audio();
@@ -9600,45 +9686,42 @@ index f427690c7..4f74ebdf8 100644
 -	.leave_digital = vfo_leave_digital,
 -	.fm_listen = vfo_fm_listen,
 -};
-+#define AF_FM	0x6140u		// 0x47: audio select 1 in bits 11:8, FM
-+#define AF_AM	0x6740u		// audio select 7, AM
-+static uint16_t af_word = AF_FM;
- 
+-
 -static bool vfo_auto_ensure_init(void)
-+// 0x73 bit 4 stops the automatic frequency control, which chases an AM carrier's sidebands
-+static void set_am(bool on)
- {
+-{
 -	if (!vfo_auto_inited) {
 -		// Radio mode profile: Auto (0, default), Radio 1 baseline, Radio 2 extended modes.
 -		vfo_auto_cfg.profile = mode_profile_normalize((uint8_t)SETTINGS_FIELD(mode_profile));
 -		vfo_auto_inited = rt4d_vfo_auto_init(&vfo_auto, &vfo_auto_ops, NULL, &vfo_auto_cfg);
 -	}
 -	return vfo_auto_inited;
-+	uint16_t r = bk4819_read(&dev, 0x73);
-+	bk4819_write(&dev, 0x73, (uint16_t)(on ? r | 0x0010u : r & ~0x0010u));
-+	af_word = on ? AF_AM : AF_FM;
- }
+-}
++#define AF_FM	0x6140u		// 0x47: audio select 1 in bits 11:8, FM
++#define AF_AM	0x6740u		// audio select 7, AM
++static uint16_t af_word = AF_FM;
  
 -static void vfo_auto_stop(bool restore_analog)
-+static void volume(uint8_t percent)
++// 0x73 bit 4 stops the automatic frequency control, which chases an AM carrier's sidebands
++static void set_am(bool on)
  {
 -	vfo_notice_clear();
 -	if (vfo_auto_started) {
 -		rt4d_vfo_auto_stop(&vfo_auto);
 -		vfo_auto_started = false;
 -		vfo_auto_paused = false;
-+	volume_pc = percent;
-+	if (!ready || dmr_on) {
-+		return;		// a call's loudness is the knob's; FM gets this when it is tuned again
- 	}
+-	}
 -	if (restore_analog) {
 -		rt4d_rx_audio();
 -	}
--}
--
++	uint16_t r = bk4819_read(&dev, 0x73);
++	bk4819_write(&dev, 0x73, (uint16_t)(on ? r | 0x0010u : r & ~0x0010u));
++	af_word = on ? AF_AM : AF_FM;
+ }
+ 
 -// hal_radio_t.vfo_auto: called by the core after tune() on every VFO/channel change.
 -static void vfo_auto_hook(bool on, uint32_t hz)
--{
++static void volume(uint8_t percent)
+ {
 -	uint32_t now = hal_millis();
 -	rt4d_vfo_auto_event_t ev;
 -#if CONFIG_AIR
@@ -9667,7 +9750,10 @@ index f427690c7..4f74ebdf8 100644
 -	if (vfo_air_auto) {
 -		vfo_air_auto = false;
 -		from_air = true;	// user (or a re-arm) came back to FM: retune the controller so it acquires again
--	}
++	volume_pc = percent;
++	if (!ready || dmr_on) {
++		return;		// a call's loudness is the knob's; FM gets this when it is tuned again
+ 	}
 -#endif
 -	if (!vfo_auto_ensure_init()) {
 -		return;
@@ -9816,7 +9902,7 @@ index f427690c7..4f74ebdf8 100644
  	return true;
  }
  
-@@ -673,91 +218,85 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
+@@ -673,91 +218,132 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
  	if (!ready || !in_band(hz)) {
  		return false;
  	}
@@ -9912,31 +9998,22 @@ index f427690c7..4f74ebdf8 100644
  	}
  }
  
--static void rx_open(bool on)
 +// The FM microphone's gain: 0x7D's low five bits, half a dB each, 16 the stock's. DMR has the module's own
 +static void mic_gain(int8_t db)
- {
--	(void)on;	// no separate receive gate on this board yet
++{
 +	int v = 16 + 2 * db;
 +	mic_word = (uint8_t)(v < 0 ? 0 : v > 31 ? 31 : v);
++}
++
+ static void rx_open(bool on)
+ {
+ 	(void)on;	// no separate receive gate on this board yet
  }
  
 -static void speaker_mute(bool mute)
-+static void rx_open(bool on)
++static bool rx_am(uint32_t hz, radio_bw_t bw)
  {
 -	rt4d_af_mute(mute);
-+	(void)on;	// no separate receive gate on this board yet
- }
- 
- static bool rx_am(uint32_t hz, radio_bw_t bw)
- {
--	(void)hz; (void)bw;
--	return false;	// AM receive is not wired
--}
--
--static void rx_sleep(bool sleep)
--{
--	(void)sleep;
 +	if (!rx(hz, bw, NULL)) {
 +		return false;
 +	}
@@ -9948,8 +10025,60 @@ index f427690c7..4f74ebdf8 100644
 +	return true;
  }
  
+-static bool rx_am(uint32_t hz, radio_bw_t bw)
++// The spectrum: only the synthesizer moves, the speaker stays shut. The chip's reading follows within a few milliseconds
++static bool level_at(uint32_t hz, int16_t *dbm)
+ {
+-	(void)hz; (void)bw;
+-	return false;	// AM receive is not wired
++	static bool away;
++	if (hz == 0u) {
++		if (away && !dmr_on && rx_hz != 0u) {
++			subtone_t sub = rx_sub;
++			bool am = af_word == AF_AM;
++			away = false;
++			if (am) {
++				(void)rx_am(rx_hz, rx_bw);
++			} else {
++				(void)rx(rx_hz, rx_bw, sub.type != TONE_NONE ? &sub : NULL);
++			}
++		}
++		away = false;
++		return true;
++	}
++	if (!ready || dmr_on || on_air) {
++		return false;
++	}
++	if (!away) {
++		rt4d_af_mute(true);
++		away = true;
++	}
++	if (!rx_range(hz)) {
++		*dbm = -130;
++		return true;
++	}
++	bk4819_set_freq(&dev, hz);
++	bk4819_set_state(&dev, BK4819_STATE_RX);
++	hal_delay_ms(4);
++	*dbm = bk4819_rssi_dbm(bk4819_read(&dev, BK4819_REG_RSSI));
++	return true;
+ }
+ 
+-static void rx_sleep(bool sleep)
++// For the test page: a word written to the chip and read back
++bool rt4d_radio_chip_ok(bool *module_has_it)
+ {
+-	(void)sleep;
++	*module_has_it = dmr_on;
++	if (dmr_on || !ready) {
++		return false;
++	}
++	uint16_t v = bk4819_read(&dev, 0x37);
++	return v != 0u && v != 0xFFFFu;
+ }
+ 
  static bool tx_dtmf(char digit)
-@@ -774,241 +313,35 @@ static bool tx_tail(bool on)
+@@ -774,241 +360,35 @@ static bool tx_tail(bool on)
  
  static void audio(bool on)
  {
@@ -10184,8 +10313,9 @@ index f427690c7..4f74ebdf8 100644
 -		}
 -	}
 -#endif
--}
--
++	st->tone_ok = bk4819_rx_tone_ok(&dev, rx_tone_type);
+ }
+ 
 -#if defined(RT4D_K1_UPDATE)
 -// Synthetic public test key for the diagnostic on-chip AES-256 RX simulation (key ID 1, P25 ALGID 0x84 / NXDN
 -// cipher 3). Not a real traffic key: it is only returned while the simulator is active; release builds never use it.
@@ -10201,15 +10331,14 @@ index f427690c7..4f74ebdf8 100644
 -	}
 -	memcpy(key, rt4d_sim_aes_key, 32);
 -	return true;
-+	st->tone_ok = bk4819_rx_tone_ok(&dev, rx_tone_type);
- }
+-}
 -#endif
- 
+-
 -// Not in board_t yet: hal_radio_t's transmit, DMR and tone entries have no implementation
  const hal_radio_t rt4d_radio = {
  	.init = init,
  	.set_mode = set_mode,
-@@ -1017,18 +350,10 @@ const hal_radio_t rt4d_radio = {
+@@ -1017,18 +397,11 @@ const hal_radio_t rt4d_radio = {
  	.tx_off = tx_off,
  	.audio = audio,
  	.volume = volume,
@@ -10228,6 +10357,7 @@ index f427690c7..4f74ebdf8 100644
 -#if defined(RT4D_K1_UPDATE)
 -	.traffic_key = rt4d_traffic_key,
 -#endif
++	.level_at = level_at,
  };
 diff --git a/boards/rt4d/rf_rt4d.c b/boards/rt4d/rf_rt4d.c
 index 512dc0d7c..fb619b49b 100644
@@ -10325,10 +10455,10 @@ index 512dc0d7c..fb619b49b 100644
  
  // PA2 high unmutes (the radio drives it high when audio should play), so mute is the low level. Confirm by listening
 diff --git a/boards/rt4d/rf_rt4d.h b/boards/rt4d/rf_rt4d.h
-index 5b6677b0e..77b4af6c2 100644
+index 5b6677b0e..7f0b75a7e 100644
 --- a/boards/rt4d/rf_rt4d.h
 +++ b/boards/rt4d/rf_rt4d.h
-@@ -10,9 +10,14 @@
+@@ -10,9 +10,17 @@
  void rt4d_rf_init(void);
  // The BK4819's register bus, for drivers/rf/bk4819
  rfbus_t *rt4d_bk4819_bus(void);
@@ -10344,6 +10474,9 @@ index 5b6677b0e..77b4af6c2 100644
 +// The BK4819 off the air whatever it was doing: plain pin writes, no clock, lock or RTOS needed, so a fault handler can
 +// call it. The bus has to be ours, or the module without power. The chip needs a full set-up afterwards
 +void rt4d_rf_quiet(void);
++
++// The test page: the transceiver answers; *module_has_it: the DMR module holds it, so it can't be asked
++bool rt4d_radio_chip_ok(bool *module_has_it);
  
  #endif
 diff --git a/boards/rt4d/rt4d_codeplug.c b/boards/rt4d/rt4d_codeplug.c
@@ -17709,6 +17842,31 @@ index 000000000..f1abb2fe6
 +void dmr_call_module_rf(uint32_t rx_hz, uint32_t tx_hz, bool high_power);
 +
 +#endif
+diff --git a/core/input/keyassign.c b/core/input/keyassign.c
+index 7fba96da5..abdb74327 100644
+--- a/core/input/keyassign.c
++++ b/core/input/keyassign.c
+@@ -19,7 +19,7 @@ static const uint8_t fn_action[KEYFN_COUNT] = {
+ 	[KEYFN_COPY_VFO] = ACT_COPY_VFO, [KEYFN_DUAL_WATCH] = ACT_DUAL_WATCH, [KEYFN_AB] = ACT_AB,
+ 	[KEYFN_VFO_TOGGLE] = ACT_VFO_TOGGLE,
+ 	[KEYFN_TALK_LABEL] = ACT_TALK_LABEL, [KEYFN_SCAN_SKIP] = ACT_SCAN_SKIP,
+-	[KEYFN_MONITOR_TOGGLE] = ACT_MONITOR_TOGGLE, [KEYFN_SPLIT] = ACT_SPLIT,
++	[KEYFN_MONITOR_TOGGLE] = ACT_MONITOR_TOGGLE, [KEYFN_SPLIT] = ACT_SPLIT, [KEYFN_SPECTRUM] = ACT_SPECTRUM,
+ };
+ 
+ bool keyassign_allowed(uint8_t fn, bool hold)
+diff --git a/core/input/keyassign.h b/core/input/keyassign.h
+index 32b52080f..06c61d321 100644
+--- a/core/input/keyassign.h
++++ b/core/input/keyassign.h
+@@ -44,6 +44,7 @@ typedef enum {
+ 	KEYFN_SCAN_SKIP,	// skip the channel that stopped the scan, until the scan stops
+ 	KEYFN_MONITOR_TOGGLE,	// latch the monitor on / off, as quick tile 5 does (FM: the squelch held open; DMR: digital monitor)
+ 	KEYFN_SPLIT,		// a duplex channel's repeat, talkaround, reverse in turn, for now (radio-features.md 6.3)
++	KEYFN_SPECTRUM,		// the spectrum (CONFIG_HOME_CLASSIC)
+ 	KEYFN_COUNT
+ } keyfn_t;
+ 
 diff --git a/core/radio/mic_gain.h b/core/radio/mic_gain.h
 index 9c85d83f8..97680f203 100644
 --- a/core/radio/mic_gain.h
@@ -17722,6 +17880,23 @@ index 9c85d83f8..97680f203 100644
  }
  
  void radio_set_mic_gain(uint8_t step);
+diff --git a/core/radio/radio.h b/core/radio/radio.h
+index 7c43c2af1..fb05ae92a 100644
+--- a/core/radio/radio.h
++++ b/core/radio/radio.h
+@@ -895,4 +895,12 @@ bool radio_view_wakes(const radio_view_t *v);
+ uint32_t radio_hotspot_serial(void);
+ #endif
+ 
++// The spectrum: the radio task measures RADIO_SWEEP_POINTS levels from lo_hz up, over and over, silent, while it is on.
++// Anything that needs the receiver (PTT, a channel change) ends it. A radio without hal_radio_t.level_at never starts
++#define RADIO_SWEEP_POINTS	64u
++void radio_sweep_start(uint32_t lo_hz, uint32_t step_hz);
++void radio_sweep_stop(void);
++bool radio_sweep_on(void);
++const uint8_t *radio_sweep_levels(uint8_t *at);	// dBm + 130 each, 0 not measured yet; the point measured now
++
+ #endif
 diff --git a/core/radio/radio_sm.c b/core/radio/radio_sm.c
 index 965cec218..9bf4500da 100644
 --- a/core/radio/radio_sm.c
@@ -17983,7 +18158,7 @@ index 000000000..9fc427dc1
 +
 +#endif
 diff --git a/core/radio/radio_task.c b/core/radio/radio_task.c
-index 79bd13b4f..9291cea15 100644
+index 79bd13b4f..35b57b33e 100644
 --- a/core/radio/radio_task.c
 +++ b/core/radio/radio_task.c
 @@ -10,6 +10,9 @@
@@ -17996,7 +18171,78 @@ index 79bd13b4f..9291cea15 100644
  #include "config.h"
  #if CONFIG_HOTSPOT
  #include "hotspot/hotspot.h"
-@@ -317,6 +320,9 @@ static void radio_task(void *arg)
+@@ -304,6 +307,70 @@ static void __attribute__((noinline)) loop_run(TickType_t now, TickType_t tick_p
+ 	}
+ }
+ 
++// --- The spectrum (radio.h) ---
++static struct {
++	volatile bool want, on;
++	volatile uint32_t lo, step;
++	volatile uint8_t at;
++	uint8_t level[RADIO_SWEEP_POINTS];
++} sweep;
++
++void radio_sweep_start(uint32_t lo_hz, uint32_t step_hz)
++{
++	taskENTER_CRITICAL();
++	sweep.lo = lo_hz;
++	sweep.step = step_hz;
++	sweep.at = 0;
++	memset(sweep.level, 0, sizeof sweep.level);
++	sweep.want = board.radio != NULL && board.radio->level_at != NULL;
++	taskEXIT_CRITICAL();
++}
++void radio_sweep_stop(void) { sweep.want = false; }
++bool radio_sweep_on(void) { return sweep.want; }
++
++const uint8_t *radio_sweep_levels(uint8_t *at)
++{
++	if (at != NULL)
++		*at = sweep.at;
++	return sweep.level;
++}
++
++// Back on the channel, if it was away from it
++static void sweep_end(void)
++{
++	sweep.want = false;
++	if (sweep.on) {
++		sweep.on = false;
++		(void)board.radio->level_at(0, NULL);
++	}
++}
++
++// A few points; true while the receiver is away, when the state machine must not look at it
++static bool sweep_run(void)
++{
++	if (!sweep.want || sm.view.state == RS_TX) {
++		sweep_end();
++		return false;
++	}
++	sweep.on = true;
++	for (uint8_t k = 0; k < 4u; k++) {
++		int16_t dbm;
++		uint8_t i = sweep.at;
++		uint32_t hz = sweep.lo + i * sweep.step;
++		if (!board.radio->level_at(hz, &dbm)) {
++			sweep_end();
++			return false;
++		}
++		taskENTER_CRITICAL();
++		if (sweep.at == i && hz == sweep.lo + i * sweep.step) {	// not started anew meanwhile
++			sweep.level[i] = (uint8_t)(dbm <= -129 ? 1 : dbm > 120 ? 250 : dbm + 130);
++			sweep.at = (uint8_t)((i + 1u) % RADIO_SWEEP_POINTS);
++		}
++		taskEXIT_CRITICAL();
++	}
++	return true;
++}
++
+ static void radio_task(void *arg)
+ {
+ 	(void)arg;
+@@ -317,6 +384,9 @@ static void radio_task(void *arg)
  	next_watch = next_tick;
  
  	for (;;) {
@@ -18006,6 +18252,26 @@ index 79bd13b4f..9291cea15 100644
  		TickType_t due = (int32_t)(next_tick - next_poll) < 0 ? next_tick : next_poll;
  		int32_t left = loop_wait(due);
  		radio_req_t req;
+@@ -324,6 +394,8 @@ static void radio_task(void *arg)
+ 		if (xQueueReceive(requests, &req, left > 0 ? (TickType_t)left : 0) == pdTRUE) {
+ 			do {
+ 				req_handled++;
++				if (req.type != RREQ_WAKE && req.type != RREQ_BEEP && req.type != RREQ_VOLUME)
++					sweep_end();
+ 				if (req.type == RREQ_WAKE) {
+ #if CONFIG_DMR
+ 					wake_posted = false;
+@@ -365,6 +437,10 @@ static void radio_task(void *arg)
+ 		}
+ 		TickType_t now = xTaskGetTickCount();
+ 		loop_run(now, tick_period);
++		if (sweep_run()) {
++			next_tick = next_poll = xTaskGetTickCount() + 1;
++			continue;
++		}
+ 		bool polled = false;
+ 		if (woken || (int32_t)(now - next_tick) >= 0) {
+ 			radio_sm_tick(&sm, hal_millis());
 diff --git a/core/settings/settings.c b/core/settings/settings.c
 index bd54efc0d..1784a6e56 100644
 --- a/core/settings/settings.c
@@ -18038,7 +18304,7 @@ index 34e724847..a13f6323f 100644
  // Pages: settings_t is stored as records of SETTINGS_PAGE_BYTES each (settings-store.md 2.1). Only the pages its size
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..fbd6c64a1
+index 000000000..0f454ced4
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -18049,9 +18315,360 @@ index 000000000..fbd6c64a1
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v1.6"
++#define FIRMWARE_VERSION	"v2.0"
 +
 +#endif
+diff --git a/core/ui/font.h b/core/ui/font.h
+index 24d77077a..3f6226f5b 100644
+--- a/core/ui/font.h
++++ b/core/ui/font.h
+@@ -46,6 +46,7 @@ typedef struct {
+ } font_t;
+ 
+ extern const font_t font_5x8, font_6x12, font_8x16, font_12x24;
++extern const font_t font_block, font_block_small;	// 8x13 and 6x8, KITSUNE Block (CONFIG_HOME_CLASSIC)
+ #if CONFIG_FONT_XL
+ extern const font_t font_16x32;
+ #define FONT_LARGEST	(&font_16x32)
+diff --git a/core/ui/fonts.c b/core/ui/fonts.c
+index 56e4df1d7..d671c47ca 100644
+--- a/core/ui/fonts.c
++++ b/core/ui/fonts.c
+@@ -57,6 +57,14 @@ FONT(font_16x32, spleen_16x32, SPLEEN_16X32, 1);
+ #endif
+ #endif
+ 
++#if CONFIG_HOME_CLASSIC
++// KITSUNE Block, drawn for this panel (tools/blockfont.py)
++#include "fonts/block_8x13.inc"
++#include "fonts/block_6x8.inc"
++FONT(font_block, block_8x13, BLOCK_8X13, 1);
++FONT(font_block_small, block_6x8, BLOCK_6X8, 1);
++#endif
++
+ // Latin-1 0xA0..0xFF as plain ASCII, for a font or a build without those glyphs
+ static const char fold[] = " !cLoY|S ca<--r-o+23'uP.,1o>///?"
+ 			     "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPs"
+diff --git a/core/ui/fonts/block_6x8.inc b/core/ui/fonts/block_6x8.inc
+new file mode 100644
+index 000000000..21d0457d4
+--- /dev/null
++++ b/core/ui/fonts/block_6x8.inc
+@@ -0,0 +1,125 @@
++// SPDX-License-Identifier: MIT
++// Copyright (c) 2026 The KITSUNE Project
++//
++// Generated by tools/blockfont.py. Do not edit.
++
++#define BLOCK_6X8_W 6
++#define BLOCK_6X8_H 8
++#define BLOCK_6X8_ASCENT 7
++#define BLOCK_6X8_MISSING 0u
++#define BLOCK_6X8_BPP 1
++#define BLOCK_6X8_LATIN1 0
++
++static const uint8_t block_6x8_bits[] = {
++	0x00,0x00,	// U+0020
++	0x00,0x07,0x20,0x20,0x20,0x20,0x20,0x00,0x20,	// U+0021
++	0x00,0x03,0x50,0x50,0x50,	// U+0022
++	0x00,0x06,0x50,0xF8,0x50,0x50,0xF8,0x50,	// U+0023
++	0x00,0x07,0x20,0x78,0xA0,0x70,0x28,0xF0,0x20,	// U+0024
++	0x00,0x07,0xC8,0xD0,0x10,0x20,0x40,0x58,0x98,	// U+0025
++	0x00,0x07,0x60,0x90,0xA0,0x40,0xA8,0x90,0x68,	// U+0026
++	0x00,0x03,0x20,0x20,0x20,	// U+0027
++	0x00,0x07,0x10,0x20,0x40,0x40,0x40,0x20,0x10,	// U+0028
++	0x00,0x07,0x40,0x20,0x10,0x10,0x10,0x20,0x40,	// U+0029
++	0x01,0x05,0xA8,0x70,0xF8,0x70,0xA8,	// U+002A
++	0x01,0x05,0x20,0x20,0xF8,0x20,0x20,	// U+002B
++	0x05,0x03,0x60,0x60,0x40,	// U+002C
++	0x03,0x01,0xF8,	// U+002D
++	0x05,0x02,0x60,0x60,	// U+002E
++	0x00,0x07,0x08,0x08,0x10,0x20,0x40,0x80,0x80,	// U+002F
++	0x00,0x07,0x70,0x88,0x88,0xA8,0x88,0x88,0x70,	// U+0030
++	0x00,0x07,0x20,0x60,0xA0,0x20,0x20,0x20,0xF8,	// U+0031
++	0x00,0x07,0x70,0x88,0x08,0x30,0x40,0x80,0xF8,	// U+0032
++	0x00,0x07,0xF0,0x08,0x08,0x70,0x08,0x08,0xF0,	// U+0033
++	0x00,0x07,0x10,0x30,0x50,0x90,0xF8,0x10,0x10,	// U+0034
++	0x00,0x07,0xF8,0x80,0xF0,0x08,0x08,0x88,0x70,	// U+0035
++	0x00,0x07,0x30,0x40,0x80,0xF0,0x88,0x88,0x70,	// U+0036
++	0x00,0x07,0xF8,0x08,0x10,0x10,0x20,0x20,0x20,	// U+0037
++	0x00,0x07,0x70,0x88,0x88,0x70,0x88,0x88,0x70,	// U+0038
++	0x00,0x07,0x70,0x88,0x88,0x78,0x08,0x10,0x60,	// U+0039
++	0x01,0x05,0x60,0x60,0x00,0x60,0x60,	// U+003A
++	0x01,0x06,0x60,0x60,0x00,0x60,0x60,0x40,	// U+003B
++	0x00,0x07,0x08,0x10,0x20,0x40,0x20,0x10,0x08,	// U+003C
++	0x02,0x03,0xF8,0x00,0xF8,	// U+003D
++	0x00,0x07,0x80,0x40,0x20,0x10,0x20,0x40,0x80,	// U+003E
++	0x00,0x07,0x70,0x88,0x08,0x10,0x20,0x00,0x20,	// U+003F
++	0x00,0x07,0x70,0x88,0xB8,0xA8,0xB8,0x80,0x78,	// U+0040
++	0x00,0x07,0x70,0x88,0x88,0xF8,0x88,0x88,0x88,	// U+0041
++	0x00,0x07,0xF0,0x88,0x88,0xF0,0x88,0x88,0xF0,	// U+0042
++	0x00,0x07,0x70,0x88,0x80,0x80,0x80,0x88,0x70,	// U+0043
++	0x00,0x07,0xF0,0x88,0x88,0x88,0x88,0x88,0xF0,	// U+0044
++	0x00,0x07,0xF8,0x80,0x80,0xF0,0x80,0x80,0xF8,	// U+0045
++	0x00,0x07,0xF8,0x80,0x80,0xF0,0x80,0x80,0x80,	// U+0046
++	0x00,0x07,0x70,0x88,0x80,0xB8,0x88,0x88,0x78,	// U+0047
++	0x00,0x07,0x88,0x88,0x88,0xF8,0x88,0x88,0x88,	// U+0048
++	0x00,0x07,0x70,0x20,0x20,0x20,0x20,0x20,0x70,	// U+0049
++	0x00,0x07,0x38,0x10,0x10,0x10,0x10,0x90,0x60,	// U+004A
++	0x00,0x07,0x88,0x90,0xA0,0xC0,0xA0,0x90,0x88,	// U+004B
++	0x00,0x07,0x80,0x80,0x80,0x80,0x80,0x80,0xF8,	// U+004C
++	0x00,0x07,0x88,0xD8,0xA8,0xA8,0x88,0x88,0x88,	// U+004D
++	0x00,0x07,0x88,0xC8,0xC8,0xA8,0x98,0x98,0x88,	// U+004E
++	0x00,0x07,0x70,0x88,0x88,0x88,0x88,0x88,0x70,	// U+004F
++	0x00,0x07,0xF0,0x88,0x88,0xF0,0x80,0x80,0x80,	// U+0050
++	0x00,0x07,0x70,0x88,0x88,0x88,0xA8,0x90,0x68,	// U+0051
++	0x00,0x07,0xF0,0x88,0x88,0xF0,0xA0,0x90,0x88,	// U+0052
++	0x00,0x07,0x78,0x80,0x80,0x70,0x08,0x08,0xF0,	// U+0053
++	0x00,0x07,0xF8,0x20,0x20,0x20,0x20,0x20,0x20,	// U+0054
++	0x00,0x07,0x88,0x88,0x88,0x88,0x88,0x88,0x70,	// U+0055
++	0x00,0x07,0x88,0x88,0x88,0x88,0x50,0x50,0x20,	// U+0056
++	0x00,0x07,0x88,0x88,0x88,0xA8,0xA8,0xD8,0x88,	// U+0057
++	0x00,0x07,0x88,0x88,0x50,0x20,0x50,0x88,0x88,	// U+0058
++	0x00,0x07,0x88,0x88,0x50,0x20,0x20,0x20,0x20,	// U+0059
++	0x00,0x07,0xF8,0x08,0x10,0x20,0x40,0x80,0xF8,	// U+005A
++	0x00,0x07,0x70,0x40,0x40,0x40,0x40,0x40,0x70,	// U+005B
++	0x00,0x07,0x80,0x80,0x40,0x20,0x10,0x08,0x08,	// U+005C
++	0x00,0x07,0x70,0x10,0x10,0x10,0x10,0x10,0x70,	// U+005D
++	0x00,0x03,0x20,0x50,0x88,	// U+005E
++	0x06,0x01,0xF8,	// U+005F
++	0x00,0x02,0x40,0x20,	// U+0060
++	0x02,0x05,0x70,0x08,0x78,0x88,0x78,	// U+0061
++	0x00,0x07,0x80,0x80,0xF0,0x88,0x88,0x88,0xF0,	// U+0062
++	0x02,0x05,0x70,0x88,0x80,0x88,0x70,	// U+0063
++	0x00,0x07,0x08,0x08,0x78,0x88,0x88,0x88,0x78,	// U+0064
++	0x02,0x05,0x70,0x88,0xF8,0x80,0x78,	// U+0065
++	0x00,0x07,0x30,0x40,0xF0,0x40,0x40,0x40,0x40,	// U+0066
++	0x02,0x06,0x78,0x88,0x88,0x78,0x08,0x70,	// U+0067
++	0x00,0x07,0x80,0x80,0xF0,0x88,0x88,0x88,0x88,	// U+0068
++	0x00,0x07,0x20,0x00,0x60,0x20,0x20,0x20,0x70,	// U+0069
++	0x00,0x08,0x10,0x00,0x30,0x10,0x10,0x10,0x10,0x60,	// U+006A
++	0x00,0x07,0x80,0x80,0x90,0xA0,0xC0,0xA0,0x90,	// U+006B
++	0x00,0x07,0x60,0x20,0x20,0x20,0x20,0x20,0x70,	// U+006C
++	0x02,0x05,0xD0,0xA8,0xA8,0xA8,0xA8,	// U+006D
++	0x02,0x05,0xF0,0x88,0x88,0x88,0x88,	// U+006E
++	0x02,0x05,0x70,0x88,0x88,0x88,0x70,	// U+006F
++	0x02,0x06,0xF0,0x88,0x88,0xF0,0x80,0x80,	// U+0070
++	0x02,0x06,0x78,0x88,0x88,0x78,0x08,0x08,	// U+0071
++	0x02,0x05,0xB0,0xC8,0x80,0x80,0x80,	// U+0072
++	0x02,0x05,0x78,0x80,0x70,0x08,0xF0,	// U+0073
++	0x00,0x07,0x40,0x40,0xF0,0x40,0x40,0x40,0x30,	// U+0074
++	0x02,0x05,0x88,0x88,0x88,0x88,0x78,	// U+0075
++	0x02,0x05,0x88,0x88,0x88,0x50,0x20,	// U+0076
++	0x02,0x05,0x88,0x88,0xA8,0xA8,0x50,	// U+0077
++	0x02,0x05,0x88,0x50,0x20,0x50,0x88,	// U+0078
++	0x02,0x06,0x88,0x88,0x88,0x78,0x08,0x70,	// U+0079
++	0x02,0x05,0xF8,0x10,0x20,0x40,0xF8,	// U+007A
++	0x00,0x07,0x18,0x20,0x20,0x40,0x20,0x20,0x18,	// U+007B
++	0x00,0x08,0x20,0x20,0x20,0x20,0x20,0x20,0x20,0x20,	// U+007C
++	0x00,0x07,0xC0,0x20,0x20,0x10,0x20,0x20,0xC0,	// U+007D
++	0x02,0x03,0x40,0xA8,0x10,	// U+007E
++	0x06,0x01,0xA8,	// U+0080
++	0x02,0x03,0x60,0x60,0x60,	// U+0081
++	0x01,0x05,0x20,0x10,0xF8,0x10,0x20,	// U+0082
++	0x00,0x03,0x20,0x50,0x20,	// U+0083
++};
++
++static const uint16_t block_6x8_index[] = {
++	0,2,11,16,24,33,42,51,56,65,74,81,
++	88,93,96,100,109,118,127,136,145,154,163,172,
++	181,190,199,206,214,223,228,237,246,255,264,273,
++	282,291,300,309,318,327,336,345,354,363,372,381,
++	390,399,408,417,426,435,444,453,462,471,480,489,
++	498,507,516,521,524,528,535,544,551,560,567,576,
++	584,593,602,612,621,630,637,644,651,659,667,674,
++	681,690,697,704,711,718,726,733,742,752,761,766,
++	769,774,781,
++};
+diff --git a/core/ui/fonts/block_8x13.inc b/core/ui/fonts/block_8x13.inc
+new file mode 100644
+index 000000000..690537d1d
+--- /dev/null
++++ b/core/ui/fonts/block_8x13.inc
+@@ -0,0 +1,125 @@
++// SPDX-License-Identifier: MIT
++// Copyright (c) 2026 The KITSUNE Project
++//
++// Generated by tools/blockfont.py. Do not edit.
++
++#define BLOCK_8X13_W 8
++#define BLOCK_8X13_H 13
++#define BLOCK_8X13_ASCENT 11
++#define BLOCK_8X13_MISSING 0u
++#define BLOCK_8X13_BPP 1
++#define BLOCK_8X13_LATIN1 0
++
++static const uint8_t block_8x13_bits[] = {
++	0x00,0x00,	// U+0020
++	0x01,0x0A,0x38,0x38,0x38,0x38,0x38,0x38,0x00,0x00,0x38,0x38,	// U+0021
++	0x01,0x04,0xCC,0xCC,0xCC,0x48,	// U+0022
++	0x01,0x0A,0x6C,0x6C,0xFE,0xFE,0x6C,0x6C,0xFE,0xFE,0x6C,0x6C,	// U+0023
++	0x01,0x0A,0x18,0x7E,0xFE,0xD8,0xFC,0x7E,0x36,0xFE,0xFC,0x30,	// U+0024
++	0x01,0x0A,0xC6,0xCE,0x1C,0x18,0x30,0x30,0x60,0x70,0xE6,0xC6,	// U+0025
++	0x01,0x0A,0x70,0xF8,0xD8,0xD8,0x70,0xF6,0xDE,0xCC,0xFE,0x76,	// U+0026
++	0x01,0x04,0x38,0x38,0x38,0x30,	// U+0027
++	0x01,0x0A,0x18,0x38,0x70,0x60,0x60,0x60,0x60,0x70,0x38,0x18,	// U+0028
++	0x01,0x0A,0x60,0x70,0x38,0x18,0x18,0x18,0x18,0x38,0x70,0x60,	// U+0029
++	0x03,0x07,0xD6,0x7C,0x38,0xFE,0x38,0x7C,0xD6,	// U+002A
++	0x03,0x06,0x30,0x30,0xFC,0xFC,0x30,0x30,	// U+002B
++	0x08,0x04,0x38,0x38,0x38,0x30,	// U+002C
++	0x05,0x02,0xFC,0xFC,	// U+002D
++	0x08,0x03,0x38,0x38,0x38,	// U+002E
++	0x01,0x0A,0x06,0x06,0x0C,0x0C,0x18,0x30,0x60,0x60,0xC0,0xC0,	// U+002F
++	0x01,0x0A,0x7C,0xFE,0xC6,0xC6,0xD6,0xD6,0xC6,0xC6,0xFE,0x7C,	// U+0030
++	0x01,0x0A,0x30,0x70,0xF0,0xF0,0x30,0x30,0x30,0x30,0xFC,0xFC,	// U+0031
++	0x01,0x0A,0x7C,0xFE,0xC6,0x06,0x0E,0x3C,0x70,0xE0,0xFE,0xFE,	// U+0032
++	0x01,0x0A,0x7C,0xFE,0xC6,0x06,0x3C,0x3E,0x06,0xC6,0xFE,0x7C,	// U+0033
++	0x01,0x0A,0x0C,0x1C,0x3C,0x6C,0xCC,0xCC,0xFE,0xFE,0x0C,0x0C,	// U+0034
++	0x01,0x0A,0xFE,0xFE,0xC0,0xFC,0xFE,0x06,0x06,0xC6,0xFE,0x7C,	// U+0035
++	0x01,0x0A,0x3C,0x7C,0xE0,0xC0,0xFC,0xFE,0xC6,0xC6,0xFE,0x7C,	// U+0036
++	0x01,0x0A,0xFE,0xFE,0x06,0x0C,0x0C,0x18,0x18,0x30,0x30,0x30,	// U+0037
++	0x01,0x0A,0x7C,0xFE,0xC6,0xC6,0x7C,0xFE,0xC6,0xC6,0xFE,0x7C,	// U+0038
++	0x01,0x0A,0x7C,0xFE,0xC6,0xC6,0xFE,0x7E,0x06,0x0E,0x7C,0x78,	// U+0039
++	0x03,0x08,0x38,0x38,0x38,0x00,0x00,0x38,0x38,0x38,	// U+003A
++	0x03,0x09,0x38,0x38,0x38,0x00,0x00,0x38,0x38,0x38,0x30,	// U+003B
++	0x01,0x0A,0x06,0x0E,0x1C,0x38,0x70,0x70,0x38,0x1C,0x0E,0x06,	// U+003C
++	0x03,0x06,0xFC,0xFC,0x00,0x00,0xFC,0xFC,	// U+003D
++	0x01,0x0A,0xC0,0xE0,0x70,0x38,0x1C,0x1C,0x38,0x70,0xE0,0xC0,	// U+003E
++	0x01,0x0A,0x7C,0xFE,0xC6,0x06,0x0E,0x1C,0x18,0x00,0x18,0x18,	// U+003F
++	0x01,0x0A,0x7C,0xFE,0xC6,0xDE,0xDE,0xDE,0xDC,0xC0,0xFC,0x7C,	// U+0040
++	0x01,0x0A,0x7C,0xFE,0xC6,0xC6,0xC6,0xFE,0xFE,0xC6,0xC6,0xC6,	// U+0041
++	0x01,0x0A,0xFC,0xFE,0xC6,0xC6,0xFC,0xFE,0xC6,0xC6,0xFE,0xFC,	// U+0042
++	0x01,0x0A,0x7C,0xFE,0xC6,0xC0,0xC0,0xC0,0xC0,0xC6,0xFE,0x7C,	// U+0043
++	0x01,0x0A,0xF8,0xFC,0xCE,0xC6,0xC6,0xC6,0xC6,0xCE,0xFC,0xF8,	// U+0044
++	0x01,0x0A,0xFE,0xFE,0xC0,0xC0,0xFC,0xFC,0xC0,0xC0,0xFE,0xFE,	// U+0045
++	0x01,0x0A,0xFE,0xFE,0xC0,0xC0,0xFC,0xFC,0xC0,0xC0,0xC0,0xC0,	// U+0046
++	0x01,0x0A,0x7C,0xFE,0xC6,0xC0,0xDE,0xDE,0xC6,0xC6,0xFE,0x7C,	// U+0047
++	0x01,0x0A,0xC6,0xC6,0xC6,0xC6,0xFE,0xFE,0xC6,0xC6,0xC6,0xC6,	// U+0048
++	0x01,0x0A,0x78,0x78,0x30,0x30,0x30,0x30,0x30,0x30,0x78,0x78,	// U+0049
++	0x01,0x0A,0x1E,0x1E,0x0C,0x0C,0x0C,0x0C,0xCC,0xCC,0xFC,0x78,	// U+004A
++	0x01,0x0A,0xC6,0xCE,0xDC,0xF8,0xF0,0xF0,0xF8,0xDC,0xCE,0xC6,	// U+004B
++	0x01,0x0A,0xC0,0xC0,0xC0,0xC0,0xC0,0xC0,0xC0,0xC0,0xFE,0xFE,	// U+004C
++	0x01,0x0A,0xC6,0xEE,0xFE,0xFE,0xD6,0xD6,0xC6,0xC6,0xC6,0xC6,	// U+004D
++	0x01,0x0A,0xC6,0xE6,0xF6,0xF6,0xDE,0xDE,0xCE,0xCE,0xC6,0xC6,	// U+004E
++	0x01,0x0A,0x7C,0xFE,0xC6,0xC6,0xC6,0xC6,0xC6,0xC6,0xFE,0x7C,	// U+004F
++	0x01,0x0A,0xFC,0xFE,0xC6,0xC6,0xFE,0xFC,0xC0,0xC0,0xC0,0xC0,	// U+0050
++	0x01,0x0A,0x7C,0xFE,0xC6,0xC6,0xC6,0xC6,0xD6,0xDE,0xFC,0x7A,	// U+0051
++	0x01,0x0A,0xFC,0xFE,0xC6,0xC6,0xFE,0xFC,0xD8,0xDC,0xCE,0xC6,	// U+0052
++	0x01,0x0A,0x7C,0xFE,0xC6,0xC0,0xFC,0x7E,0x06,0xC6,0xFE,0x7C,	// U+0053
++	0x01,0x0A,0xFC,0xFC,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,	// U+0054
++	0x01,0x0A,0xC6,0xC6,0xC6,0xC6,0xC6,0xC6,0xC6,0xC6,0xFE,0x7C,	// U+0055
++	0x01,0x0A,0xC6,0xC6,0xC6,0xC6,0xC6,0xEE,0x6C,0x7C,0x38,0x38,	// U+0056
++	0x01,0x0A,0xC6,0xC6,0xC6,0xC6,0xD6,0xD6,0xFE,0xFE,0xEE,0xC6,	// U+0057
++	0x01,0x0A,0xC6,0xC6,0xEE,0x7C,0x38,0x38,0x7C,0xEE,0xC6,0xC6,	// U+0058
++	0x01,0x0A,0xCC,0xCC,0xCC,0xCC,0xFC,0x78,0x30,0x30,0x30,0x30,	// U+0059
++	0x01,0x0A,0xFE,0xFE,0x0E,0x1C,0x18,0x30,0x70,0xE0,0xFE,0xFE,	// U+005A
++	0x01,0x0A,0x78,0x78,0x60,0x60,0x60,0x60,0x60,0x60,0x78,0x78,	// U+005B
++	0x01,0x0A,0xC0,0xC0,0x60,0x60,0x30,0x18,0x0C,0x0C,0x06,0x06,	// U+005C
++	0x01,0x0A,0x78,0x78,0x18,0x18,0x18,0x18,0x18,0x18,0x78,0x78,	// U+005D
++	0x01,0x04,0x38,0x7C,0xEE,0xC6,	// U+005E
++	0x09,0x02,0xFE,0xFE,	// U+005F
++	0x01,0x03,0x70,0x38,0x18,	// U+0060
++	0x04,0x07,0x7C,0x7E,0x06,0x7E,0xC6,0xFE,0x7E,	// U+0061
++	0x01,0x0A,0xC0,0xC0,0xC0,0xFC,0xFE,0xC6,0xC6,0xC6,0xFE,0xFC,	// U+0062
++	0x04,0x07,0x7C,0xFE,0xC6,0xC0,0xC6,0xFE,0x7C,	// U+0063
++	0x01,0x0A,0x06,0x06,0x06,0x7E,0xFE,0xC6,0xC6,0xC6,0xFE,0x7E,	// U+0064
++	0x04,0x07,0x7C,0xFE,0xC6,0xFE,0xC0,0xFE,0x7C,	// U+0065
++	0x01,0x0A,0x3C,0x7C,0x60,0xF8,0xF8,0x60,0x60,0x60,0x60,0x60,	// U+0066
++	0x04,0x09,0x7E,0xFE,0xC6,0xC6,0xFE,0x7E,0x06,0xFE,0x7C,	// U+0067
++	0x01,0x0A,0xC0,0xC0,0xC0,0xFC,0xFE,0xC6,0xC6,0xC6,0xC6,0xC6,	// U+0068
++	0x01,0x0A,0x30,0x30,0x00,0x70,0x70,0x30,0x30,0x30,0x78,0x78,	// U+0069
++	0x01,0x0C,0x18,0x18,0x00,0x38,0x38,0x18,0x18,0x18,0x18,0x18,0xF8,0x70,	// U+006A
++	0x01,0x0A,0xC0,0xC0,0xC0,0xCC,0xDC,0xF8,0xF0,0xF8,0xDC,0xCC,	// U+006B
++	0x01,0x0A,0x70,0x70,0x30,0x30,0x30,0x30,0x30,0x30,0x78,0x78,	// U+006C
++	0x04,0x07,0xEC,0xFE,0xFE,0xD6,0xD6,0xD6,0xD6,	// U+006D
++	0x04,0x07,0xFC,0xFE,0xC6,0xC6,0xC6,0xC6,0xC6,	// U+006E
++	0x04,0x07,0x7C,0xFE,0xC6,0xC6,0xC6,0xFE,0x7C,	// U+006F
++	0x04,0x09,0xFC,0xFE,0xC6,0xC6,0xC6,0xFE,0xFC,0xC0,0xC0,	// U+0070
++	0x04,0x09,0x7E,0xFE,0xC6,0xC6,0xC6,0xFE,0x7E,0x06,0x06,	// U+0071
++	0x04,0x07,0xDC,0xFE,0xE6,0xC0,0xC0,0xC0,0xC0,	// U+0072
++	0x04,0x07,0x7E,0xFE,0xC0,0x7C,0x06,0xFE,0xFC,	// U+0073
++	0x01,0x0A,0x60,0x60,0x60,0xF8,0xF8,0x60,0x60,0x60,0x7C,0x3C,	// U+0074
++	0x04,0x07,0xC6,0xC6,0xC6,0xC6,0xC6,0xFE,0x7E,	// U+0075
++	0x04,0x07,0xC6,0xC6,0xC6,0xEE,0x6C,0x7C,0x38,	// U+0076
++	0x04,0x07,0xC6,0xC6,0xD6,0xD6,0xFE,0xFE,0x6C,	// U+0077
++	0x04,0x07,0xC6,0xEE,0x7C,0x38,0x7C,0xEE,0xC6,	// U+0078
++	0x04,0x09,0xC6,0xC6,0xC6,0xC6,0xFE,0x7E,0x06,0xFE,0x7C,	// U+0079
++	0x04,0x07,0xFE,0xFE,0x1C,0x38,0x70,0xFE,0xFE,	// U+007A
++	0x01,0x0A,0x1C,0x3C,0x30,0x30,0xE0,0xE0,0x30,0x30,0x3C,0x1C,	// U+007B
++	0x01,0x0B,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,	// U+007C
++	0x01,0x0A,0xE0,0xF0,0x30,0x30,0x1C,0x1C,0x30,0x30,0xF0,0xE0,	// U+007D
++	0x04,0x03,0x76,0xFE,0xDC,	// U+007E
++	0x09,0x02,0xD6,0xD6,	// U+0080
++	0x05,0x04,0x78,0x78,0x78,0x78,	// U+0081
++	0x02,0x08,0x10,0x18,0x1C,0xFE,0xFE,0x1C,0x18,0x10,	// U+0082
++	0x01,0x04,0x78,0xCC,0xCC,0x78,	// U+0083
++};
++
++static const uint16_t block_8x13_index[] = {
++	0,2,14,20,32,44,56,68,74,86,98,107,
++	115,121,125,130,142,154,166,178,190,202,214,226,
++	238,250,262,272,283,295,303,315,327,339,351,363,
++	375,387,399,411,423,435,447,459,471,483,495,507,
++	519,531,543,555,567,579,591,603,615,627,639,651,
++	663,675,687,693,697,702,711,723,732,744,753,765,
++	776,788,800,814,826,838,847,856,865,876,887,896,
++	905,917,926,935,944,953,964,973,985,998,1010,1015,
++	1019,1025,1035,
++};
+diff --git a/core/ui/gfx.c b/core/ui/gfx.c
+index 3fecb44c4..5b3025698 100644
+--- a/core/ui/gfx.c
++++ b/core/ui/gfx.c
+@@ -1089,3 +1089,39 @@ bool gfx_held(uint32_t now_ms)
+ {
+ 	return hold_until != 0 && (int32_t)(hold_until - now_ms) > 0;
+ }
++
++// --- twice the size ---
++
++#define DOT_CUT	3	// dots a full stop's cell loses on each side at twice the size
++
++int gfx_text2_width(const font_t *f, const char *s)
++{
++	int w = 0;
++	for (; *s; s++)
++		w += 2 * f->w - (*s == '.' ? 2 * DOT_CUT : 0);
++	return w;
++}
++
++int gfx_text2(const font_t *f, int x, int y, const char *s, color_t fg)
++{
++	for (; *s; s++) {
++		int top, rows, cut = *s == '.' ? DOT_CUT : 0;
++		const uint8_t *g = font_glyph(f, (uint8_t)*s, &top, &rows);
++		x -= cut;
++		// A dot becomes four; one at a corner takes the color of the two neighbors that meet there
++#define INK(r, c) ((r) >= 0 && (r) < rows && (c) >= 0 && (c) < 8 && (g[r] >> (7 - (c)) & 1))
++		for (int r = -1; g != NULL && r <= rows; r++) {
++			for (int c = 0; c < f->w && c < 8; c++) {
++				bool e = INK(r, c), u = INK(r - 1, c), d = INK(r + 1, c), le = INK(r, c - 1), ri = INK(r, c + 1);
++				bool on[4] = { le == u && u != ri && le != d ? le : e, u == ri && u != le && ri != d ? ri : e,
++					       le == d && le != u && d != ri ? le : e, d == ri && le != d && u != ri ? ri : e };
++				for (int i = 0; i < 4; i++)
++					if (on[i])
++						gfx_pixel(x + 2 * c + (i & 1), y + 2 * (top + r) + (i >> 1), fg);
++			}
++		}
++#undef INK
++		x += 2 * f->w - cut;
++	}
++	return x;
++}
+diff --git a/core/ui/gfx.h b/core/ui/gfx.h
+index 5fda768b7..8acb17065 100644
+--- a/core/ui/gfx.h
++++ b/core/ui/gfx.h
+@@ -93,6 +93,9 @@ int gfx_text(const font_t *f, int x, int y, const char *s, color_t fg);
+ // The same with each glyph cell filled with bg first
+ int gfx_text_bg(const font_t *f, int x, int y, const char *s, color_t fg, color_t bg);
+ int gfx_text_width(const font_t *f, const char *s);
++// The same text at twice the size, its corners rounded; a full stop takes less room. Returns the x after it
++int gfx_text2(const font_t *f, int x, int y, const char *s, color_t fg);
++int gfx_text2_width(const font_t *f, const char *s);
+ // Text alternates (font.h): s with every group at its alternative number level (or its last one) into out; *more says
+ // whether a higher level would give something different. Returns the length
+ size_t gfx_text_alt(const char *s, int level, char *out, size_t cap, bool *more);
 diff --git a/core/ui/ui.c b/core/ui/ui.c
 index e459a27cc..9cb49d097 100644
 --- a/core/ui/ui.c
@@ -18110,7 +18727,7 @@ index 521231f45..42eb8c377 100644
  const char *ui_screen_name(void);
  // What is on screen (screen, depth, focus, banner, lock, Find query), as of the UI task's last pass (any task)
 diff --git a/core/ui/ui_app.c b/core/ui/ui_app.c
-index 17e94769d..a7771d9cb 100644
+index 17e94769d..69722e1d2 100644
 --- a/core/ui/ui_app.c
 +++ b/core/ui/ui_app.c
 @@ -18,6 +18,7 @@
@@ -18169,7 +18786,7 @@ index 17e94769d..a7771d9cb 100644
  		} else if (ui_st.dual.on) {
  			ui_dual_back();
  #endif
-@@ -1299,6 +1305,14 @@ bool ui_home_key(const input_event_t *ev)
+@@ -1299,6 +1305,15 @@ bool ui_home_key(const input_event_t *ev)
  		dirty = true;
  		return true;
  	case ACT_QUICK:
@@ -18178,13 +18795,14 @@ index 17e94769d..a7771d9cb 100644
 +			int32_t show = (ui_svc_setting_get(UI_SET_HOME_SHOW) + 1) % UI_HOME_SHOW_COUNT;
 +			ui_svc_setting_set(UI_SET_HOME_SHOW, show);
 +			ui_apply_setting(UI_SET_HOME_SHOW, show);
++			ui_toast(show == UI_HOME_FREQ ? "Frequency" : show == UI_HOME_NUMBER ? "Channel number" : "Name");
 +			return true;
 +		}
 +#endif
  		ui_push(SCR_QUICK, 0);
  		return true;
  	case ACT_CONTEXT:
-@@ -1306,6 +1320,8 @@ bool ui_home_key(const input_event_t *ev)
+@@ -1306,6 +1321,8 @@ bool ui_home_key(const input_event_t *ev)
  			entry_commit();		// # tunes the typed frequency, like OK
  		else if (ui_st.scanning)
  			ui_push(SCR_SCAN, 0);	// skip / stay / always skip (task-flows.md 11)
@@ -18193,7 +18811,7 @@ index 17e94769d..a7771d9cb 100644
  		else
  			open_caller_actions();
  		return true;
-@@ -1471,10 +1487,6 @@ static void quick_unavailable(uint8_t kind)
+@@ -1471,10 +1488,6 @@ static void quick_unavailable(uint8_t kind)
  // squelch open (or closes it again), DMR turns digital monitor on or off. kind is QT_MONITOR or QT_HEAR_ALL
  static void quick_monitor(uint8_t kind)
  {
@@ -18204,7 +18822,7 @@ index 17e94769d..a7771d9cb 100644
  #if CONFIG_DMR
  	if (kind == QT_HEAR_ALL) {
  		if (ui_svc_hear_all(!ui_st.hear_all)) {
-@@ -1681,7 +1693,7 @@ bool ui_quick_key(const input_event_t *ev)
+@@ -1681,7 +1694,7 @@ bool ui_quick_key(const input_event_t *ev)
  			quick_close_editor();
  		} else if (d == 0) {
  			ui_st.quick_edit = false;
@@ -18213,7 +18831,7 @@ index 17e94769d..a7771d9cb 100644
  		} else {
  			ui_st.quick_edit = false;
  			quick_activate(d - 1);
-@@ -1700,6 +1712,11 @@ bool ui_quick_key(const input_event_t *ev)
+@@ -1700,6 +1713,11 @@ bool ui_quick_key(const input_event_t *ev)
  				TR(QUICK_TOAST_TONE_RX_AND_TX, "Tone for RX and TX") :
  				ui_st.tone_target == RADIO_TONE_TX ? TR(QUICK_TOAST_TONE_TX_ONLY, "Tone for TX only") :
  					TR(QUICK_TOAST_TONE_RX_ONLY, "Tone for RX only"));
@@ -18225,7 +18843,21 @@ index 17e94769d..a7771d9cb 100644
  		} else if (press) {
  			ui_toast(TR(TOAST_NO_ACTIONS_HERE, "No actions here"));
  		}
-@@ -2052,7 +2069,7 @@ void ui_app_init(void)
+@@ -2012,6 +2030,13 @@ static void list_draw(const ui_scr_def_t *d)
+ 		sb_chr(&b, '_');
+ 		l.header = header;
+ 	}
++#if CONFIG_HOME_CLASSIC
++	if (l.header != NULL) {		// what is typed takes the title's place: a row more for what it finds
++		l.name = l.header;
++		l.prefix = NULL;
++		l.header = NULL;
++	}
++#endif
+ 	ui_draw_list(view, &ui_st, &l);
+ }
+ 
+@@ -2052,7 +2077,7 @@ void ui_app_init(void)
  	stack[0].scr = SCR_HOME;
  	for (uint8_t id = 0; id < UI_SET_COUNT; id++)
  		ui_svc_apply(id, ui_svc_setting_get(id));
@@ -18234,7 +18866,7 @@ index 17e94769d..a7771d9cb 100644
  					  UI_SET_ALIAS_SHOW, UI_SET_PTT_LOCKED, UI_SET_HEAR_ALL_DEFAULT, UI_SET_MESSAGE_TONE,
  					  UI_SET_UPDOWN_HOME, UI_SET_LABEL_FIRST, UI_SET_LOW_BATTERY, UI_SET_AUTO_OFF_MIN, UI_SET_THEME, UI_SET_ACCENT,
  					  UI_SET_STRIP, UI_SET_VIBRATE, UI_SET_VOLUME, UI_SET_LANGUAGE,
-@@ -2128,6 +2145,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
+@@ -2128,6 +2153,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
  		break;
  	case UI_SET_HINTS: ui_st.hints = v != 0; break;
  	case UI_SET_LARGE_TEXT: ui_st.large_text = v != 0; break;
@@ -18242,7 +18874,7 @@ index 17e94769d..a7771d9cb 100644
  	case UI_SET_AUTO_LOCK_S: ui_st.auto_lock_s = clamp_u16(v); break;
  	case UI_SET_ALIAS_SHOW: ui_st.alias_show = v != 0; break;
  	case UI_SET_HEAR_ALL_DEFAULT:
-@@ -2179,6 +2197,11 @@ void ui_apply_setting(uint8_t id, int32_t v)
+@@ -2179,6 +2205,11 @@ void ui_apply_setting(uint8_t id, int32_t v)
  bool ui_app_key_while_dark(const input_event_t *ev)
  {
  	// PTT and Monitor are live keys; Emergency sends only its long press, so a dark screen must not eat it
@@ -18254,7 +18886,7 @@ index 17e94769d..a7771d9cb 100644
  	return ev->action == ACT_PTT || ev->action == ACT_MONITOR || ev->action == ACT_EMERGENCY;
  }
  
-@@ -2242,6 +2265,24 @@ void ui_app_key(const input_event_t *ev)
+@@ -2242,6 +2273,24 @@ void ui_app_key(const input_event_t *ev)
  			return;
  		ev = &home_ev;
  	}
@@ -18279,7 +18911,20 @@ index 17e94769d..a7771d9cb 100644
  	dirty = true;
  	last_key_ms = now;
  	last_use_ms = now;
-@@ -2439,6 +2480,8 @@ void ui_app_key(const input_event_t *ev)
+@@ -2387,6 +2436,12 @@ void ui_app_key(const input_event_t *ev)
+ 		case ACT_SPLIT:
+ 			ui_split_key();
+ 			return;
++#if CONFIG_HOME_CLASSIC
++		case ACT_SPECTRUM:
++			if (stack[sp].scr != SCR_SPECTRUM)
++				ui_spectrum_open();
++			return;
++#endif
+ #if CONFIG_DUAL_WATCH
+ 		case ACT_DUAL_WATCH:
+ 			ui_dual_key();
+@@ -2439,6 +2494,8 @@ void ui_app_key(const input_event_t *ev)
  	}
  	// A VFO/MR key (its long press is COPY_VFO) or a side key set to VFO/Channel, on either slot
  	if (ev->action == ACT_VFO_TOGGLE && (ev->gesture == GESTURE_PRESS || ev->gesture == GESTURE_LONG)) {
@@ -18288,11 +18933,67 @@ index 17e94769d..a7771d9cb 100644
  		vfo_key();
  		return;
  	}
+@@ -2480,7 +2537,7 @@ void ui_app_key(const input_event_t *ev)
+ 	}
+ 	// QUICK opens quick settings from any screen; BACK returns to where the user was
+ 	const ui_scr_def_t *d = ui_scr[stack[sp].scr];
+-	if (ev->action == ACT_QUICK && ev->gesture == GESTURE_PRESS && stack[sp].scr != SCR_QUICK &&
++	if (!CONFIG_HOME_CLASSIC && ev->action == ACT_QUICK && ev->gesture == GESTURE_PRESS && stack[sp].scr != SCR_QUICK &&
+ 			stack[sp].scr != SCR_DIAG && stack[sp].scr != SCR_HOME && !typing &&
+ 			!ON_BL_TEST()) {	// * steps the rate in the backlight tests
+ 		ui_push(SCR_QUICK, 0);
+@@ -2904,6 +2961,10 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
+ 		serial_seen = serial;
+ 		dirty = true;
+ 	}
++#if CONFIG_HOME_CLASSIC
++	if (stack[sp].scr == SCR_SPECTRUM && !radio_sweep_on())
++		ui_go_home();		// PTT or a call took the receiver
++#endif
+ 	bool has_batt = board_has_battery();
+ 	uint8_t bat = has_batt && board.power != NULL && board.power->battery_pct != NULL ? board.power->battery_pct() : 0;
+ 	ui_st.no_battery = !has_batt;
+@@ -2914,7 +2975,11 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
+ 	ui_st.battery_pct = bat;
+ 	battery_tick(v);
+ 	// A banner's countdown ticks; one that waits for the user has none
+-	bool fast = v->state == RS_TX || stack[sp].scr == SCR_DIAG || (ui_st.banner.kind != UI_BANNER_NONE && !ui_st.banner.hold);
++	bool fast = v->state == RS_TX || stack[sp].scr == SCR_DIAG ||
++#if CONFIG_HOME_CLASSIC
++		stack[sp].scr == SCR_SPECTRUM ||
++#endif
++	     (ui_st.banner.kind != UI_BANNER_NONE && !ui_st.banner.hold);
+ #if CONFIG_SUPPORT_INFO
+ 	fast = fast || (stack[sp].scr == SCR_ABOUT && ui_about_busy());	// each redraw hashes a step of the image
+ #endif
 diff --git a/core/ui/ui_dual.c b/core/ui/ui_dual.c
-index 4a22e9b07..3c9a0403b 100644
+index 4a22e9b07..66da46dfd 100644
 --- a/core/ui/ui_dual.c
 +++ b/core/ui/ui_dual.c
-@@ -742,8 +742,8 @@ bool ui_dual_home_key(const input_event_t *ev)
+@@ -263,6 +263,10 @@ static void pane_fill(uint8_t i)
+ 	}
+ #endif
+ 	if (ui_tmp_ch.rx_tone.type == TONE_NONE && ui_tmp_ch.tx_tone.type == TONE_NONE) {
++		if (CONFIG_HOME_CLASSIC) {
++			sb_str(&b, p->am ? "AM" : ui_tmp_ch.bw == RADIO_BW_25K ? "FM" : "NFM");
++			return;
++		}
+ 		sb_str(&b, TR(CHIP_NO_TONE, "No tone"));
+ 	} else {
+ 		const subtone_t *t = ui_tmp_ch.tx_tone.type != TONE_NONE ? &ui_tmp_ch.tx_tone : &ui_tmp_ch.rx_tone;
+@@ -270,7 +274,10 @@ static void pane_fill(uint8_t i)
+ 			sb_chr(&b, 'T');
+ 		sb_tone(&b, t);
+ 	}
+-	sb_str(&b, ui_tmp_ch.bw == RADIO_BW_25K ? " 25k" : " 12.5k");
++	if (CONFIG_HOME_CLASSIC)
++		sb_str(&b, p->am ? " AM" : ui_tmp_ch.bw == RADIO_BW_25K ? " FM" : " NFM");
++	else
++		sb_str(&b, ui_tmp_ch.bw == RADIO_BW_25K ? " 25k" : " 12.5k");
+ }
+ 
+ static void snap_take(uint8_t i, const radio_view_t *v)
+@@ -742,8 +749,8 @@ bool ui_dual_home_key(const input_event_t *ev)
  		ui_dual_select(ev->action == ACT_NAV_RIGHT ? 1 : 0);
  		return true;
  	case ACT_CONTEXT:
@@ -18303,7 +19004,7 @@ index 4a22e9b07..3c9a0403b 100644
  		// Home commits typed VFO digits with #; the actions open only with no entry in progress.
  		ui_push(SCR_DUAL, 0);
  		return true;
-@@ -1018,9 +1018,12 @@ static bool resume_poll(ui_dual_t *d, const radio_view_t *v)
+@@ -1018,9 +1025,12 @@ static bool resume_poll(ui_dual_t *d, const radio_view_t *v)
  		return false;
  	uint8_t sel = (code & UI_DUAL_B_SEL) ? 1 : 0;
  	ui_dual_ref_t other;
@@ -18319,7 +19020,7 @@ index 4a22e9b07..3c9a0403b 100644
  	if (ref_same(&ref[0], &ref[1]) || !ui_svc_dual(ref, sel))
  		return false;
 diff --git a/core/ui/ui_find.c b/core/ui/ui_find.c
-index 14f2bee69..ab2f9dd86 100644
+index 14f2bee69..3f13ff52f 100644
 --- a/core/ui/ui_find.c
 +++ b/core/ui/ui_find.c
 @@ -34,8 +34,10 @@ static const struct {
@@ -18377,8 +19078,26 @@ index 14f2bee69..ab2f9dd86 100644
  		for (uint8_t i = 0; i < ui_set_item_count(g) && found < 3; i++) {
  			const char *syn = NULL;
  			if (ui_t9_match(ui_set_item_name(g, i, false, &syn), query) ||
+@@ -377,7 +380,7 @@ static void find_item(uint16_t i, ui_item_t *it)
+ 		sb_str(&vb, TR(CHIP_NOT_SAVED, TEXT_ALT_OPEN "Not saved" TEXT_ALT_NEXT TEXT_ALT_CLOSE));
+ 		break;
+ 	case FR_PRIVATE:
+-		sb_str(&b, TR(FIND_ROW_PRIVATE_CALL, "Private call "));
++		sb_str(&b, TR(FIND_ROW_PRIVATE_CALL, "Private "));
+ 		sb_u32(&b, r->ref, 1);
+ 		if (find_target(i, &t) && t.name[0]) {
+ 			sb_chr(&b, ' ');
+@@ -385,7 +388,7 @@ static void find_item(uint16_t i, ui_item_t *it)
+ 		}
+ 		break;
+ 	case FR_FREQ:
+-		sb_str(&b, TR(FIND_ROW_TUNE_VFO_TO, "Tune VFO to "));
++		sb_str(&b, TR(FIND_ROW_TUNE_VFO_TO, "Tune "));
+ 		sb_freq(&b, r->ref);
+ 		sb_str(&vb, TEXT_ALT_OPEN "VFO" TEXT_ALT_NEXT TEXT_ALT_CLOSE);
+ 		break;
 diff --git a/core/ui/ui_menus.c b/core/ui/ui_menus.c
-index 99a280107..874e4ec2e 100644
+index 99a280107..1469af8a6 100644
 --- a/core/ui/ui_menus.c
 +++ b/core/ui/ui_menus.c
 @@ -1,10 +1,12 @@
@@ -18434,7 +19153,7 @@ index 99a280107..874e4ec2e 100644
  	sbuf_t b;
  	sb_init(&b, it->value, sizeof it->value);
  	if (e == HUB_MESSAGES && ui_st.unread) {
-@@ -144,10 +156,61 @@ static void hub_select(uint16_t i, bool hold)
+@@ -144,10 +156,66 @@ static void hub_select(uint16_t i, bool hold)
  	ui_push(scr[e], 0);
  }
  
@@ -18448,6 +19167,7 @@ index 99a280107..874e4ec2e 100644
 +	{ "Analog Set", SCR_GROUP, CLASSIC_ANALOG }, { "Digital Set", SCR_GROUP, CLASSIC_DIGITAL },
 +	{ "Channel Set", SCR_CHANNEL, 0 }, { "Zone Set", SCR_ZONES, 0 }, { "Contacts", SCR_CONTACTS, 0 },
 +	{ "Channel List", SCR_CHANNELS, 0 }, { "Last Calls", SCR_RECENT, 0 }, { "Scan", SCR_TOOLS, 0 },
++	{ "Spectrum", SCR_SPECTRUM, 0 }, { "Radio Test", SCR_DIAG, 0 },
 +};
 +
 +static uint16_t classic_count(void) { return sizeof classic_menu / sizeof classic_menu[0]; }
@@ -18469,6 +19189,10 @@ index 99a280107..874e4ec2e 100644
 +	if (classic_menu[i].scr == SCR_TOOLS) {
 +		ui_go_home();
 +		ui_scan_toggle();
++		return;
++	}
++	if (classic_menu[i].scr == SCR_SPECTRUM) {
++		ui_spectrum_open();
 +		return;
 +	}
 +	if (classic_menu[i].scr == SCR_CHANNEL) {
@@ -18497,7 +19221,7 @@ index 99a280107..874e4ec2e 100644
  
  // ======================= Actions on a station or talkgroup =======================
  
-@@ -160,14 +223,21 @@ static uint8_t act_list(uint8_t *out)
+@@ -160,14 +228,21 @@ static uint8_t act_list(uint8_t *out)
  	if (ui_target.group) {
  		out[n++] = A_TALK;
  		out[n++] = A_MAKE_DEFAULT;
@@ -18524,7 +19248,7 @@ index 99a280107..874e4ec2e 100644
  #if CONFIG_DMR_TRUNK_TX
  		if (ui_view()->t3.on)
  			out[n++] = A_POLL;	// short data polling: a trunked system's service (dmr-trunking.md 7.6)
-@@ -364,7 +434,7 @@ static void act_select(uint16_t i, bool hold)
+@@ -364,7 +439,7 @@ static void act_select(uint16_t i, bool hold)
  		}
  #endif
  		ui_toast(ui_target.saved ? TR(ACT_TOAST_ALREADY_IN_CONTACTS, "Already in your contacts") :
@@ -18533,7 +19257,7 @@ index 99a280107..874e4ec2e 100644
  		break;
  	case A_SPEAK:
  		ui_toast(TR(WHY_VOICE_PROMPTS_NOT_IN_BUILD, "Voice prompts: not in this build"));
-@@ -719,7 +789,7 @@ static const ui_scr_def_t contacts_screen = {
+@@ -719,7 +794,7 @@ static const ui_scr_def_t contacts_screen = {
  	.hint = TRN(CONTACT_HINT_LIST, TEXT_ALT_OPEN "0-9 find  OK talk  # more"
  		TEXT_ALT_NEXT "0-9  OK talk  # more" TEXT_ALT_CLOSE),
  	.empty = CONFIG_CONTACT_EDIT ? TRN(CONTACT_EMPTY_NO_MATCH, "No contact matches") :
@@ -18542,7 +19266,34 @@ index 99a280107..874e4ec2e 100644
  	.count = ui_filter_count, .item = contacts_list_item, .select = contacts_select, .context = contacts_context,
  	.target = contacts_list_target,
  	.filter = &(const ui_filter_def_t){ .raw_count = contacts_list_raw_count, .raw_label = contacts_list_raw_label,
-@@ -3837,7 +3907,7 @@ static void chinfo_select(uint16_t i, bool hold)
+@@ -2495,7 +2570,7 @@ static bool chlist_raw_label(uint16_t raw, char *buf, uint8_t len)
+ {
+ 	char name[CODEPLUG_NAME_LEN + 1];
+ 	if (CHLIST_NEW && raw == 0) {
+-		str_copy(buf, len, TR(CHAN_ROW_NEW_FROM_CURRENT, "New from current"));
++		str_copy(buf, len, TR(CHAN_ROW_NEW_FROM_CURRENT, "New channel"));
+ 		return true;
+ 	}
+ 	if (!codeplug_channel_name(CHLIST_NUM(raw), name))
+@@ -2537,7 +2612,7 @@ static bool chlist_raw_used(uint16_t raw)
+ 
+ static void chlist_raw_each(ui_raw_fn fn, void *ctx, bool labels)
+ {
+-	if (CHLIST_NEW && !fn(0, TR(CHAN_ROW_NEW_FROM_CURRENT, "New from current"), ctx))
++	if (CHLIST_NEW && !fn(0, TR(CHAN_ROW_NEW_FROM_CURRENT, "New channel"), ctx))
+ 		return;
+ 	ch_rows(CHLIST_NEW, NULL, fn, ctx, labels);
+ }
+@@ -2557,7 +2632,7 @@ static void chlist_item(uint16_t i, ui_item_t *it)
+ {
+ 	channel_t *const ch = &ui_tmp_ch;
+ 	if (CHLIST_NEW && ui_filter_raw(i) == 0) {
+-		str_copy(it->label, sizeof it->label, TR(CHAN_ROW_NEW_FROM_CURRENT, "New from current"));
++		str_copy(it->label, sizeof it->label, TR(CHAN_ROW_NEW_FROM_CURRENT, "New channel"));
+ 		return;
+ 	}
+ 	uint16_t num = CHLIST_NUM(ui_filter_raw(i));
+@@ -3837,7 +3912,7 @@ static void chinfo_select(uint16_t i, bool hold)
  #if CONFIG_ZONE_EDIT
  	case CE_ZONES: ui_push(SCR_CHZONES, ced_num); break;
  #else
@@ -18551,7 +19302,16 @@ index 99a280107..874e4ec2e 100644
  #endif
  	case CE_GO:
  		if (ced_changed(CE_COUNT))
-@@ -5513,8 +5583,6 @@ static const ui_scr_def_t trim_screen = {
+@@ -4998,6 +5073,8 @@ static char id_body[48];
+ 
+ static const char *dmr_id_body(void)
+ {
++	if (CONFIG_HOME_CLASSIC)
++		return NULL;	// the rows need the room
+ 	sbuf_t b;
+ 	sb_init(&b, id_body, sizeof id_body);
+ 	sb_str(&b, TR(BODY_SAVED_IN_CODEPLUG, "Saved in the codeplug"));
+@@ -5513,8 +5590,6 @@ static const ui_scr_def_t trim_screen = {
  // image and the codec. From AUTHORS and platform/<platform>/THIRD_PARTY, through the header make generates
  // (tools/gen_about.py)
  
@@ -18560,7 +19320,7 @@ index 99a280107..874e4ec2e 100644
  static uint16_t about_first;	// first line shown
  static uint16_t about_max;	// the largest first line (from the last draw)
  
-@@ -5577,65 +5645,23 @@ static const char *about_text(void)
+@@ -5577,65 +5652,23 @@ static const char *about_text(void)
  	static char t[ABOUT_TEXT_MAX];
  	sbuf_t b;
  	sb_init(&b, t, sizeof t);
@@ -18631,7 +19391,7 @@ index 99a280107..874e4ec2e 100644
  	return t;
  }
  
-@@ -5831,7 +5857,7 @@ static void bt_draw(void)
+@@ -5831,7 +5864,7 @@ static void bt_draw(void)
  			sb_str(&sb, "us");
  		}
  	}
@@ -18640,7 +19400,7 @@ index 99a280107..874e4ec2e 100644
  }
  
  // A step from the knob (1) or Up / Down: 1 on a knob with end stops, which can't turn far, else 50
-@@ -6369,7 +6395,7 @@ static void crash_to_raw_each(ui_raw_fn fn, void *ctx, bool labels) { (void)labe
+@@ -6369,7 +6402,7 @@ static void crash_to_raw_each(ui_raw_fn fn, void *ctx, bool labels) { (void)labe
  static const ui_scr_def_t crash_to_screen = {
  	.name = "crash_to", .flags = SF_LIST | SF_FILTER, .prefix = TRN(CRASH_TITLE_SEND_TO, "Send To"),
  	.hint = TRN(HINT_FIND_OK_PICK_BACK, "0-9 find  OK pick  Back"),
@@ -18649,7 +19409,7 @@ index 99a280107..874e4ec2e 100644
  	.count = ui_filter_count, .item = contacts_item, .select = crash_to_select,
  	.filter = &(const ui_filter_def_t){ .raw_count = contacts_raw_count, .raw_label = contacts_raw_label,
  		.raw_each = crash_to_raw_each },
-@@ -6428,8 +6454,7 @@ void ui_crash_tick(uint32_t now_ms)
+@@ -6428,8 +6461,7 @@ void ui_crash_tick(uint32_t now_ms)
  
  // ======================= Tools =======================
  
@@ -18659,7 +19419,7 @@ index 99a280107..874e4ec2e 100644
  enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_COUNT };
  
  // A tool this build doesn't have is left out of the list
-@@ -6439,7 +6464,18 @@ static bool tool_shown(uint16_t i)
+@@ -6439,7 +6471,18 @@ static bool tool_shown(uint16_t i)
  	if (i == T_ZONE_OFFER)
  		return offer_waiting();	// 0 on the keypad: only while another radio's zone waits
  #endif
@@ -18679,7 +19439,7 @@ index 99a280107..874e4ec2e 100644
  }
  
  static uint16_t tools_last;	// the highest tool's number, found on each count (the list counts before the hint)
-@@ -6450,7 +6486,7 @@ static uint16_t tools_count(void)
+@@ -6450,7 +6493,7 @@ static uint16_t tools_count(void)
  	for (uint16_t i = 0; i < T_COUNT; i++) {
  		if (tool_shown(i)) {
  			n++;
@@ -18688,7 +19448,7 @@ index 99a280107..874e4ec2e 100644
  		}
  	}
  	tools_last = last;
-@@ -6490,7 +6526,7 @@ static void tools_item(uint16_t row, ui_item_t *it)
+@@ -6490,7 +6533,7 @@ static void tools_item(uint16_t row, ui_item_t *it)
  	if (i >= T_COUNT)
  		return;
  	str_copy(it->label, sizeof it->label, tr(names[i]));
@@ -18697,7 +19457,7 @@ index 99a280107..874e4ec2e 100644
  	sbuf_t b;
  	sb_init(&b, it->value, sizeof it->value);
  	switch (i) {
-@@ -6592,7 +6628,7 @@ static const ui_scr_def_t tools_screen = {
+@@ -6592,7 +6635,7 @@ static const ui_scr_def_t tools_screen = {
  
  typedef enum { ST_TOGGLE, ST_LIST, ST_NUMBER, ST_ACTION } set_type_t;
  enum { SA_DIAG, SA_FIRMWARE, SA_CODEPLUG, SA_RESET, SA_MY_RADIO, SA_CRASH, SA_LANGUAGE, SA_HARDWARE, SA_FIXED_POS,
@@ -18706,7 +19466,7 @@ index 99a280107..874e4ec2e 100644
  
  typedef struct {
  	tr_id_t name;			// TRN; TR_NONE for a key's row (set_name)
-@@ -6646,10 +6682,10 @@ static const tr_id_t n_tot[] = { TRN(VALUE_OFF, "Off"), TRX(VALUE_30_S, "30 s"),
+@@ -6646,10 +6689,10 @@ static const tr_id_t n_tot[] = { TRN(VALUE_OFF, "Off"), TRX(VALUE_30_S, "30 s"),
  static const int16_t v_lock[] = { 0, 30, 60, 300 };
  static const tr_id_t n_lock[] = { TRN(VALUE_OFF, "Off"), TRX(VALUE_30_S, "30 s"), TRN(VALUE_1_MIN, "1 min"),
  	TRN(VALUE_5_MIN, "5 min") };
@@ -18720,7 +19480,7 @@ index 99a280107..874e4ec2e 100644
  #if CONFIG_POSITION
  // position_pref_t: where our position comes from. A computer's NMEA only where something takes it in
  #if CONFIG_POSITION_HOST
-@@ -6661,7 +6697,7 @@ static const int16_t v_possrc[] = { 0, 1, 3 };
+@@ -6661,7 +6704,7 @@ static const int16_t v_possrc[] = { 0, 1, 3 };
  static const tr_id_t n_possrc[] = { TRN(VALUE_AUTO, "Auto"), TRX(WORD_GPS, "GPS"), TRN(POS_VALUE_FIXED, "Fixed") };
  #endif
  #endif
@@ -18729,7 +19489,7 @@ index 99a280107..874e4ec2e 100644
  	TRN(VALUE_15_MIN, "15 min") };
  #if CONFIG_KEY_ASSIGN
  // Side keys (core/input/keyassign.h, KEYFN_* values): monitor needs the key held, so it is a press only;
-@@ -6678,7 +6714,10 @@ static const int16_t v_keyfn_press[] = { KEYFN_DEFAULT, KEYFN_NONE, KEYFN_MONITO
+@@ -6678,11 +6721,17 @@ static const int16_t v_keyfn_press[] = { KEYFN_DEFAULT, KEYFN_NONE, KEYFN_MONITO
  					 KEYFN_COPY_VFO, KEYFN_VFO_TOGGLE,
  #endif
  #if CONFIG_DMR
@@ -18741,7 +19501,14 @@ index 99a280107..874e4ec2e 100644
  #endif
  #if CONFIG_DUAL_WATCH
  					 KEYFN_AB, KEYFN_DUAL_WATCH,
-@@ -6701,8 +6740,10 @@ static const tr_id_t n_keyfn_press[] = { TRN(VALUE_DEFAULT, "Default"), TRN(KEYF
+ #endif
++#if CONFIG_HOME_CLASSIC
++					 KEYFN_SPECTRUM,
++#endif
+ };
+ static const tr_id_t n_keyfn_press[] = { TRN(VALUE_DEFAULT, "Default"), TRN(KEYFN_VALUE_NOTHING, "Nothing"),
+ 	TRN(KEYFN_VALUE_MONITOR, "Monitor"), TRN(KEYFN_VALUE_TALK_TARGET, "Talk target"),
+@@ -6701,11 +6750,16 @@ static const tr_id_t n_keyfn_press[] = { TRN(VALUE_DEFAULT, "Default"), TRN(KEYF
  #endif
  #if CONFIG_DMR
  					     TRN(KEYFN_VALUE_CALL_BACK, "Call back"),
@@ -18752,7 +19519,13 @@ index 99a280107..874e4ec2e 100644
  #if CONFIG_DUAL_WATCH
  					     TRX(KEYFN_VALUE_A_B, "A/B"), TRN(WORD_DUAL_WATCH, "Dual watch"),
  #endif
-@@ -6718,7 +6759,10 @@ static const int16_t v_keyfn_hold[] = { KEYFN_DEFAULT, KEYFN_NONE, KEYFN_TALK_TA
++#if CONFIG_HOME_CLASSIC
++					     TRX(KEYFN_VALUE_SPECTRUM, "Spectrum"),
++#endif
+ };
+ static const int16_t v_keyfn_hold[] = { KEYFN_DEFAULT, KEYFN_NONE, KEYFN_TALK_TARGET, KEYFN_POWER, KEYFN_ZONE_UP,
+ 					KEYFN_ZONE_DOWN, KEYFN_SCAN, KEYFN_SCAN_SKIP, KEYFN_MONITOR_TOGGLE,
+@@ -6718,11 +6772,17 @@ static const int16_t v_keyfn_hold[] = { KEYFN_DEFAULT, KEYFN_NONE, KEYFN_TALK_TA
  					KEYFN_COPY_VFO, KEYFN_VFO_TOGGLE,
  #endif
  #if CONFIG_DMR
@@ -18764,7 +19537,14 @@ index 99a280107..874e4ec2e 100644
  #endif
  #if CONFIG_DUAL_WATCH
  					KEYFN_AB, KEYFN_DUAL_WATCH,
-@@ -6740,8 +6784,10 @@ static const tr_id_t n_keyfn_hold[] = { TRN(VALUE_DEFAULT, "Default"), TRN(KEYFN
+ #endif
++#if CONFIG_HOME_CLASSIC
++					KEYFN_SPECTRUM,
++#endif
+ };
+ static const tr_id_t n_keyfn_hold[] = { TRN(VALUE_DEFAULT, "Default"), TRN(KEYFN_VALUE_NOTHING, "Nothing"),
+ 	TRN(KEYFN_VALUE_TALK_TARGET, "Talk target"), TRN(KEYFN_VALUE_POWER_LEVEL, "Power level"),
+@@ -6740,11 +6800,16 @@ static const tr_id_t n_keyfn_hold[] = { TRN(VALUE_DEFAULT, "Default"), TRN(KEYFN
  #endif
  #if CONFIG_DMR
  					    TRN(KEYFN_VALUE_CALL_BACK, "Call back"),
@@ -18775,7 +19555,13 @@ index 99a280107..874e4ec2e 100644
  #if CONFIG_DUAL_WATCH
  					    TRX(KEYFN_VALUE_A_B, "A/B"), TRN(WORD_DUAL_WATCH, "Dual watch"),
  #endif
-@@ -6775,8 +6821,8 @@ static const int16_t v_dual_wait[] = { 500, 1000, 1500, 2000, 3000, 5000 };	// m
++#if CONFIG_HOME_CLASSIC
++					     TRX(KEYFN_VALUE_SPECTRUM, "Spectrum"),
++#endif
+ };
+ #endif
+ static const int16_t v_updown[] = { 0, 1, 2 };
+@@ -6775,8 +6840,8 @@ static const int16_t v_dual_wait[] = { 500, 1000, 1500, 2000, 3000, 5000 };	// m
  static const tr_id_t n_dual_wait[] = { TRX(VALUE_0_5_S, "0.5 s"), TRX(VALUE_1_S, "1 s"), TRX(VALUE_1_5_S, "1.5 s"),
  	TRX(VALUE_2_S, "2 s"), TRX(VALUE_3_S, "3 s"), TRX(VALUE_5_S, "5 s") };
  #endif
@@ -18786,7 +19572,7 @@ index 99a280107..874e4ec2e 100644
  	TRX(VALUE_2_H, "2 h") };
  #if CONFIG_DMR_SMS
  static const int16_t v_msgfmt[] = {
-@@ -6837,6 +6883,102 @@ static const tr_id_t n_sigout_local[] = { TRN(VALUE_DEFAULT, "Default"), TRN(VAL
+@@ -6837,6 +6902,100 @@ static const tr_id_t n_sigout_local[] = { TRN(VALUE_DEFAULT, "Default"), TRN(VAL
  #define LIST(nm, syn_, sid, v, nms) { nm, syn_, ST_LIST, sid, sizeof v / sizeof v[0], { .values = v, .names = nms } }
  #define ACTION(nm, syn_, a) { nm, syn_, ST_ACTION, a, 0, { { 0, 0, 0, NULL } } }
  
@@ -18844,14 +19630,12 @@ index 99a280107..874e4ec2e 100644
 +	TOGGLE(TRX(CLASSIC_PTT_LOCK, "PTT when locked"), NULL, UI_SET_PTT_LOCKED),
 +	LIST(TRX(CLASSIC_TOT, "TX time-out"), "TOT", UI_SET_TOT_S, v_tot, n_tot),
 +	LIST(TRX(CLASSIC_STEP, "Freq step"), "VFO tuning", UI_SET_VFO_STEP, v_step, n_step),
-+	TOGGLE(TRX(CLASSIC_DUAL_TX, "Reply on busy CH"), "TX priority talk back A B", UI_SET_DUAL_TALK_BACK),
-+	LIST(TRX(CLASSIC_DUAL_WAIT, "Dual standby wait"), "delay A B", UI_SET_DUAL_DELAY_MS, v_dual_wait, n_dual_wait),
++	TOGGLE(TRX(CLASSIC_DUAL_TX, "Reply busy CH"), "TX priority talk back A B", UI_SET_DUAL_TALK_BACK),
++	LIST(TRX(CLASSIC_DUAL_WAIT, "Dual delay"), "delay A B", UI_SET_DUAL_DELAY_MS, v_dual_wait, n_dual_wait),
 +	LIST(TRX(CLASSIC_SCAN_MODE, "Scan mode"), "resume", UI_SET_SCAN_MODE, v_scanmode, n_scanmode),
 +	NUMBER(TRX(CLASSIC_SCAN_DWELL, "Scan dwell"), "resume time", UI_SET_SCAN_HOLD, 1, 30, 1, " s"),
 +	NUMBER(TRX(CLASSIC_LOW_BATT, "Low battery"), "warning", UI_SET_LOW_BATTERY, 5, 30, 5, "%"),
-+	TOGGLE(TRX(CLASSIC_HINTS, "Key hints"), "help hint row", UI_SET_HINTS),
 +	ACTION(TRX(CLASSIC_VERSION, "Version"), "about firmware license", SA_FIRMWARE),
-+	ACTION(TRX(CLASSIC_DIAG, "Diagnostics"), "debug", SA_DIAG),
 +	ACTION(TRX(CLASSIC_INIT, "Initialization"), "factory reset erase", SA_RESET),
 +};
 +static const set_item_t s_keys[] = {
@@ -18889,7 +19673,7 @@ index 99a280107..874e4ec2e 100644
  static const set_item_t s_sound[] = {
  	NUMBER(TRN(TITLE_VOLUME, "Volume"), "speaker loudness", UI_SET_VOLUME, 0, RADIO_VOLUME_MAX, 1, NULL),
  	TOGGLE(TRN(SET_LABEL_KEY_TONES, "Key tones"), "beep", UI_SET_KEY_TONES),
-@@ -7006,37 +7148,6 @@ static const set_item_t s_power[] = {
+@@ -7006,37 +7165,6 @@ static const set_item_t s_power[] = {
  	LIST(TRN(SET_LABEL_AUTO_POWER_OFF, "Auto power off"), NULL, UI_SET_AUTO_OFF_MIN, v_autooff, n_autooff),
  	NUMBER(TRN(SET_LABEL_LOW_BATTERY_WARNING, "Low battery warning"), NULL, UI_SET_LOW_BATTERY, 5, 30, 5, "%"),
  };
@@ -18927,7 +19711,7 @@ index 99a280107..874e4ec2e 100644
  static const set_item_t s_keys[] = {
  	NUMBER(TRN(SET_LABEL_LONG_PRESS_TIME, "Long press time"), NULL, UI_SET_LONG_PRESS_MS, 400, 1200, 100, " ms"),
  	NUMBER(TRN(SET_LABEL_KEY_REPEAT, "Key repeat"), NULL, UI_SET_REPEAT_MS, 60, 300, 20, " ms"),
-@@ -7083,9 +7194,15 @@ static const set_item_t s_advanced[] = {
+@@ -7083,9 +7211,15 @@ static const set_item_t s_advanced[] = {
  #endif
  };
  
@@ -18943,7 +19727,7 @@ index 99a280107..874e4ec2e 100644
  	GROUP(TRN(SET_ROW_SOUND, "Sound"), s_sound), GROUP(TRN(SET_ROW_DISPLAY, "Display"), s_display),
  	GROUP_T(TRN(SET_ROW_TALK_LISTEN, "Talk & listen"), TRN(SET_TITLE_TALK_LISTEN, "Talk & Listen"), s_talk),
  #if CONFIG_DMR && CONFIG_DMR_PRIVACY
-@@ -7104,6 +7221,7 @@ static const set_group_t groups[] = {
+@@ -7104,6 +7238,7 @@ static const set_group_t groups[] = {
  		s_sigtones),
  #endif
  	GROUP(TRN(SET_ROW_ADVANCED, "Advanced"), s_advanced),
@@ -18951,7 +19735,7 @@ index 99a280107..874e4ec2e 100644
  };
  #define GROUPS	(sizeof groups / sizeof groups[0])
  
-@@ -7126,8 +7244,51 @@ static uint16_t hwopt_visible(void)
+@@ -7126,8 +7261,51 @@ static uint16_t hwopt_visible(void)
  
  // Settings a radio without a battery (or a broadcast receiver, or the key) doesn't have are left out of the list, not
  // shown disabled
@@ -19003,7 +19787,7 @@ index 99a280107..874e4ec2e 100644
  #if RFOUNDRY_HWOPTS
  	if (s->type == ST_ACTION && s->id == SA_HARDWARE)
  		return hwopt_visible() == 0;	// none, or every one detected
-@@ -7201,52 +7362,68 @@ const char *ui_set_item_name(uint8_t g, uint8_t i, bool english, const char **sy
+@@ -7201,52 +7379,68 @@ const char *ui_set_item_name(uint8_t g, uint8_t i, bool english, const char **sy
  	return s != NULL ? set_name(s, english) : "";
  }
  
@@ -19099,7 +19883,7 @@ index 99a280107..874e4ec2e 100644
  	.count = settings_count, .item = settings_item, .select = settings_select,
  };
  
-@@ -7742,6 +7919,9 @@ static void group_select(uint16_t i, bool hold)
+@@ -7742,6 +7936,9 @@ static void group_select(uint16_t i, bool hold)
  				ui_toast(TR(WHY_DIAGNOSTICS_NOT_IN_BUILD, "Diagnostics: not in this build"));
  			break;
  		case SA_FIRMWARE: ui_push(SCR_ABOUT, 0); break;
@@ -19109,7 +19893,7 @@ index 99a280107..874e4ec2e 100644
  		case SA_CODEPLUG: ui_push(SCR_INFO, INFO_CODEPLUG); break;
  		case SA_MY_RADIO: ui_push(SCR_DMR_ID, 0); break;
  		case SA_RESET: ui_push(SCR_CONFIRM, 0); break;
-@@ -7986,7 +8166,7 @@ static uint16_t settings_count(void) { return 1; }
+@@ -7986,7 +8183,7 @@ static uint16_t settings_count(void) { return 1; }
  static void settings_item(uint16_t i, ui_item_t *it)
  {
  	(void)i;
@@ -19118,7 +19902,7 @@ index 99a280107..874e4ec2e 100644
  	it->flags |= UI_ITEM_INFO;
  }
  
-@@ -8127,7 +8307,7 @@ static void picker_select(uint16_t i, bool hold)
+@@ -8127,7 +8324,7 @@ static void picker_select(uint16_t i, bool hold)
  		return;
  	}
  	if (i == n_picks) {
@@ -19127,7 +19911,7 @@ index 99a280107..874e4ec2e 100644
  		ui_find_set("");
  		return;
  	}
-@@ -8180,7 +8360,7 @@ static void scan_select(uint16_t i, bool hold)
+@@ -8180,7 +8377,7 @@ static void scan_select(uint16_t i, bool hold)
  		ui_go_home();
  		ui_toast(TR(SCAN_TOAST_STOPPED_HERE, "Scan stopped here"));
  	} else {
@@ -19136,8 +19920,41 @@ index 99a280107..874e4ec2e 100644
  	}
  }
  
+@@ -8391,6 +8588,9 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
+ #endif
+ 	[SCR_VOLUME] = &volume_screen, [SCR_MODE] = &mode_screen, [SCR_LANGUAGE] = &lang_screen,
+ 	[SCR_DMR_ID] = &dmr_id_screen,
++#if CONFIG_HOME_CLASSIC && CONFIG_VFO
++	[SCR_SPECTRUM] = &ui_spectrum_screen,
++#endif
+ 	[SCR_CP_FOREIGN] = &cpf_screen,
+ #if DATA_IDS
+ 	[SCR_DATA_SERVICES] = &ds_screen,
+diff --git a/core/ui/ui_nav.h b/core/ui/ui_nav.h
+index 01f548ce7..fd07f389c 100644
+--- a/core/ui/ui_nav.h
++++ b/core/ui/ui_nav.h
+@@ -47,6 +47,9 @@ typedef enum {
+ 	SCR_SATELLITE,			// selected satellite: live pass details and tracking controls
+ 	SCR_SATELLITE_TEXT,		// one 69-character TLE line
+ 	SCR_SIG_CHAIN,			// Settings > Signaling tones: one event's five steps (arg = sig_event_t)
++#if CONFIG_HOME_CLASSIC && CONFIG_VFO
++	SCR_SPECTRUM,			// signal strength over a band (ui_spectrum.c)
++#endif
+ #if CONFIG_BACKLIGHT_TEST
+ 	SCR_BL_TEST,			// Settings > Advanced > Backlight tests
+ #endif
+@@ -125,6 +128,8 @@ typedef struct {
+ } ui_scr_def_t;
+ 
+ extern const ui_scr_def_t *const ui_scr[SCR_COUNT];
++extern const ui_scr_def_t ui_spectrum_screen;
++void ui_spectrum_open(void);
+ extern ui_state_t ui_st;
+ extern ui_target_t ui_target;		// the target of SCR_ACTIONS / SCR_COMPOSE
+ // The screens' one zone record for reading a zone and being done with it (a zone is too big for the UI task's stack,
 diff --git a/core/ui/ui_screens.c b/core/ui/ui_screens.c
-index 33f6f9c52..cb4f86d69 100644
+index 33f6f9c52..a4a69a8c2 100644
 --- a/core/ui/ui_screens.c
 +++ b/core/ui/ui_screens.c
 @@ -1,8 +1,14 @@
@@ -19155,7 +19972,83 @@ index 33f6f9c52..cb4f86d69 100644
  #include "board.h"
  #include "ui_screens.h"
  #include "fmt.h"
-@@ -569,7 +575,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
+@@ -170,6 +176,8 @@ void ui_strip_set(bool filled)
+ 	ui_theme_set(ui_theme);
+ }
+ 
++#define BLOCK_TITLE_H	12	// CONFIG_HOME_CLASSIC: the title bar over four rows of 13
++
+ void ui_layout_init(void)
+ {
+ 	int w = gfx_width(), h = gfx_height();
+@@ -262,6 +270,13 @@ void ui_layout_init(void)
+ 	L->activity_y = y;
+ 	L->activity_h = L->hint_y - y;
+ 	L->row_h = L->small->h + (wide ? 6 : tall ? 3 : h >= 100 ? 1 : 0);
++#if CONFIG_HOME_CLASSIC
++	L->tiny = &font_block_small;
++	L->small = L->medium = L->large = &font_block;
++	L->strip_h = BLOCK_TITLE_H;
++	L->row_h = font_block.h;
++	L->hint_y = h - font_block_small.h;
++#endif
+ }
+ 
+ // --- shared pieces ---
+@@ -323,6 +338,41 @@ static const char *dual_mode_word(const ui_dual_pane_t *p)
+ }
+ #endif
+ 
++#if CONFIG_HOME_CLASSIC
++// The title over a rule, at the left; at the right what the radio is doing, else where in a list
++static void block_title(const radio_view_t *v, radio_state_t st, const ui_state_t *s, const char *prefix,
++	const char *name, const char *where)
++{
++	int w = gfx_width();
++	char buf[48], fit[24];
++	sbuf_t b;
++#if CONFIG_DUAL_WATCH
++	if (st == RS_IDLE && s->dual.on && s->dual.rx != UI_DUAL_NONE)
++		st = RS_RX;
++#endif
++	if (st == RS_IDLE && v->monitor && v->ch.mode != RADIO_MODE_DMR)
++		st = RS_RX;
++	const char *right = st == RS_TX ? "TX" : st == RS_RX ? "RX" : st == RS_TX_DENIED ? "NO TX" : where != NULL ? where : "";
++	int rw = gfx_text_width(&font_block_small, right);
++	if (st != RS_IDLE)
++		gfx_pill(&font_block_small, w - rw - 6, 1, 9, right, ui_col.bg, ui_col.fg);
++	else
++		gfx_text(&font_block_small, w - rw, 2, right, ui_col.fg);
++	sb_init(&b, buf, sizeof buf);
++	if (prefix != NULL)
++		sb_str(&b, prefix);
++	if (prefix != NULL && name != NULL)
++		sb_chr(&b, ' ');
++	if (name != NULL)
++		sb_str(&b, name);
++	gfx_text_fit(&font_block, buf, w - 6 - rw, fit, sizeof fit);
++	gfx_clip(0, 0, w, BLOCK_TITLE_H);
++	gfx_text(&font_block, 1, -1, fit, ui_col.fg);
++	gfx_clip_off();
++	gfx_hline(0, BLOCK_TITLE_H - 1, w, ui_col.fg);
++}
++#endif
++
+ // Status strip (P2): state pill, mode, monitor, lock, unread messages, signal, battery.
+ // A titled screen (prefix and / or name) on a display under UI_TALL_PX high merges its title into the strip
+ // (wireframes 160x128 and 128x64): the pill shows only while not idle, the signal bars and the battery give way to the
+@@ -418,6 +468,10 @@ static bool strip_fits(const font_t *f, int lx, int rx, const char *word)
+ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t *s, const char *prefix, const char *name)
+ {
+ 	ui_strip_draws++;
++#if CONFIG_HOME_CLASSIC
++	block_title(v, st, s, prefix, name, NULL);
++	return BLOCK_TITLE_H;
++#endif
+ 	const ui_layout_t *L = &ui_layout;
+ 	const font_t *f = L->small;
+ 	int w = gfx_width();
+@@ -569,7 +623,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
  	// Talkaround and reverse: the frequencies aren't the channel's (radio-features.md 6.3)
  	else if (v->split != RADIO_SPLIT_OFF && !v->aprs_tx && strip_fits(f, lx, rx, ui_split_word(v->split)))
  		lx = gfx_text(f, lx + f->w, ty, ui_split_word(v->split), swarn);
@@ -19164,7 +20057,49 @@ index 33f6f9c52..cb4f86d69 100644
  		 strip_fits(f, lx, rx, "MON"))
  		lx = gfx_text(f, lx + f->w, ty, "MON", swarn);
  #if CONFIG_USB_NETWORK && CONFIG_HOSTLINK
-@@ -849,81 +855,32 @@ void ui_draw_hint(const char *text, bool toast)
+@@ -759,7 +813,11 @@ void ui_draw_hint(const char *text, bool toast)
+ 	// The key names go into each alternate once it is picked, in buffers this function has anyway: no static (RAM is
+ 	// tight on some radios) and no more stack (the UI task's deepest chain runs through here, docs/dev/stack-check.md)
+ 	const ui_layout_t *L = &ui_layout;
++#if CONFIG_HOME_CLASSIC
++	const font_t *f = toast ? L->small : L->tiny;
++#else
+ 	const font_t *f = L->small;
++#endif
+ 	int w = gfx_width();
+ 	char fit[64];
+ 	color_t bg = toast ? ui_col.fg : ui_col.hint_bg;
+@@ -785,7 +843,7 @@ void ui_draw_hint(const char *text, bool toast)
+ 			memcpy(first, second, sizeof first);	// the rest below may point into it, and second is reused
+ 		}
+ 		const char *rest = wrap_line(f, first, w - 2, fit, sizeof fit);
+-		int y = L->hint_y, top = y;
++		int y = CONFIG_HOME_CLASSIC ? gfx_height() - f->h : L->hint_y, top = y;
+ 		second[0] = 0;
+ 		if (*rest) {
+ 			// Two lines: the first ends at a word, the rest goes below it
+@@ -794,8 +852,10 @@ void ui_draw_hint(const char *text, bool toast)
+ 			memcpy(second, rest, n);
+ 			second[n] = 0;
+ 			y -= f->h;
+-			top = overlay_top(y);
++			top = CONFIG_HOME_CLASSIC ? y : overlay_top(y);
+ 		}
++		if (CONFIG_HOME_CLASSIC)
++			gfx_fill(0, top - 2, w, 2, ui_col.bg);	// a gap sets the message off
+ 		gfx_fill(0, top, w, gfx_height() - top, bg);
+ 		gfx_text(f, (w - gfx_text_width(f, fit)) / 2, y, fit, fg);
+ 		if (second[0]) {
+@@ -806,7 +866,7 @@ void ui_draw_hint(const char *text, bool toast)
+ 	}
+ 	gfx_fill(0, L->hint_y, w, gfx_height() - L->hint_y, bg);
+ 	if (gfx_bpp() == 1)
+-		gfx_hline(0, L->hint_y, w, ui_col.line);
++		gfx_hline(0, L->hint_y - (CONFIG_HOME_CLASSIC ? 2 : 0), w, ui_col.line);
+ 	// The longest alternate whose groups fit side by side (or the shortest there is)
+ 	char form[64], left[64], right[24];
+ 	bool more = true;
+@@ -849,81 +909,32 @@ void ui_draw_hint(const char *text, bool toast)
  // with no bitmap. Six flat colors fit the 16-entry palette of a 4 bpp panel. On a 1 bpp panel the hexagon is solid ink
  // with the radio and arcs cut out of it, and a small mark has one arc a side, so the strokes stay a pixel or more
  
@@ -19263,7 +20198,7 @@ index 33f6f9c52..cb4f86d69 100644
  	return f->h;
  }
  
-@@ -931,9 +888,15 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -931,9 +942,15 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  {
  	int w = gfx_width(), h = gfx_height();
  	const ui_layout_t *L = &ui_layout;
@@ -19280,7 +20215,24 @@ index 33f6f9c52..cb4f86d69 100644
  	const font_t *wf = gfx_text_width(L->large, word) <= w - 4 ? L->large :
  		gfx_text_width(L->medium, word) <= w - 4 ? L->medium : L->small;
  	// The owner's lines (the CPS boot text): as large as fits, never dropped
-@@ -978,7 +941,7 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -961,6 +978,16 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+ 			break;
+ 	}
+ 	int foot_y = h - ff->h;
++#if CONFIG_HOME_CLASSIC
++	(void)wf; (void)n_lines; (void)lf;
++	draw_mark(w / 2, 14, 14);
++	gfx_text2(&font_block, (w - gfx_text2_width(&font_block, word)) / 2, 29, word, ui_col.fg);
++	gfx_text(ff, (w - gfx_text_width(ff, foot)) / 2, foot_y, foot, ui_col.fg);
++	ui_col.fg = keep_fg;
++	ui_col.bg = keep_bg;
++	ui_col.dim = keep_dim;
++	return;
++#endif
+ 
+ 	// Stack: mark, wordmark, rule, lines; centered in the space above the footer. The mark takes what is left
+ 	int gap = h >= 200 ? 8 : h >= 100 ? 4 : 2;
+@@ -978,7 +1005,7 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  	if (!mark) {
  		// The largest mark (14 px radius down to 10) whose row, with the name beside it, fits above the footer
  		for (int sr = 14; sr >= 10 && side_r == 0; sr--) {
@@ -19289,7 +20241,7 @@ index 33f6f9c52..cb4f86d69 100644
  			const font_t *sf = gfx_text_width(L->medium, word) <= w - 4 - sw ? L->medium :
  				gfx_text_width(L->small, word) <= w - 4 - sw ? L->small : NULL;
  			int row_h = 2 * sr > (sf != NULL ? sf->h : 0) ? 2 * sr : (sf != NULL ? sf->h : 0);
-@@ -1003,12 +966,11 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -1003,12 +1030,11 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  		int sw = side_w, ww = gfx_text_width(wf, word);
  		int x0 = (w - sw - ww) / 2, row_h = 2 * side_r > wf->h ? 2 * side_r : wf->h;
  		draw_mark(x0 + (sw - 4) / 2, y + row_h / 2, side_r);
@@ -19304,7 +20256,7 @@ index 33f6f9c52..cb4f86d69 100644
  	y += gap;
  	if (n_lines > 0) {
  		y += gap;
-@@ -1020,6 +982,9 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -1020,6 +1046,9 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  		}
  	}
  	gfx_text(ff, (w - gfx_text_width(ff, foot)) / 2, foot_y, foot, ui_col.dim);
@@ -19314,7 +20266,7 @@ index 33f6f9c52..cb4f86d69 100644
  }
  
  // --- Home ---
-@@ -1177,7 +1142,7 @@ static void draw_talk(const radio_view_t *v, bool label_first)
+@@ -1177,7 +1206,7 @@ static void draw_talk(const radio_view_t *v, bool label_first)
  			c = ui_col.dim;
  		} else if (v->p25.trunk == RADIO_P25_TRUNK_CONTROL && v->p25.p2 == RADIO_P25_P2_NO_CODEC) {
  			// A call we want on a TDMA voice channel, which this radio follows but can't play: as DMR says it
@@ -19323,7 +20275,7 @@ index 33f6f9c52..cb4f86d69 100644
  			c = ui_col.warn;
  		} else if (v->p25.trunk == RADIO_P25_TRUNK_CONTROL && RADIO_P25_P2_SKIPPED(v->p25.p2)) {
  			// A call we want on a TDMA voice channel this build or radio doesn't receive: say why none plays. The
-@@ -1436,7 +1401,7 @@ const char *ui_deny_text(const radio_view_t *v, uint8_t why, char *buf, size_t l
+@@ -1436,7 +1465,7 @@ const char *ui_deny_text(const radio_view_t *v, uint8_t why, char *buf, size_t l
  	case TXDENY_AES_KEY: sb_str(&b, TR(WHY_AES_KEY, "AES key or TX disabled")); break;
  	case TXDENY_AES_WAIT: sb_str(&b, TR(WHY_AES_WAIT, "AES: saving, try again")); break;
  	case TXDENY_MODE: sb_str(&b, TR(WHY_MODE_NOT_IN_BUILD, "Mode: not in this build")); break;
@@ -19332,7 +20284,7 @@ index 33f6f9c52..cb4f86d69 100644
  	case TXDENY_NO_DMR: sb_str(&b, TR(DENY_WHY_MODEM_NOT_RUNNING, "DMR modem not running")); break;
  	case TXDENY_BUSY: sb_str(&b, TR(DENY_WHY_CHANNEL_BUSY, "Channel busy")); break;
  	case TXDENY_NO_REPEATER: sb_str(&b, TR(DENY_WHY_NO_REPEATER, "No repeater answered")); break;
-@@ -1491,14 +1456,14 @@ static const char *deny_action(const radio_view_t *v)
+@@ -1491,14 +1520,14 @@ static const char *deny_action(const radio_view_t *v)
  		TR(DENY_FIX_PICK_ANOTHER_CHANNEL, "Pick another channel");
  	case TXDENY_TIMEOUT:
  	case TXDENY_CEASED: return TR(DENY_FIX_RELEASE_PTT, "Release PTT to talk again");
@@ -19349,7 +20301,7 @@ index 33f6f9c52..cb4f86d69 100644
  	case TXDENY_AM:
  	case TXDENY_BCAST: return v->vfo ? TR(DENY_FIX_TUNE_OUT_OF_BAND, "Tune out of the band") :
  		TR(DENY_FIX_PICK_ANOTHER_CHANNEL, "Pick another channel");
-@@ -1759,7 +1724,7 @@ static void draw_talk_dmr(const radio_view_t *v, bool label_first)
+@@ -1759,7 +1788,7 @@ static void draw_talk_dmr(const radio_view_t *v, bool label_first)
  		sb_str(&b, d->sfr_cw ? TR(HOME_STATE_SFR_SENDING_ID, "Sending ID") : d->sfr_busy ?
  			TR(HOME_STATE_SFR_REPEATING, "Repeating") : TR(HOME_STATE_SFR_REPEATER, "SFR repeater"));
  	} else if (!d->active && ui_st_dmr_off) {
@@ -19358,7 +20310,25 @@ index 33f6f9c52..cb4f86d69 100644
  		c = ui_col.warn;
  	} else {
  		// The target and its shorter forms: "TG 91 World (9s)", "TG 91 World", "TG 91 Wo…", "TG 91"; "Joe 3101234", "Joe"
-@@ -2158,7 +2123,7 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
+@@ -2022,7 +2051,7 @@ static void draw_last_heard(const radio_view_t *v, const ui_state_t *s, int y)
+ }
+ 
+ // One text line of the call screens, if it still fits above the hint row; returns the next y
+-static int call_line(const font_t *f, int y, const char *text, color_t c)
++static __attribute__((unused)) int call_line(const font_t *f, int y, const char *text, color_t c)
+ {
+ 	char fit[48];
+ 	if (y + f->h > ui_layout.hint_y)
+@@ -2033,7 +2062,7 @@ static int call_line(const font_t *f, int y, const char *text, color_t c)
+ }
+ 
+ // Receiving and Transmitting: the call takes the screen below the status strip
+-static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
++static __attribute__((unused)) void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
+ {
+ 	const ui_layout_t *L = &ui_layout;
+ 	const radio_dmr_view_t *d = &v->dmr;
+@@ -2158,7 +2187,7 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
  	// Then why it isn't heard, or where the call goes ("TG 91 World")
  	const char *why = d->state == RDMR_RX_OTHER ? (d->call.encrypted ?
  		TR(CALL_WHY_ENCRYPTED, "Encrypted: not played") :
@@ -19367,7 +20337,7 @@ index 33f6f9c52..cb4f86d69 100644
  			NULL;
  	if (why != NULL) {
  		y = call_line(L->small, y, why, ui_col.warn);
-@@ -2430,7 +2395,7 @@ static const char *home_hint(const radio_view_t *v, const ui_state_t *s)
+@@ -2430,7 +2459,7 @@ static const char *home_hint(const radio_view_t *v, const ui_state_t *s)
  		if (v->dmr.reply_active)
  			return TR(HOME_HINT_REPLY, "# caller  Back end reply");
  		if (!v->dmr.codec)
@@ -19376,24 +20346,21 @@ index 33f6f9c52..cb4f86d69 100644
  		if (v->dmr.hear_all)
  			return TR(HOME_HINT_DMON, "Digital monitor  Back off");
  	}
-@@ -2512,9 +2477,268 @@ static void draw_home_large(const radio_view_t *v, const ui_state_t *s)
+@@ -2512,9 +2541,379 @@ static void draw_home_large(const radio_view_t *v, const ui_state_t *s)
  	gfx_text(f, 0, y, fit, v->state == RS_TX ? ui_col.tx : v->state == RS_RX ? ui_col.rx : ui_col.fg);
  }
  
-+static void dual_arrow(int x, int y, int ah, int aw, color_t c);
 +#if CONFIG_HOME_CLASSIC
-+// --- Classic Home (128 x 64): as the RT-4D's printed manual lays it out ---
-+// Icons and battery / the zone or VFO MODE, and what PTT reaches / the main channel large with a marker / the second
-+// line: the other channel of a pair, else what the large line leaves out / channel, mode, tone, power, bandwidth.
-+// Messages take the info line's place for their moment, so nothing else moves
++// --- Home on a 128 x 64 panel ---
++// A bar with the signal, the zone or what the radio is doing, and the battery. Below it either both channels of a
++// pair, each its name with a line of details, or one channel: its name, then the frequency (a talkgroup on DMR) at
++// twice the size, then the details. What is receiving or transmitting is shown white on black
 +
-+#define CLASSIC_MODE_Y	9
-+#define CLASSIC_MAIN_Y	18
-+#define CLASSIC_SUB_Y	43
-+#define CLASSIC_INFO_Y	56
++#define PANE_Y	10
++#define PANE_H	27
 +
 +// What stands for a channel: its name, its frequency or its number, as * chose. The VFO is always its frequency
-+static void classic_id(sbuf_t *b, uint8_t show, bool vfo, uint32_t hz, const char *name, uint16_t number)
++static void block_id(sbuf_t *b, uint8_t show, bool vfo, uint32_t hz, const char *name, uint16_t number)
 +{
 +	if (vfo || show == UI_HOME_FREQ || (show == UI_HOME_NAME && name[0] == '\0')) {
 +		sb_freq(b, hz);
@@ -19405,219 +20372,211 @@ index 33f6f9c52..cb4f86d69 100644
 +	}
 +}
 +
-+static void classic_center(const font_t *f, int x0, int y, const char *text)
++static int bar_word(int x, const char *word)
 +{
-+	char fit[48];
-+	int room = gfx_width() - x0;
-+	gfx_text_fit(f, text, room, fit, sizeof fit);
-+	gfx_text(f, x0 + (room - gfx_text_width(f, fit)) / 2, y, fit, ui_col.fg);
++	return gfx_text(&font_block_small, x, 1, word, ui_col.bg) + 3;
 +}
 +
-+static int classic_word(int x, const char *word)
++static void home_bar(const radio_view_t *v, const ui_state_t *s)
 +{
-+	return gfx_text(&font_5x8, x, 0, word, ui_col.fg) + 3;
-+}
-+
-+static void classic_icons(const radio_view_t *v, const ui_state_t *s)
-+{
-+	const font_t *f = &font_5x8;
-+	char buf[8];
++	const font_t *f = &font_block_small;
++	int w = gfx_width();
++	char buf[32], fit[24];
 +	sbuf_t b;
 +	ui_strip_draws++;
-+	// The antenna, then the bars
-+	gfx_hline(0, 0, 5, ui_col.fg);
-+	gfx_pixel(1, 1, ui_col.fg);
-+	gfx_pixel(3, 1, ui_col.fg);
-+	gfx_vline(2, 1, 6, ui_col.fg);
-+	int16_t dbm = v->ch.mode == RADIO_MODE_DMR && v->state == RS_RX && v->dmr.rssi_dbm != 0 ? v->dmr.rssi_dbm : v->rssi_dbm;
-+	uint8_t lit = v->state == RS_TX ? 0 : rssi_bars(dbm);
-+	for (int i = 0; i < 4; i++) {
-+		int h = i < lit ? 1 + 2 * i : 1;
-+		gfx_fill(6 + 3 * i, 7 - h, 2, h, ui_col.fg);
-+	}
-+	int x = 21;
++	gfx_fill(0, 0, w, 9, ui_col.fg);
 +	radio_state_t st = v->state;
 +	if (st == RS_IDLE && ((v->monitor && v->ch.mode != RADIO_MODE_DMR) || (s->dual.on && s->dual.rx != UI_DUAL_NONE)))
 +		st = RS_RX;
-+	if (st != RS_IDLE)
-+		x = gfx_pill(f, x, 0, f->h, st == RS_TX ? "TX" : st == RS_RX ? "RX" : "NO TX", ui_col.bg, ui_col.fg) + x + 3;
-+	if (s->locked) {
-+		gfx_fill(x, 3, 6, 4, ui_col.fg);
-+		gfx_rect(x + 1, 0, 4, 4, ui_col.fg);
-+		x += 9;
++	int16_t dbm = v->ch.mode == RADIO_MODE_DMR && v->dmr.rssi_dbm != 0 ? v->dmr.rssi_dbm : v->rssi_dbm;
++	uint8_t lit = st == RS_TX ? 0 : rssi_bars(dbm);
++	for (int i = 0; i < 4; i++) {
++		int h = i < lit ? 1 + 2 * i : 1;
++		gfx_fill(1 + 3 * i, 8 - h, 2, h, ui_col.bg);
 +	}
-+	if (s->dual.on)
-+		x = classic_word(x, "D");
-+	if (v->split == RADIO_SPLIT_TALKAROUND)
-+		x = classic_word(x, "T");
-+	else if (v->split == RADIO_SPLIT_REVERSE)
-+		x = classic_word(x, "R");
-+	if (s->scanning)
-+		x = classic_word(x, "SCAN");
-+	if (v->monitor || (v->ch.mode == RADIO_MODE_DMR && v->dmr.hear_all_latch))
-+		x = classic_word(x, "MON");
-+	(void)x;
++	// The battery, right to left
++	int rx = w - 1;
 +	sb_init(&b, buf, sizeof buf);
 +	sb_u32(&b, s->battery_pct, 1);
 +	sb_chr(&b, '%');
-+	int rx = gfx_width() - gfx_text_width(f, buf);
-+	gfx_text(f, rx, 0, buf, ui_col.fg);
-+	gfx_icon_battery(rx - 16, 0, 14, 7, s->battery_pct, ui_col.fg, ui_col.fg);
++	rx -= gfx_text_width(f, buf);
++	gfx_text(f, rx, 1, buf, ui_col.bg);
++	rx -= 14;
++	gfx_icon_battery(rx, 1, 13, 7, s->battery_pct, ui_col.bg, ui_col.bg);
++	rx -= 3;
++	if (s->locked) {
++		rx -= 7;
++		gfx_fill(rx, 4, 6, 4, ui_col.bg);
++		gfx_rect(rx + 1, 1, 4, 4, ui_col.bg);
++	}
++	int x = 15;
++	if (st == RS_TX) {
++		sb_init(&b, buf, sizeof buf);
++		sb_str(&b, "TX ");
++		sb_mmss(&b, v->tx_elapsed_ms / 1000u);
++		bar_word(x, buf);
++		return;
++	}
++	if (st == RS_RX) {
++		sb_init(&b, buf, sizeof buf);
++		sb_str(&b, "RX ");
++		sb_i32(&b, dbm);
++		sb_str(&b, "dBm");
++		bar_word(x, buf);
++		return;
++	}
++	if (st == RS_TX_DENIED)
++		x = bar_word(x, "NO TX");
++	if (s->scanning)
++		x = bar_word(x, "SCAN");
++	if (v->monitor || (v->ch.mode == RADIO_MODE_DMR && v->dmr.hear_all_latch))
++		x = bar_word(x, "MON");
++	if (v->split == RADIO_SPLIT_TALKAROUND)
++		x = bar_word(x, "DIR");
++	else if (v->split == RADIO_SPLIT_REVERSE)
++		x = bar_word(x, "REV");
++	if (rx - x >= 3 * f->w) {
++		gfx_text_fit(f, v->vfo ? "VFO" : v->zone_name, rx - x, fit, sizeof fit);
++		bar_word(x, fit);
++	}
 +}
 +
-+static void classic_mode_line(const radio_view_t *v)
++// The details of a channel in the small lettering, from x to the right edge: more important first, what doesn't fit left
++// out whole
++static void home_words(int x, int y, const char *const *words, int n, color_t fg)
 +{
-+	const font_t *f = &font_5x8;
-+	char right[40], fit[32];
-+	sbuf_t b;
 +	int w = gfx_width();
-+	sb_init(&b, right, sizeof right);
-+	int16_t dbm = v->dmr.rssi_dbm != 0 && v->ch.mode == RADIO_MODE_DMR ? v->dmr.rssi_dbm : v->rssi_dbm;
-+	if (v->state == RS_RX) {
-+		sb_i32(&b, dbm);
-+		sb_str(&b, " dBm");
-+	} else if (v->state == RS_TX) {
-+		sb_mmss(&b, v->tx_elapsed_ms / 1000u);
-+	} else if (v->ch.rx_only) {
-+		sb_str(&b, "RX only");
-+	} else if (v->ch.mode == RADIO_MODE_DMR) {
-+		if (v->dmr.reply_active)
-+			sb_str(&b, "Reply ");
-+		else
-+			sb_str(&b, v->dmr.target_private ? "ID " : "TG ");
-+		sb_u32(&b, v->dmr.reply_active ? v->dmr.reply_s : v->dmr.target_id, 1);
-+		if (v->dmr.reply_active)
-+			sb_str(&b, " s");
-+	} else if (v->ch.tx_hz != v->ch.rx_hz) {
++	for (int i = 0; i < n; i++) {
++		int ww = gfx_text_width(&font_block_small, words[i]);
++		if (words[i][0] == '\0' || x + ww > w)
++			continue;
++		gfx_text(&font_block_small, x, y, words[i], fg);
++		x += ww + 5;
++	}
++}
++
++static void home_tone(sbuf_t *b, const subtone_t *t, const subtone_t *r)
++{
++	if (t->type == TONE_NONE && r->type == TONE_NONE)
++		return;
++	const subtone_t *use = t->type != TONE_NONE ? t : r;
++	if (use->type == TONE_CTCSS)
++		sb_chr(b, t->type == TONE_NONE ? 'R' : r->type == TONE_NONE ? 'T' : 'C');
++	sb_tone(b, use);
++}
++
++// The channel the keys and PTT act on; skip: what is shown large already (0 the name, 1 the frequency, 2 the talkgroup)
++static void home_details(const radio_view_t *v, const ui_state_t *s, int x, int y, int skip, color_t fg)
++{
++	bool dmr = v->ch.mode == RADIO_MODE_DMR;
++	char a[24] = "", c[16] = "", d[12] = "", e[8] = "", o[16] = "";
++	const char *words[5] = { a, o, c, d, e };
++	sbuf_t b;
++	if (skip != 1) {
++		sb_init(&b, a, sizeof a);
++		sb_freq(&b, v->state == RS_TX && v->ch.tx_hz ? v->ch.tx_hz : v->ch.rx_hz);
++	}
++	if (v->ch.rx_only) {
++		str_copy(o, sizeof o, "RX only");
++	} else if (!dmr && skip == 1 && v->ch.tx_hz != v->ch.rx_hz) {
++		sb_init(&b, o, sizeof o);
 +		sb_split(&b, v->ch.rx_hz, v->ch.tx_hz);
 +	}
-+	int rw = gfx_text_width(f, right);
-+	gfx_text(f, w - rw, CLASSIC_MODE_Y, right, ui_col.fg);
-+	char left[32];
-+	sb_init(&b, left, sizeof left);
-+	if (v->vfo) {
-+		sb_str(&b, "VFO MODE");
-+	} else {
-+		sb_str(&b, "ZONE-");
-+		sb_str(&b, v->zone_name);
-+	}
-+	gfx_text_fit(f, left, w - rw - (rw ? f->w : 0), fit, sizeof fit);
-+	gfx_text(f, 0, CLASSIC_MODE_Y, fit, ui_col.fg);
-+}
-+
-+static void classic_info(const radio_view_t *v)
-+{
-+	const font_t *f = &font_5x8;
-+	bool dmr = v->ch.mode == RADIO_MODE_DMR;
-+	char buf[16], fit[16];
-+	sbuf_t b;
-+	sb_init(&b, buf, sizeof buf);
-+	sb_str(&b, dmr ? "D-" : "A-");
-+	if (v->vfo)
-+		sb_str(&b, "VFO");
-+	else
-+		sb_u32(&b, v->channel_number, 4);
-+	if (v->temporary)
-+		sb_str(&b, GLYPH_DOT);		// changed for now, not saved
-+	gfx_text(f, 0, CLASSIC_INFO_Y, buf, ui_col.fg);
-+	sb_init(&b, buf, sizeof buf);
 +	if (dmr) {
-+		sb_chr(&b, 'T');
++		if (skip != 2) {
++			sb_init(&b, c, sizeof c);
++			sb_str(&b, v->dmr.target_private ? "ID" : "TG");
++			sb_u32(&b, v->dmr.target_id, 1);
++			if (skip == 0)
++				a[0] = '\0';	// next to a name the talkgroup says more than the frequency
++		}
++		sb_init(&b, d, sizeof d);
++		sb_str(&b, "TS");
 +		sb_u32(&b, v->dmr.ts ? v->dmr.ts : v->ch.timeslot, 1);
++		sb_str(&b, " CC");
++		sb_u32(&b, v->dmr.active ? v->dmr.cc : v->ch.color_code, 1);
++		str_copy(e, sizeof e, ui_power_name(v->power, v->ch.tx_hz));
 +	} else {
-+		sb_str(&b, v->am ? "AM" : "FM");
++		sb_init(&b, c, sizeof c);
++		home_tone(&b, &v->ch.tx_tone, &v->ch.rx_tone);
++		str_copy(d, sizeof d, v->am ? "AM" : v->ch.bw == RADIO_BW_25K ? "FM" : "NFM");
++		if (!s->dual.on) {
++			sb_init(&b, e, sizeof e);
++			sb_str(&b, "SQ");
++			sb_u32(&b, v->squelch, 1);
++		}
 +	}
-+	gfx_text(f, 40, CLASSIC_INFO_Y, buf, ui_col.fg);
-+	sb_init(&b, buf, sizeof buf);
-+	const subtone_t *t = &v->ch.tx_tone, *r = &v->ch.rx_tone;
-+	if (dmr) {
-+		sb_chr(&b, 'C');
-+		sb_u32(&b, v->dmr.active ? v->dmr.cc : v->ch.color_code, 2);
-+	} else if (t->type != TONE_NONE || r->type != TONE_NONE) {
-+		const subtone_t *use = t->type != TONE_NONE ? t : r;
-+		if (use->type == TONE_CTCSS)
-+			sb_chr(&b, t->type == TONE_NONE ? 'R' : r->type == TONE_NONE ? 'T' : 'C');
-+		sb_tone(&b, use);
-+	} else {
-+		sb_str(&b, "SQ");
-+		sb_u32(&b, v->squelch, 1);
-+	}
-+	gfx_text_fit(f, buf, 42, fit, sizeof fit);
-+	gfx_text(f, 58, CLASSIC_INFO_Y, fit, ui_col.fg);
-+	gfx_text(f, 106, CLASSIC_INFO_Y, ui_power_name(v->power, v->ch.tx_hz), ui_col.fg);
-+	gfx_text(f, 122, CLASSIC_INFO_Y, v->ch.bw == RADIO_BW_25K ? "W" : "N", ui_col.fg);
++	if (v->temporary)
++		x = gfx_text(&font_block_small, x, y, GLYPH_DOT, fg);	// changed for now, not saved
++	home_words(x, y, words, 5, fg);
 +}
 +
-+static void draw_home_classic(const radio_view_t *v, const ui_state_t *s)
++static void home_pane(const radio_view_t *v, const ui_state_t *s, int i)
 +{
-+	int w = gfx_width();
-+	char buf[96];
-+	sbuf_t b;
-+	gfx_clear(ui_col.bg);
-+	classic_icons(v, s);
-+	classic_mode_line(v);
 +	const ui_dual_t *d = &s->dual;
-+	const ui_dual_pane_t *o = d->on ? &d->pane[!d->sel] : NULL;
-+	bool tx = v->state == RS_TX;
-+	bool other = o != NULL && o->rx && !tx;		// the call is on the other channel
-+	dual_arrow(0, CLASSIC_MAIN_Y + 6, 11, 6, ui_col.fg);	// always where PTT talks; a second one marks a call below
-+
-+	// The main line, in the largest font it fits
++	const ui_dual_pane_t *p = &d->pane[i];
++	bool sel = i == d->sel, tx = v->state == RS_TX;
++	bool live = sel && tx ? true : p->rx && !tx;
++	int y = PANE_Y + i * PANE_H, w = gfx_width();
++	color_t fg = ui_col.fg, bg = ui_col.bg;
++	char buf[48], fit[24];
++	sbuf_t b;
++	if (live) {
++		gfx_fill(0, y, w, PANE_H - 1, ui_col.fg);
++		fg = ui_col.bg;
++		bg = ui_col.fg;
++	}
++	// The letter: on a tag where PTT talks
++	char tag[2] = { (char)('A' + i), 0 };
++	if (sel) {
++		gfx_fill(0, y + 1, 10, 13, fg);
++		for (int k = 0; k < 4; k++)
++			gfx_vline(10 + k, y + 4 + k, 7 - 2 * k, fg);	// a tag pointing at the name
++	}
++	gfx_text(&font_block, 1, y + 1, tag, sel ? bg : fg);
++	int x = 16;
 +	sb_init(&b, buf, sizeof buf);
-+	bool freq = v->vfo || s->home_show == UI_HOME_FREQ;
-+	uint32_t hz = tx && v->ch.tx_hz ? v->ch.tx_hz : v->ch.rx_hz;
-+	if (s->entry)
++	if (sel && s->entry)
 +		home_entry_text(s, buf, sizeof buf);
 +	else
-+		classic_id(&b, s->home_show, v->vfo, hz, v->ch.name, v->channel_number);
-+	int x0 = 9;
-+	if (s->entry || freq) {
-+		// 146.520 large, the digits below 1 kHz small and raised
-+		char *tail = strlen(buf) > 7 ? buf + 7 : NULL;
-+		char low[4] = "";
-+		if (tail != NULL) {
-+			str_copy(low, sizeof low, tail);
-+			*tail = '\0';
++		block_id(&b, s->home_show, p->vfo, sel && tx && v->ch.tx_hz ? v->ch.tx_hz : p->rx_hz, p->name, p->number);
++	gfx_text_fit(&font_block, buf, w - x, fit, sizeof fit);
++	gfx_text(&font_block, x, y + 1, fit, fg);
++	bool freq = p->vfo || s->home_show == UI_HOME_FREQ;
++	y += 16;
++	if (live && !tx && p->mode == RADIO_MODE_DMR && p->caller[0] != '\0') {
++		bool more;
++		for (int level = 0;; level++) {		// who calls, in the longest form that fits
++			gfx_text_alt(p->caller, level, buf, sizeof buf, &more);
++			if (!more || gfx_text_width(&font_block_small, buf) <= w - x)
++				break;
 +		}
-+		int tw = gfx_text_width(&font_12x24, buf), x = x0 + (w - x0 - tw - 12) / 2;
-+		x = gfx_text(&font_12x24, x, CLASSIC_MAIN_Y, buf, ui_col.fg);
-+		if (low[0] != '\0')
-+			gfx_text(&font_6x12, x, CLASSIC_MAIN_Y + 1, low, ui_col.fg);
++		gfx_text_fit(&font_block_small, buf, w - x, fit, sizeof fit);
++		gfx_text(&font_block_small, x, y, fit, fg);
++	} else if (sel) {
++		home_details(v, s, x, y, freq ? 1 : 0, fg);
 +	} else {
-+		const font_t *f = &font_12x24;
-+		if (gfx_text_width(f, buf) > w - x0)
-+			f = &font_8x16;
-+		if (gfx_text_width(f, buf) > w - x0)
-+			f = &font_6x12;
-+		classic_center(f, x0, CLASSIC_MAIN_Y + (24 - f->h) / 2, buf);
++		char hz[16] = "";
++		sb_init(&b, hz, sizeof hz);
++		if (!freq && p->mode != RADIO_MODE_DMR)
++			sb_freq(&b, p->rx_hz);
++		else if (freq && !p->vfo)
++			gfx_text_fit(&font_block_small, p->name, 10 * font_block_small.w, hz, sizeof hz);
++		const char *words[3] = { p->mode == RADIO_MODE_DMR && !freq ? p->target : hz, p->detail, "" };
++		home_words(x, y, words, 3, fg);
 +	}
++}
 +
-+	// The second line
-+	int y = CLASSIC_SUB_Y;
++static void home_single(const radio_view_t *v, const ui_state_t *s)
++{
++	int w = gfx_width(), x;
++	bool tx = v->state == RS_TX, dmr = v->ch.mode == RADIO_MODE_DMR;
++	bool live = tx || v->state == RS_RX || (v->monitor && !dmr);
++	char buf[48], fit[24];
++	sbuf_t b;
++	// The name, or the VFO's step, and the channel's number
 +	sb_init(&b, buf, sizeof buf);
-+	if (v->state == RS_TX_DENIED) {
-+		ui_deny_text(v, v->tx_deny, buf, sizeof buf);
-+		gfx_fill(0, y, w, 12, ui_col.fg);
-+		char fit[48];
-+		gfx_text_fit(&font_5x8, buf, w - 2, fit, sizeof fit);
-+		gfx_text(&font_5x8, (w - gfx_text_width(&font_5x8, fit)) / 2, y + 2, fit, ui_col.bg);
-+	} else if (o != NULL) {
-+		if (other)
-+			dual_arrow(0, y + 1, 9, 5, ui_col.fg);
-+		else if (d->pane[d->sel].rx && v->ch.mode == RADIO_MODE_DMR && !tx)
-+			sb_str(&b, d->pane[d->sel].caller);	// who calls on the main channel
-+		if (buf[0] == '\0' && other && o->mode == RADIO_MODE_DMR && o->caller[0] != '\0')
-+			sb_str(&b, o->caller);
-+		if (buf[0] == '\0')
-+			classic_id(&b, s->home_show, o->vfo, o->rx_hz, o->name, o->number);
-+		classic_center(&font_6x12, x0, y, buf);
-+	} else if (v->ch.mode == RADIO_MODE_DMR && !v->dmr.active && ui_st_dmr_off) {
-+		classic_center(&font_6x12, x0, y, "DMR module off");
-+	} else if (v->ch.mode == RADIO_MODE_DMR && !v->vfo && v->dmr.target_name[0] != '\0' && !freq) {
-+		classic_center(&font_6x12, x0, y, v->dmr.target_name);	// whom PTT calls
-+	} else if (freq && !v->vfo) {
-+		classic_center(&font_6x12, x0, y, v->ch.name);
-+	} else if (v->vfo) {
++	if (v->vfo) {
 +		uint32_t st = v->vfo_step_hz;
 +		sb_str(&b, "Step ");
 +		sb_u32(&b, st / 1000u, 1);
@@ -19629,13 +20588,135 @@ index 33f6f9c52..cb4f86d69 100644
 +				*b.p = '\0';
 +			}
 +		}
-+		sb_str(&b, " kHz");
-+		classic_center(&font_6x12, x0, y, buf);
++		sb_str(&b, "kHz");
 +	} else {
-+		sb_freq(&b, hz);
-+		classic_center(&font_6x12, x0, y, buf);
++		if (s->home_show != UI_HOME_NUMBER) {
++			sb_u32(&b, v->channel_number, 1);
++			sb_chr(&b, ' ');
++		}
++		block_id(&b, s->home_show == UI_HOME_NUMBER ? UI_HOME_NUMBER : UI_HOME_NAME, false, v->ch.rx_hz, v->ch.name,
++			v->channel_number);
 +	}
-+	classic_info(v);
++	gfx_text_fit(&font_block, buf, w - 2, fit, sizeof fit);
++	gfx_text(&font_block, 1, 11, fit, ui_col.fg);
++	// The large line
++	int y = 26;
++	color_t fg = ui_col.fg;
++	if (live) {
++		gfx_fill(0, y - 1, w, 27, ui_col.fg);
++		fg = ui_col.bg;
++	}
++	bool tg = dmr && !v->vfo && s->home_show != UI_HOME_FREQ && !s->entry;
++	sb_init(&b, buf, sizeof buf);
++	if (s->entry) {
++		home_entry_text(s, buf, sizeof buf);
++	} else if (tg) {
++		sb_str(&b, v->dmr.target_private ? "ID" : "TG");
++		sb_u32(&b, v->dmr.target_id, 1);
++	} else {
++		sb_freq(&b, tx && v->ch.tx_hz ? v->ch.tx_hz : v->ch.rx_hz);
++	}
++	char low[4] = "";
++	if (!tg && strlen(buf) > 7) {	// 146.520 large, the digits below 1 kHz beside it
++		str_copy(low, sizeof low, buf + 7);
++		buf[7] = '\0';
++	}
++	int tw = gfx_text2_width(&font_block, buf);
++	if (tw <= w - 1) {
++		x = (w - tw - gfx_text_width(&font_block, low)) / 2;
++		x = gfx_text2(&font_block, x < 0 ? 0 : x, y - 1, buf, fg);
++		gfx_text(&font_block, x + 1, y, low, fg);
++	} else {
++		gfx_text_fit(&font_block, buf, w, fit, sizeof fit);
++		gfx_text(&font_block, (w - gfx_text_width(&font_block, fit)) / 2, y + 6, fit, fg);
++	}
++	if (dmr && !v->dmr.active && ui_st_dmr_off)
++		gfx_text(&font_block_small, 1, 55, "DMR module is off", ui_col.fg);
++	else
++		home_details(v, s, 1, 55, tg ? 2 : 1, ui_col.fg);
++}
++
++static void draw_home_classic(const radio_view_t *v, const ui_state_t *s)
++{
++	gfx_clear(ui_col.bg);
++	home_bar(v, s);
++	if (s->dual.on) {
++		home_pane(v, s, 0);
++		home_pane(v, s, 1);
++		if (!s->dual.pane[0].rx && !s->dual.pane[1].rx)
++			gfx_hline(0, PANE_Y + PANE_H - 1, gfx_width(), ui_col.fg);
++	} else {
++		home_single(v, s);
++	}
++	if (v->state == RS_TX_DENIED && s->toast == NULL) {
++		char buf[96];
++		ui_deny_text(v, v->tx_deny, buf, sizeof buf);
++		ui_draw_hint(buf, true);
++	}
++}
++
++// A DMR call takes the whole screen: who (a call sign at twice the size), the rest of the name, and the talkgroup
++static void block_call(const radio_view_t *v, const ui_state_t *s)
++{
++	const radio_dmr_view_t *d = &v->dmr;
++	int w = gfx_width();
++	char buf[64], big[12], alt[64], fit[24];
++	sbuf_t b;
++	bool tx = v->state == RS_TX, more;
++	const char *rest;
++	gfx_clear(ui_col.bg);
++	home_bar(v, s);
++	sb_init(&b, buf, sizeof buf);
++	if (tx) {
++		sb_str(&b, d->target_private ? "ID" : "TG");
++		sb_u32(&b, d->target_id, 1);
++		if (d->target_name[0] != '\0' && !ui_name_is_id(d->target_name, d->target_id, d->target_private)) {
++			sb_chr(&b, ' ');
++			sb_str(&b, d->target_name);
++		}
++	} else {
++		sb_caller(&b, &d->call);
++	}
++	gfx_text_alt(buf, 0, alt, sizeof alt, &more);
++	size_t n = 0;
++	while (alt[n] != '\0' && alt[n] != ' ')
++		n++;
++	if (n > 0 && n <= 8u) {
++		memcpy(big, alt, n);
++		big[n] = '\0';
++		gfx_text2(&font_block, (w - gfx_text2_width(&font_block, big)) / 2, 10, big, ui_col.fg);
++		rest = alt[n] ? alt + n + 1 : "";
++	} else {
++		char line[24];
++		rest = wrap_line(&font_block, alt, w, line, sizeof line);
++		gfx_text(&font_block, (w - gfx_text_width(&font_block, line)) / 2, 16, line, ui_col.fg);
++	}
++	if (rest[0] == '\0' && !tx) {
++		sb_init(&b, buf, sizeof buf);
++		sb_str(&b, "ID ");
++		sb_u32(&b, d->call.src, 1);
++		rest = d->call.src_name[0] != '\0' ? buf : "";
++	}
++	gfx_text_fit(&font_block, rest, w, fit, sizeof fit);
++	gfx_text(&font_block, (w - gfx_text_width(&font_block, fit)) / 2, 35, fit, ui_col.fg);
++	// The last line: where the call goes and why it can't be heard, or how our own is coming along
++	sb_init(&b, buf, sizeof buf);
++	if (tx) {
++		sb_str(&b, d->state == RDMR_TX_WAIT ? (d->rmo && !d->repeater_up ? "Waking repeater" : "Waiting") :
++			d->state == RDMR_TX_ENDING ? "Ending" : "Talk now");
++	} else if (d->state == RDMR_RX_OTHER) {
++		sb_str(&b, d->call.encrypted ? "Encrypted" : "Not in RX list");
++	} else {
++		sb_call_dst(&b, &d->call);
++	}
++	for (int level = 0;; level++) {
++		gfx_text_alt(buf, level, alt, sizeof alt, &more);
++		if (!more || gfx_text_width(&font_block, alt) <= w - 2)
++			break;
++	}
++	gfx_fill(0, 50, w, 14, ui_col.fg);
++	gfx_text_fit(&font_block, alt, w - 2, fit, sizeof fit);
++	gfx_text(&font_block, (w - gfx_text_width(&font_block, fit)) / 2, 51, fit, ui_col.bg);
 +}
 +#endif
 +
@@ -19646,13 +20727,17 @@ index 33f6f9c52..cb4f86d69 100644
  	if (s->dual.on) {
  		ui_draw_home_dual(v, s);
  		return;
-@@ -2522,13 +2746,19 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
+@@ -2522,13 +2921,23 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
  #endif
  #if CONFIG_DMR
  	ui_st_dmr_off = s->dmr_off;
 -	if (dmr_call_screen(v)) {
 +	if (dmr_call_screen(v) && !(CONFIG_HOME_CLASSIC && s->dual.on && s->dual.rx != s->dual.sel && v->state != RS_TX)) {
++#if CONFIG_HOME_CLASSIC
++		block_call(v, s);
++#else
  		draw_dmr_call(v, s);
++#endif
  		ui_draw_banner(s);
  		if (s->toast != NULL)
  			ui_draw_hint(s->toast, true);
@@ -19667,7 +20752,209 @@ index 33f6f9c52..cb4f86d69 100644
  #endif
  	gfx_clear(ui_col.bg);
  	ui_draw_top(v, s, NULL, NULL);
-@@ -3725,10 +3955,18 @@ void ui_draw_hotspot(const radio_view_t *v, const hotspot_view_t *h, const ui_st
+@@ -3104,7 +3513,7 @@ void ui_draw_bottom(const ui_state_t *s, const char *hint)
+ {
+ 	if (s->toast != NULL)
+ 		ui_draw_hint(s->toast, true);
+-	else if (s->hints && hint != NULL)
++	else if (!CONFIG_HOME_CLASSIC && s->hints && hint != NULL)
+ 		ui_draw_hint(hint, false);
+ }
+ 
+@@ -3137,7 +3546,7 @@ void ui_draw_banner(const ui_state_t *s)
+ 	if (bn->kind == UI_BANNER_NONE)
+ 		return;
+ 	const ui_layout_t *L = &ui_layout;
+-	const font_t *f = L->small;
++	const font_t *f = CONFIG_HOME_CLASSIC ? L->tiny : L->small;
+ 	int w = gfx_width();
+ 	char title[2][64], text[2][64];
+ 	int nt;
+@@ -3206,6 +3615,8 @@ static int list_top(const radio_view_t *v, const ui_state_t *s, const ui_list_t
+ 
+ static int list_bottom(const ui_state_t *s)
+ {
++	if (CONFIG_HOME_CLASSIC)
++		return gfx_height();
+ 	return s == NULL || s->hints || s->toast ? ui_layout.hint_y : gfx_height();
+ }
+ 
+@@ -3307,8 +3718,8 @@ int ui_draw_text_page(const radio_view_t *v, const ui_state_t *s, const char *ti
+ 	uint16_t *first, bool labels)
+ {
+ 	const ui_layout_t *L = &ui_layout;
+-	const font_t *f = L->tiny;
+-	int w = gfx_width();
++	const font_t *f = CONFIG_HOME_CLASSIC ? L->small : L->tiny;
++	int w = gfx_width() - (CONFIG_HOME_CLASSIC ? 4 : 0);
+ 	char line[64];
+ 	gfx_clear(ui_col.bg);
+ 	// No status strip while idle: the page gets the whole height. A call or a transmission brings it back (P2: the
+@@ -3401,7 +3812,7 @@ static void fit_end(const font_t *f, const char *s, int max_w, char *out, size_t
+ // whole whenever it can be: the value gets the room that is left, as the longest of its alternates that fits (an
+ // alternate may be empty: the value is left out). Only a label too long even next to the shortest value is shortened:
+ // at the end for a preview, else from the middle (gfx_text_fit). Margins shrink to nothing before anything is cut
+-static void row_text(const font_t *f, int x, int y, int w, const char *label, const char *value, color_t fg,
++static __attribute__((unused)) void row_text(const font_t *f, int x, int y, int w, const char *label, const char *value, color_t fg,
+ 	color_t vfg, bool preview)
+ {
+ 	char lab[48], val[48];
+@@ -3454,6 +3865,146 @@ bool ui_list_body_fits(const ui_state_t *s, const ui_list_t *l)
+ 	return true;
+ }
+ 
++#if CONFIG_HOME_CLASSIC
++// Four rows of the large lettering under the title bar. The row in focus is white on black; when its name and its value
++// don't fit side by side it takes two rows, so both are always shown whole
++int ui_list_rows(const ui_list_t *l)
++{
++	int y = list_top(NULL, NULL, l, false);
++	if (l->body != NULL)
++		y = wrap_text(ui_layout.small, l->body, y, list_body_end(l, y, gfx_height()), false, 0) + 2;
++	int n = (gfx_height() - y) / ui_layout.row_h;
++	return n < 1 ? 1 : n;
++}
++
++static void block_item(const ui_list_t *l, uint16_t i, ui_item_t *it, char *val, size_t cap)
++{
++	bool more;
++	it->label[0] = it->value[0] = 0;
++	it->num = 0;
++	it->flags = 0;
++	l->item(i, it);
++	val[0] = 0;
++	if (it->value[0] == 0)
++		return;
++	// The longest of its forms that fits beside the name; else, for a row of its own, the longest that fits there
++	const font_t *f = ui_layout.small;
++	int w = gfx_width() - 5, room = w - gfx_text_width(f, it->label) - (it->num ? 12 : 0) - 6;
++	for (int pass = 0; pass < 2; pass++) {
++		more = true;
++		for (int level = 0; more; level++) {
++			gfx_text_alt(it->value, level, val, cap, &more);
++			if (val[0] != 0 && gfx_text_width(f, val) <= (pass ? w : room))
++				return;
++		}
++	}
++}
++
++void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l)
++{
++	const font_t *f = ui_layout.small;
++	int w = gfx_width(), rh = ui_layout.row_h;
++	char val[48], where[12], fit[40];
++	ui_item_t it;
++	sbuf_t b;
++	gfx_clear(ui_col.bg);
++	int y = list_top(NULL, NULL, l, false);
++	sb_init(&b, where, sizeof where);
++	if (l->count > 4) {
++		sb_u32(&b, l->focus + 1u, 1);
++		sb_chr(&b, '/');
++		sb_u32(&b, l->count, 1);
++	}
++	ui_strip_draws++;
++	block_title(v, v->state, s, l->prefix, l->name, where);
++	if (l->header != NULL) {
++		gfx_text_fit(f, l->header, w, fit, sizeof fit);
++		gfx_text(f, 0, y - f->h, fit, ui_col.fg);
++	}
++	int y_end = gfx_height();
++	if (l->body != NULL) {
++		y = wrap_text(f, l->body, y, list_body_end(l, y, y_end), true, ui_col.fg);
++		if (l->count) {
++			gfx_hline(0, y, w, ui_col.fg);
++			y += 2;
++		}
++	}
++	int rows = (y_end - y) / rh;
++	if (rows < 1)
++		rows = 1;
++	if (l->count == 0 && l->empty != NULL)
++		wrap_text(f, l->empty, y + 1, y_end, true, ui_col.fg);
++	int bar = l->count > rows ? 3 : 0, rw = w - bar;
++	// How tall the row in focus is
++	int tall = 1;
++	if (l->focus < l->count && rows > 1) {
++		block_item(l, l->focus, &it, val, sizeof val);
++		int need = 2 + (it.num ? 12 : 0) + gfx_text_width(f, it.label) + (val[0] ? 5 + gfx_text_width(f, val) : 0) +
++			(it.flags & UI_ITEM_EDIT ? 2 * f->w : 0);
++		if (val[0] && !(it.flags & UI_ITEM_INFO) && need > rw)
++			tall = 2;
++	}
++	uint16_t top = l->top != NULL ? *l->top : 0;
++	if (l->focus < top)
++		top = l->focus;
++	if (l->focus + tall > top + rows)
++		top = (uint16_t)(l->focus + tall - rows);
++	if (top + rows > l->count + tall - 1)
++		top = (uint16_t)(l->count + tall - 1 > rows ? l->count + tall - 1 - rows : 0);
++	if (l->top != NULL)
++		*l->top = top;
++	for (uint16_t i = top; i < l->count && y + rh <= y_end; i++) {
++		block_item(l, i, &it, val, sizeof val);
++		bool focus = i == l->focus && !(it.flags & UI_ITEM_INFO);
++		int h = focus ? tall * rh : rh, x = 1;
++		color_t fg = ui_col.fg;
++		if (focus) {
++			gfx_fill(0, y, rw, h, ui_col.fg);
++			fg = ui_col.bg;
++		}
++		if (it.num) {
++			char n[2] = { it.num, 0 };
++			gfx_text(f, x, y, n, fg);
++			x += 12;
++		}
++		if (focus && (it.flags & UI_ITEM_EDIT)) {
++			sb_init(&b, fit, sizeof fit);
++			sb_chr(&b, '<');
++			sb_str(&b, val);
++			sb_chr(&b, '>');
++			str_copy(val, sizeof val, fit);
++		}
++		int lw = gfx_text_width(f, it.label), vw = gfx_text_width(f, val);
++		if (focus && tall == 2) {
++			gfx_text_fit(f, it.label, rw - x, fit, sizeof fit);
++			gfx_text(f, x, y, fit, fg);
++			gfx_text_fit(f, val, rw - 2, fit, sizeof fit);
++			gfx_text(f, rw - 1 - gfx_text_width(f, fit), y + rh, fit, fg);
++		} else {
++			if (val[0] && x + lw + 5 + vw > rw && !focus)
++				vw = 0;		// shown when the row is in focus
++			int room = rw - x - (vw ? vw + 5 : 0);
++			if (it.flags & UI_ITEM_PREVIEW)
++				fit_end(f, it.label, room, fit, sizeof fit);
++			else
++				gfx_text_fit(f, it.label, room, fit, sizeof fit);
++			gfx_text(f, x, y, fit, fg);
++			if (vw)
++				gfx_text(f, rw - 1 - vw, y, val, fg);
++		}
++		y += h;
++	}
++	if (bar) {	// how far down the list this is
++		int y0 = y_end - rows * rh, th = rows * rh, kh = th * rows / l->count;
++		if (kh < 6)
++			kh = 6;
++		gfx_vline(w - 1, y0, th, ui_col.fg);
++		gfx_fill(w - 2, y0 + (l->count > 1 ? (th - kh) * l->focus / (l->count - 1) : 0), 2, kh, ui_col.fg);
++	}
++	ui_draw_banner(s);
++	ui_draw_bottom(s, NULL);
++}
++#else
+ int ui_list_rows(const ui_list_t *l)
+ {
+ 	int y = list_top(NULL, NULL, l, false);
+@@ -3543,6 +4094,7 @@ void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l
+ 	ui_draw_banner(s);
+ 	ui_draw_bottom(s, l->hint);
+ }
++#endif
+ 
+ // Received emergency: the whole screen, a word label and the caller (P5: never color alone)
+ void ui_draw_emergency(const radio_view_t *v, const ui_state_t *s, uint32_t id, const char *name)
+@@ -3725,10 +4277,18 @@ void ui_draw_hotspot(const radio_view_t *v, const hotspot_view_t *h, const ui_st
  uint8_t ui_quick_kind(int pos, const radio_view_t *v)
  {
  	static const uint8_t fm[UI_QUICK_TILES] = {
@@ -19688,7 +20975,7 @@ index 33f6f9c52..cb4f86d69 100644
  	};
  	if (pos < 0 || pos >= UI_QUICK_TILES)
  		return QT_POWER;
-@@ -3937,7 +4175,7 @@ static void __attribute__((noinline)) draw_quick_list(const radio_view_t *v, con
+@@ -3937,7 +4497,7 @@ static void __attribute__((noinline)) draw_quick_list(const radio_view_t *v, con
  	ui_list_t l = { TR(QUICK_TITLE, "Quick"), v->vfo ? "VFO" : v->ch.name, NULL, NULL, UI_QUICK_TILES,
  		quick_list_focus, &top,
  			quick_list_item, NULL, split_hint != NULL ? split_hint :
@@ -19697,6 +20984,35 @@ index 33f6f9c52..cb4f86d69 100644
  	ui_draw_list(v, s, &l);
  }
  
+@@ -4040,6 +4600,28 @@ void ui_draw_diag(const radio_view_t *v, uint32_t keys, int32_t enc_total, uint8
+ 	char buf[40];
+ 	sbuf_t b;
+ 	int y = 0;
++#if CONFIG_HOME_CLASSIC
++	(void)enc_total;
++	gfx_clear(ui_col.bg);
++	gfx_text(&font_block, 1, -1, "Radio Test", ui_col.fg);
++	gfx_hline(0, BLOCK_TITLE_H - 1, gfx_width(), ui_col.fg);
++	if (keys != 0) {
++		sb_init(&b, buf, sizeof buf);
++		sb_str(&b, "key ");
++		sb_u32(&b, (uint32_t)__builtin_ctz(keys), 1);
++		gfx_text(f, gfx_width() - gfx_text_width(f, buf), 2, buf, ui_col.fg);
++	}
++	sb_init(&b, buf, sizeof buf);
++	sb_str(&b, "Signal  ");
++	sb_i32(&b, v->ch.mode == RADIO_MODE_DMR && v->dmr.rssi_dbm != 0 ? v->dmr.rssi_dbm : v->rssi_dbm);
++	sb_str(&b, " dBm");
++	sb_str(&b, v->state == RS_RX ? " open" : v->state == RS_TX ? " TX" : "");
++	gfx_text(f, 1, 14, buf, ui_col.fg);
++	diag_lines_per_page = 4;
++	for (uint8_t i = 0; i < 4 && board.diag_line != NULL && board.diag_line((uint8_t)(first_line + i), buf, sizeof buf); i++)
++		gfx_text(f, 1, 24 + 10 * i, buf, ui_col.fg);
++	return;
++#endif
+ 
+ 	gfx_clear(ui_col.bg);
+ 	gfx_text(f, 0, y, TR(TITLE_DIAGNOSTICS, "Diagnostics"), ui_col.warn);
 diff --git a/core/ui/ui_screens.h b/core/ui/ui_screens.h
 index a2e7b5f98..62d093f18 100644
 --- a/core/ui/ui_screens.h
@@ -19722,6 +21038,174 @@ index a2e7b5f98..62d093f18 100644
  	bool large_text;	// Home shows only the channel and the talk target (Settings > Display)
  	bool privacy;		// the next DMR transmission is encrypted
  	bool hear_all;		// hear all latched (quick tile 5 on DMR); follows the radio view where the radio has it
+diff --git a/core/ui/ui_spectrum.c b/core/ui/ui_spectrum.c
+new file mode 100644
+index 000000000..9197a46ed
+--- /dev/null
++++ b/core/ui/ui_spectrum.c
+@@ -0,0 +1,162 @@
++// SPDX-License-Identifier: MIT
++// Copyright (c) 2026 The KITSUNE Project
++// The spectrum: signal strength over a band around the channel or the VFO, one bar a step. The radio task measures
++// (radio_sweep), this draws. Up / Down move the marker, * puts it on the strongest signal, # sets the step, OK tunes
++// the VFO to it
++#include "config.h"
++#if CONFIG_HOME_CLASSIC && CONFIG_VFO
++#include <string.h>
++#include "ui_nav.h"
++#include "ui_screens.h"
++#include "gfx.h"
++#include "fmt.h"
++#include "font.h"
++#include "radio/radio.h"
++
++#define N	RADIO_SWEEP_POINTS
++#define TOP	14
++#define BASE	55
++#define FLOOR	(-130)		// dBm at the bottom; two of them a dot
++
++static const uint32_t steps[] = { 5000, 12500, 25000, 50000, 100000 };
++static uint8_t step_i = 2;
++static uint32_t center;
++static uint8_t mark = N / 2;
++
++static uint32_t hz_of(uint8_t i)
++{
++	return center + ((uint32_t)i * steps[step_i]) - (N / 2) * steps[step_i];
++}
++
++static void go(void)
++{
++	uint32_t half = (N / 2) * steps[step_i];
++	center = center < 108000000u + half ? 108000000u + half : center;
++	radio_sweep_start(center - half, steps[step_i]);
++}
++
++static void enter(void)
++{
++	const radio_view_t *v = ui_view();
++	mark = N / 2;
++	center = v->ch.rx_hz;
++	go();
++}
++
++// The strongest point; its level
++static uint8_t peak(const uint8_t *lv)
++{
++	uint8_t best = 0;
++	for (uint8_t i = 1; i < N; i++)
++		if (lv[i] > lv[best])
++			best = i;
++	return best;
++}
++
++static bool key(const input_event_t *ev)
++{
++	bool press = ev->gesture == GESTURE_PRESS, on = press || ev->gesture == GESTURE_REPEAT || ev->gesture == GESTURE_LONG;
++	switch (ev->action) {
++	case ACT_NAV_UP:
++	case ACT_NAV_DOWN:
++		if (!on)
++			return true;
++		if (ev->action == ACT_NAV_UP ? mark + 1u < N : mark > 0u) {
++			mark = (uint8_t)(ev->action == ACT_NAV_UP ? mark + 1u : mark - 1u);
++		} else {			// past the edge: the next stretch
++			center = hz_of(mark);
++			mark = N / 2;
++			go();
++		}
++		return true;
++	case ACT_QUICK:
++		if (press)
++			mark = peak(radio_sweep_levels(NULL));
++		return true;
++	case ACT_CONTEXT:
++		if (press) {
++			center = hz_of(mark);
++			mark = N / 2;
++			step_i = (uint8_t)((step_i + 1u) % (sizeof steps / sizeof steps[0]));
++			go();
++		}
++		return true;
++	case ACT_SELECT:
++	case ACT_VFO_TOGGLE:
++		if (press) {
++			uint32_t hz = hz_of(mark);
++			radio_sweep_stop();
++			ui_go_home();
++			radio_req_vfo_set(hz);
++		}
++		return true;
++	case ACT_BACK:
++		radio_sweep_stop();
++		return false;
++	default:
++		return true;
++	}
++}
++
++static void draw(void)
++{
++	const font_t *f = &font_block, *sm = &font_block_small;
++	int w = gfx_width();
++	char buf[24];
++	sbuf_t b;
++	uint8_t at;
++	const uint8_t *lv = radio_sweep_levels(&at);
++	gfx_clear(ui_col.bg);
++	sb_init(&b, buf, sizeof buf);
++	sb_freq(&b, hz_of(mark));
++	gfx_text(f, 1, 0, buf, ui_col.fg);
++	sb_init(&b, buf, sizeof buf);
++	if (lv[mark] != 0) {
++		sb_i32(&b, (int)lv[mark] + FLOOR);
++		sb_str(&b, "dBm");
++	}
++	gfx_text(sm, w - gfx_text_width(sm, buf) - 1, 3, buf, ui_col.fg);
++	for (int i = 0; i < (int)N; i++) {
++		int h = lv[i] / 2;
++		if (h > BASE - TOP)
++			h = BASE - TOP;
++		int bw = w / (int)N;
++		gfx_fill(i * bw, BASE - h, bw > 2 ? bw - 1 : bw, h, ui_col.fg);
++	}
++	gfx_hline(0, BASE, w, ui_col.fg);
++	int mx = mark * (w / (int)N);
++	for (int y = TOP; y < BASE; y += 2)	// the marker, dotted down to the bar
++		gfx_fill(mx, y, 2, 1, ui_col.fg);
++	gfx_fill(mx - 1, TOP - 1, 4, 2, ui_col.fg);
++	sb_init(&b, buf, sizeof buf);
++	sb_u32(&b, hz_of(0) / 1000000u, 1);
++	sb_chr(&b, '.');
++	sb_u32(&b, hz_of(0) % 1000000u / 10000u, 2);
++	gfx_text(sm, 0, BASE + 2, buf, ui_col.fg);
++	sb_init(&b, buf, sizeof buf);
++	sb_u32(&b, steps[step_i] / 1000u, 1);
++	if (steps[step_i] % 1000u)
++		sb_str(&b, ".5");
++	sb_chr(&b, 'k');
++	gfx_text(sm, (w - gfx_text_width(sm, buf)) / 2, BASE + 2, buf, ui_col.fg);
++	sb_init(&b, buf, sizeof buf);
++	sb_u32(&b, hz_of(N - 1) / 1000000u, 1);
++	sb_chr(&b, '.');
++	sb_u32(&b, hz_of(N - 1) % 1000000u / 10000u, 2);
++	gfx_text(sm, w - gfx_text_width(sm, buf), BASE + 2, buf, ui_col.fg);
++}
++
++const ui_scr_def_t ui_spectrum_screen = { .name = "spectrum", .flags = 0, .key = key, .draw = draw, .enter = enter };
++
++void ui_spectrum_open(void)
++{
++	const radio_view_t *v = ui_view();
++	if (v->ch.mode != RADIO_MODE_FM) {
++		ui_toast("FM only: hold # for VFO");
++		return;
++	}
++	if (v->state == RS_TX)
++		return;
++	ui_push(SCR_SPECTRUM, 0);
++}
++#endif
 diff --git a/core/ui/ui_svc.h b/core/ui/ui_svc.h
 index f58adbb00..6f04b0810 100644
 --- a/core/ui/ui_svc.h
@@ -19945,13 +21429,14 @@ index 000000000..4b7d37040
 +
 +#endif
 diff --git a/hal/hal_input.h b/hal/hal_input.h
-index d76f237b1..066f6db7c 100644
+index d76f237b1..0cbd273ba 100644
 --- a/hal/hal_input.h
 +++ b/hal/hal_input.h
-@@ -34,6 +34,7 @@ typedef enum {
+@@ -34,6 +34,8 @@ typedef enum {
  	ACT_HOME_KEY_1, ACT_HOME_KEY_2, ACT_HOME_KEY_3, ACT_HOME_KEY_4,
  	ACT_MODE_SWITCH,	// radio mode selection dialog (RT-4D: long press of KEY_F2 above green MENU/OK)
  	ACT_VFO_MODE,		// VFO quick press: cycle FM -> DMR -> P25 -> NXDN (RT-4D lower side key below PTT)
++	ACT_SPECTRUM,		// opens the spectrum (a side key function)
 +	ACT_DIAL,		// the green call key: Home on a DMR channel opens the call list, anywhere else it is SELECT
  	ACT_COUNT
  } input_action_t;
@@ -19969,6 +21454,19 @@ index 9c320e86b..e211f51c9 100644
  	// battery_mv and battery_pct are read only when the board has a battery (board_has_battery(), CAP_NO_BATTERY unset)
  	uint16_t (*battery_mv)(void);
  	// Battery percentage 0..100 from the board's own curve
+diff --git a/hal/hal_radio.h b/hal/hal_radio.h
+index ed173afed..403f9e179 100644
+--- a/hal/hal_radio.h
++++ b/hal/hal_radio.h
+@@ -212,6 +212,8 @@ typedef struct {
+ 	// true; false means none so the core falls back to its codeplug traffic keys. alg: P25 ALGID (0x84) or NXDN
+ 	// cipher (3). NULL = codeplug only
+ 	bool (*traffic_key)(uint8_t alg, uint16_t kid, uint8_t key[32]);
++	// Optional: the signal strength on hz, silent, without changing the channel; hz 0: back to it. False: can't now
++	bool (*level_at)(uint32_t hz, int16_t *dbm);
+ } hal_radio_t;
+ 
+ #endif
 diff --git a/hal/hal_traits.h b/hal/hal_traits.h
 index d17e89ff2..58db0992f 100644
 --- a/hal/hal_traits.h
@@ -20067,3 +21565,124 @@ index a548abeaa..f149890b9 100644
  }
  
  void NMI_Handler(void) __attribute__((alias("HardFault_Handler")));
+diff --git a/tools/blockfont.py b/tools/blockfont.py
+new file mode 100644
+index 000000000..bacfa1279
+--- /dev/null
++++ b/tools/blockfont.py
+@@ -0,0 +1,115 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: MIT
++# Copyright (c) 2026 The KITSUNE Project
++"""KITSUNE Block, the lettering of the monochrome screens: drawn here, dot by dot, for a 128x64 panel.
++
++    tools/blockfont.py            writes core/ui/fonts/block_8x13.inc and block_6x8.inc
++    tools/blockfont.py --sheet F  a picture of both
++
++8x13: strokes two dots wide, capitals ten dots high. A glyph is the hex bytes of its rows from the second row of the
++cell down, bit 6 the left dot of seven. 6x8: strokes one dot wide, capitals seven high, bit 4 the left dot of five.
++"""
++import sys, pathlib
++
++BIG = {
++' ': '', '!': '1C 1C 1C 1C 1C 1C 00 00 1C 1C', '"': '66 66 66 24', '#': '36 36 7F 7F 36 36 7F 7F 36 36',
++'$': '0C 3F 7F 6C 7E 3F 1B 7F 7E 18', '%': '63 67 0E 0C 18 18 30 38 73 63', '&': '38 7C 6C 6C 38 7B 6F 66 7F 3B',
++"'": '1C 1C 1C 18', '(': '0C 1C 38 30 30 30 30 38 1C 0C', ')': '30 38 1C 0C 0C 0C 0C 1C 38 30',
++'*': '00 00 6B 3E 1C 7F 1C 3E 6B', '+': '00 00 18 18 7E 7E 18 18', ',': '00 00 00 00 00 00 00 1C 1C 1C 18',
++'-': '00 00 00 00 7E 7E', '.': '00 00 00 00 00 00 00 1C 1C 1C', '/': '03 03 06 06 0C 18 30 30 60 60',
++'0': '3E 7F 63 63 6B 6B 63 63 7F 3E', '1': '18 38 78 78 18 18 18 18 7E 7E', '2': '3E 7F 63 03 07 1E 38 70 7F 7F',
++'3': '3E 7F 63 03 1E 1F 03 63 7F 3E', '4': '06 0E 1E 36 66 66 7F 7F 06 06', '5': '7F 7F 60 7E 7F 03 03 63 7F 3E',
++'6': '1E 3E 70 60 7E 7F 63 63 7F 3E', '7': '7F 7F 03 06 06 0C 0C 18 18 18', '8': '3E 7F 63 63 3E 7F 63 63 7F 3E',
++'9': '3E 7F 63 63 7F 3F 03 07 3E 3C', ':': '00 00 1C 1C 1C 00 00 1C 1C 1C', ';': '00 00 1C 1C 1C 00 00 1C 1C 1C 18',
++'<': '03 07 0E 1C 38 38 1C 0E 07 03', '=': '00 00 7E 7E 00 00 7E 7E', '>': '60 70 38 1C 0E 0E 1C 38 70 60',
++'?': '3E 7F 63 03 07 0E 0C 00 0C 0C', '@': '3E 7F 63 6F 6F 6F 6E 60 7E 3E',
++'A': '3E 7F 63 63 63 7F 7F 63 63 63', 'B': '7E 7F 63 63 7E 7F 63 63 7F 7E', 'C': '3E 7F 63 60 60 60 60 63 7F 3E',
++'D': '7C 7E 67 63 63 63 63 67 7E 7C', 'E': '7F 7F 60 60 7E 7E 60 60 7F 7F', 'F': '7F 7F 60 60 7E 7E 60 60 60 60',
++'G': '3E 7F 63 60 6F 6F 63 63 7F 3E', 'H': '63 63 63 63 7F 7F 63 63 63 63', 'I': '3C 3C 18 18 18 18 18 18 3C 3C',
++'J': '0F 0F 06 06 06 06 66 66 7E 3C', 'K': '63 67 6E 7C 78 78 7C 6E 67 63', 'L': '60 60 60 60 60 60 60 60 7F 7F',
++'M': '63 77 7F 7F 6B 6B 63 63 63 63', 'N': '63 73 7B 7B 6F 6F 67 67 63 63', 'O': '3E 7F 63 63 63 63 63 63 7F 3E',
++'P': '7E 7F 63 63 7F 7E 60 60 60 60', 'Q': '3E 7F 63 63 63 63 6B 6F 7E 3D', 'R': '7E 7F 63 63 7F 7E 6C 6E 67 63',
++'S': '3E 7F 63 60 7E 3F 03 63 7F 3E', 'T': '7E 7E 18 18 18 18 18 18 18 18', 'U': '63 63 63 63 63 63 63 63 7F 3E',
++'V': '63 63 63 63 63 77 36 3E 1C 1C', 'W': '63 63 63 63 6B 6B 7F 7F 77 63', 'X': '63 63 77 3E 1C 1C 3E 77 63 63',
++'Y': '66 66 66 66 7E 3C 18 18 18 18', 'Z': '7F 7F 07 0E 0C 18 38 70 7F 7F', '[': '3C 3C 30 30 30 30 30 30 3C 3C',
++'\\': '60 60 30 30 18 0C 06 06 03 03', ']': '3C 3C 0C 0C 0C 0C 0C 0C 3C 3C', '^': '1C 3E 77 63',
++'_': '00 00 00 00 00 00 00 00 7F 7F', '`': '38 1C 0C',
++'a': '00 00 00 3E 3F 03 3F 63 7F 3F', 'b': '60 60 60 7E 7F 63 63 63 7F 7E', 'c': '00 00 00 3E 7F 63 60 63 7F 3E',
++'d': '03 03 03 3F 7F 63 63 63 7F 3F', 'e': '00 00 00 3E 7F 63 7F 60 7F 3E', 'f': '1E 3E 30 7C 7C 30 30 30 30 30',
++'g': '00 00 00 3F 7F 63 63 7F 3F 03 7F 3E', 'h': '60 60 60 7E 7F 63 63 63 63 63', 'i': '18 18 00 38 38 18 18 18 3C 3C',
++'j': '0C 0C 00 1C 1C 0C 0C 0C 0C 0C 7C 38', 'k': '60 60 60 66 6E 7C 78 7C 6E 66', 'l': '38 38 18 18 18 18 18 18 3C 3C',
++'m': '00 00 00 76 7F 7F 6B 6B 6B 6B', 'n': '00 00 00 7E 7F 63 63 63 63 63', 'o': '00 00 00 3E 7F 63 63 63 7F 3E',
++'p': '00 00 00 7E 7F 63 63 63 7F 7E 60 60', 'q': '00 00 00 3F 7F 63 63 63 7F 3F 03 03', 'r': '00 00 00 6E 7F 73 60 60 60 60',
++'s': '00 00 00 3F 7F 60 3E 03 7F 7E', 't': '30 30 30 7C 7C 30 30 30 3E 1E', 'u': '00 00 00 63 63 63 63 63 7F 3F',
++'v': '00 00 00 63 63 63 77 36 3E 1C', 'w': '00 00 00 63 63 6B 6B 7F 7F 36', 'x': '00 00 00 63 77 3E 1C 3E 77 63',
++'y': '00 00 00 63 63 63 63 7F 3F 03 7F 3E', 'z': '00 00 00 7F 7F 0E 1C 38 7F 7F', '{': '0E 1E 18 18 70 70 18 18 1E 0E',
++'|': '18 18 18 18 18 18 18 18 18 18 18', '}': '70 78 18 18 0E 0E 18 18 78 70', '~': '00 00 00 3B 7F 6E',
++'\x80': '00 00 00 00 00 00 00 00 6B 6B', '\x81': '00 00 00 00 3C 3C 3C 3C', '\x82': '00 08 0C 0E 7F 7F 0E 0C 08', '\x83': '3C 66 66 3C',
++}
++SMALL = {
++' ': '', '!': '04 04 04 04 04 00 04', '"': '0A 0A 0A', '#': '0A 1F 0A 0A 1F 0A', '$': '04 0F 14 0E 05 1E 04', '%': '19 1A 02 04 08 0B 13',
++'&': '0C 12 14 08 15 12 0D', "'": '04 04 04', '(': '02 04 08 08 08 04 02', ')': '08 04 02 02 02 04 08', '*': '00 15 0E 1F 0E 15',
++'+': '00 04 04 1F 04 04', ',': '00 00 00 00 00 0C 0C 08', '-': '00 00 00 1F', '.': '00 00 00 00 00 0C 0C', '/': '01 01 02 04 08 10 10',
++'0': '0E 11 11 15 11 11 0E', '1': '04 0C 14 04 04 04 1F', '2': '0E 11 01 06 08 10 1F', '3': '1E 01 01 0E 01 01 1E',
++'4': '02 06 0A 12 1F 02 02', '5': '1F 10 1E 01 01 11 0E', '6': '06 08 10 1E 11 11 0E', '7': '1F 01 02 02 04 04 04',
++'8': '0E 11 11 0E 11 11 0E', '9': '0E 11 11 0F 01 02 0C', ':': '00 0C 0C 00 0C 0C', ';': '00 0C 0C 00 0C 0C 08', '<': '01 02 04 08 04 02 01',
++'=': '00 00 1F 00 1F', '>': '10 08 04 02 04 08 10', '?': '0E 11 01 02 04 00 04', '@': '0E 11 17 15 17 10 0F',
++'A': '0E 11 11 1F 11 11 11', 'B': '1E 11 11 1E 11 11 1E', 'C': '0E 11 10 10 10 11 0E', 'D': '1E 11 11 11 11 11 1E', 'E': '1F 10 10 1E 10 10 1F',
++'F': '1F 10 10 1E 10 10 10', 'G': '0E 11 10 17 11 11 0F', 'H': '11 11 11 1F 11 11 11', 'I': '0E 04 04 04 04 04 0E', 'J': '07 02 02 02 02 12 0C',
++'K': '11 12 14 18 14 12 11', 'L': '10 10 10 10 10 10 1F', 'M': '11 1B 15 15 11 11 11', 'N': '11 19 19 15 13 13 11', 'O': '0E 11 11 11 11 11 0E',
++'P': '1E 11 11 1E 10 10 10', 'Q': '0E 11 11 11 15 12 0D', 'R': '1E 11 11 1E 14 12 11', 'S': '0F 10 10 0E 01 01 1E', 'T': '1F 04 04 04 04 04 04',
++'U': '11 11 11 11 11 11 0E', 'V': '11 11 11 11 0A 0A 04', 'W': '11 11 11 15 15 1B 11', 'X': '11 11 0A 04 0A 11 11', 'Y': '11 11 0A 04 04 04 04',
++'Z': '1F 01 02 04 08 10 1F', '[': '0E 08 08 08 08 08 0E', '\\': '10 10 08 04 02 01 01', ']': '0E 02 02 02 02 02 0E', '^': '04 0A 11',
++'_': '00 00 00 00 00 00 1F', '`': '08 04', 'a': '00 00 0E 01 0F 11 0F', 'b': '10 10 1E 11 11 11 1E', 'c': '00 00 0E 11 10 11 0E',
++'d': '01 01 0F 11 11 11 0F', 'e': '00 00 0E 11 1F 10 0F', 'f': '06 08 1E 08 08 08 08', 'g': '00 00 0F 11 11 0F 01 0E', 'h': '10 10 1E 11 11 11 11',
++'i': '04 00 0C 04 04 04 0E', 'j': '02 00 06 02 02 02 02 0C', 'k': '10 10 12 14 18 14 12', 'l': '0C 04 04 04 04 04 0E', 'm': '00 00 1A 15 15 15 15',
++'n': '00 00 1E 11 11 11 11', 'o': '00 00 0E 11 11 11 0E', 'p': '00 00 1E 11 11 1E 10 10', 'q': '00 00 0F 11 11 0F 01 01', 'r': '00 00 16 19 10 10 10',
++'s': '00 00 0F 10 0E 01 1E', 't': '08 08 1E 08 08 08 06', 'u': '00 00 11 11 11 11 0F', 'v': '00 00 11 11 11 0A 04', 'w': '00 00 11 11 15 15 0A',
++'x': '00 00 11 0A 04 0A 11', 'y': '00 00 11 11 11 0F 01 0E', 'z': '00 00 1F 02 04 08 1F', '{': '03 04 04 08 04 04 03', '|': '04 04 04 04 04 04 04 04',
++'}': '18 04 04 02 04 04 18', '~': '00 00 08 15 02', '\x80': '00 00 00 00 00 00 15', '\x81': '00 00 0C 0C 0C', '\x82': '00 04 02 1F 02 04', '\x83': '04 0A 04',
++}
++CHARS = [chr(c) for c in range(32, 127)] + ['\x80', '\x81', '\x82', '\x83']
++
++
++def rows(font, ch, first, shift, h):
++    r = [0] * first + [int(x, 16) << shift for x in font[ch].split()]
++    assert len(r) <= h, ch
++    return r + [0] * (h - len(r))
++
++
++def inc(font, name, w, h, first, shift, ascent):
++    out = ["// SPDX-License-Identifier: MIT", "// Copyright (c) 2026 The KITSUNE Project", "//",
++           "// Generated by tools/blockfont.py. Do not edit.", "",
++           f"#define {name.upper()}_W {w}", f"#define {name.upper()}_H {h}", f"#define {name.upper()}_ASCENT {ascent}",
++           f"#define {name.upper()}_MISSING 0u", f"#define {name.upper()}_BPP 1", f"#define {name.upper()}_LATIN1 0", "",
++           f"static const uint8_t {name}_bits[] = {{"]
++    at, index = 0, []
++    for ch in CHARS:
++        r = rows(font, ch, first, shift, h)
++        ink = [i for i, x in enumerate(r) if x]
++        top, n = (ink[0], ink[-1] - ink[0] + 1) if ink else (0, 0)
++        index.append(at)
++        at += 2 + n
++        out.append("\t" + "".join(f"0x{x:02X}," for x in [top, n] + r[top:top + n]) + f"\t// U+{ord(ch):04X}")
++    out += ["};", "", f"static const uint16_t {name}_index[] = {{"]
++    for i in range(0, len(index), 12):
++        out.append("\t" + "".join(f"{x}," for x in index[i:i + 12]))
++    out += ["};", ""]
++    return "\n".join(out)
++
++
++here = pathlib.Path(__file__).resolve().parent.parent / "core/ui/fonts"
++for f, name, w, h, first, shift, asc in ((BIG, "block_8x13", 8, 13, 1, 1, 11), (SMALL, "block_6x8", 6, 8, 0, 3, 7)):
++    (here / f"{name}.inc").write_text(inc(f, name, w, h, first, shift, asc))
++if len(sys.argv) > 2:
++    from PIL import Image
++    im = Image.new("L", (32 * 8 + 4, 4 * 13 + 4 * 9 + 4), 255)
++    y0 = 2
++    for f, w, h, first, shift in ((BIG, 8, 13, 1, 1), (SMALL, 6, 8, 0, 3)):
++        for i, ch in enumerate(CHARS):
++            for y, r in enumerate(rows(f, ch, first, shift, h)):
++                for x in range(8):
++                    if r >> (7 - x) & 1:
++                        im.putpixel((2 + i % 32 * w + x, y0 + i // 32 * (h + (h == 8)) + y), 0)
++        y0 += 4 * h
++    im.resize((im.width * 4, im.height * 4), 0).save(sys.argv[2])

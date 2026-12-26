@@ -4,7 +4,7 @@ ui2.py: the page with files of both radios. e2e.py: RT-4D over an emulated cable
 emu890.c: the RT-890 emulator. The RT-4D one is source/tools-kitsune/emu4d.c.
 
 update.py: the Update button against a local copy of update/, with good and damaged updates.
-e4d.py: RT-4D with KITSUNE v1.6, settings included (e4d.py <work folder> <emulator> <firmware> <memory image>).
+e4d.py: RT-4D with KITSUNE v2.0, settings included (e4d.py <work folder> <emulator> <firmware> <memory image>).
 set752.py: the RT-752's Settings page against MIKA in the emulator.
 gmrs.py: the GMRS channels and the transmit rule on every radio.
 allzone.py: the zone "All channels" on the RT-4D.
