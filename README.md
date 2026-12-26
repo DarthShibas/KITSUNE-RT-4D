@@ -4,8 +4,8 @@
 
 Two things:
 
-- **KITSUNE v2.4**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.31**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
+- **KITSUNE v2.5**, firmware for the Radtel **RT-4D**
+- **KITSUNE CPS 2.32**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -17,9 +17,9 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.31.dmg](downloads/KITSUNE-CPS-2.31.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.31-mac.zip](downloads/KITSUNE-CPS-2.31-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v2.4_RT-4D.bin](firmware/KITSUNE_v2.4_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE-CPS-2.32.dmg](downloads/KITSUNE-CPS-2.32.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.32-mac.zip](downloads/KITSUNE-CPS-2.32-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE_v2.5_RT-4D.bin](firmware/KITSUNE_v2.5_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
@@ -44,6 +44,30 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 |---|---|---|---|---|
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on | Hold PTT while switching on |
 | Reading and writing channels | Switch on normally. KITSUNE v1.5 and older: hold DOWN while switching on | Switch on normally | Switch on normally | Switch on normally |
+
+## Transmit power
+
+Every MIKA and KITSUNE firmware has the same three, and no others: **Low** 1 W, **Medium** about half of High but 2.5 to 4.5 W, **High** all
+the radio has. This is the rule for new versions and new radios too.
+
+| 2 m / 70 cm | Low | Medium | High |
+|---|---|---|---|
+| RT-752 | 1 / 1 W | 4.5 / 4.25 W | **11.5 / 8.5 W** |
+| RT-890 | **1.1** / 1 W | **2.5 / 2.8 W** | **4.5 / 3.7 W** |
+| UV60D | 1 / 1 W | 2.5 / 2.5 W | 5 / 5 W |
+| RT-4D, FM | 1 / 1 W | half of High | not measured yet |
+
+Bold: measured on one radio. The others are calculated and wait for a meter. Two exceptions: DMR on the RT-4D has only Low and High,
+because its DMR module knows only these. GMRS channels 8 to 14 always get half a watt at most, narrow (FCC 95.1767).
+
+## New in CPS 2.32
+
+- All radios: three powers, Low, Medium and High, and nothing else. Low is 1 W, Medium about half of High, High all the radio has
+- RT-752: MIKA v1.8. RT-890: MIKA v2.9. UV60D: KITSUNE v2.2. RT-4D: KITSUNE v2.5. All four have the new powers
+- RT-890: Medium is new. The menus and settings for the strength of low power are gone
+- UV60D: User and the five finer low powers are gone. Channels that had them are on Low
+- RT-4D: Medium is new on FM. DMR has Low and High only, because the DMR module knows only these
+- RT-4D and UV60D: GMRS channels 8 to 14 transmit narrow with half a watt at most, as the RT-752 and RT-890 do
 
 ## New in CPS 2.31
 
@@ -280,7 +304,7 @@ Settings and channels of v1.3 are kept.
 
 - Transmit and receive through repeaters and simplex: talkgroups, private calls, all calls
 - Caller names from your contacts and the radio's own address book
-- Digital monitor, Low and High power, DMR in the VFO, dual watch
+- Digital monitor, three powers on FM and two on DMR, DMR in the VFO, dual watch
 
 ## What it can't do
 
@@ -292,7 +316,7 @@ Transmit only where you are licensed to.
 
 ## Build it yourself
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.4.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.5.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).

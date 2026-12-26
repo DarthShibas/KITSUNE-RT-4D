@@ -1,11 +1,31 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.4 for the Radtel RT-4D
+# KITSUNE v2.5 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
+
+## New in v2.5
+
+**Low, medium, high**, the same on every MIKA and KITSUNE radio: low 1 W, medium about half of high but 2.5 to 4.5 W, high all the radio
+has. On FM all three, by shares of the factory's levels (`rt4d_cal_drive`, `boards/rt4d/cal_rt4d.c`):
+
+| | Low | Medium | High |
+|---|---|---|---|
+| 2 m | 85 % of the factory's low | 67 % of its high | its high |
+| 70 cm | 96 % of its low | 70 % of its high | its high |
+
+These shares made 1 W and about half on the RT-752, which has the same transceiver. On an RT-4D they haven't been measured yet.
+
+**DMR has low and high only.** There the DMR module keys the transmitter, and its command for the power (`17`) knows these two. A DMR
+channel set to medium is on low, and shows it.
+
+GMRS channels 8 to 14 (467.5625 to 467.7125 MHz) always go out narrow and with half a watt at most (FCC 95.1767).
+
+In the codeplug a medium channel is a low one with `M` in its byte 31, so other programs and firmware see low. Setting 18 of the
+settings block is 0 low, 1 high, 2 medium.
 
 ## New in v2.4
 
@@ -209,7 +229,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.4 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.5 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

@@ -1,6 +1,6 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..622f95635
+index 00000000..622f9563
 --- /dev/null
 +++ b/KITSUNE.md
 @@ -0,0 +1,216 @@
@@ -221,7 +221,7 @@ index 000000000..622f95635
 +
 +FreeRTOS (MIT), CMSIS headers (Apache-2.0), Spleen font (BSD-2-Clause).
 diff --git a/Makefile b/Makefile
-index 469382e0c..6b9706b8d 100644
+index 469382e0..6b9706b8 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -81,7 +81,7 @@ MCU_DEFS += $(OPTION_DEFS)
@@ -235,7 +235,7 @@ index 469382e0c..6b9706b8d 100644
  # AUDIO_TAP_FM_RX) says BOARD_APRS_TAP := y in its board.mk. The others receive through board.afsk and build no stream
 diff --git a/boards/rt4d/addressbook_rt4d.c b/boards/rt4d/addressbook_rt4d.c
 new file mode 100644
-index 000000000..59dc183c1
+index 00000000..59dc183c
 --- /dev/null
 +++ b/boards/rt4d/addressbook_rt4d.c
 @@ -0,0 +1,323 @@
@@ -564,7 +564,7 @@ index 000000000..59dc183c1
 +}
 diff --git a/boards/rt4d/air_rt4d.c b/boards/rt4d/air_rt4d.c
 deleted file mode 100644
-index 6fcb8e139..000000000
+index 6fcb8e13..00000000
 --- a/boards/rt4d/air_rt4d.c
 +++ /dev/null
 @@ -1,519 +0,0 @@
@@ -1089,7 +1089,7 @@ index 6fcb8e139..000000000
 -#endif
 diff --git a/boards/rt4d/air_rt4d.h b/boards/rt4d/air_rt4d.h
 deleted file mode 100644
-index 9f68bfc21..000000000
+index 9f68bfc2..00000000
 --- a/boards/rt4d/air_rt4d.h
 +++ /dev/null
 @@ -1,28 +0,0 @@
@@ -1123,7 +1123,7 @@ index 9f68bfc21..000000000
 -#endif
 diff --git a/boards/rt4d/audio_bridge.c b/boards/rt4d/audio_bridge.c
 deleted file mode 100644
-index 088b03c3c..000000000
+index 088b03c3..00000000
 --- a/boards/rt4d/audio_bridge.c
 +++ /dev/null
 @@ -1,78 +0,0 @@
@@ -1207,7 +1207,7 @@ index 088b03c3c..000000000
 -}
 diff --git a/boards/rt4d/audio_bridge.h b/boards/rt4d/audio_bridge.h
 deleted file mode 100644
-index c8694d1a1..000000000
+index c8694d1a..00000000
 --- a/boards/rt4d/audio_bridge.h
 +++ /dev/null
 @@ -1,32 +0,0 @@
@@ -1245,7 +1245,7 @@ index c8694d1a1..000000000
 -#endif
 diff --git a/boards/rt4d/audio_hal.c b/boards/rt4d/audio_hal.c
 deleted file mode 100644
-index 83db27db2..000000000
+index 83db27db..00000000
 --- a/boards/rt4d/audio_hal.c
 +++ /dev/null
 @@ -1,101 +0,0 @@
@@ -1352,7 +1352,7 @@ index 83db27db2..000000000
 -}
 diff --git a/boards/rt4d/audio_hal.h b/boards/rt4d/audio_hal.h
 deleted file mode 100644
-index a09012131..000000000
+index a0901213..00000000
 --- a/boards/rt4d/audio_hal.h
 +++ /dev/null
 @@ -1,43 +0,0 @@
@@ -1401,7 +1401,7 @@ index a09012131..000000000
 -#endif
 diff --git a/boards/rt4d/audio_service.c b/boards/rt4d/audio_service.c
 deleted file mode 100644
-index bf17abc4e..000000000
+index bf17abc4..00000000
 --- a/boards/rt4d/audio_service.c
 +++ /dev/null
 @@ -1,125 +0,0 @@
@@ -1532,7 +1532,7 @@ index bf17abc4e..000000000
 -}
 diff --git a/boards/rt4d/audio_service.h b/boards/rt4d/audio_service.h
 deleted file mode 100644
-index f7783b5cb..000000000
+index f7783b5c..00000000
 --- a/boards/rt4d/audio_service.h
 +++ /dev/null
 @@ -1,59 +0,0 @@
@@ -1597,7 +1597,7 @@ index f7783b5cb..000000000
 -#endif
 diff --git a/boards/rt4d/audio_stream.c b/boards/rt4d/audio_stream.c
 deleted file mode 100644
-index d7bed9250..000000000
+index d7bed925..00000000
 --- a/boards/rt4d/audio_stream.c
 +++ /dev/null
 @@ -1,147 +0,0 @@
@@ -1750,7 +1750,7 @@ index d7bed9250..000000000
 -}
 diff --git a/boards/rt4d/audio_stream.h b/boards/rt4d/audio_stream.h
 deleted file mode 100644
-index f654d4d7f..000000000
+index f654d4d7..00000000
 --- a/boards/rt4d/audio_stream.h
 +++ /dev/null
 @@ -1,71 +0,0 @@
@@ -1826,7 +1826,7 @@ index f654d4d7f..000000000
 -
 -#endif
 diff --git a/boards/rt4d/baseband_rt4d.c b/boards/rt4d/baseband_rt4d.c
-index d6ad6c2ba..b29f6ff08 100644
+index d6ad6c2b..b29f6ff0 100644
 --- a/boards/rt4d/baseband_rt4d.c
 +++ b/boards/rt4d/baseband_rt4d.c
 @@ -1,27 +1,12 @@
@@ -2480,7 +2480,7 @@ index d6ad6c2ba..b29f6ff08 100644
 -
 -#endif
 diff --git a/boards/rt4d/baseband_rt4d.h b/boards/rt4d/baseband_rt4d.h
-index 3ddd5f551..4e22ab169 100644
+index 3ddd5f55..4e22ab16 100644
 --- a/boards/rt4d/baseband_rt4d.h
 +++ b/boards/rt4d/baseband_rt4d.h
 @@ -1,79 +1,17 @@
@@ -2566,7 +2566,7 @@ index 3ddd5f551..4e22ab169 100644
  uint16_t rt4d_baseband_sum(const uint8_t *frame, uint16_t len);
 diff --git a/boards/rt4d/bcast_rt4d.c b/boards/rt4d/bcast_rt4d.c
 new file mode 100644
-index 000000000..bcd4a0dc0
+index 00000000..bcd4a0dc
 --- /dev/null
 +++ b/boards/rt4d/bcast_rt4d.c
 @@ -0,0 +1,203 @@
@@ -2775,7 +2775,7 @@ index 000000000..bcd4a0dc0
 +};
 diff --git a/boards/rt4d/bcast_rt4d.h b/boards/rt4d/bcast_rt4d.h
 new file mode 100644
-index 000000000..5e59f650d
+index 00000000..5e59f650
 --- /dev/null
 +++ b/boards/rt4d/bcast_rt4d.h
 @@ -0,0 +1,11 @@
@@ -2791,7 +2791,7 @@ index 000000000..5e59f650d
 +
 +#endif
 diff --git a/boards/rt4d/board.c b/boards/rt4d/board.c
-index c94c3f05d..556be853d 100644
+index c94c3f05..a14479f8 100644
 --- a/boards/rt4d/board.c
 +++ b/boards/rt4d/board.c
 @@ -1,16 +1,24 @@
@@ -2860,7 +2860,7 @@ index c94c3f05d..556be853d 100644
 +	{ 840000000u, 960000000u, false },
  };
  
-+static const char *const power_names[] = { "L", "H" };
++static const char *const power_names[] = { "L", "M", "H" };
 +
 +// The power a channel had in the codeplug it was copied from, for one that has none of its own
 +static uint8_t channel_power(uint16_t number, uint32_t rx_hz)
@@ -2966,9 +2966,9 @@ index c94c3f05d..556be853d 100644
 -#endif
 +	.bcast = &rt4d_bcast,
 +	.dmr_module = &rt4d_dmr_module,
-+	.power_count = 2,
++	.power_count = 3,
 +	.power_names = power_names,
-+	.power_default = 1,
++	.power_default = 2,
 +	.channel_power = channel_power,
  	.system = &at32_system,
 +	.side_keys = side_keys,
@@ -3090,7 +3090,7 @@ index c94c3f05d..556be853d 100644
 +	.openfw_end = KSTORE_END,
  };
 diff --git a/boards/rt4d/board.mk b/boards/rt4d/board.mk
-index 3757ff69f..91d45adf2 100644
+index 3757ff69..91d45adf 100644
 --- a/boards/rt4d/board.mk
 +++ b/boards/rt4d/board.mk
 @@ -1,6 +1,5 @@
@@ -3163,10 +3163,10 @@ index 3757ff69f..91d45adf2 100644
 +MCU_DEFS += -DCONFIG_HOME_CLASSIC=1
 diff --git a/boards/rt4d/cal_rt4d.c b/boards/rt4d/cal_rt4d.c
 new file mode 100644
-index 000000000..7e6785c71
+index 00000000..a2175773
 --- /dev/null
 +++ b/boards/rt4d/cal_rt4d.c
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,68 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +// The radio's factory transmit levels. Every radio leaves the factory with a table in its data flash: 4 KB at 0, first
@@ -3224,12 +3224,23 @@ index 000000000..7e6785c71
 +	uint32_t last = uhf ? POINTS - 1u : 7u;
 +	return table[uhf][high][i > last ? last : i];
 +}
++
++// The same three on every MIKA and KITSUNE radio: low 1 W, medium about half of high, high all the factory gives it.
++// The shares are those that made these watts on the RT-752, which has the same transceiver; not yet measured on an RT-4D
++uint8_t rt4d_cal_drive(uint32_t hz, uint8_t power, bool half_watt)
++{
++	static const uint8_t share[2][3] = { { 85u, 67u, 100u }, { 96u, 70u, 100u } };	// % of the factory's low, high, high
++	uint32_t level = rt4d_cal_level(hz, !half_watt && power != 0u);
++	uint32_t percent = half_watt ? 78u : share[hz >= 400000000u][power < 2u ? power : 2u];
++	uint8_t drive = (uint8_t)(level * 4u * percent / 100u);
++	return drive != 0u ? drive : 32u;
++}
 diff --git a/boards/rt4d/cal_rt4d.h b/boards/rt4d/cal_rt4d.h
 new file mode 100644
-index 000000000..9665437ac
+index 00000000..90993c70
 --- /dev/null
 +++ b/boards/rt4d/cal_rt4d.h
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,15 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +#ifndef CAL_RT4D_H
@@ -3241,10 +3252,12 @@ index 000000000..9665437ac
 +void rt4d_cal_load(void);	// once, when the data flash is up
 +// The factory's level for this frequency, 1 to 63; 0 without a sound table
 +uint8_t rt4d_cal_level(uint32_t hz, bool high);
++// The amplifier's bias for low (0), medium (1) and high (2), or for the channels that allow half a watt
++uint8_t rt4d_cal_drive(uint32_t hz, uint8_t power, bool half_watt);
 +
 +#endif
 diff --git a/boards/rt4d/config.mk b/boards/rt4d/config.mk
-index 27ec5e81c..7ee44cb2d 100644
+index 27ec5e81..7ee44cb2 100644
 --- a/boards/rt4d/config.mk
 +++ b/boards/rt4d/config.mk
 @@ -1,21 +1,8 @@
@@ -3352,7 +3365,7 @@ index 27ec5e81c..7ee44cb2d 100644
  MAXIMAL_SKIP := LANG_ZH CJK_GLYPHS LANG_DEFAULT_ZH LANG_ES LANG_IT LANG_FR LANG_DEFAULT_ES \
 diff --git a/boards/rt4d/dmr_data_crypto.c b/boards/rt4d/dmr_data_crypto.c
 deleted file mode 100644
-index 08a05f785..000000000
+index 08a05f78..00000000
 --- a/boards/rt4d/dmr_data_crypto.c
 +++ /dev/null
 @@ -1,161 +0,0 @@
@@ -3519,7 +3532,7 @@ index 08a05f785..000000000
 -}
 diff --git a/boards/rt4d/dmr_data_crypto.h b/boards/rt4d/dmr_data_crypto.h
 deleted file mode 100644
-index e424e141d..000000000
+index e424e141..00000000
 --- a/boards/rt4d/dmr_data_crypto.h
 +++ /dev/null
 @@ -1,40 +0,0 @@
@@ -3565,7 +3578,7 @@ index e424e141d..000000000
 -#endif
 diff --git a/boards/rt4d/dmr_module_rt4d.c b/boards/rt4d/dmr_module_rt4d.c
 new file mode 100644
-index 000000000..e289e80c0
+index 00000000..e289e80c
 --- /dev/null
 +++ b/boards/rt4d/dmr_module_rt4d.c
 @@ -0,0 +1,607 @@
@@ -4178,7 +4191,7 @@ index 000000000..e289e80c0
 +#endif
 diff --git a/boards/rt4d/dmr_module_rt4d.h b/boards/rt4d/dmr_module_rt4d.h
 new file mode 100644
-index 000000000..ed376e161
+index 00000000..ed376e16
 --- /dev/null
 +++ b/boards/rt4d/dmr_module_rt4d.h
 @@ -0,0 +1,34 @@
@@ -4218,7 +4231,7 @@ index 000000000..ed376e161
 +#endif
 diff --git a/boards/rt4d/dmr_rt4d.c b/boards/rt4d/dmr_rt4d.c
 deleted file mode 100644
-index 348851c9e..000000000
+index 348851c9..00000000
 --- a/boards/rt4d/dmr_rt4d.c
 +++ /dev/null
 @@ -1,338 +0,0 @@
@@ -4562,7 +4575,7 @@ index 348851c9e..000000000
 -}
 diff --git a/boards/rt4d/dmr_rt4d.h b/boards/rt4d/dmr_rt4d.h
 deleted file mode 100644
-index ca2457e65..000000000
+index ca2457e6..00000000
 --- a/boards/rt4d/dmr_rt4d.h
 +++ /dev/null
 @@ -1,101 +0,0 @@
@@ -4668,7 +4681,7 @@ index ca2457e65..000000000
 -
 -#endif
 diff --git a/boards/rt4d/flash_rt4d.c b/boards/rt4d/flash_rt4d.c
-index c8594ee5b..cb4e0b35d 100644
+index c8594ee5..cb4e0b35 100644
 --- a/boards/rt4d/flash_rt4d.c
 +++ b/boards/rt4d/flash_rt4d.c
 @@ -1,13 +1,20 @@
@@ -4902,7 +4915,7 @@ index c8594ee5b..cb4e0b35d 100644
  	.write = flash_write,
 diff --git a/boards/rt4d/hf6853/README.md b/boards/rt4d/hf6853/README.md
 deleted file mode 100644
-index 589433985..000000000
+index 58943398..00000000
 --- a/boards/rt4d/hf6853/README.md
 +++ /dev/null
 @@ -1,79 +0,0 @@
@@ -4987,7 +5000,7 @@ index 589433985..000000000
 -write-ACK verification checklist, see `docs/testing/rt4d-winvm-dmr-update.md`.
 diff --git a/boards/rt4d/hf6853/audio_capture.s b/boards/rt4d/hf6853/audio_capture.s
 deleted file mode 100644
-index a76306dd2..000000000
+index a76306dd..00000000
 --- a/boards/rt4d/hf6853/audio_capture.s
 +++ /dev/null
 @@ -1,89 +0,0 @@
@@ -5082,7 +5095,7 @@ index a76306dd2..000000000
 -    .ltorg
 diff --git a/boards/rt4d/hf6853/build_patch.py b/boards/rt4d/hf6853/build_patch.py
 deleted file mode 100755
-index bebdb6fa9..000000000
+index bebdb6fa..00000000
 --- a/boards/rt4d/hf6853/build_patch.py
 +++ /dev/null
 @@ -1,253 +0,0 @@
@@ -5341,7 +5354,7 @@ index bebdb6fa9..000000000
 -        raise SystemExit(exc.returncode or 1)
 diff --git a/boards/rt4d/hf6853/feeder_cave.s b/boards/rt4d/hf6853/feeder_cave.s
 deleted file mode 100644
-index 23893f91a..000000000
+index 23893f91..00000000
 --- a/boards/rt4d/hf6853/feeder_cave.s
 +++ /dev/null
 @@ -1,180 +0,0 @@
@@ -5527,7 +5540,7 @@ index 23893f91a..000000000
 -    .ltorg
 diff --git a/boards/rt4d/hf6853/hf6853_deinterleave.py b/boards/rt4d/hf6853/hf6853_deinterleave.py
 deleted file mode 100644
-index 504d83031..000000000
+index 504d8303..00000000
 --- a/boards/rt4d/hf6853/hf6853_deinterleave.py
 +++ /dev/null
 @@ -1,232 +0,0 @@
@@ -5765,7 +5778,7 @@ index 504d83031..000000000
 -        raise SystemExit(1)
 diff --git a/boards/rt4d/hf6853/hf6853_reinterleave.py b/boards/rt4d/hf6853/hf6853_reinterleave.py
 deleted file mode 100644
-index 662bfabbc..000000000
+index 662bfabb..00000000
 --- a/boards/rt4d/hf6853/hf6853_reinterleave.py
 +++ /dev/null
 @@ -1,137 +0,0 @@
@@ -5908,7 +5921,7 @@ index 662bfabbc..000000000
 -        raise SystemExit(1)
 diff --git a/boards/rt4d/hf6853/rx_stream.s b/boards/rt4d/hf6853/rx_stream.s
 deleted file mode 100644
-index 2cc21ce34..000000000
+index 2cc21ce3..00000000
 --- a/boards/rt4d/hf6853/rx_stream.s
 +++ /dev/null
 @@ -1,284 +0,0 @@
@@ -6198,7 +6211,7 @@ index 2cc21ce34..000000000
 -    .ltorg
 diff --git a/boards/rt4d/hf6853/tx_cave.s b/boards/rt4d/hf6853/tx_cave.s
 deleted file mode 100644
-index 13eb7fde1..000000000
+index 13eb7fde..00000000
 --- a/boards/rt4d/hf6853/tx_cave.s
 +++ /dev/null
 @@ -1,158 +0,0 @@
@@ -6362,7 +6375,7 @@ index 13eb7fde1..000000000
 -    .ltorg
 diff --git a/boards/rt4d/host_link.c b/boards/rt4d/host_link.c
 deleted file mode 100644
-index 6e1f16db0..000000000
+index 6e1f16db..00000000
 --- a/boards/rt4d/host_link.c
 +++ /dev/null
 @@ -1,576 +0,0 @@
@@ -6944,7 +6957,7 @@ index 6e1f16db0..000000000
 -}
 diff --git a/boards/rt4d/host_link.h b/boards/rt4d/host_link.h
 deleted file mode 100644
-index 399065398..000000000
+index 39906539..00000000
 --- a/boards/rt4d/host_link.h
 +++ /dev/null
 @@ -1,57 +0,0 @@
@@ -7006,7 +7019,7 @@ index 399065398..000000000
 -
 -#endif
 diff --git a/boards/rt4d/input_rt4d.c b/boards/rt4d/input_rt4d.c
-index 286dcdeda..b431a9ade 100644
+index 286dcded..b431a9ad 100644
 --- a/boards/rt4d/input_rt4d.c
 +++ b/boards/rt4d/input_rt4d.c
 @@ -2,41 +2,17 @@
@@ -7137,7 +7150,7 @@ index 286dcdeda..b431a9ade 100644
  	}
 diff --git a/boards/rt4d/kitsune_link.c b/boards/rt4d/kitsune_link.c
 new file mode 100644
-index 000000000..2ab29e858
+index 00000000..2ab29e85
 --- /dev/null
 +++ b/boards/rt4d/kitsune_link.c
 @@ -0,0 +1,264 @@
@@ -7407,10 +7420,10 @@ index 000000000..2ab29e858
 +}
 diff --git a/boards/rt4d/kitsune_set.c b/boards/rt4d/kitsune_set.c
 new file mode 100644
-index 000000000..e442b399c
+index 00000000..d90f95c8
 --- /dev/null
 +++ b/boards/rt4d/kitsune_set.c
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,187 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project (based on RadioFoundry)
 +// See kitsune_set.h
@@ -7441,7 +7454,7 @@ index 000000000..e442b399c
 +	[K_LOCK] = { 0, 3600 }, [K_PTT_LOCKED] = { 0, 1 }, [K_TOT] = { 0, 600 }, [K_STEP] = { 0, 10000 },
 +	[K_DUAL_REPLY] = { 0, 1 }, [K_DUAL_WAIT] = { 500, 5000 }, [K_LOW_BATT] = { 5, 30 }, [K_HINTS] = { 0, 1 },
 +	[K_UPDOWN] = { 0, 2 }, [K_LONG] = { 400, 1200 }, [K_REPEAT] = { 60, 300 }, [K_SQUELCH] = { 0, 9 },
-+	[K_MIC] = { 0, 10 }, [K_VOLUME] = { 0, RADIO_VOLUME_MAX }, [K_POWER] = { 0, 1 }, [K_HOLD] = { 0, 30 },
++	[K_MIC] = { 0, 10 }, [K_VOLUME] = { 0, RADIO_VOLUME_MAX }, [K_POWER] = { 0, 2 }, [K_HOLD] = { 0, 30 },
 +	[K_MONITOR] = { 0, 1 },
 +	[K_KEY1] = { 0, KEYFN_COUNT - 1 }, [K_KEY1_HOLD] = { 0, KEYFN_COUNT - 1 },
 +	[K_KEY2] = { 0, KEYFN_COUNT - 1 }, [K_KEY2_HOLD] = { 0, KEYFN_COUNT - 1 },
@@ -7483,7 +7496,8 @@ index 000000000..e442b399c
 +	case K_SQUELCH: return st.squelch <= 9u ? st.squelch : RADIO_SQUELCH_DEFAULT;
 +	case K_MIC: return st.mic_gain;
 +	case K_VOLUME: return radio_volume_step(st.volume);
-+	case K_POWER: return st.master_power < board.power_count ? st.master_power : board.power_default;
++	case K_POWER:	// 0 low, 1 high, as before there was a third, 2 medium
++		return st.master_power == 0u ? 0 : st.master_power == 1u ? 2 : 1;
 +	case K_HOLD: return rs.reply_s != RADIO_REPLY_CODEPLUG ? rs.reply_s : 10;
 +	case K_MONITOR: return (st.ui_flags & SETTINGS_UI_HEAR_ALL) != 0u;
 +	case K_DUAL: return (st.dual_state & SETTINGS_DUAL_ON) != 0u;
@@ -7524,7 +7538,7 @@ index 000000000..e442b399c
 +	case K_SQUELCH: st.squelch = (uint8_t)v; break;
 +	case K_MIC: st.mic_gain = (uint8_t)v; break;
 +	case K_VOLUME: st.volume = radio_volume_stored((uint8_t)v); break;
-+	case K_POWER: st.master_power = (uint8_t)v; break;
++	case K_POWER: st.master_power = (uint8_t)(v == 0 ? 0 : 3 - v); break;
 +	case K_HOLD: rs.reply_s = (uint8_t)v; break;
 +	case K_MONITOR: flag(SETTINGS_UI_HEAR_ALL, v); break;
 +	case K_DUAL: st.dual_state = (uint8_t)(v != 0 ? st.dual_state | SETTINGS_DUAL_ON : st.dual_state & ~SETTINGS_DUAL_ON); break;
@@ -7599,7 +7613,7 @@ index 000000000..e442b399c
 +}
 diff --git a/boards/rt4d/kitsune_set.h b/boards/rt4d/kitsune_set.h
 new file mode 100644
-index 000000000..442bb24bc
+index 00000000..442bb24b
 --- /dev/null
 +++ b/boards/rt4d/kitsune_set.h
 @@ -0,0 +1,21 @@
@@ -7626,7 +7640,7 @@ index 000000000..442bb24bc
 +#endif
 diff --git a/boards/rt4d/kitsune_store.c b/boards/rt4d/kitsune_store.c
 new file mode 100644
-index 000000000..9c529affb
+index 00000000..9c529aff
 --- /dev/null
 +++ b/boards/rt4d/kitsune_store.c
 @@ -0,0 +1,647 @@
@@ -8279,7 +8293,7 @@ index 000000000..9c529affb
 +}
 diff --git a/boards/rt4d/kitsune_store.h b/boards/rt4d/kitsune_store.h
 new file mode 100644
-index 000000000..43dd86484
+index 00000000..43dd8648
 --- /dev/null
 +++ b/boards/rt4d/kitsune_store.h
 @@ -0,0 +1,63 @@
@@ -8347,7 +8361,7 @@ index 000000000..43dd86484
 +
 +#endif
 diff --git a/boards/rt4d/memory.ld b/boards/rt4d/memory.ld
-index 31e899545..7e866af40 100644
+index 31e89954..7e866af4 100644
 --- a/boards/rt4d/memory.ld
 +++ b/boards/rt4d/memory.ld
 @@ -1,32 +1,12 @@
@@ -8387,7 +8401,7 @@ index 31e899545..7e866af40 100644
 -}
 diff --git a/boards/rt4d/mock/emulator_audio_test.py b/boards/rt4d/mock/emulator_audio_test.py
 deleted file mode 100644
-index cc12ab469..000000000
+index cc12ab46..00000000
 --- a/boards/rt4d/mock/emulator_audio_test.py
 +++ /dev/null
 @@ -1,192 +0,0 @@
@@ -8585,7 +8599,7 @@ index cc12ab469..000000000
 -    raise SystemExit(main())
 diff --git a/boards/rt4d/mock/hf6853_demod_tap.py b/boards/rt4d/mock/hf6853_demod_tap.py
 deleted file mode 100644
-index a90e7196a..000000000
+index a90e7196..00000000
 --- a/boards/rt4d/mock/hf6853_demod_tap.py
 +++ /dev/null
 @@ -1,177 +0,0 @@
@@ -8768,7 +8782,7 @@ index a90e7196a..000000000
 -    raise SystemExit(main())
 diff --git a/boards/rt4d/mock/hf6853_frame.py b/boards/rt4d/mock/hf6853_frame.py
 deleted file mode 100644
-index 82c634681..000000000
+index 82c63468..00000000
 --- a/boards/rt4d/mock/hf6853_frame.py
 +++ /dev/null
 @@ -1,192 +0,0 @@
@@ -8966,7 +8980,7 @@ index 82c634681..000000000
 -    sys.exit(main(sys.argv))
 diff --git a/boards/rt4d/mock/hf6853_mock.py b/boards/rt4d/mock/hf6853_mock.py
 deleted file mode 100644
-index 11223fdc4..000000000
+index 11223fdc..00000000
 --- a/boards/rt4d/mock/hf6853_mock.py
 +++ /dev/null
 @@ -1,273 +0,0 @@
@@ -9245,7 +9259,7 @@ index 11223fdc4..000000000
 -    raise SystemExit(main(sys.argv[1:]))
 diff --git a/boards/rt4d/mock/rt4d_v52.py b/boards/rt4d/mock/rt4d_v52.py
 deleted file mode 100644
-index 54aabc775..000000000
+index 54aabc77..00000000
 --- a/boards/rt4d/mock/rt4d_v52.py
 +++ /dev/null
 @@ -1,350 +0,0 @@
@@ -9601,7 +9615,7 @@ index 54aabc775..000000000
 -    raise SystemExit(main(sys.argv[1:]))
 diff --git a/boards/rt4d/mock/test_hf6853_mock.py b/boards/rt4d/mock/test_hf6853_mock.py
 deleted file mode 100644
-index 1c9441b93..000000000
+index 1c9441b9..00000000
 --- a/boards/rt4d/mock/test_hf6853_mock.py
 +++ /dev/null
 @@ -1,118 +0,0 @@
@@ -9724,7 +9738,7 @@ index 1c9441b93..000000000
 -if __name__ == "__main__":
 -    main()
 diff --git a/boards/rt4d/pins.h b/boards/rt4d/pins.h
-index 2f259ab87..d1b2a7ee3 100644
+index 2f259ab8..d1b2a7ee 100644
 --- a/boards/rt4d/pins.h
 +++ b/boards/rt4d/pins.h
 @@ -1,5 +1,5 @@
@@ -9743,7 +9757,7 @@ index 2f259ab87..d1b2a7ee3 100644
  
  #endif
 diff --git a/boards/rt4d/power_rt4d.c b/boards/rt4d/power_rt4d.c
-index 1efb93282..a7843fdd4 100644
+index 1efb9328..a7843fdd 100644
 --- a/boards/rt4d/power_rt4d.c
 +++ b/boards/rt4d/power_rt4d.c
 @@ -107,6 +107,7 @@ static uint8_t mic_level(void)
@@ -9755,7 +9769,7 @@ index 1efb93282..a7843fdd4 100644
  	.battery_pct = battery_pct,
  	.volume = volume,
 diff --git a/boards/rt4d/radio_rt4d.c b/boards/rt4d/radio_rt4d.c
-index f427690c7..52aa3743d 100644
+index f427690c..430dc8a5 100644
 --- a/boards/rt4d/radio_rt4d.c
 +++ b/boards/rt4d/radio_rt4d.c
 @@ -1,10 +1,10 @@
@@ -9872,25 +9886,19 @@ index f427690c7..52aa3743d 100644
  // The RT-4D's analog front end, as the stock's analog-mode entry writes it. The generic BK4819 power-on table
  // carries the filter set and some of these, but not the VCO/PA bias words this board uses (0x1E, 0x1F, 0x26) and
  // not its front-end switch word (0x33). Without them the receiver is deaf and the PA stays cold.
-@@ -75,583 +108,134 @@ static void analog_setup(void)
+@@ -75,583 +108,139 @@ static void analog_setup(void)
  	bk4819_write(&dev, 0x26, 0x13A0);
  }
  
 -#if defined(RT4D_BB_TRACE)
 -static void k1_text(const char *s)
-+// The transmitter's level (0x36): the amplifier's bias in the high byte, four times the factory's level, and the chip's
-+// own output on and full in the low one. Without the factory's table: a level about half of what it usually has for low
-+// power, on either setting
-+static void amp_on(uint32_t hz, uint8_t power)
++// GMRS 8 to 14: at most half a watt, and narrow (FCC 95.1767)
++static bool half_watt(uint32_t hz)
  {
 -	for (; *s != 0; s++) {
 -		at32_uart_put(USART6, (uint8_t)*s);
 -	}
-+	uint16_t path = FRONT_NONE | (hz < FRONT_BORDER ? FRONT_TX_VHF : FRONT_TX_UHF);
-+	uint8_t v = rt4d_cal_level(hz, power != 0u);
-+	bk4819_write(&dev, 0x33, path);
-+	bk4819_write(&dev, 0x33, path | FRONT_AMP);
-+	bk4819_write(&dev, 0x36, (uint16_t)((uint16_t)(v != 0u ? v : 8u) << 10 | 0x00FFu));
++	return hz > 467550000u && hz < 467725000u && hz % 25000u == 12500u;
  }
 -#endif
 -
@@ -9900,7 +9908,10 @@ index f427690c7..52aa3743d 100644
 -static bool bb_ready;
 -
 -static void probe_once(void)
-+static void amp_off(void)
++// The transmitter's level (0x36): the amplifier's bias in the high byte, four times the factory's level for high, and the
++// chip's own output on and full in the low one. Without the factory's table: a level about half of what it usually has
++// for low power, on every setting
++static void amp_on(uint32_t hz, uint8_t power)
  {
 -	if (!bb_ready) {
 -		rt4d_baseband_init();	// lazy: after the UI is up, so a baseband stall cannot block boot
@@ -9918,22 +9929,27 @@ index f427690c7..52aa3743d 100644
 -	if (n != 0u) {
 -		(void)rt4d_baseband_send(f, n, 100u);
 -	}
-+	bk4819_write(&dev, 0x36, 0u);
-+	bk4819_write(&dev, 0x33, FRONT_NONE | FRONT_AMP);
-+	bk4819_write(&dev, 0x33, FRONT_NONE);
++	uint16_t path = FRONT_NONE | (hz < FRONT_BORDER ? FRONT_TX_VHF : FRONT_TX_UHF);
++	bk4819_write(&dev, 0x33, path);
++	bk4819_write(&dev, 0x33, path | FRONT_AMP);
++	bk4819_write(&dev, 0x36, (uint16_t)((uint16_t)rt4d_cal_drive(hz, power, half_watt(hz)) << 8 | 0x00FFu));
  }
 -#endif
  
 -// PCM audio HAL transport: the HF6853 audio bridge through the baseband link (audio_hal.c).
 -static bool audio_pop(uint8_t ulaw[RT4D_AUDIO_CAPTURE_LEN])
++static void amp_off(void)
+ {
+-	return rt4d_baseband_audio_pop(ulaw);
++	bk4819_write(&dev, 0x36, 0u);
++	bk4819_write(&dev, 0x33, FRONT_NONE | FRONT_AMP);
++	bk4819_write(&dev, 0x33, FRONT_NONE);
+ }
+ 
+-static bool audio_send(const uint8_t *ulaw, uint8_t len, uint8_t *free_out)
 +// The BK4819 from nothing: at start-up, and whenever the module gives it back
 +static void chip_setup(void)
  {
--	return rt4d_baseband_audio_pop(ulaw);
--}
--
--static bool audio_send(const uint8_t *ulaw, uint8_t len, uint8_t *free_out)
--{
 -	if (rt4d_sim_active()) {
 -		if (free_out != NULL) {
 -			*free_out = 127u;	// keep the simulated FIFO flowing without touching the quiet HF6853
@@ -10060,8 +10076,8 @@ index f427690c7..52aa3743d 100644
 -		vfo_notice_mode = code;
 -		vfo_notice_ms = now != 0u ? now : 1u;
 -	}
--}
--
+ }
+ 
 -static void vfo_notice_clear(void)
 -{
 -	vfo_notice_mode = RADIO_VFO_DETECT_NONE;
@@ -10135,8 +10151,8 @@ index f427690c7..52aa3743d 100644
 -	radio_req_vfo(true);
 -	radio_req_vfo_set(hz != 0u ? hz : 145500000u);
 -	radio_req_retune();
- }
- 
+-}
+-
 -static void sim_service(void)
 +static void set_mode(radio_mode_t mode)
  {
@@ -10200,9 +10216,7 @@ index f427690c7..52aa3743d 100644
 -		// On-chip simulator: the synthetic DMR stream detected the lock; keep the real HF6853 quiet
 -		// instead of sending stock-DMR 0x25/0x45/0x48/0x4C/B5 commands (which block status() for
 -		// 100 ms each when the module is quiet and fail the handoff in a lock/rearm loop).
-+		rt4d_audio_path(true, false);
-+		rt4d_module_sleep();
- 		dmr_on = false;
+-		dmr_on = false;
 -		return true;
 -	}
 -	uint8_t cc = hint != NULL && hint->cc != 0u ? hint->cc : vfo_dmr_hint.cc;
@@ -10210,10 +10224,7 @@ index f427690c7..52aa3743d 100644
 -	uint16_t tg = hint != NULL && hint->talkgroup != 0u ? hint->talkgroup : vfo_dmr_hint.talkgroup;
 -	if (cc > 15u) {
 -		cc = 15u;
-+		rt4d_rf_claim();
-+		rt4d_audio_path(false, false);
-+		chip_setup();
- 	}
+-	}
 -	if (!rt4d_dmr_enter(0u, 0u)) {
 -		return false;
 -	}
@@ -10236,21 +10247,24 @@ index f427690c7..52aa3743d 100644
 -	dmr_on = true;
 -	rt4d_audio_set(true);
 -	return true;
- }
- 
+-}
+-
 -static void vfo_leave_dmr(void *ctx)
-+// What the receiver may tune to: the synthesizer's two ranges, as board.c's bands. Transmitting asks in_band, always
-+static bool rx_range(uint32_t hz)
- {
+-{
 -	(void)ctx;
 -	if (dmr_on) {
 -		if (!rt4d_sim_active()) {
 -			(void)rt4d_dmr_leave();
 -		}
--		dmr_on = false;
--	}
--}
--
++		rt4d_audio_path(true, false);
++		rt4d_module_sleep();
+ 		dmr_on = false;
++		rt4d_rf_claim();
++		rt4d_audio_path(false, false);
++		chip_setup();
+ 	}
+ }
+ 
 -// Task 16b: P25 Phase 1 / NXDN auto-start. The core's VFO mode is switched (radio_req_mode); while the air mode runs
 -// the calibration stream stays up and the air provider supplies received symbol records to the detector above, with
 -// the voice path (P25 IMBE from the HF6853 audio bridge / NXDN frames) on the AT32. The request is asynchronous: the
@@ -10299,11 +10313,12 @@ index f427690c7..52aa3743d 100644
 -	(void)rate_hz;
 -	return false;
 -#endif
-+	return (hz >= 108000000u && hz <= 600000000u) || (hz >= 840000000u && hz <= 960000000u);
- }
- 
+-}
+-
 -static void vfo_leave_digital(void *ctx)
--{
++// What the receiver may tune to: the synthesizer's two ranges, as board.c's bands. Transmitting asks in_band, always
++static bool rx_range(uint32_t hz)
+ {
 -	(void)ctx;
 -#if CONFIG_AIR
 -	if (vfo_air_auto) {
@@ -10311,15 +10326,11 @@ index f427690c7..52aa3743d 100644
 -		radio_req_mode(RADIO_MODE_FM);	// hold expired or leaving: core returns the VFO to FM (auto-detect restarts)
 -	}
 -#endif
--}
-+#define AF_FM	0x6140u		// 0x47: audio select 1 in bits 11:8, FM
-+#define AF_AM	0x6740u		// audio select 7, AM
-+static uint16_t af_word = AF_FM;
++	return (hz >= 108000000u && hz <= 600000000u) || (hz >= 840000000u && hz <= 960000000u);
+ }
  
 -static void vfo_fm_listen(bool on, void *ctx)
-+// 0x73 bit 4 stops the automatic frequency control, which chases an AM carrier's sidebands
-+static void set_am(bool on)
- {
+-{
 -	(void)ctx;
 -	if (on) {
 -		rt4d_rx_audio();
@@ -10327,7 +10338,10 @@ index f427690c7..52aa3743d 100644
 -		rt4d_audio_set(true);
 -	}
 -}
--
++#define AF_FM	0x6140u		// 0x47: audio select 1 in bits 11:8, FM
++#define AF_AM	0x6740u		// audio select 7, AM
++static uint16_t af_word = AF_FM;
+ 
 -static const rt4d_vfo_auto_ops_t vfo_auto_ops = {
 -	.start_cal_rx = vfo_start_cal_rx,
 -	.stop_cal_rx = vfo_stop_cal_rx,
@@ -10340,17 +10354,23 @@ index f427690c7..52aa3743d 100644
 -};
 -
 -static bool vfo_auto_ensure_init(void)
--{
++// 0x73 bit 4 stops the automatic frequency control, which chases an AM carrier's sidebands
++static void set_am(bool on)
+ {
 -	if (!vfo_auto_inited) {
 -		// Radio mode profile: Auto (0, default), Radio 1 baseline, Radio 2 extended modes.
 -		vfo_auto_cfg.profile = mode_profile_normalize((uint8_t)SETTINGS_FIELD(mode_profile));
 -		vfo_auto_inited = rt4d_vfo_auto_init(&vfo_auto, &vfo_auto_ops, NULL, &vfo_auto_cfg);
 -	}
 -	return vfo_auto_inited;
--}
--
++	uint16_t r = bk4819_read(&dev, 0x73);
++	bk4819_write(&dev, 0x73, (uint16_t)(on ? r | 0x0010u : r & ~0x0010u));
++	af_word = on ? AF_AM : AF_FM;
+ }
+ 
 -static void vfo_auto_stop(bool restore_analog)
--{
++static void volume(uint8_t percent)
+ {
 -	vfo_notice_clear();
 -	if (vfo_auto_started) {
 -		rt4d_vfo_auto_stop(&vfo_auto);
@@ -10359,16 +10379,15 @@ index f427690c7..52aa3743d 100644
 -	}
 -	if (restore_analog) {
 -		rt4d_rx_audio();
--	}
-+	uint16_t r = bk4819_read(&dev, 0x73);
-+	bk4819_write(&dev, 0x73, (uint16_t)(on ? r | 0x0010u : r & ~0x0010u));
-+	af_word = on ? AF_AM : AF_FM;
- }
- 
++	volume_pc = percent;
++	if (!ready || dmr_on) {
++		return;		// a call's loudness is the knob's; FM gets this when it is tuned again
+ 	}
+-}
+-
 -// hal_radio_t.vfo_auto: called by the core after tune() on every VFO/channel change.
 -static void vfo_auto_hook(bool on, uint32_t hz)
-+static void volume(uint8_t percent)
- {
+-{
 -	uint32_t now = hal_millis();
 -	rt4d_vfo_auto_event_t ev;
 -#if CONFIG_AIR
@@ -10397,10 +10416,7 @@ index f427690c7..52aa3743d 100644
 -	if (vfo_air_auto) {
 -		vfo_air_auto = false;
 -		from_air = true;	// user (or a re-arm) came back to FM: retune the controller so it acquires again
-+	volume_pc = percent;
-+	if (!ready || dmr_on) {
-+		return;		// a call's loudness is the knob's; FM gets this when it is tuned again
- 	}
+-	}
 -#endif
 -	if (!vfo_auto_ensure_init()) {
 -		return;
@@ -10466,8 +10482,7 @@ index f427690c7..52aa3743d 100644
 -		(void)rt4d_dmr_leave();
 -		rt4d_audio_set(false);
 -		dmr_on = false;
-+		return dmr_range(hz);	// the module tunes itself, with the rest of the channel
- 	}
+-	}
 -}
 -
 -// The core hands a DMR channel's air parameters here (hal_radio_t.dmr_channel): the HF6853 takes a whole channel,
@@ -10479,7 +10494,8 @@ index f427690c7..52aa3743d 100644
 -		rt4d_baseband_init();
 -		(void)rt4d_dmr_enter(0u, 0u);
 -		dmr_on = true;
--	}
++		return dmr_range(hz);	// the module tunes itself, with the rest of the channel
+ 	}
 -	rt4d_audio_set(true);	// the baseband's digital AF path
 -	rt4d_dmr_channel_t ch = {
 -		.power = high_power ? 1u : 0u,
@@ -10533,7 +10549,7 @@ index f427690c7..52aa3743d 100644
  		bk4819_set_rx_tone(&dev, BK4819_TONE_NONE, 0);
  	}
  	bk4819_set_bandwidth(&dev, bw == RADIO_BW_25K ? BK4819_BW_25K : BK4819_BW_12K5);
-@@ -661,10 +245,14 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
+@@ -661,10 +250,14 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
  	// The chip drops the AF word across the RX transition on the first entry;
  	// writing it again after the state change is what a second tune was doing.
  	hal_delay_ms(5);
@@ -10550,7 +10566,7 @@ index f427690c7..52aa3743d 100644
  	return true;
  }
  
-@@ -673,91 +261,173 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
+@@ -673,91 +266,173 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
  	if (!ready || !in_band(hz)) {
  		return false;
  	}
@@ -10568,9 +10584,10 @@ index f427690c7..52aa3743d 100644
 +		return true;	// the module keys itself when the call starts
  	}
 -	rt4d_audio_set(false);
+-	bk4819_set_bandwidth(&dev, bw == RADIO_BW_25K ? BK4819_BW_25K : BK4819_BW_12K5);
 +	rt4d_audio_path(false, true);
 +	bk4819_write(&dev, 0x33, FRONT_NONE);	// the receive filter off first
- 	bk4819_set_bandwidth(&dev, bw == RADIO_BW_25K ? BK4819_BW_25K : BK4819_BW_12K5);
++	bk4819_set_bandwidth(&dev, bw == RADIO_BW_25K && !half_watt(hz) ? BK4819_BW_25K : BK4819_BW_12K5);
  	if (tx_tone != NULL && tx_tone->type != TONE_NONE) {
  		bk4819_tx_prepare(&dev, (bk4819_tone_t)tx_tone->type, tx_tone->value);
  	} else {
@@ -10679,9 +10696,7 @@ index f427690c7..52aa3743d 100644
 -static bool rx_am(uint32_t hz, radio_bw_t bw)
 +// The spectrum: only the synthesizer moves, the speaker stays shut. The chip's reading follows within a few milliseconds
 +static bool level_at(uint32_t hz, int16_t *dbm)
- {
--	(void)hz; (void)bw;
--	return false;	// AM receive is not wired
++{
 +	static bool away;
 +	if (hz == 0u) {
 +		if (away && !dmr_on && rx_hz != 0u) {
@@ -10714,14 +10729,14 @@ index f427690c7..52aa3743d 100644
 +	hal_delay_ms(4);
 +	*dbm = bk4819_rssi_dbm(bk4819_read(&dev, BK4819_REG_RSSI));
 +	return true;
- }
- 
--static void rx_sleep(bool sleep)
++}
++
 +// The broadcast receiver has the speaker: this chip stays on, the other one lives on its clock, and makes
 +// no sound; the DMR module sleeps
 +static void aside(bool on)
  {
--	(void)sleep;
+-	(void)hz; (void)bw;
+-	return false;	// AM receive is not wired
 +	if (on) {
 +		rt4d_af_mute(true);
 +		if (dmr_on) {
@@ -10753,11 +10768,13 @@ index f427690c7..52aa3743d 100644
 +			(void)rx(rx_hz, rx_bw, sub.type != TONE_NONE ? &sub : NULL);
 +		}
 +	}
-+}
-+
+ }
+ 
+-static void rx_sleep(bool sleep)
 +// For the test page: a word written to the chip and read back
 +bool rt4d_radio_chip_ok(bool *module_has_it)
-+{
+ {
+-	(void)sleep;
 +	*module_has_it = dmr_on;
 +	if (dmr_on || !ready) {
 +		return false;
@@ -10767,7 +10784,7 @@ index f427690c7..52aa3743d 100644
  }
  
  static bool tx_dtmf(char digit)
-@@ -774,241 +444,35 @@ static bool tx_tail(bool on)
+@@ -774,241 +449,35 @@ static bool tx_tail(bool on)
  
  static void audio(bool on)
  {
@@ -11027,7 +11044,7 @@ index f427690c7..52aa3743d 100644
  const hal_radio_t rt4d_radio = {
  	.init = init,
  	.set_mode = set_mode,
-@@ -1017,18 +481,12 @@ const hal_radio_t rt4d_radio = {
+@@ -1017,18 +486,12 @@ const hal_radio_t rt4d_radio = {
  	.tx_off = tx_off,
  	.audio = audio,
  	.volume = volume,
@@ -11050,7 +11067,7 @@ index f427690c7..52aa3743d 100644
 +	.aside = aside,
  };
 diff --git a/boards/rt4d/rf_rt4d.c b/boards/rt4d/rf_rt4d.c
-index 512dc0d7c..3de762871 100644
+index 512dc0d7..3de76287 100644
 --- a/boards/rt4d/rf_rt4d.c
 +++ b/boards/rt4d/rf_rt4d.c
 @@ -64,36 +64,75 @@ static const rfbus_3w_pins_t pins = {
@@ -11147,7 +11164,7 @@ index 512dc0d7c..3de762871 100644
  
  // PA2 high unmutes (the radio drives it high when audio should play), so mute is the low level. Confirm by listening
 diff --git a/boards/rt4d/rf_rt4d.h b/boards/rt4d/rf_rt4d.h
-index 5b6677b0e..7f0b75a7e 100644
+index 5b6677b0..7f0b75a7 100644
 --- a/boards/rt4d/rf_rt4d.h
 +++ b/boards/rt4d/rf_rt4d.h
 @@ -10,9 +10,17 @@
@@ -11172,7 +11189,7 @@ index 5b6677b0e..7f0b75a7e 100644
  
  #endif
 diff --git a/boards/rt4d/rt4d_codeplug.c b/boards/rt4d/rt4d_codeplug.c
-index f129a94e9..4e6b80a81 100644
+index f129a94e..58062d43 100644
 --- a/boards/rt4d/rt4d_codeplug.c
 +++ b/boards/rt4d/rt4d_codeplug.c
 @@ -1,12 +1,11 @@
@@ -11213,7 +11230,7 @@ index f129a94e9..4e6b80a81 100644
  	if (tx_raw == 0u || tx_raw == 0xFFFFFFFFu || rx_raw == 0u || rx_raw == 0xFFFFFFFFu) {
  		return false;
  	}
-@@ -53,65 +47,11 @@ bool rt4d_stock_decode(const uint8_t rec[RT4D_STOCK_RECORD], rt4d_stock_channel_
+@@ -53,65 +47,12 @@ bool rt4d_stock_decode(const uint8_t rec[RT4D_STOCK_RECORD], rt4d_stock_channel_
  	out->tx_hz = tx_raw * 10u;	// record is in 10 Hz units; the wire frame is Hz
  	out->rx_hz = rx_raw * 10u;
  	out->cc = (uint8_t)((rec[1] >> 4) & 0x0Fu);
@@ -11256,7 +11273,8 @@ index f129a94e9..4e6b80a81 100644
 -	}
 -	out->value_len = len;
 +	out->slot = (uint8_t)((rec[0] >> 1) & 1u);
-+	out->power = (uint8_t)((rec[2] >> 6) & 1u);
++	// Medium is KITSUNE's: 'M' in a byte nobody uses, in a channel that is low for everybody else
++	out->power = (rec[2] & 0x40u) != 0u ? 2u : rec[31] == 'M' ? 1u : 0u;
  	return true;
  }
  
@@ -11281,7 +11299,7 @@ index f129a94e9..4e6b80a81 100644
  bool rt4d_stock_read(uint16_t index, rt4d_stock_channel_t *out)
  {
  #if defined(RT4D_HOST_TEST)
-@@ -129,87 +69,3 @@ bool rt4d_stock_read(uint16_t index, rt4d_stock_channel_t *out)
+@@ -129,87 +70,3 @@ bool rt4d_stock_read(uint16_t index, rt4d_stock_channel_t *out)
  	return rt4d_stock_decode(rec, out);
  #endif
  }
@@ -11370,7 +11388,7 @@ index f129a94e9..4e6b80a81 100644
 -	return false;
 -}
 diff --git a/boards/rt4d/rt4d_codeplug.h b/boards/rt4d/rt4d_codeplug.h
-index c844601c6..2b797545b 100644
+index c844601c..8ae868dd 100644
 --- a/boards/rt4d/rt4d_codeplug.h
 +++ b/boards/rt4d/rt4d_codeplug.h
 @@ -1,7 +1,7 @@
@@ -11396,14 +11414,16 @@ index c844601c6..2b797545b 100644
  
  typedef struct {
  	char name[17];
-@@ -25,47 +19,12 @@ typedef struct {
+@@ -24,48 +18,13 @@ typedef struct {
+ 	uint32_t rx_hz;
  	uint8_t cc;		// 0..15
  	uint8_t slot;		// 0 or 1
- 	uint8_t power;		// 0 low, 1 high
+-	uint8_t power;		// 0 low, 1 high
 -	uint8_t mode;		// record byte 3
 -	uint16_t tg;
 -	uint16_t encrypt_index;	// rec[0x14..0x15]: 1-based key record, 0 = clear (rec[0x1A..0x1D] is the mute code)
 -	bool flag17;	// the stock's (rec[2] >> 6) bit; meaning unverified
++	uint8_t power;		// 0 low, 1 medium, 2 high
  } rt4d_stock_channel_t;
  
 -typedef struct {
@@ -11448,7 +11468,7 @@ index c844601c6..2b797545b 100644
  #endif
 diff --git a/boards/rt4d/rt4d_data.c b/boards/rt4d/rt4d_data.c
 deleted file mode 100644
-index 6408eb246..000000000
+index 6408eb24..00000000
 --- a/boards/rt4d/rt4d_data.c
 +++ /dev/null
 @@ -1,81 +0,0 @@
@@ -11535,7 +11555,7 @@ index 6408eb246..000000000
 -}
 diff --git a/boards/rt4d/rt4d_data.h b/boards/rt4d/rt4d_data.h
 deleted file mode 100644
-index 9536f2a23..000000000
+index 9536f2a2..00000000
 --- a/boards/rt4d/rt4d_data.h
 +++ /dev/null
 @@ -1,42 +0,0 @@
@@ -11582,7 +11602,7 @@ index 9536f2a23..000000000
 -
 -#endif
 diff --git a/boards/rt4d/rt4d_math.h b/boards/rt4d/rt4d_math.h
-index e13168017..30cf45582 100644
+index e1316801..30cf4558 100644
 --- a/boards/rt4d/rt4d_math.h
 +++ b/boards/rt4d/rt4d_math.h
 @@ -19,13 +19,12 @@ static inline uint32_t rt4d_backlight_duty(unsigned percent)
@@ -11606,7 +11626,7 @@ index e13168017..30cf45582 100644
  // Battery: 2S Li-ion open-circuit curve. A product choice, not a hardware fact.
 diff --git a/boards/rt4d/rt4d_tlv.c b/boards/rt4d/rt4d_tlv.c
 deleted file mode 100644
-index 91397d319..000000000
+index 91397d31..00000000
 --- a/boards/rt4d/rt4d_tlv.c
 +++ /dev/null
 @@ -1,154 +0,0 @@
@@ -11766,7 +11786,7 @@ index 91397d319..000000000
 -}
 diff --git a/boards/rt4d/rt4d_tlv.h b/boards/rt4d/rt4d_tlv.h
 deleted file mode 100644
-index 5ad0332c7..000000000
+index 5ad0332c..00000000
 --- a/boards/rt4d/rt4d_tlv.h
 +++ /dev/null
 @@ -1,73 +0,0 @@
@@ -11845,7 +11865,7 @@ index 5ad0332c7..000000000
 -#endif
 diff --git a/boards/rt4d/sim_rt4d.c b/boards/rt4d/sim_rt4d.c
 deleted file mode 100644
-index b6b3b0148..000000000
+index b6b3b014..00000000
 --- a/boards/rt4d/sim_rt4d.c
 +++ /dev/null
 @@ -1,225 +0,0 @@
@@ -12076,7 +12096,7 @@ index b6b3b0148..000000000
 -#endif
 diff --git a/boards/rt4d/sim_rt4d.h b/boards/rt4d/sim_rt4d.h
 deleted file mode 100644
-index a514c8edc..000000000
+index a514c8ed..00000000
 --- a/boards/rt4d/sim_rt4d.h
 +++ /dev/null
 @@ -1,70 +0,0 @@
@@ -12152,7 +12172,7 @@ index a514c8edc..000000000
 -#endif
 diff --git a/boards/rt4d/sim_vectors.h b/boards/rt4d/sim_vectors.h
 deleted file mode 100644
-index 05cec2d2c..000000000
+index 05cec2d2..00000000
 --- a/boards/rt4d/sim_vectors.h
 +++ /dev/null
 @@ -1,195 +0,0 @@
@@ -12353,7 +12373,7 @@ index 05cec2d2c..000000000
 -#endif
 diff --git a/boards/rt4d/tests/audioBridgeTest.c b/boards/rt4d/tests/audioBridgeTest.c
 deleted file mode 100644
-index ce229a2fc..000000000
+index ce229a2f..00000000
 --- a/boards/rt4d/tests/audioBridgeTest.c
 +++ /dev/null
 @@ -1,70 +0,0 @@
@@ -12429,7 +12449,7 @@ index ce229a2fc..000000000
 -}
 diff --git a/boards/rt4d/tests/audioHalTest.c b/boards/rt4d/tests/audioHalTest.c
 deleted file mode 100644
-index 3dee33fdd..000000000
+index 3dee33fd..00000000
 --- a/boards/rt4d/tests/audioHalTest.c
 +++ /dev/null
 @@ -1,271 +0,0 @@
@@ -12706,7 +12726,7 @@ index 3dee33fdd..000000000
 -}
 diff --git a/boards/rt4d/tests/audioServiceTest.c b/boards/rt4d/tests/audioServiceTest.c
 deleted file mode 100644
-index 1ab866258..000000000
+index 1ab86625..00000000
 --- a/boards/rt4d/tests/audioServiceTest.c
 +++ /dev/null
 @@ -1,233 +0,0 @@
@@ -12945,7 +12965,7 @@ index 1ab866258..000000000
 -}
 diff --git a/boards/rt4d/tests/audioStreamTest.c b/boards/rt4d/tests/audioStreamTest.c
 deleted file mode 100644
-index 77da86ef0..000000000
+index 77da86ef..00000000
 --- a/boards/rt4d/tests/audioStreamTest.c
 +++ /dev/null
 @@ -1,265 +0,0 @@
@@ -13215,7 +13235,7 @@ index 77da86ef0..000000000
 -	return 0;
 -}
 diff --git a/boards/rt4d/tests/boardMathTest.c b/boards/rt4d/tests/boardMathTest.c
-index 4306caa16..b7f2d4a26 100644
+index 4306caa1..b7f2d4a2 100644
 --- a/boards/rt4d/tests/boardMathTest.c
 +++ b/boards/rt4d/tests/boardMathTest.c
 @@ -18,12 +18,11 @@ int main(void)
@@ -13237,7 +13257,7 @@ index 4306caa16..b7f2d4a26 100644
  	// Battery curve: endpoints and an interpolation point.
  	assert(rt4d_battery_curve(5000) == 0u);
 diff --git a/boards/rt4d/tests/codeplugRt4dTest.c b/boards/rt4d/tests/codeplugRt4dTest.c
-index 191a2fdfc..3a8e11c72 100644
+index 191a2fdf..b53ae095 100644
 --- a/boards/rt4d/tests/codeplugRt4dTest.c
 +++ b/boards/rt4d/tests/codeplugRt4dTest.c
 @@ -1,7 +1,6 @@
@@ -13258,7 +13278,7 @@ index 191a2fdfc..3a8e11c72 100644
  	uint8_t rec[RT4D_STOCK_RECORD];
  	memset(rec, 0xFF, sizeof(rec));
  	rec[0] = 0x00;
-@@ -19,39 +18,26 @@ int main(void)
+@@ -19,39 +18,34 @@ int main(void)
  	rec[3] = 0x01;
  	rec[5] = 0x54; rec[6] = 0xD0; rec[7] = 0xD5; rec[8] = 0x00;
  	rec[9] = 0x54; rec[10] = 0xD0; rec[11] = 0xD5; rec[12] = 0x00;
@@ -13272,7 +13292,7 @@ index 191a2fdfc..3a8e11c72 100644
  	assert(ch.tx_hz == 140125000u && ch.rx_hz == 140125000u);
 -	assert(ch.cc == 1u && ch.slot == 0u && ch.power == 0u);
 -	assert(ch.flag17 == true && ch.tg == 0u && ch.mode == 1u);	// 0x4E has bit 6 set
-+	assert(ch.cc == 1u && ch.slot == 0u && ch.power == 1u);	// 0x4E has bit 6 set
++	assert(ch.cc == 1u && ch.slot == 0u && ch.power == 2u);	// 0x4E has bit 6 set
  
 -	// Slot 1 and high power come from bits 2 and 1 of the flag byte.
 -	rec[0] = 0x06;
@@ -13280,7 +13300,8 @@ index 191a2fdfc..3a8e11c72 100644
 +	rec[0] = 0x02;
 +	rec[9] = 0xB4;
  	assert(rt4d_stock_decode(rec, &ch));
- 	assert(ch.slot == 1u && ch.power == 1u);
+-	assert(ch.slot == 1u && ch.power == 1u);
++	assert(ch.slot == 1u && ch.power == 2u);
 +	assert(ch.rx_hz == 140125000u && ch.tx_hz == 140125960u);	// 0xD5D0B4
 +	rec[9] = 0x54;
  
@@ -13293,20 +13314,26 @@ index 191a2fdfc..3a8e11c72 100644
 -	// The channel's encryption-key index is rec[0x14..0x15] (1-based, 0 = clear). rec[0x1A..0x1D]
 -	// is the mute code, so a mute code of 1 must not be read as key 1.
 -	rec[0x1A] = 0x01; rec[0x1B] = 0x00; rec[0x1C] = 0x00; rec[0x1D] = 0x00;
--	assert(rt4d_stock_decode(rec, &ch));
++	assert(ch.power == 0u);
++	rec[31] = 'M';		// KITSUNE's medium
+ 	assert(rt4d_stock_decode(rec, &ch));
 -	assert(ch.encrypt_index == 0u);
 -	rec[0x14] = 0x03;
 -	rec[0x15] = 0x00;
--	assert(rt4d_stock_decode(rec, &ch));
++	assert(ch.power == 1u);
++	rec[2] |= 0x40u;	// set to high by another program: high
+ 	assert(rt4d_stock_decode(rec, &ch));
 -	assert(ch.encrypt_index == 3u);
 -	rec[0x14] = 0x00;
 -	rec[0x15] = 0x00;
 -	rec[0x1A] = 0x00;
-+	assert(ch.power == 0u);
++	assert(ch.power == 2u);
++	rec[2] &= (uint8_t)~0x40u;
++	rec[31] = 0;
  
  	// A blank record is rejected.
  	memset(rec, 0xFF, sizeof(rec));
-@@ -63,39 +49,6 @@ int main(void)
+@@ -63,39 +57,6 @@ int main(void)
  	rec[0] = 0x00; rec[1] = 0x10; rec[3] = 0x01;
  	assert(!rt4d_stock_decode(rec, &ch));
  
@@ -13348,7 +13375,7 @@ index 191a2fdfc..3a8e11c72 100644
  }
 diff --git a/boards/rt4d/tests/dataBridgeTest.c b/boards/rt4d/tests/dataBridgeTest.c
 deleted file mode 100644
-index e4ee3d70f..000000000
+index e4ee3d70..00000000
 --- a/boards/rt4d/tests/dataBridgeTest.c
 +++ /dev/null
 @@ -1,184 +0,0 @@
@@ -13538,7 +13565,7 @@ index e4ee3d70f..000000000
 -}
 diff --git a/boards/rt4d/tests/dataCryptoTest.c b/boards/rt4d/tests/dataCryptoTest.c
 deleted file mode 100644
-index 0e78bc95f..000000000
+index 0e78bc95..00000000
 --- a/boards/rt4d/tests/dataCryptoTest.c
 +++ /dev/null
 @@ -1,68 +0,0 @@
@@ -13612,7 +13639,7 @@ index 0e78bc95f..000000000
 -}
 diff --git a/boards/rt4d/tests/dmrFrameTest.c b/boards/rt4d/tests/dmrFrameTest.c
 deleted file mode 100644
-index 6192bc793..000000000
+index 6192bc79..00000000
 --- a/boards/rt4d/tests/dmrFrameTest.c
 +++ /dev/null
 @@ -1,150 +0,0 @@
@@ -13768,7 +13795,7 @@ index 6192bc793..000000000
 -}
 diff --git a/boards/rt4d/tests/dmrModuleTest.c b/boards/rt4d/tests/dmrModuleTest.c
 new file mode 100644
-index 000000000..c9fbd97ce
+index 00000000..c9fbd97c
 --- /dev/null
 +++ b/boards/rt4d/tests/dmrModuleTest.c
 @@ -0,0 +1,197 @@
@@ -13970,7 +13997,7 @@ index 000000000..c9fbd97ce
 +	return 0;
 +}
 diff --git a/boards/rt4d/tests/host.mk b/boards/rt4d/tests/host.mk
-index 708694fa9..ee95bdd6d 100644
+index 708694fa..ee95bdd6 100644
 --- a/boards/rt4d/tests/host.mk
 +++ b/boards/rt4d/tests/host.mk
 @@ -13,30 +13,14 @@ rt4dBasebandTest: $(HERE)basebandTest.c $(HERE)../baseband_rt4d.c
@@ -14116,7 +14143,7 @@ index 708694fa9..ee95bdd6d 100644
 +	./rt4dDmrModuleTest
 diff --git a/boards/rt4d/tests/kissTest.c b/boards/rt4d/tests/kissTest.c
 deleted file mode 100644
-index 055f8d8f8..000000000
+index 055f8d8f..00000000
 --- a/boards/rt4d/tests/kissTest.c
 +++ /dev/null
 @@ -1,187 +0,0 @@
@@ -14309,7 +14336,7 @@ index 055f8d8f8..000000000
 -}
 diff --git a/boards/rt4d/tests/overlayTest.c b/boards/rt4d/tests/overlayTest.c
 deleted file mode 100644
-index 2e7fce0cf..000000000
+index 2e7fce0c..00000000
 --- a/boards/rt4d/tests/overlayTest.c
 +++ /dev/null
 @@ -1,136 +0,0 @@
@@ -14451,7 +14478,7 @@ index 2e7fce0cf..000000000
 -}
 diff --git a/boards/rt4d/tests/simTest.c b/boards/rt4d/tests/simTest.c
 deleted file mode 100644
-index a79ce2509..000000000
+index a79ce250..00000000
 --- a/boards/rt4d/tests/simTest.c
 +++ /dev/null
 @@ -1,161 +0,0 @@
@@ -14618,7 +14645,7 @@ index a79ce2509..000000000
 -}
 diff --git a/boards/rt4d/tests/tlvTest.c b/boards/rt4d/tests/tlvTest.c
 deleted file mode 100644
-index fcc31cd2d..000000000
+index fcc31cd2..00000000
 --- a/boards/rt4d/tests/tlvTest.c
 +++ /dev/null
 @@ -1,217 +0,0 @@
@@ -14841,7 +14868,7 @@ index fcc31cd2d..000000000
 -}
 diff --git a/boards/rt4d/tests/vfoAutoTest.c b/boards/rt4d/tests/vfoAutoTest.c
 deleted file mode 100644
-index 8a6a0a0df..000000000
+index 8a6a0a0d..00000000
 --- a/boards/rt4d/tests/vfoAutoTest.c
 +++ /dev/null
 @@ -1,677 +0,0 @@
@@ -15524,7 +15551,7 @@ index 8a6a0a0df..000000000
 -}
 diff --git a/boards/rt4d/tests/vfoDetectTest.c b/boards/rt4d/tests/vfoDetectTest.c
 deleted file mode 100644
-index c9c714ff4..000000000
+index c9c714ff..00000000
 --- a/boards/rt4d/tests/vfoDetectTest.c
 +++ /dev/null
 @@ -1,529 +0,0 @@
@@ -16059,7 +16086,7 @@ index c9c714ff4..000000000
 -}
 diff --git a/boards/rt4d/update_k1.c b/boards/rt4d/update_k1.c
 deleted file mode 100644
-index 27ecf757b..000000000
+index 27ecf757..00000000
 --- a/boards/rt4d/update_k1.c
 +++ /dev/null
 @@ -1,429 +0,0 @@
@@ -16494,7 +16521,7 @@ index 27ecf757b..000000000
 -}
 diff --git a/boards/rt4d/update_k1.h b/boards/rt4d/update_k1.h
 deleted file mode 100644
-index a3f429aab..000000000
+index a3f429aa..00000000
 --- a/boards/rt4d/update_k1.h
 +++ /dev/null
 @@ -1,36 +0,0 @@
@@ -16536,7 +16563,7 @@ index a3f429aab..000000000
 -#endif
 diff --git a/boards/rt4d/vfo_auto.c b/boards/rt4d/vfo_auto.c
 deleted file mode 100644
-index 9a2341277..000000000
+index 9a234127..00000000
 --- a/boards/rt4d/vfo_auto.c
 +++ /dev/null
 @@ -1,374 +0,0 @@
@@ -16916,7 +16943,7 @@ index 9a2341277..000000000
 -}
 diff --git a/boards/rt4d/vfo_auto.h b/boards/rt4d/vfo_auto.h
 deleted file mode 100644
-index 943ef28dd..000000000
+index 943ef28d..00000000
 --- a/boards/rt4d/vfo_auto.h
 +++ /dev/null
 @@ -1,124 +0,0 @@
@@ -17046,7 +17073,7 @@ index 943ef28dd..000000000
 -#endif
 diff --git a/boards/rt4d/vfo_detect.c b/boards/rt4d/vfo_detect.c
 deleted file mode 100644
-index 3b63f0d88..000000000
+index 3b63f0d8..00000000
 --- a/boards/rt4d/vfo_detect.c
 +++ /dev/null
 @@ -1,419 +0,0 @@
@@ -17471,7 +17498,7 @@ index 3b63f0d88..000000000
 -}
 diff --git a/boards/rt4d/vfo_detect.h b/boards/rt4d/vfo_detect.h
 deleted file mode 100644
-index 3e31d22aa..000000000
+index 3e31d22a..00000000
 --- a/boards/rt4d/vfo_detect.h
 +++ /dev/null
 @@ -1,97 +0,0 @@
@@ -17574,7 +17601,7 @@ index 3e31d22aa..000000000
 -#endif
 diff --git a/boards/rt4d/voice_overlay.c b/boards/rt4d/voice_overlay.c
 deleted file mode 100644
-index 842059bef..000000000
+index 842059be..00000000
 --- a/boards/rt4d/voice_overlay.c
 +++ /dev/null
 @@ -1,130 +0,0 @@
@@ -17710,7 +17737,7 @@ index 842059bef..000000000
 -}
 diff --git a/boards/rt4d/voice_overlay.h b/boards/rt4d/voice_overlay.h
 deleted file mode 100644
-index f48c11473..000000000
+index f48c1147..00000000
 --- a/boards/rt4d/voice_overlay.h
 +++ /dev/null
 @@ -1,74 +0,0 @@
@@ -17789,7 +17816,7 @@ index f48c11473..000000000
 -
 -#endif
 diff --git a/core/app/app.c b/core/app/app.c
-index 39e4344bd..041a08e49 100644
+index 39e4344b..041a08e4 100644
 --- a/core/app/app.c
 +++ b/core/app/app.c
 @@ -1,5 +1,6 @@
@@ -17860,7 +17887,7 @@ index 39e4344bd..041a08e49 100644
  		storage_job_poll();		// and the codeplug writes the UI asks for (save to channel, factory reset)
  		accept_sync();
 diff --git a/core/app/watchdog.c b/core/app/watchdog.c
-index d0bd99428..75abbe5d1 100644
+index d0bd9942..75abbe5d 100644
 --- a/core/app/watchdog.c
 +++ b/core/app/watchdog.c
 @@ -14,6 +14,18 @@
@@ -17901,7 +17928,7 @@ index d0bd99428..75abbe5d1 100644
  	}
  	hal_watchdog_feed();
 diff --git a/core/app/watchdog.h b/core/app/watchdog.h
-index 9f1f87163..1f4b7fe3f 100644
+index 9f1f8716..1f4b7fe3 100644
 --- a/core/app/watchdog.h
 +++ b/core/app/watchdog.h
 @@ -23,6 +23,8 @@ typedef struct {
@@ -17925,7 +17952,7 @@ index 9f1f87163..1f4b7fe3f 100644
  void watchdog_clear_gap(void);
  // How long a task that can keep the idle task out with work the host asks for (the host link) should sleep now, in ms:
 diff --git a/core/codeplug/dmr_iddb.c b/core/codeplug/dmr_iddb.c
-index 0f4a8276e..bb5387c8f 100644
+index 0f4a8276..bb5387c8 100644
 --- a/core/codeplug/dmr_iddb.c
 +++ b/core/codeplug/dmr_iddb.c
 @@ -10,7 +10,7 @@
@@ -17938,7 +17965,7 @@ index 0f4a8276e..bb5387c8f 100644
  // Flash image addresses (7.5) from where the flash image sits in the data flash: the board's map
  // (hal_flash_map_t.openfw_flash), as codeplug.c reads the codeplug. Without a map (a driver drops one its chip is too
 diff --git a/core/codeplug/dmr_iddb.h b/core/codeplug/dmr_iddb.h
-index 57369f90e..78235d223 100644
+index 57369f90..78235d22 100644
 --- a/core/codeplug/dmr_iddb.h
 +++ b/core/codeplug/dmr_iddb.h
 @@ -25,4 +25,7 @@ char dmr_iddb_format(void);
@@ -17950,7 +17977,7 @@ index 57369f90e..78235d223 100644
 +
  #endif
 diff --git a/core/config.h b/core/config.h
-index 630b41ad4..8e5db87a2 100644
+index 630b41ad..8e5db87a 100644
 --- a/core/config.h
 +++ b/core/config.h
 @@ -245,6 +245,10 @@
@@ -17965,7 +17992,7 @@ index 630b41ad4..8e5db87a2 100644
  #define CONFIG_DUAL_WATCH		CONFIG_SCAN
  #endif
 diff --git a/core/dmr/call/dmr_call.c b/core/dmr/call/dmr_call.c
-index a069e3831..471748f7b 100644
+index a069e383..471748f7 100644
 --- a/core/dmr/call/dmr_call.c
 +++ b/core/dmr/call/dmr_call.c
 @@ -3,6 +3,8 @@
@@ -17985,7 +18012,7 @@ index a069e3831..471748f7b 100644
 +#endif
 diff --git a/core/dmr/call/dmr_call_module.c b/core/dmr/call/dmr_call_module.c
 new file mode 100644
-index 000000000..ae2da09af
+index 00000000..ae2da09a
 --- /dev/null
 +++ b/core/dmr/call/dmr_call_module.c
 @@ -0,0 +1,554 @@
@@ -18545,7 +18572,7 @@ index 000000000..ae2da09af
 +#endif
 diff --git a/core/dmr/call/dmr_call_module.h b/core/dmr/call/dmr_call_module.h
 new file mode 100644
-index 000000000..f1abb2fe6
+index 00000000..f1abb2fe
 --- /dev/null
 +++ b/core/dmr/call/dmr_call_module.h
 @@ -0,0 +1,12 @@
@@ -18562,7 +18589,7 @@ index 000000000..f1abb2fe6
 +
 +#endif
 diff --git a/core/input/keyassign.c b/core/input/keyassign.c
-index 7fba96da5..05d8944e5 100644
+index 7fba96da..05d8944e 100644
 --- a/core/input/keyassign.c
 +++ b/core/input/keyassign.c
 @@ -19,7 +19,7 @@ static const uint8_t fn_action[KEYFN_COUNT] = {
@@ -18575,7 +18602,7 @@ index 7fba96da5..05d8944e5 100644
  
  bool keyassign_allowed(uint8_t fn, bool hold)
 diff --git a/core/input/keyassign.h b/core/input/keyassign.h
-index 32b52080f..dbd00f185 100644
+index 32b52080..dbd00f18 100644
 --- a/core/input/keyassign.h
 +++ b/core/input/keyassign.h
 @@ -44,6 +44,8 @@ typedef enum {
@@ -18588,7 +18615,7 @@ index 32b52080f..dbd00f185 100644
  } keyfn_t;
  
 diff --git a/core/radio/mic_gain.h b/core/radio/mic_gain.h
-index 9c85d83f8..97680f203 100644
+index 9c85d83f..97680f20 100644
 --- a/core/radio/mic_gain.h
 +++ b/core/radio/mic_gain.h
 @@ -35,7 +35,7 @@ static inline bool mic_gain_on_board(void)
@@ -18601,7 +18628,7 @@ index 9c85d83f8..97680f203 100644
  
  void radio_set_mic_gain(uint8_t step);
 diff --git a/core/radio/radio.h b/core/radio/radio.h
-index 7c43c2af1..5bcb04725 100644
+index 7c43c2af..5bcb0472 100644
 --- a/core/radio/radio.h
 +++ b/core/radio/radio.h
 @@ -205,6 +205,8 @@ typedef struct {
@@ -18643,7 +18670,7 @@ index 7c43c2af1..5bcb04725 100644
 +
  #endif
 diff --git a/core/radio/radio_sm.c b/core/radio/radio_sm.c
-index 965cec218..1729c269f 100644
+index 965cec21..c9f3594d 100644
 --- a/core/radio/radio_sm.c
 +++ b/core/radio/radio_sm.c
 @@ -10,6 +10,7 @@
@@ -18681,10 +18708,16 @@ index 965cec218..1729c269f 100644
  {
  	bool on = false;
  #if CONFIG_DMR
-@@ -437,6 +436,20 @@ static uint8_t channel_power(const channel_t *ch)
+@@ -437,6 +436,26 @@ static uint8_t channel_power(const channel_t *ch)
  	return ch->power;
  }
  
++// The DMR module keys the transmitter itself and knows two levels. Medium is low there, and shown as that
++static uint8_t module_power(const channel_t *ch, uint8_t p)
++{
++	return RFOUNDRY_DMR_MODULE && ch->mode == RADIO_MODE_DMR && p + 1u < board.power_count ? 0u : p;
++}
++
 +// The selected channel's: its own level, else the one it came with (board.h), else the radio's
 +static uint8_t view_power(const radio_sm_t *sm)
 +{
@@ -18693,16 +18726,16 @@ index 965cec218..1729c269f 100644
 +	    board.channel_power != NULL) {
 +		uint8_t p = board.channel_power(sm->view.channel_number, ch->rx_hz);
 +		if (p < board.power_count) {
-+			return p;
++			return module_power(ch, p);
 +		}
 +	}
-+	return channel_power(ch);
++	return module_power(ch, channel_power(ch));
 +}
 +
  bool radio_view_wakes(const radio_view_t *v)
  {
  	if (v->hotspot) {
-@@ -574,7 +587,7 @@ static bool clear_temporary(radio_sm_t *sm)
+@@ -574,7 +593,7 @@ static bool clear_temporary(radio_sm_t *sm)
  	sm->temp_squelch = false;
  	sm->temp_ts = 0;
  	sm->ts_pending = 0;
@@ -18711,7 +18744,7 @@ index 965cec218..1729c269f 100644
  	sm->view.squelch = sm->base_squelch;
  	if (!sm->view.vfo) {
  		sm->view.ch.bw = sm->base_bw;
-@@ -816,9 +829,6 @@ static bool channel_read(uint16_t number, channel_t *ch)
+@@ -816,9 +835,6 @@ static bool channel_read(uint16_t number, channel_t *ch)
  // voice reaches the speaker through the board's path, open while a call is played. The green LED shows a call played
  static void outputs(radio_sm_t *sm)
  {
@@ -18721,7 +18754,7 @@ index 965cec218..1729c269f 100644
  	bool tx = sm->view.state == RS_TX;
  	bool fm = sm->view.ch.mode == RADIO_MODE_FM && !sm->hotspot && !parked(&sm->view.ch);
  	bool open = !tx && fm && (sm->view.monitor || sm->view.state == RS_RX || (sm->view.state == RS_TX_DENIED && sm->deny_rx));
-@@ -845,7 +855,7 @@ static void outputs(radio_sm_t *sm)
+@@ -845,7 +861,7 @@ static void outputs(radio_sm_t *sm)
  	if (!fm && !tx && sm->view.state == RS_RX && sm->view.dmr.state == RDMR_RX) {
  		green = true;
  		digital_rx = true;
@@ -18730,7 +18763,7 @@ index 965cec218..1729c269f 100644
  	}
  	if ((sm->hotspot || sm->sfr_rpt) && board.dmr != NULL && board.dmr->is_transmitting()) {
  		tx = true;
-@@ -1054,10 +1064,9 @@ static void tune(radio_sm_t *sm, uint32_t now_ms)
+@@ -1054,10 +1070,9 @@ static void tune(radio_sm_t *sm, uint32_t now_ms)
  	}
  	#endif
  	sm->retune_pending = sm->retune_due = false;	// this tune is the one they wait for
@@ -18743,17 +18776,17 @@ index 965cec218..1729c269f 100644
  		sm->view.monitor = false;
  	}
  #if CONFIG_SFR_CWID
-@@ -2095,6 +2104,9 @@ static void dmr_configure(radio_sm_t *sm)
+@@ -2095,6 +2110,9 @@ static void dmr_configure(radio_sm_t *sm)
  	}
  #endif
  	dmr_call_configure(&cfg);
 +#if RFOUNDRY_DMR_MODULE
-+	dmr_call_module_rf(ch->rx_hz, ch->tx_hz, sm->view.power != 0);
++	dmr_call_module_rf(ch->rx_hz, ch->tx_hz, sm->view.power + 1u == board.power_count);
 +#endif
  	if (board.radio->dmr_channel != NULL && !sm->view.vfo) {
  		board.radio->dmr_channel(ch->rx_hz, ch->tx_hz, cfg.cc, cfg.ts,
  					 (uint16_t)cfg.talk_target.id,
-@@ -2116,8 +2128,8 @@ static void dmr_configure(radio_sm_t *sm)
+@@ -2116,8 +2134,8 @@ static void dmr_configure(radio_sm_t *sm)
  	sm->view.dmr.target_manual = sm->manual;
  	// The target with its flags in one update (dmr_publish copies the stack's own at the next tick): a reader never
  	// sees the new manual / one-shot flag beside the old target
@@ -18764,7 +18797,7 @@ index 965cec218..1729c269f 100644
  	find_name(sm, cfg.talk_target.id, !cfg.talk_target.private_call, sm->view.dmr.target_name);
  	sm->view.dmr.alias_tx = alias;
  	sm->view.dmr.privacy = privacy;
-@@ -2360,13 +2372,13 @@ static void dmr_begin(radio_sm_t *sm)
+@@ -2360,13 +2378,13 @@ static void dmr_begin(radio_sm_t *sm)
  	// A new frequency with the stack running: the receiver drops the slot timing it took on the last one and searches
  	// again. Without it a modem may keep that timing and decode nothing from another transmitter until its own stale
  	// restart, 390-600 ms later: longer than a scan's dwell (gotchas 17.2). A start (set_mode) searches anyway
@@ -18780,7 +18813,7 @@ index 965cec218..1729c269f 100644
  		sm->dmr_running = dmr_call_start();
  	}
  	sm->view.dmr.active = sm->dmr_running;
-@@ -5620,6 +5632,16 @@ static void scan_service(radio_sm_t *sm, const radio_status_t *st, uint32_t now_
+@@ -5620,6 +5638,16 @@ static void scan_service(radio_sm_t *sm, const radio_status_t *st, uint32_t now_
  #endif
  	scan_pause(sc, sm->view.monitor, now_ms);
  	bool dmr = sm->view.ch.mode == RADIO_MODE_DMR;
@@ -18797,7 +18830,7 @@ index 965cec218..1729c269f 100644
  	bool air = air_mode(sm->view.ch.mode);
  	bool carrier = carrier_heard(sm, st->noise);
  	bool active, sync = false, digital = false;	// digital: the stop's own digital mode heard (scan_mixed)
-@@ -8016,7 +8038,7 @@ static void apply_prefs(radio_sm_t *sm, const settings_t *st)
+@@ -8016,7 +8044,7 @@ static void apply_prefs(radio_sm_t *sm, const settings_t *st)
  		}
  	}
  	if (!sm->temp_power) {
@@ -18806,7 +18839,7 @@ index 965cec218..1729c269f 100644
  #if CONFIG_DMR
  		hotspot_follow_power(sm);	// the settings' power while a hotspot runs on it
  #endif
-@@ -8465,6 +8487,18 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
+@@ -8465,6 +8493,18 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
  	settings_end(now_ms);
  }
  
@@ -18825,7 +18858,7 @@ index 965cec218..1729c269f 100644
  static void use_settings(radio_sm_t *sm, const radio_settings_t *s, uint32_t now_ms)
  {
  #if CONFIG_DMR
-@@ -8969,7 +9003,7 @@ void radio_sm_init(radio_sm_t *sm, uint32_t now_ms)
+@@ -8969,7 +9009,7 @@ void radio_sm_init(radio_sm_t *sm, uint32_t now_ms)
  
  #if CONFIG_DMR
  	bool modem_voice = board_modem_voice();
@@ -18834,7 +18867,7 @@ index 965cec218..1729c269f 100644
  			(board.vocoder != NULL && board.vocoder->present != NULL && board.vocoder->present());
  	sm->view.dmr.codec = sm->codec;
  	dmr_call_init(board.dmr);	// board.dmr NULL: DMR channels receive nothing and refuse PTT
-@@ -9311,13 +9345,6 @@ static void ptt_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
+@@ -9311,13 +9351,6 @@ static void ptt_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
  
  static void monitor_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
  {
@@ -18848,7 +18881,14 @@ index 965cec218..1729c269f 100644
  #if CONFIG_SCAN && CONFIG_DUAL_WATCH
  	// Before the DMR test: the receiver may be on the other channel, of the other mode
  	if (req->arg == 1 && dual_running(sm)) {
-@@ -9374,10 +9401,13 @@ static void power_request(radio_sm_t *sm, const radio_req_t *req)
+@@ -9370,14 +9403,20 @@ static void power_request(radio_sm_t *sm, const radio_req_t *req)
+ 		return;
+ 	}
+ 	int p = ((sm->view.power + req->arg) % n + n) % n;
++	while (module_power(&sm->view.ch, (uint8_t)p) != p) {
++		p = (p + (req->arg < 0 ? n - 1 : 1)) % n;
++	}
+ 	sm->view.power = (uint8_t)p;
  	if (sm->view.vfo) {	// the VFO's own power, kept like its other settings (#486)
  		sm->view.ch.power = sm->vfo_ch.power = (uint8_t)p;
  	}
@@ -18859,12 +18899,12 @@ index 965cec218..1729c269f 100644
  	hotspot_follow_power(sm);
 +#endif
 +#if RFOUNDRY_DMR_MODULE
-+	dmr_call_module_rf(sm->view.ch.rx_hz, sm->view.ch.tx_hz, p != 0);
++	dmr_call_module_rf(sm->view.ch.rx_hz, sm->view.ch.tx_hz, p + 1 == n);
  #endif
  	changed(sm);
  }
 diff --git a/core/radio/radio_sm.h b/core/radio/radio_sm.h
-index dcfb7b4ea..821a8e3c1 100644
+index dcfb7b4e..821a8e3c 100644
 --- a/core/radio/radio_sm.h
 +++ b/core/radio/radio_sm.h
 @@ -86,6 +86,7 @@
@@ -18877,7 +18917,7 @@ index dcfb7b4ea..821a8e3c1 100644
  #define RADIO_DUAL_DWELL_MS	(RADIO_SCAN_DWELL_MS > 150 ? RADIO_SCAN_DWELL_MS : 150)
 diff --git a/core/radio/radio_stored.h b/core/radio/radio_stored.h
 new file mode 100644
-index 000000000..9fc427dc1
+index 00000000..9fc427dc
 --- /dev/null
 +++ b/core/radio/radio_stored.h
 @@ -0,0 +1,14 @@
@@ -18896,7 +18936,7 @@ index 000000000..9fc427dc1
 +
 +#endif
 diff --git a/core/radio/radio_task.c b/core/radio/radio_task.c
-index 79bd13b4f..9ce496ac4 100644
+index 79bd13b4..9ce496ac 100644
 --- a/core/radio/radio_task.c
 +++ b/core/radio/radio_task.c
 @@ -10,6 +10,9 @@
@@ -19152,7 +19192,7 @@ index 79bd13b4f..9ce496ac4 100644
  		if (woken || (int32_t)(now - next_tick) >= 0) {
  			radio_sm_tick(&sm, hal_millis());
 diff --git a/core/settings/settings.c b/core/settings/settings.c
-index bd54efc0d..af6314e00 100644
+index bd54efc0..af6314e0 100644
 --- a/core/settings/settings.c
 +++ b/core/settings/settings.c
 @@ -29,7 +29,7 @@ _Static_assert(SETTINGS_PAGES <= SETTINGS_PAGES_MAX, "settings_t outgrew its pag
@@ -19165,7 +19205,7 @@ index bd54efc0d..af6314e00 100644
  static settings_t live;			// under the quick lock
  static settings_t saved;		// what the newest record holds (or the defaults)
 diff --git a/core/settings/settings.h b/core/settings/settings.h
-index 34e724847..47fa1866e 100644
+index 34e72484..47fa1866 100644
 --- a/core/settings/settings.h
 +++ b/core/settings/settings.h
 @@ -29,6 +29,8 @@
@@ -19196,7 +19236,7 @@ index 34e724847..47fa1866e 100644
  // Pages: settings_t is stored as records of SETTINGS_PAGE_BYTES each (settings-store.md 2.1). Only the pages its size
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..e1a6b98ff
+index 00000000..f8a702b3
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -19207,11 +19247,11 @@ index 000000000..e1a6b98ff
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.4"
++#define FIRMWARE_VERSION	"v2.5"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
-index 24d77077a..3f6226f5b 100644
+index 24d77077..3f6226f5 100644
 --- a/core/ui/font.h
 +++ b/core/ui/font.h
 @@ -46,6 +46,7 @@ typedef struct {
@@ -19223,7 +19263,7 @@ index 24d77077a..3f6226f5b 100644
  extern const font_t font_16x32;
  #define FONT_LARGEST	(&font_16x32)
 diff --git a/core/ui/fonts.c b/core/ui/fonts.c
-index 56e4df1d7..d671c47ca 100644
+index 56e4df1d..d671c47c 100644
 --- a/core/ui/fonts.c
 +++ b/core/ui/fonts.c
 @@ -57,6 +57,14 @@ FONT(font_16x32, spleen_16x32, SPLEEN_16X32, 1);
@@ -19243,7 +19283,7 @@ index 56e4df1d7..d671c47ca 100644
  			     "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPs"
 diff --git a/core/ui/fonts/block_6x8.inc b/core/ui/fonts/block_6x8.inc
 new file mode 100644
-index 000000000..21d0457d4
+index 00000000..21d0457d
 --- /dev/null
 +++ b/core/ui/fonts/block_6x8.inc
 @@ -0,0 +1,125 @@
@@ -19374,7 +19414,7 @@ index 000000000..21d0457d4
 +};
 diff --git a/core/ui/fonts/block_8x13.inc b/core/ui/fonts/block_8x13.inc
 new file mode 100644
-index 000000000..690537d1d
+index 00000000..690537d1
 --- /dev/null
 +++ b/core/ui/fonts/block_8x13.inc
 @@ -0,0 +1,125 @@
@@ -19504,7 +19544,7 @@ index 000000000..690537d1d
 +	1019,1025,1035,
 +};
 diff --git a/core/ui/gfx.c b/core/ui/gfx.c
-index 3fecb44c4..5b3025698 100644
+index 3fecb44c..5b302569 100644
 --- a/core/ui/gfx.c
 +++ b/core/ui/gfx.c
 @@ -1089,3 +1089,39 @@ bool gfx_held(uint32_t now_ms)
@@ -19548,7 +19588,7 @@ index 3fecb44c4..5b3025698 100644
 +	return x;
 +}
 diff --git a/core/ui/gfx.h b/core/ui/gfx.h
-index 5fda768b7..8acb17065 100644
+index 5fda768b..8acb1706 100644
 --- a/core/ui/gfx.h
 +++ b/core/ui/gfx.h
 @@ -93,6 +93,9 @@ int gfx_text(const font_t *f, int x, int y, const char *s, color_t fg);
@@ -19562,7 +19602,7 @@ index 5fda768b7..8acb17065 100644
  // whether a higher level would give something different. Returns the length
  size_t gfx_text_alt(const char *s, int level, char *out, size_t cap, bool *more);
 diff --git a/core/ui/ui.c b/core/ui/ui.c
-index e459a27cc..9cb49d097 100644
+index e459a27c..9cb49d09 100644
 --- a/core/ui/ui.c
 +++ b/core/ui/ui.c
 @@ -1,5 +1,6 @@
@@ -19607,7 +19647,7 @@ index e459a27cc..9cb49d097 100644
  }
  
 diff --git a/core/ui/ui.h b/core/ui/ui.h
-index 521231f45..42eb8c377 100644
+index 521231f4..42eb8c37 100644
 --- a/core/ui/ui.h
 +++ b/core/ui/ui.h
 @@ -10,6 +10,7 @@ void ui_start(void);
@@ -19619,7 +19659,7 @@ index 521231f45..42eb8c377 100644
  const char *ui_screen_name(void);
  // What is on screen (screen, depth, focus, banner, lock, Find query), as of the UI task's last pass (any task)
 diff --git a/core/ui/ui_app.c b/core/ui/ui_app.c
-index 17e94769d..e3eeb5682 100644
+index 17e94769..60821ae9 100644
 --- a/core/ui/ui_app.c
 +++ b/core/ui/ui_app.c
 @@ -18,6 +18,7 @@
@@ -19714,7 +19754,20 @@ index 17e94769d..e3eeb5682 100644
  #if CONFIG_DMR
  	if (kind == QT_HEAR_ALL) {
  		if (ui_svc_hear_all(!ui_st.hear_all)) {
-@@ -1681,7 +1694,7 @@ bool ui_quick_key(const input_event_t *ev)
+@@ -1631,6 +1644,12 @@ static void quick_activate(int tile)
+ 		if (board.power_count >= 3u && (mid == 0 || mid >= hi))
+ 			mid = 1u;
+ 		uint8_t next = view->power < mid ? mid : view->power < hi ? hi : 0;
++#if RFOUNDRY_DMR_MODULE
++		if (view->ch.mode == RADIO_MODE_DMR) {	// two levels there
++			next = view->power < hi ? hi : 0;
++			radio_req_power(1);
++		} else
++#endif
+ 		for (int n = next - view->power; n != 0; n += n > 0 ? -1 : 1)
+ 			radio_req_power(n > 0 ? 1 : -1);
+ 		static char msg[16];
+@@ -1681,7 +1700,7 @@ bool ui_quick_key(const input_event_t *ev)
  			quick_close_editor();
  		} else if (d == 0) {
  			ui_st.quick_edit = false;
@@ -19723,7 +19776,7 @@ index 17e94769d..e3eeb5682 100644
  		} else {
  			ui_st.quick_edit = false;
  			quick_activate(d - 1);
-@@ -1700,6 +1713,11 @@ bool ui_quick_key(const input_event_t *ev)
+@@ -1700,6 +1719,11 @@ bool ui_quick_key(const input_event_t *ev)
  				TR(QUICK_TOAST_TONE_RX_AND_TX, "Tone for RX and TX") :
  				ui_st.tone_target == RADIO_TONE_TX ? TR(QUICK_TOAST_TONE_TX_ONLY, "Tone for TX only") :
  					TR(QUICK_TOAST_TONE_RX_ONLY, "Tone for RX only"));
@@ -19735,7 +19788,7 @@ index 17e94769d..e3eeb5682 100644
  		} else if (press) {
  			ui_toast(TR(TOAST_NO_ACTIONS_HERE, "No actions here"));
  		}
-@@ -2012,6 +2030,13 @@ static void list_draw(const ui_scr_def_t *d)
+@@ -2012,6 +2036,13 @@ static void list_draw(const ui_scr_def_t *d)
  		sb_chr(&b, '_');
  		l.header = header;
  	}
@@ -19749,7 +19802,7 @@ index 17e94769d..e3eeb5682 100644
  	ui_draw_list(view, &ui_st, &l);
  }
  
-@@ -2052,7 +2077,7 @@ void ui_app_init(void)
+@@ -2052,7 +2083,7 @@ void ui_app_init(void)
  	stack[0].scr = SCR_HOME;
  	for (uint8_t id = 0; id < UI_SET_COUNT; id++)
  		ui_svc_apply(id, ui_svc_setting_get(id));
@@ -19758,7 +19811,7 @@ index 17e94769d..e3eeb5682 100644
  					  UI_SET_ALIAS_SHOW, UI_SET_PTT_LOCKED, UI_SET_HEAR_ALL_DEFAULT, UI_SET_MESSAGE_TONE,
  					  UI_SET_UPDOWN_HOME, UI_SET_LABEL_FIRST, UI_SET_LOW_BATTERY, UI_SET_AUTO_OFF_MIN, UI_SET_THEME, UI_SET_ACCENT,
  					  UI_SET_STRIP, UI_SET_VIBRATE, UI_SET_VOLUME, UI_SET_LANGUAGE,
-@@ -2128,6 +2153,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
+@@ -2128,6 +2159,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
  		break;
  	case UI_SET_HINTS: ui_st.hints = v != 0; break;
  	case UI_SET_LARGE_TEXT: ui_st.large_text = v != 0; break;
@@ -19766,7 +19819,7 @@ index 17e94769d..e3eeb5682 100644
  	case UI_SET_AUTO_LOCK_S: ui_st.auto_lock_s = clamp_u16(v); break;
  	case UI_SET_ALIAS_SHOW: ui_st.alias_show = v != 0; break;
  	case UI_SET_HEAR_ALL_DEFAULT:
-@@ -2179,6 +2205,11 @@ void ui_apply_setting(uint8_t id, int32_t v)
+@@ -2179,6 +2211,11 @@ void ui_apply_setting(uint8_t id, int32_t v)
  bool ui_app_key_while_dark(const input_event_t *ev)
  {
  	// PTT and Monitor are live keys; Emergency sends only its long press, so a dark screen must not eat it
@@ -19778,7 +19831,7 @@ index 17e94769d..e3eeb5682 100644
  	return ev->action == ACT_PTT || ev->action == ACT_MONITOR || ev->action == ACT_EMERGENCY;
  }
  
-@@ -2242,6 +2273,24 @@ void ui_app_key(const input_event_t *ev)
+@@ -2242,6 +2279,24 @@ void ui_app_key(const input_event_t *ev)
  			return;
  		ev = &home_ev;
  	}
@@ -19803,7 +19856,7 @@ index 17e94769d..e3eeb5682 100644
  	dirty = true;
  	last_key_ms = now;
  	last_use_ms = now;
-@@ -2387,6 +2436,16 @@ void ui_app_key(const input_event_t *ev)
+@@ -2387,6 +2442,16 @@ void ui_app_key(const input_event_t *ev)
  		case ACT_SPLIT:
  			ui_split_key();
  			return;
@@ -19820,7 +19873,7 @@ index 17e94769d..e3eeb5682 100644
  #if CONFIG_DUAL_WATCH
  		case ACT_DUAL_WATCH:
  			ui_dual_key();
-@@ -2439,6 +2498,8 @@ void ui_app_key(const input_event_t *ev)
+@@ -2439,6 +2504,8 @@ void ui_app_key(const input_event_t *ev)
  	}
  	// A VFO/MR key (its long press is COPY_VFO) or a side key set to VFO/Channel, on either slot
  	if (ev->action == ACT_VFO_TOGGLE && (ev->gesture == GESTURE_PRESS || ev->gesture == GESTURE_LONG)) {
@@ -19829,7 +19882,7 @@ index 17e94769d..e3eeb5682 100644
  		vfo_key();
  		return;
  	}
-@@ -2480,7 +2541,7 @@ void ui_app_key(const input_event_t *ev)
+@@ -2480,7 +2547,7 @@ void ui_app_key(const input_event_t *ev)
  	}
  	// QUICK opens quick settings from any screen; BACK returns to where the user was
  	const ui_scr_def_t *d = ui_scr[stack[sp].scr];
@@ -19838,7 +19891,7 @@ index 17e94769d..e3eeb5682 100644
  			stack[sp].scr != SCR_DIAG && stack[sp].scr != SCR_HOME && !typing &&
  			!ON_BL_TEST()) {	// * steps the rate in the backlight tests
  		ui_push(SCR_QUICK, 0);
-@@ -2904,6 +2965,10 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
+@@ -2904,6 +2971,10 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
  		serial_seen = serial;
  		dirty = true;
  	}
@@ -19849,7 +19902,7 @@ index 17e94769d..e3eeb5682 100644
  	bool has_batt = board_has_battery();
  	uint8_t bat = has_batt && board.power != NULL && board.power->battery_pct != NULL ? board.power->battery_pct() : 0;
  	ui_st.no_battery = !has_batt;
-@@ -2914,7 +2979,11 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
+@@ -2914,7 +2985,11 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
  	ui_st.battery_pct = bat;
  	battery_tick(v);
  	// A banner's countdown ticks; one that waits for the user has none
@@ -19864,7 +19917,7 @@ index 17e94769d..e3eeb5682 100644
  #endif
 diff --git a/core/ui/ui_bcast.c b/core/ui/ui_bcast.c
 new file mode 100644
-index 000000000..8ede32f3a
+index 00000000..8ede32f3
 --- /dev/null
 +++ b/core/ui/ui_bcast.c
 @@ -0,0 +1,274 @@
@@ -20143,7 +20196,7 @@ index 000000000..8ede32f3a
 +}
 +#endif
 diff --git a/core/ui/ui_dual.c b/core/ui/ui_dual.c
-index 4a22e9b07..05670e2de 100644
+index 4a22e9b0..05670e2d 100644
 --- a/core/ui/ui_dual.c
 +++ b/core/ui/ui_dual.c
 @@ -263,6 +263,10 @@ static void pane_fill(uint8_t i)
@@ -20211,7 +20264,7 @@ index 4a22e9b07..05670e2de 100644
  	if (ref_same(&ref[0], &ref[1]) || !ui_svc_dual(ref, sel))
  		return false;
 diff --git a/core/ui/ui_find.c b/core/ui/ui_find.c
-index 14f2bee69..3f13ff52f 100644
+index 14f2bee6..3f13ff52 100644
 --- a/core/ui/ui_find.c
 +++ b/core/ui/ui_find.c
 @@ -34,8 +34,10 @@ static const struct {
@@ -20288,7 +20341,7 @@ index 14f2bee69..3f13ff52f 100644
  		sb_str(&vb, TEXT_ALT_OPEN "VFO" TEXT_ALT_NEXT TEXT_ALT_CLOSE);
  		break;
 diff --git a/core/ui/ui_menus.c b/core/ui/ui_menus.c
-index 99a280107..5c4255f05 100644
+index 99a28010..5c4255f0 100644
 --- a/core/ui/ui_menus.c
 +++ b/core/ui/ui_menus.c
 @@ -1,10 +1,12 @@
@@ -21130,7 +21183,7 @@ index 99a280107..5c4255f05 100644
  #if DATA_IDS
  	[SCR_DATA_SERVICES] = &ds_screen,
 diff --git a/core/ui/ui_nav.h b/core/ui/ui_nav.h
-index 01f548ce7..9dec8c1f7 100644
+index 01f548ce..9dec8c1f 100644
 --- a/core/ui/ui_nav.h
 +++ b/core/ui/ui_nav.h
 @@ -47,6 +47,12 @@ typedef enum {
@@ -21158,7 +21211,7 @@ index 01f548ce7..9dec8c1f7 100644
  extern ui_target_t ui_target;		// the target of SCR_ACTIONS / SCR_COMPOSE
  // The screens' one zone record for reading a zone and being done with it (a zone is too big for the UI task's stack,
 diff --git a/core/ui/ui_screens.c b/core/ui/ui_screens.c
-index 33f6f9c52..7b1652c9e 100644
+index 33f6f9c5..7b1652c9 100644
 --- a/core/ui/ui_screens.c
 +++ b/core/ui/ui_screens.c
 @@ -1,8 +1,14 @@
@@ -22274,7 +22327,7 @@ index 33f6f9c52..7b1652c9e 100644
  	gfx_clear(ui_col.bg);
  	gfx_text(f, 0, y, TR(TITLE_DIAGNOSTICS, "Diagnostics"), ui_col.warn);
 diff --git a/core/ui/ui_screens.h b/core/ui/ui_screens.h
-index a2e7b5f98..62d093f18 100644
+index a2e7b5f9..62d093f1 100644
 --- a/core/ui/ui_screens.h
 +++ b/core/ui/ui_screens.h
 @@ -18,7 +18,12 @@
@@ -22300,7 +22353,7 @@ index a2e7b5f98..62d093f18 100644
  	bool hear_all;		// hear all latched (quick tile 5 on DMR); follows the radio view where the radio has it
 diff --git a/core/ui/ui_spectrum.c b/core/ui/ui_spectrum.c
 new file mode 100644
-index 000000000..9197a46ed
+index 00000000..9197a46e
 --- /dev/null
 +++ b/core/ui/ui_spectrum.c
 @@ -0,0 +1,162 @@
@@ -22467,7 +22520,7 @@ index 000000000..9197a46ed
 +}
 +#endif
 diff --git a/core/ui/ui_svc.h b/core/ui/ui_svc.h
-index f58adbb00..b3be4bff9 100644
+index f58adbb0..b3be4bff 100644
 --- a/core/ui/ui_svc.h
 +++ b/core/ui/ui_svc.h
 @@ -471,9 +471,16 @@ typedef enum {
@@ -22488,7 +22541,7 @@ index f58adbb00..b3be4bff9 100644
  #define UI_SIG_STEP(ev, k, hz, ms)	((int32_t)(((hz) & 0xFFFu) | ((((ms) / 10u) & 0x7Fu) << 12) | (((k) & 15u) << 19) | (((ev) & 3u) << 23)))
  
 diff --git a/core/ui/ui_svc_radio.c b/core/ui/ui_svc_radio.c
-index fceb8cdc6..985bf7dca 100644
+index fceb8cdc..985bf7dc 100644
 --- a/core/ui/ui_svc_radio.c
 +++ b/core/ui/ui_svc_radio.c
 @@ -483,6 +483,15 @@ void ui_svc_apply(uint8_t id, int32_t value)
@@ -22508,7 +22561,7 @@ index fceb8cdc6..985bf7dca 100644
  		rs.tot_s = v16;
  		break;
 diff --git a/core/ui/ui_svc_storage.c b/core/ui/ui_svc_storage.c
-index 1238eba0f..bd8023cdd 100644
+index 1238eba0..bd8023cd 100644
 --- a/core/ui/ui_svc_storage.c
 +++ b/core/ui/ui_svc_storage.c
 @@ -175,6 +175,11 @@ static __attribute__((noinline)) int32_t setting_get_radio(uint8_t id)
@@ -22575,7 +22628,7 @@ index 1238eba0f..bd8023cdd 100644
  		if (value < 0 || value >= (int32_t)MODE_PROFILE_COUNT)
  			return false;
 diff --git a/core/ui/ui_svc_stub.c b/core/ui/ui_svc_stub.c
-index 85d8be5be..d213fb3f7 100644
+index 85d8be5b..d213fb3f 100644
 --- a/core/ui/ui_svc_stub.c
 +++ b/core/ui/ui_svc_stub.c
 @@ -5,6 +5,7 @@
@@ -22596,7 +22649,7 @@ index 85d8be5be..d213fb3f7 100644
  	[UI_SET_ROAM_SURVEY] = 1, [UI_SET_ROAM_BEACON_S] = 60, [UI_SET_ROAM_BEACON_LEN] = 4, [UI_SET_TFTP_WRITE] = 1,
  	[UI_SET_MSG_FORMAT] = 255,	// Automatic
 diff --git a/hal/board.h b/hal/board.h
-index 16543a4af..a6b809656 100644
+index 16543a4a..a6b80965 100644
 --- a/hal/board.h
 +++ b/hal/board.h
 @@ -13,6 +13,7 @@
@@ -22639,7 +22692,7 @@ index 16543a4af..a6b809656 100644
  #endif
 diff --git a/hal/hal_dmr_module.h b/hal/hal_dmr_module.h
 new file mode 100644
-index 000000000..4b7d37040
+index 00000000..4b7d3704
 --- /dev/null
 +++ b/hal/hal_dmr_module.h
 @@ -0,0 +1,53 @@
@@ -22697,7 +22750,7 @@ index 000000000..4b7d37040
 +
 +#endif
 diff --git a/hal/hal_input.h b/hal/hal_input.h
-index d76f237b1..f7b89d619 100644
+index d76f237b..f7b89d61 100644
 --- a/hal/hal_input.h
 +++ b/hal/hal_input.h
 @@ -34,6 +34,9 @@ typedef enum {
@@ -22711,7 +22764,7 @@ index d76f237b1..f7b89d619 100644
  } input_action_t;
  
 diff --git a/hal/hal_power.h b/hal/hal_power.h
-index 9c320e86b..e211f51c9 100644
+index 9c320e86..e211f51c 100644
 --- a/hal/hal_power.h
 +++ b/hal/hal_power.h
 @@ -15,6 +15,8 @@ typedef struct {
@@ -22724,7 +22777,7 @@ index 9c320e86b..e211f51c9 100644
  	uint16_t (*battery_mv)(void);
  	// Battery percentage 0..100 from the board's own curve
 diff --git a/hal/hal_radio.h b/hal/hal_radio.h
-index ed173afed..2086058db 100644
+index ed173afe..2086058d 100644
 --- a/hal/hal_radio.h
 +++ b/hal/hal_radio.h
 @@ -212,6 +212,10 @@ typedef struct {
@@ -22739,7 +22792,7 @@ index ed173afed..2086058db 100644
  
  #endif
 diff --git a/hal/hal_traits.h b/hal/hal_traits.h
-index d17e89ff2..58db0992f 100644
+index d17e89ff..58db0992 100644
 --- a/hal/hal_traits.h
 +++ b/hal/hal_traits.h
 @@ -16,6 +16,11 @@
@@ -22755,7 +22808,7 @@ index d17e89ff2..58db0992f 100644
  #ifndef RFOUNDRY_NO_PCM
  #define RFOUNDRY_NO_PCM		1
 diff --git a/platform/at32f423/main.c b/platform/at32f423/main.c
-index a548abeaa..f149890b9 100644
+index a548abea..f149890b 100644
 --- a/platform/at32f423/main.c
 +++ b/platform/at32f423/main.c
 @@ -1,5 +1,6 @@
@@ -22838,7 +22891,7 @@ index a548abeaa..f149890b9 100644
  void NMI_Handler(void) __attribute__((alias("HardFault_Handler")));
 diff --git a/tools/blockfont.py b/tools/blockfont.py
 new file mode 100644
-index 000000000..bacfa1279
+index 00000000..bacfa127
 --- /dev/null
 +++ b/tools/blockfont.py
 @@ -0,0 +1,115 @@

@@ -17,6 +17,7 @@ page's menu lists what they register. The file calls addRadio({...}) once, with:
   memory {size, unit, read(i), say}                     the full backup
   fw {name, file, check, write, enter, about, warn, done, back}   firmware; file is in ../firmware. baud if not 115200
 
-A channel is {name, rx, tx, mode, narrow, rxt, txt, high, scan, perm, ...}: frequencies in 10 Hz units, tones as text
-('', '100.0', 'D023N'), perm 1 for receive only. Copying between radios and CSV files work from that alone.
+A channel is {name, rx, tx, mode, narrow, rxt, txt, high, mid, scan, perm, ...}: frequencies in 10 Hz units, tones as text
+('', '100.0', 'D023N'), perm 1 for receive only. Power is Low, Medium (mid) or High on every radio, and nothing else: 1 W, about
+half of High but 2.5 to 4.5 W, and all the radio has. Copying between radios and CSV files work from that alone.
 rt890.js is the simpler one to start from.

@@ -1,11 +1,13 @@
 KITSUNE-CPS-UPDATE 1
-version 2.31
-bundle KITSUNE-CPS-2.31.bundle 669246 b5e31e745218c4e2fe2e9e35291cea2f2016fc3bcfd9c5eb488e446608a92887
-fw rt4d KITSUNE v2.4
-fw rt752 MIKA v1.7
-fw rt890 MIKA v2.8
-fw uv60d KITSUNE v2.1
-note UV60D: KITSUNE v2.1 has the menu of the other radios: the same order, names and plain values, 34 items instead of 83. The rest is behind "More settings"
-note UV60D: automatic repeater shift, receive lamp and menu time out, as on the RT-752. A frequency stays exactly as it was typed, and what the menu changes on a channel is kept
-note UV60D: the compander, the DTMF up and down codes, PTT ID and the DTMF decoder are gone. Cross band and sending DTMF codes stay
-note UV60D: the Settings page has the new order and numbers
+version 2.32
+bundle KITSUNE-CPS-2.32.bundle 669984 0ca9050a220d69ccc15d54987206858643a05883a842a7586876c6d6388d4d8b
+fw rt4d KITSUNE v2.5
+fw rt752 MIKA v1.8
+fw rt890 MIKA v2.9
+fw uv60d KITSUNE v2.2
+note All radios: three powers, Low, Medium and High, and nothing else. Low is 1 W, Medium about half of High, High all the radio has
+note RT-752: MIKA v1.8. RT-890: MIKA v2.9. UV60D: KITSUNE v2.2. RT-4D: KITSUNE v2.5. All four have the new powers
+note RT-890: Medium is new. The menus and settings for the strength of low power are gone
+note UV60D: User and the five finer low powers are gone. Channels that had them are on Low
+note RT-4D: Medium is new on FM. DMR has Low and High only, because the DMR module knows only these
+note RT-4D and UV60D: GMRS channels 8 to 14 transmit narrow with half a watt at most, as the RT-752 and RT-890 do
