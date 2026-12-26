@@ -10,3 +10,4 @@ fm.py: the FM memory page on every radio.
 gmrs.py: the GMRS channels and the transmit rule on every radio.
 allzone.py: the zone "All channels" on the RT-4D.
 users4d.py: the DMR user list, from a made-up user.csv (users_made.py <how many> <file>) into the emulated radio.
+uv60d_kitsune.py: the UV60D's Zones, Settings and Buttons pages against KITSUNE itself in its emulator.
