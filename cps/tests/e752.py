@@ -19,7 +19,7 @@ def session(mcu, spi, tag, work):
 def finish(pg, ms=900000):
     pg.wait_for_selector('dialog >> text=/^(Done|OK|Close)$/', timeout=ms); print('  ', pg.inner_text('#dlg')[:230].replace('\n', ' | ')); pg.click('dialog button.go')
 def backup(pg): pg.click('nav >> text=Firmware'); pg.click('text=/^Back up/'); pg.click('dialog >> text=Continue'); finish(pg)
-def install(pg): pg.click('nav >> text=Firmware'); pg.click('button:has-text("Install MIKA v0.7")'); pg.click('dialog >> text=Continue'); finish(pg)
+def install(pg): pg.click('nav >> text=Firmware'); pg.click('button:has-text("Install MIKA v0.8")'); pg.click('dialog >> text=Continue'); finish(pg)
 def chans(pg):
     pg.click('header >> text=Read radio'); pg.click('dialog >> text=Continue'); pg.wait_for_selector('tbody tr', timeout=120000); print('  ', pg.inner_text('.bar span'), pg.evaluate("JSON.stringify([0,9,250].map(i=>{const c=getCh(i);return[c.name,c.rx,c.tx,c.rxt,c.txt,c.narrow,c.high,c.perm]}))"))
     pg.evaluate("()=>{const c=getCh(1);c.name='CPS TEST';c.txt='D023I';c.perm=1;c.high=false;c.mid=true;setCh(1,c);setCh(499,{name:'LAST',rx:15500000,tx:15500000,perm:1,mode:'FM',narrow:false,rxt:'',txt:'100.0',high:true,scan:true});touch();draw()}"); pg.wait_for_timeout(300); pg.screenshot(path='cps.png')

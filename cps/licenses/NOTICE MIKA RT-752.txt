@@ -1,4 +1,4 @@
-MIKA v0.7 for the Radtel RT-752
+MIKA v0.8 for the Radtel RT-752
 
 Copyright 2026 The MIKA Project. Licensed under the Apache License 2.0, see LICENSE.
 

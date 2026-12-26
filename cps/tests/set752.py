@@ -16,16 +16,16 @@ def read(pg): pg.click('header >> text=Read radio'); pg.click('dialog >> text=Co
 def write(pg): pg.click('header >> text=Write radio'); pg.click('dialog >> text=Continue'); finish(pg)
 lim = [9, 9, 1, 11, 6, 1, 6, 1, 14, 14, 1, 1, 4, 1, 1, 4, 3, 1, 1, 4]; want = {}
 # on the page from the top: side key 1 press, hold, side key 2 press, hold, MODE hold, yellow left press, hold, yellow right press, hold, * press, # press, hold, 1 to 9 and 0 held, UP and DOWN, knob
-BUT = [9, 3, 5, 11, 17, 6, 1, 2, 15, 12, 14, 7, 10, 14, 1, 8, 12, 2, 9, 3, 16, 7, 1, 1]
+BUT = [9, 3, 5, 20, 17, 6, 1, 2, 15, 12, 14, 7, 10, 14, 1, 8, 12, 2, 9, 3, 16, 7, 1, 1]
 def change(pg):
     read(pg); pg.click('nav >> text=Settings'); pg.wait_for_selector('.set'); pg.screenshot(path='set.png')
-    sel, box = pg.locator('.set select'), pg.locator('.set input[type=checkbox]'); ok('21 settings and the DTMF code', sel.count() + box.count() == 21 and pg.locator('.set input:not([type=checkbox])').count() == 1)
+    sel, box = pg.locator('.set select'), pg.locator('.set input[type=checkbox]'); ok('21 settings and the DTMF code', sel.count() + box.count() == 21 and pg.locator('.set input:not([type=checkbox])').count() == 11)
     lm = [x for i, x in enumerate(lim) if i not in (8, 9)]; counts = sorted(sel.nth(i).locator('option').count() for i in range(sel.count())); ok('as many choices as the firmware has', counts == sorted([x + 1 for x in lm if x != 1] + [2, 3]))
     before = pg.evaluate('Array.from(img.slice(33126,33146))'); want['before'] = before
     for i in range(sel.count()):
         n = sel.nth(i).locator('option').count(); sel.nth(i).select_option(index=n - 1 if int(sel.nth(i).input_value()) != n - 1 else 0)
     for i in range(box.count()): box.nth(i).click()
-    d = pg.locator('.set input:not([type=checkbox])').first; d.fill('12x'); d.press('Tab'); ok('a wrong DTMF code is refused', 'bad' in (d.get_attribute('class') or '')); d.fill('12ab*#90'); d.press('Tab')
+    fm = pg.locator('.set input:not([type=checkbox])'); fm.nth(3).fill('101.1'); fm.nth(3).press('Tab'); fm.nth(4).fill('120'); fm.nth(4).press('Tab'); ok('FM preset out of range is refused', 'bad' in (fm.nth(4).get_attribute('class') or '')); d = fm.first; d.fill('12x'); d.press('Tab'); ok('a wrong DTMF code is refused', 'bad' in (d.get_attribute('class') or '')); d.fill('12ab*#90'); d.press('Tab')
     want['v'] = pg.evaluate(f'Array.from(img.slice({33126},{33146}))'); ok('every setting changed on the page', all(a != b for i, (a, b) in enumerate(zip(before, want['v'])) if i not in (8, 9)))
     f = pg.evaluate("(async()=>Array.from(new Uint8Array(await new Blob(R.build(img)).arrayBuffer())))()"); ok('a saved file keeps the settings', pg.evaluate("f=>{const p=R.parse(new Uint8Array(f));return [...p.img.slice(33126,33146)].join()===[...img.slice(33126,33146)].join()}", f))
     pg.click('nav >> text=Buttons'); pg.wait_for_selector('.set'); pg.screenshot(path='btn.png'); bs = pg.locator('.set select'); ok('press and hold of every button, two directions', bs.count() == 4 + 1 + 4 + 1 + 2 + 10 + 2)
@@ -40,7 +40,7 @@ def change(pg):
 def again(pg): read(pg); ok('read again: the radio has them', pg.evaluate('Array.from(img.slice(33126,33146))') == want['v'] and pg.evaluate("gname(33120+84,16)") == '12AB*#90'); write(pg)
 def stock(pg): read(pg); pg.click('nav >> text=Settings'); ok('without MIKA: an explanation, no switches', 'There are no MIKA settings' in pg.inner_text('.set') and pg.locator('.set select').count() == 0); pg.evaluate("()=>{const c=getCh(0);c.name='X';setCh(0,c);touch()}"); write(pg)
 session(MCU, SPI, 's1', change); a, b = rd(SPI), rd('s1.spi'); n = newest(b)
-ok('the radio kept its settings block, valid', n is not None); ok('MIKA accepted and runs with every value', list(n[6:26]) == want['v']); ok('MIKA kept every button', list(n[102:122]) == want['b'] and list(n[26:28]) == [1, 1]); ok('DTMF code', n[84:102].rstrip(b'\0') == b'12AB*#90')
+ok('the radio kept its settings block, valid', n is not None); ok('MIKA accepted and runs with every value', list(n[6:26]) == want['v']); ok('FM preset', any(n[128 + 2 * i] | n[129 + 2 * i] << 8 == 1011 for i in range(10))); ok('MIKA kept every button', list(n[102:122]) == want['b'] and list(n[26:28]) == [1, 1]); ok('DTMF code', n[84:102].rstrip(b'\0') == b'12AB*#90')
 ok('only the settings block changed', b[0x1000:0x3E0000] == a[0x1000:0x3E0000] and b[0x3F2000:] == a[0x3F2000:])
 session('s1.mcu', 's1.spi', 's2', again); ok('writing the same again changes nothing', rd('s2.spi')[0x1000:0x3F2000] == b[0x1000:0x3F2000])
 if len(sys.argv) > 5 and os.environ.get('STOCK'): session(os.environ['STOCK'], SPI, 's3', stock); ok('no settings written', rd('s3.spi')[0x3F0000:] == a[0x3F0000:])
