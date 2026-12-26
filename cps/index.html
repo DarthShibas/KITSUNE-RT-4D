@@ -47,7 +47,7 @@ dialog h2{margin:0 0 8px;font-size:17px}progress{width:100%;height:10px;accent-c
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d2422"/><g transform="translate(14 14) scale(.72)"><path fill="#fff" d="M11 9l30 24h18L89 9v47L55 94H45L11 56z"/><path fill="none" stroke="#1d2422" stroke-width="2.6" d="M11 56l23 10 16 22 16-22 23-10"/><path fill="#1d2422" d="M23 50l17 8v8l-17-7zM77 50l-17 8v8l17-7zM45 86h10l-3 8h-4z"/></g></svg>
-<h1>KITSUNE CPS</h1><span id="ver">Version 2.24</span><button id="bupd">Check for updates</button><select id="radio" aria-label="Radio"></select><span id="file"></span>
+<h1>KITSUNE CPS</h1><span id="ver">Version 2.25</span><button id="bupd">Check for updates</button><select id="radio" aria-label="Radio"></select><span id="file"></span>
 <div id="acts"><button id="bopen">Open…</button><button id="bsave">Save</button><button id="bread">Read radio</button><button id="bwrite" class="go">Write radio</button></div></header>
 <nav role="tablist" id="tabs"></nav><main id="main"></main>
 <dialog id="dlg"><h2 id="dt"></h2><div id="dmsg"></div><div id="dx"></div><progress id="dp" max="1" value="0" hidden></progress><div class="row" id="db"></div></dialog>
@@ -93,6 +93,15 @@ function listview(m,cols,rows,rowf,bar,side){const q=find.toLowerCase(),body=el(
  const s=el('input',{type:'search',placeholder:'Find',value:find,'aria-label':'Find',oninput(){find=s.value;const p=s.selectionStart;draw();const n=$('.bar input[type=search]');n.focus();n.setSelectionRange(p,p)}});
  const old=$('.scroll')?.scrollTop||0;const sc=el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...cols.map(c=>el('th',{textContent:c[0],className:c[1]||''})))),body));
  m.replaceChildren(el('div',{className:'list'},el('div',{className:'bar'},s,...bar,el('span',{textContent:`${rows.length} used`})),sc),el('aside',{},...(sel>=0?side():[el('p',{className:'note',textContent:'Select a line to edit it.'})])));sc.scrollTop=old}
+// broadcast FM stations, the same page for all radios: S has n places, their addresses fa and na, name length nl, padding, first() before the first one, extra for the bar, note
+const fmHas=(S,i)=>{const f=rd16(S.fa(i));return S.ok()&&f>=875&&f<=1080},fmAll=S=>all(S.n,i=>fmHas(S,i));
+const fmHz=v=>{const f=Math.round(parseFloat(String(v).replace(',','.'))*10);if(f>=875&&f<=1080)return f;say('FM broadcast is 87.5 to 108 MHz.');return null};
+function fmpage(m,S){const nm=i=>gname(S.na(i),S.nl)||'Station '+(i+1),del=i=>{img.fill(255,S.fa(i),S.fa(i)+2);img.fill(255,S.na(i),S.na(i)+S.nl)};
+ listview(m,[['#','n'],['Station'],['MHz','n']],fmAll(S),i=>[i+1,nm(i),(rd16(S.fa(i))/10).toFixed(1)],
+ [btn('New station',()=>{S.first();const i=free(S.n,i=>fmHas(S,i));if(i<0)return say(`All ${S.n} places are used.`);wr16(S.fa(i),1000);pname(S.na(i),S.nl,'Station '+(i+1),S.pad);touch();pick(i)}),btn('Sort by frequency',()=>{const L=fmAll(S).map(i=>[rd16(S.fa(i)),img.slice(S.na(i),S.na(i)+S.nl)]).sort((a,b)=>a[0]-b[0]);if(!L.length)return;for(let i=0;i<S.n;i++)del(i);L.forEach(([f,n],i)=>{wr16(S.fa(i),f);img.set(n,S.na(i))});touch();sel=-1;draw()}),...(S.extra||[])],
+ ()=>{const i=sel;if(!fmHas(S,i))return[];return[el('h2',{textContent:'Station '+(i+1)}),el('fieldset',{},...field('Name',inp(gname(S.na(i),S.nl),v=>{pname(S.na(i),S.nl,v,S.pad);touch();draw()},{maxLength:S.nl})),...field('Frequency',inp((rd16(S.fa(i))/10).toFixed(1),v=>{const f=fmHz(v);if(f===null)return false;wr16(S.fa(i),f);touch();draw()},{inputMode:'decimal'}))),
+  el('div',{className:'lnk'},btn('Delete',()=>{del(i);touch();sel=-1;draw()},'del')),
+  el('p',{className:'note',textContent:S.open+' On the radio, # changes between this list and tuning by frequency. Up and Down go to the next station of the list, or tune by 0.1 MHz; held, they look for a station, and * looks for the next one up. MENU saves the station you hear, or takes it out. '+S.note})]})}
 function pick(i){sel=i;draw()}const btn=(t,f,c)=>el('button',{textContent:t,onclick:f,className:c||''});
 function field(lab,inp){const id='f'+Math.random().toString(36).slice(2,8);inp.id=id;return[el('label',{htmlFor:id,textContent:lab}),inp]}
 const inp=(v,f,p={})=>{const e=el('input',{value:v,...p,onchange(){const ok=f(e.value,e);e.classList.toggle('bad',ok===false)}});return e};

@@ -1,9 +1,13 @@
 KITSUNE-CPS-UPDATE 1
-version 2.24
-bundle KITSUNE-CPS-2.24.bundle 653796 8c649f0d71f9b078f68166d2dcc34c0795354f7f1a595615357d0deff90f0158
+version 2.25
+bundle KITSUNE-CPS-2.25.bundle 656847 8ff1364791048ac056705363c6bd91b06432b10af90cef85d08b836923059385
 fw rt4d KITSUNE v2.4
-fw rt752 MIKA v1.4
-fw rt890 MIKA v2.5
-fw uv60d KITSUNE v1.2
-note RT-4D: a DMR users tab. It gets the whole user list from RadioID.net, packs it so that every user fits, and writes it to the radio. A DMR call then shows call sign, first name, and city with state and country. Needs KITSUNE v2.4 on the radio
-note RT-4D: KITSUNE v2.4, which reads that list. It includes the FM transmit repair of v2.3
+fw rt752 MIKA v1.5
+fw rt890 MIKA v2.6
+fw uv60d KITSUNE v1.3
+note All radios: FM radio has the same keys. The star key looks for the next station, # changes between the list and tuning, menu saves a station or takes it out (RT-4D: hold it to take one out), Up and Down step, held they look for a station
+note RT-890 and UV60D: EXIT ends a scan on the station you hear, or else on the channel it is at, as on the RT-752
+note RT-890: MIKA v2.6. The spectrum works like the RT-752's now, with the same keys
+note RT-752: MIKA v1.5 with 30 FM stations with names, and an FM RADIO band in the spectrum
+note UV60D: KITSUNE v1.3 with 20 FM stations with names, a calmer spectrum and the new end of a scan
+note FM memory page for the RT-752 and the UV60D too

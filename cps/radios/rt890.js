@@ -69,14 +69,9 @@ function settings(m){if(!hasSet())return m.replaceChildren(el('div',{className:'
   el('p',{className:'note',textContent:'The rest of the radio’s menu belongs to a channel (menus 3 to 5, 7 to 15, 22, 72 to 79 and 82): it is on the Channels page. List names (menu 81) are on the Scan lists page, FM broadcast stations and FM standby on the FM memory page.'}),
   el('p',{className:'note',textContent:'“Transmit allowed” opens bands outside the radio’s rated 136–174 and 400–480 MHz. Transmit only where your license lets you.'}),el('p',{className:'note',textContent:'Write radio sends the settings together with the channels.'}))));$('.page').scrollTop=top}
 /* ---------- broadcast FM ---------- */
-const fa=i=>LS+0x80+12*i,fmHas=i=>{const f=rd16(fa(i));return hasLs()&&f>=640&&f<=1080},fmAll=()=>all(NFM,fmHas);
-const fmHz=v=>{const f=Math.round(parseFloat(String(v).replace(',','.'))*10);return f>=640&&f<=1080?f:null};
-function fmradio(m){listview(m,[['#','n'],['Station'],['MHz','n']],fmAll(),i=>[i+1,gname(fa(i)+2,10),(rd16(fa(i))/10).toFixed(1)],
- [btn('New station',()=>{addLs();const i=free(NFM,fmHas);if(i<0)return say(`All ${NFM} places are used.`);wr16(fa(i),1000);pname(fa(i)+2,10,'Station '+(i+1),32);touch();pick(i)}),btn('Sort by frequency',()=>{const L=fmAll().map(i=>img.slice(fa(i),fa(i)+12)).sort((a,b)=>(a[0]|a[1]<<8)-(b[0]|b[1]<<8));if(!L.length)return;img.fill(255,fa(0),fa(NFM));L.forEach((x,i)=>img.set(x,fa(i)));touch();sel=-1;draw()}),
-  ...(hasSet()?[el('label',{},el('input',{type:'checkbox',checked:!!(img[0x3b]&128),onchange(e){img[0x3b]=img[0x3b]&127|(e.target.checked?128:0);touch()}}),' FM standby: channels interrupt the music (menu 40)')]:[])],
- ()=>{const i=sel;if(!fmHas(i))return[];return[el('h2',{textContent:'Station '+(i+1)}),el('fieldset',{},...field('Name',inp(gname(fa(i)+2,10),v=>{pname(fa(i)+2,10,v,32);touch();draw()},{maxLength:10})),...field('Frequency',inp((rd16(fa(i))/10).toFixed(1),v=>{const f=fmHz(v);if(f===null){say('Enter 64.0 to 108.0 MHz.');return false}wr16(fa(i),f);touch();draw()},{inputMode:'decimal'}))),
-  el('div',{className:'lnk'},btn('Delete',()=>{img.fill(255,fa(i),fa(i)+12);touch();sel=-1;draw()},'del')),
-  el('p',{className:'note',textContent:'On the radio, hold 0 for FM and press # to switch between this list and tuning by frequency. In the list, up and down change the station. Holding * adds the station you hear, or takes it out. EXIT switches FM off. Needs MIKA V2.4.'})]})}
+const fa=i=>LS+0x80+12*i;
+const fmradio=m=>fmpage(m,{n:NFM,fa,na:i=>fa(i)+2,nl:10,pad:32,ok:hasLs,first:addLs,open:'Hold 0 for FM.',note:'EXIT switches FM off. Needs MIKA v2.6; before that, holding * saves a station.',
+ extra:hasSet()?[el('label',{},el('input',{type:'checkbox',checked:!!(img[0x3b]&128),onchange(e){img[0x3b]=img[0x3b]&127|(e.target.checked?128:0);touch()}}),' FM standby: channels interrupt the music (menu 40)')]:[]});
 /* ---------- scan lists ---------- */
 const inList=l=>all890().filter(i=>img[o(i)+19]>>l&1);
 const lname=l=>hasLs()&&img[LS+16+10*l]>32&&gname(LS+16+10*l,10)||`List ${l+1}`;
@@ -124,10 +119,10 @@ addRadio({id:'rt890',name:'Radtel RT-890',short:'RT-890',nch:NCH,nameLen:10,ext:
  askWrite:async()=>hasSet()?'all':'channels',	// always everything the codeplug has; some files hold channels only
  hello,bye,readAll,plan,
  memory:{size:0x400000,unit:128,read,say:'This reads all 4 MB: calibration, settings, channels, fonts and voice. It takes 10 to 15 minutes.'},
- fw:{name:'MIKA v2.5',file:'MIKA_v2.5_RT-890.bin',check,write,enter,
-  about:['New in v2.5: the 70 cm band of the spectrum is 420 to 480 MHz.','MIKA v2.5 is a new firmware built from open source. It replaces whatever is on the radio, starts with its own fresh settings and keeps your channels. Twelve color themes, US weather channels, full-band spectrum.','New since v2.2: FM radio has a memory list with names (# switches between memory and frequency), and EXIT after a scan always stays on the last channel you heard. The spectrum always shows one whole band, without the waterfall, and up and down stop on real signals only. Settings and channels of v2.1 and v2.2 are kept.','It is for radios with circuit board 2.0. Boards marked 2.1Q need different firmware.'],
+ fw:{name:'MIKA v2.6',file:'MIKA_v2.6_RT-890.bin',check,write,enter,
+  about:['New in v2.6: EXIT ends a scan on the station you hear, or on the channel it is at, and Up and Down go on from there. The spectrum works like the RT-752’s and has the same keys. FM radio has the same keys as all the other radios: * looks for the next station, # shows the list, MENU saves.','MIKA v2.6 is a new firmware built from open source. It replaces whatever is on the radio, starts with its own fresh settings and keeps your channels. Twelve color themes, US weather channels, full-band spectrum.','New since v2.2: FM radio has a memory list with names (# switches between memory and frequency). The spectrum always shows one whole band, without the waterfall, and up and down stop on real signals only. Settings and channels of v2.1 and v2.2 are kept.','It is for radios with circuit board 2.0. Boards marked 2.1Q need different firmware.'],
   warn:'Have you made the full backup? This version was tested in an emulator first.',
-  done:'The radio starts MIKA by itself. You see the MIKA picture, and PTT transmits right away. Menu 42 changes the colors; menu 71 should say MIKA V2.4.',
+  done:'The radio starts MIKA by itself. You see the MIKA picture, and PTT transmits right away. Menu 42 changes the colors; menu 71 should say MIKA V2.6.',
   back:'Install the .bin of Radtel’s own firmware here in the same way. No firmware replaces the update mode, so a failed or interrupted update can always be repeated.'},
  help:[['Changing channels on an RT-890','Switch the radio on normally, then Read radio, edit, Write radio. The radio restarts by itself after a write.','A channel set to “Receive only” doesn’t transmit when you press PTT. This was checked with MIKA; other firmware may differ, so try it with a dummy load first.'],['Keys while switching on','Both side keys: firmware update mode.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP with its RT-890 driver.']],
 });

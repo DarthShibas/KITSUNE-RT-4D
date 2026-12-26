@@ -5,7 +5,7 @@
 Two things:
 
 - **KITSUNE v2.4**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.24**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
+- **KITSUNE CPS 2.25**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -17,8 +17,8 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.24.dmg](downloads/KITSUNE-CPS-2.24.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.24-mac.zip](downloads/KITSUNE-CPS-2.24-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.25.dmg](downloads/KITSUNE-CPS-2.25.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.25-mac.zip](downloads/KITSUNE-CPS-2.25-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.4_RT-4D.bin](firmware/KITSUNE_v2.4_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -44,6 +44,15 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 |---|---|---|---|---|
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on | Hold PTT while switching on |
 | Reading and writing channels | Switch on normally. KITSUNE v1.5 and older: hold DOWN while switching on | Switch on normally | Switch on normally | Switch on normally |
+
+## New in CPS 2.25
+
+- All radios: FM radio has the same keys. The star key looks for the next station, `#` changes between the list and tuning, menu saves a station or takes it out (RT-4D: hold it to take one out), Up and Down step, held they look for a station
+- RT-890 and UV60D: EXIT ends a scan on the station you hear, or else on the channel it is at, as on the RT-752
+- RT-890: MIKA v2.6. The spectrum works like the RT-752's now, with the same keys
+- RT-752: MIKA v1.5 with 30 FM stations with names, and an FM RADIO band in the spectrum
+- UV60D: KITSUNE v1.3 with 20 FM stations with names, a calmer spectrum and the new end of a scan
+- FM memory page for the RT-752 and the UV60D too
 
 ## New in CPS 2.24
 
