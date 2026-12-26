@@ -1,11 +1,29 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.0 for the Radtel RT-4D
+# KITSUNE v2.1 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
-**v2.0 was tested in an emulator only.**
+**v2.1 was tested in an emulator only.**
+
+## New in v2.1
+
+FM high and low power. Up to v2.0 FM always transmitted at one fixed level, `0x008C` in the transceiver's register 0x36: a low
+setting for the test bench ("PA level 3 of 15") that came with the RT-4D port and was never replaced. The factory firmware takes
+the level from a table every radio gets at the factory, and so does KITSUNE now (`boards/rt4d/cal_rt4d.c`, only read, never
+written):
+
+| Where in the data flash | What |
+|---|---|
+| 0x0000, copy at 0x1000 | 4 KB, first byte 0x9A, 32 bytes of header, then 112 bytes a band |
+| Band 0 from 135 MHz, band 1 from 400 MHz | At 0x10 of a band 16 levels for high power, at 0x20 16 for low power: 0 to 63, one every 5 MHz |
+
+Not confirmed on a radio: whether the level belongs in the amplifier's bias (bits 15-10) or the chip's own output (bits 5-0). It
+goes into both, which can't exceed the factory's setting either way. With PTT released the register is 0. A radio without a sound
+table keeps the old bench level; Radio Test on an FM channel shows the levels (low/high at 146 and at 446 MHz) or "no table".
+
+The table's layout was found in the documentation of the GPL program rt4d-programmer (F4JCF, EA1NK); none of its code is used.
 
 ## New in v2.0
 
@@ -139,7 +157,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.0 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.1 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

@@ -1,11 +1,8 @@
 KITSUNE-CPS-UPDATE 1
-version 2.16
-bundle KITSUNE-CPS-2.16.bundle 632331 f52fc07a4d69b0da6b50e233c697e1b73ac9a64f7a1187544875e37ac0a475bd
-fw rt4d KITSUNE v2.0
+version 2.17
+bundle KITSUNE-CPS-2.17.bundle 633065 b0e53ddf750a61551ec135df640c2c171c3626e9e6ffa363f50a659c0b9a4a6c
+fw rt4d KITSUNE v2.1
 fw rt752 MIKA v1.0
 fw rt890 MIKA v2.5
 fw uv60d KITSUNE v1.2
-note RT-752: MIKA v1.0 with a repaired spectrum. It waits until the signal meter has settled, so the picture stands still
-note RT-752: the scan shows every channel, not only every fourth one
-note RT-752: transmits on 1.25 m (222 to 225 MHz), and receives 33 cm and 23 cm. Channels up to 1300 MHz can be saved
-note RT-752, RT-890, UV60D: the 70 cm band of the spectrum is 420 to 480 MHz. MIKA v2.5 and KITSUNE v1.2
+note RT-4D: KITSUNE v2.1 with high and low power on FM, taken from the levels the factory stored in each radio. Before, FM always sent at one low level. Not yet measured on a real radio
