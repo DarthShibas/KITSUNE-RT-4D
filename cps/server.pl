@@ -54,6 +54,21 @@ sub fetch {	# with the curl every Mac has: https only, and its certificate is ch
 	binmode $h; local $/; my $d = <$h>;
 	return close($h) && defined $d && length $d <= $max ? $d : undef;
 }
+# The list of all DMR users from RadioID.net, the one file they publish for this. Kept for a day: they make it once a day
+my $users = $mac ? "$ENV{HOME}/Library/Application Support/KITSUNE CPS/DMR users.csv" : ($ENV{KITSUNE_USERS} || '/tmp/kitsune-users.csv');
+my $userurl = !$mac && $ENV{KITSUNE_USERURL} || 'https://radioid.net/static/user.csv';	# tests
+sub userlist {
+	my $fresh = -s $users && -M $users < 0.9 && -M _ > -1;
+	if (!$fresh) {
+		eval { make_path(dirname($users)); 1 };
+		my $ok = system($mac ? '/usr/bin/curl' : 'curl', qw(--fail --silent --location --compressed --max-redirs 3), '--proto', $userurl =~ /^https:/ ? '=https' : '=http', '--proto-redir', '=https',
+			'--connect-timeout', 10, '--max-time', 300, '--max-filesize', 60_000_000, '--output', "$users.new", $userurl) == 0 && -s "$users.new" && -s _ < 60_000_000;
+		if ($ok && open my $h, '<:raw', "$users.new") { read $h, my $b, 200; close $h; $ok = $b =~ /^\W*RADIO_ID,/i }
+		unless ($ok && rename "$users.new", $users) { unlink "$users.new"; return undef }
+	}
+	return slurp($users);
+}
+
 sub news { my $t = fetch('latest.txt', 20000, $_[0]) // return undef; return $t =~ /\AKITSUNE-CPS-UPDATE 1\nversion \d+(?:\.\d+)+\nbundle [\w.-]+ \d+ [0-9a-f]{64}\n/ ? $t : undef }
 
 # Gets the new version, checks every file, and puts it in place in one step. Gives back an error, or nothing.
@@ -204,6 +219,7 @@ sub handle {
 		eval { make_path($support); 1 } && spew("$support/firmware.txt", $body) if length $body && length $body < 5000 && $body ne $was;
 		return reply($c, '200 OK', 'text/plain; charset=utf-8', $first ? "new\n$was" : '');
 	}
+	if ($path eq '/users') { my $u = userlist(); $last = time; return defined $u ? reply($c, '200 OK', 'text/csv; charset=utf-8', $u) : fail($c, "Couldn't get the list from RadioID.net. Check the internet connection and try again, or download user.csv from radioid.net/database/dumps yourself and choose Use a file.") }
 	if ($path eq '/news') { my $t = news(6); return defined $t ? reply($c, '200 OK', 'text/plain; charset=utf-8', $t) : fail($c, "Couldn't reach GitHub. Check the internet connection and try again.") }
 	if ($path eq '/update') {
 		return fail($c, 'The cable is in use.') if defined $fd;

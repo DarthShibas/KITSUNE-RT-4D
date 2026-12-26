@@ -1,11 +1,22 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.3 for the Radtel RT-4D
+# KITSUNE v2.4 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
+
+## New in v2.4
+
+**All DMR users.** KITSUNE CPS gets RadioID.net's list, packs it and writes it to the radio; a call then shows the call sign, the
+first name and the city with its state and country ("Halfmoon, NY US"). The factory's address book is text and holds about 268,000
+lines in 12 MB. The packed list takes about 9 bytes a user, so 320,000 need under 3 MB: IDs as differences, call signs as numbers in
+base 37, first names and places from tables with the most frequent first. `boards/rt4d/addressbook_rt4d.c` describes it.
+
+It goes where the address book of REFW or of the factory's firmware was, at 0x400000, over the cable as region `A6` of the link.
+Its first page is written last, so an interrupted transfer leaves no list rather than a wrong one. Without a new list the old
+address book is still read. Radio Test, on its second page (`*`), says how many users there are.
 
 ## New in v2.3
 
@@ -198,7 +209,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.3 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.4 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

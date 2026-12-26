@@ -4,8 +4,8 @@
 
 Two things:
 
-- **KITSUNE v2.3**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.23**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
+- **KITSUNE v2.4**, firmware for the Radtel **RT-4D**
+- **KITSUNE CPS 2.24**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -17,9 +17,9 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.23.dmg](downloads/KITSUNE-CPS-2.23.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.23-mac.zip](downloads/KITSUNE-CPS-2.23-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v2.3_RT-4D.bin](firmware/KITSUNE_v2.3_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE-CPS-2.24.dmg](downloads/KITSUNE-CPS-2.24.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.24-mac.zip](downloads/KITSUNE-CPS-2.24-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE_v2.4_RT-4D.bin](firmware/KITSUNE_v2.4_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
@@ -34,6 +34,7 @@ The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/Darth
 4. Choose your radio in the menu at the top left.
 5. Later versions: use the **Update** button at the top. It brings the program and the firmware for every radio, and macOS
    doesn't ask again. Checking for updates asks this GitHub page for one small file; nothing about you or your radios is sent.
+   The DMR user list comes from RadioID.net, only when you ask for it.
 
 ## Back up and install firmware
 
@@ -43,6 +44,12 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 |---|---|---|---|---|
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on | Hold PTT while switching on |
 | Reading and writing channels | Switch on normally. KITSUNE v1.5 and older: hold DOWN while switching on | Switch on normally | Switch on normally | Switch on normally |
+
+## New in CPS 2.24
+
+- RT-4D: a DMR users tab. It gets the whole user list from RadioID.net, packs it so that every user fits, and writes it to the
+  radio. A DMR call then shows call sign, first name, and city with state and country. Needs KITSUNE v2.4 on the radio
+- RT-4D: KITSUNE v2.4, which reads that list. It includes the FM transmit repair of v2.3
 
 ## New in CPS 2.23
 
@@ -240,7 +247,7 @@ Transmit only where you are licensed to.
 
 ## Build it yourself
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.3.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.4.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).

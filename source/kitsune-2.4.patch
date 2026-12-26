@@ -1,17 +1,28 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..626a487db
+index 000000000..622f95635
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,205 @@
+@@ -0,0 +1,216 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.3 for the Radtel RT-4D
++# KITSUNE v2.4 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 +from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 +
 +**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
++
++## New in v2.4
++
++**All DMR users.** KITSUNE CPS gets RadioID.net's list, packs it and writes it to the radio; a call then shows the call sign, the
++first name and the city with its state and country ("Halfmoon, NY US"). The factory's address book is text and holds about 268,000
++lines in 12 MB. The packed list takes about 9 bytes a user, so 320,000 need under 3 MB: IDs as differences, call signs as numbers in
++base 37, first names and places from tables with the most frequent first. `boards/rt4d/addressbook_rt4d.c` describes it.
++
++It goes where the address book of REFW or of the factory's firmware was, at 0x400000, over the cable as region `A6` of the link.
++Its first page is written last, so an interrupted transfer leaves no list rather than a wrong one. Without a new list the old
++address book is still read. Radio Test, on its second page (`*`), says how many users there are.
 +
 +## New in v2.3
 +
@@ -204,7 +215,7 @@ index 000000000..626a487db
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.3 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.4 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -224,15 +235,24 @@ index 469382e0c..6b9706b8d 100644
  # AUDIO_TAP_FM_RX) says BOARD_APRS_TAP := y in its board.mk. The others receive through board.afsk and build no stream
 diff --git a/boards/rt4d/addressbook_rt4d.c b/boards/rt4d/addressbook_rt4d.c
 new file mode 100644
-index 000000000..a67480714
+index 000000000..59dc183c1
 --- /dev/null
 +++ b/boards/rt4d/addressbook_rt4d.c
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,323 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +// The factory address book as the DMR ID database (codeplug/dmr_iddb.h): text at 0x400000 of the data flash, a
 +// big-endian length and then lines "ID,callsign,first name,last name,city,state", sorted by ID. Read only, found by
 +// halving the text itself: about 15 short reads. The book fills the chip to its last byte, where a line can be cut off.
++// That book holds about 268,000 lines, fewer than there are users. KITSUNE CPS puts a packed list of all of them in its
++// place, "KDB1", everything little-endian, offsets from 0x400000:
++//   header (4 KB): 0 "KDB1", 4 users, 8 blocks, 12 blocks' offset, 16 index offset, 20 names' offset, 24 how many names,
++//     28 names' index, 32, 36, 40 the same for places, 44 the date as yyyymmdd, 48 bytes in all, 52 sum of those 13 words
++//   index: the first ID of every block, 4 bytes each
++//   block (1 KB): how many users, then for each: ID less the one before (a varint; 0 for the first), call sign (4 bytes,
++//     letters and digits in base 37, first letter highest), first name and place (varints: which one)
++//   names, places: a length byte and the characters, one after another; the index has the offset of every 16th
++// A call sign of 37^6 or more is a name instead, that many less: for the few that are longer than six.
 +#include <string.h>
 +#include "codeplug/dmr_iddb.h"
 +#include "board.h"
@@ -243,6 +263,169 @@ index 000000000..a67480714
 +#define LINE	160u		// longer than any line
 +
 +static uint32_t text_len;
++
++#define CALLS6	2565726409u	// 37^6
++typedef struct {
++	uint32_t count, blocks, entries, index, names[3], places[3];	// a table: offset, how many, index
++} kdb_t;
++static kdb_t k;
++
++static bool at(uint32_t off, void *b, uint32_t n)
++{
++	return off < CHIP - BOOK && n <= CHIP - BOOK - off && board.flash->read(BOOK + off, b, n);
++}
++
++static bool kdb_open(void)
++{
++	uint32_t h[14], sum = 0;
++	k.count = 0;
++	if (!at(0, h, sizeof(h)) || h[0] != 0x3142444Bu) {
++		return false;
++	}
++	for (uint8_t i = 0; i < 13u; i++) {
++		sum += h[i];
++	}
++	if (sum != h[13] || h[12] > CHIP - BOOK || h[2] == 0u || h[2] > 16384u) {
++		return false;
++	}
++	k = (kdb_t){ .count = h[1], .blocks = h[2], .entries = h[3], .index = h[4], .names = { h[5], h[6], h[7] },
++		.places = { h[8], h[9], h[10] } };
++	return k.count != 0u;
++}
++
++static uint32_t varint(const uint8_t *b, uint32_t n, uint32_t *i)
++{
++	uint32_t v = 0;
++	for (uint8_t s = 0; *i < n && s < 28u; s = (uint8_t)(s + 7u)) {
++		uint8_t c = b[(*i)++];
++		v |= (uint32_t)(c & 0x7Fu) << s;
++		if ((c & 0x80u) == 0u) {
++			break;
++		}
++	}
++	return v;
++}
++
++typedef struct {
++	uint32_t id, call, name, place;
++} user_t;
++
++static bool kdb_find(uint32_t id, user_t *u)
++{
++	uint32_t lo = 0, hi = k.blocks, first;
++	while (hi - lo > 1u) {			// the last block that starts at id or before
++		uint32_t mid = lo + (hi - lo) / 2u;
++		if (!at(k.index + 4u * mid, &first, 4)) {
++			return false;
++		}
++		if (first <= id) {
++			lo = mid;
++		} else {
++			hi = mid;
++		}
++	}
++	uint8_t b[96], left;
++	uint32_t n = 0, i = 0, base = k.entries + 1024u * lo, got = 1;
++	if (!at(k.index + 4u * lo, &first, 4) || first > id || !at(base, &left, 1)) {
++		return false;
++	}
++	u->id = first;
++	for (; left != 0u; left--) {
++		if (n - i < 20u && got < 1024u) {	// an entry is 16 bytes at most
++			memmove(b, b + i, n - i);
++			n -= i;
++			i = 0;
++			uint32_t more = sizeof(b) - n < 1024u - got ? sizeof(b) - n : 1024u - got;
++			if (!at(base + got, b + n, more)) {
++				return false;
++			}
++			n += more;
++			got += more;
++		}
++		u->id += varint(b, n, &i);
++		if (n - i < 6u) {
++			return false;
++		}
++		memcpy(&u->call, b + i, 4);
++		i += 4u;
++		u->name = varint(b, n, &i);
++		u->place = varint(b, n, &i);
++		if (u->id >= id) {
++			return u->id == id;
++		}
++	}
++	return false;
++}
++
++// Text number i of a table, appended to out
++static size_t kdb_text(const uint32_t t[3], uint32_t i, char *out, size_t o, size_t len)
++{
++	uint32_t off;
++	uint8_t n = 0;
++	if (i >= t[1] || !at(t[2] + 4u * (i / 16u), &off, 4)) {
++		return o;
++	}
++	for (uint32_t s = i % 16u;; s--) {
++		if (!at(t[0] + off, &n, 1)) {
++			return o;
++		}
++		if (s == 0u) {
++			break;
++		}
++		off += 1u + n;
++	}
++	char b[32];
++	n = n < sizeof(b) ? n : (uint8_t)sizeof(b);
++	if (n == 0u || !at(t[0] + off + 1u, b, n)) {
++		return o;
++	}
++	for (uint8_t j = 0; j < n && o + 1u < len; j++) {
++		if (b[j] >= ' ' && b[j] < 0x7F) {
++			out[o++] = b[j];
++		}
++	}
++	return o;
++}
++
++static bool kdb_lookup(uint32_t id, char *out, size_t len)
++{
++	user_t u;
++	size_t o = 0;
++	if (!kdb_find(id, &u)) {
++		return false;
++	}
++	if (u.call >= CALLS6) {
++		o = kdb_text(k.names, u.call - CALLS6, out, o, len);
++	} else {
++		for (uint32_t d = CALLS6 / 37u, v = u.call; d != 0u && o + 1u < len; v %= d, d /= 37u) {
++			uint32_t c = v / d;
++			if (c != 0u) {
++				out[o++] = (char)(c <= 10u ? '0' + c - 1u : 'A' + c - 11u);
++			}
++		}
++	}
++	if (o != 0u && o + 1u < len) {
++		out[o++] = ' ';
++	}
++	o = kdb_text(k.names, u.name, out, o, len);
++	while (o != 0u && out[o - 1u] == ' ') {
++		o--;
++	}
++	out[o] = '\0';
++	return o != 0u;
++}
++
++// "Albany, NY US"; "" when the list has none, or is the factory's
++bool dmr_iddb_place(uint32_t id, char *out, size_t len)
++{
++	user_t u;
++	out[0] = '\0';
++	if (k.count == 0u || !kdb_find(id, &u)) {
++		return false;
++	}
++	out[kdb_text(k.places, u.place, out, 0, len)] = '\0';
++	return out[0] != '\0';
++}
 +
 +static bool rd(uint32_t at, uint8_t *b, uint32_t n)
 +{
@@ -269,6 +452,9 @@ index 000000000..a67480714
 +{
 +	uint8_t b[16];
 +	text_len = 0;
++	if (board.flash != NULL && kdb_open()) {
++		return true;
++	}
 +	if (board.flash == NULL || !board.flash->read(BOOK, b, sizeof(b)) || line_id(b + 4, sizeof(b) - 4u) == 0u) {
 +		return false;
 +	}
@@ -277,8 +463,8 @@ index 000000000..a67480714
 +	return true;
 +}
 +
-+uint32_t dmr_iddb_count(void) { return text_len / 47u; }	// about: the lines aren't counted
-+char dmr_iddb_format(void) { return text_len != 0u ? 'T' : 0; }
++uint32_t dmr_iddb_count(void) { return k.count != 0u ? k.count : text_len / 47u; }	// the text's lines are only guessed
++char dmr_iddb_format(void) { return k.count != 0u ? 'K' : text_len != 0u ? 'T' : 0; }
 +
 +// "callsign first" from a line, printable ASCII only
 +static bool take(const uint8_t *b, uint32_t n, char *out, size_t len)
@@ -309,10 +495,13 @@ index 000000000..a67480714
 +	uint8_t b[LINE + 12u];
 +	uint32_t lo = 0, hi;
 +
-+	if (len == 0u || id == 0u || (text_len == 0u && !dmr_iddb_init())) {
++	if (len == 0u || id == 0u || (k.count == 0u && text_len == 0u && !dmr_iddb_init())) {
 +		return false;
 +	}
 +	out[0] = '\0';
++	if (k.count != 0u) {
++		return kdb_lookup(id, out, len);
++	}
 +	hi = text_len;
 +	// The line, if there is one, starts in lo..hi, and a line starts at lo
 +	while (hi - lo > LINE) {
@@ -2602,10 +2791,10 @@ index 000000000..5e59f650d
 +
 +#endif
 diff --git a/boards/rt4d/board.c b/boards/rt4d/board.c
-index c94c3f05d..7380796f7 100644
+index c94c3f05d..556be853d 100644
 --- a/boards/rt4d/board.c
 +++ b/boards/rt4d/board.c
-@@ -1,16 +1,23 @@
+@@ -1,16 +1,24 @@
  // SPDX-License-Identifier: MIT
 -// Draft RT-4D board descriptor. This is a registry placeholder, not a working board.
 +// Copyright (c) 2026 The RadioFoundry Authors
@@ -2621,6 +2810,7 @@ index c94c3f05d..7380796f7 100644
 +#include "dmr_module_rt4d.h"
 +#include "rf_rt4d.h"
 +#include "cal_rt4d.h"
++#include "codeplug/dmr_iddb.h"
 +#include "bcast_rt4d.h"
  
  extern hal_flash_t rt4d_flash;
@@ -2634,7 +2824,7 @@ index c94c3f05d..7380796f7 100644
  #include "platform.h"
  
  
-@@ -29,26 +36,117 @@ static const keymap_entry_t keymap[] = {
+@@ -29,26 +37,125 @@ static const keymap_entry_t keymap[] = {
  	{ KEY_9, ACT_DIGIT_9, ACT_DIGIT_9, false, false, '9' },
  	{ KEY_0, ACT_DIGIT_0, ACT_DIGIT_0, false, false, '0' },
  	{ KEY_STAR, ACT_QUICK, ACT_QUICK, false, false, '*' },
@@ -2745,6 +2935,14 @@ index c94c3f05d..7380796f7 100644
 +				sb_chr(&b, "0123456789ABCDEF"[rt4d_bcast_id() >> k & 15u]);
 +		}
 +		return true;
++	case 5:
++		if (dmr_iddb_count() == 0u) {
++			sb_str(&b, "No DMR user list");
++		} else {
++			sb_str(&b, dmr_iddb_format() == 'K' ? "DMR users " : "DMR users ~");
++			sb_u32(&b, dmr_iddb_count(), 1);
++		}
++		return true;
 +	default:
 +		return false;
 +	}
@@ -2758,7 +2956,7 @@ index c94c3f05d..7380796f7 100644
  	.default_brightness = 10,	// the panel is already bright at 10 %
  	.bands = bands,
  	.band_count = sizeof(bands) / sizeof(bands[0]),
-@@ -57,11 +155,16 @@ const board_t board = {
+@@ -57,11 +164,16 @@ const board_t board = {
  	.flash = &rt4d_flash,
  	.power = &rt4d_power,
  	.radio = &rt4d_radio,
@@ -2779,7 +2977,7 @@ index c94c3f05d..7380796f7 100644
  	.keymap = keymap,
  	.keymap_len = sizeof(keymap) / sizeof(keymap[0]),
  };
-@@ -90,41 +193,83 @@ void board_init(void)
+@@ -90,41 +202,83 @@ void board_init(void)
  	// Power hardware: the battery pin as analogue and the ADC calibrated. The
  	// core never calls hal_power_t.init, so the board does it here.
  	rt4d_power.init();
@@ -4470,7 +4668,7 @@ index ca2457e65..000000000
 -
 -#endif
 diff --git a/boards/rt4d/flash_rt4d.c b/boards/rt4d/flash_rt4d.c
-index c8594ee5b..ec1edfce0 100644
+index c8594ee5b..cb4e0b35d 100644
 --- a/boards/rt4d/flash_rt4d.c
 +++ b/boards/rt4d/flash_rt4d.c
 @@ -1,13 +1,20 @@
@@ -4570,7 +4768,7 @@ index c8594ee5b..ec1edfce0 100644
  		}
  		if (rx) {
  			rx[i] = in;
-@@ -60,31 +100,113 @@ static const spi_bus_t bus = { .select = cs, .xfer = xfer };
+@@ -60,31 +100,114 @@ static const spi_bus_t bus = { .select = cs, .xfer = xfer };
  // spi_nor dereferences nor.bus on every command, so it has to point at the bus above before probe runs
  static spi_nor_t nor = { .bus = &bus };
  
@@ -4655,6 +4853,7 @@ index c8594ee5b..ec1edfce0 100644
 +{
 +	static const uint32_t r[][2] = {
 +		{ 0x002000u, 0x010000u }, { 0x01C000u, 0x06C000u }, { 0x07C000u, 0x07F000u }, { 0x082000u, 0x085000u },
++		{ 0x400000u, 0x1000000u },	// the DMR user list, in the place of the factory's address book
 +	};
 +	for (uint32_t i = 0; source_open && i < sizeof(r) / sizeof(r[0]); i++) {
 +		if (addr >= r[i][0] && addr < r[i][1] && len <= r[i][1] - addr) {
@@ -4692,7 +4891,7 @@ index c8594ee5b..ec1edfce0 100644
  }
  
  static uint32_t flash_jedec(void)
-@@ -94,7 +216,7 @@ static uint32_t flash_jedec(void)
+@@ -94,7 +217,7 @@ static uint32_t flash_jedec(void)
  
  hal_flash_t rt4d_flash = {
  	.init = flash_init,
@@ -6938,10 +7137,10 @@ index 286dcdeda..b431a9ade 100644
  	}
 diff --git a/boards/rt4d/kitsune_link.c b/boards/rt4d/kitsune_link.c
 new file mode 100644
-index 000000000..fd789c88c
+index 000000000..2ab29e858
 --- /dev/null
 +++ b/boards/rt4d/kitsune_link.c
-@@ -0,0 +1,262 @@
+@@ -0,0 +1,264 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project (based on RadioFoundry)
 +// PC link: a program on the computer reads and writes over the K1 cable while the radio is simply switched on. PA12 is PTT
@@ -6958,7 +7157,7 @@ index 000000000..fd789c88c
 +// KITSUNE v1.5 adds its own settings (kitsune_set.h), which other software for this radio doesn't ask for:
 +//   52 4B 53 cs			read them		-> as a block
 +//   A5 00 00 <1024> cs		write them		-> 06 stored, FF refused
-+// Regions are the codeplug's only. Calibration (0x40), fonts, voice and the address book are refused here, and the
++// Regions are the codeplug's, and since KITSUNE v2.4 the DMR user list (A6). Calibration (0x40), fonts and voice are refused here, and the
 +// flash driver would refuse them again.
 +#include <string.h>
 +
@@ -6992,7 +7191,9 @@ index 000000000..fd789c88c
 +	{ 0x93, 0x05C000u, 0x10000u },	// contacts
 +	{ 0x94, 0x07C000u, 0x03000u },	// RX groups
 +	{ 0x95, 0x082000u, 0x03000u },	// keys
++	{ 0xA6, 0x400000u, 0xC00000u },	// the DMR user list (addressbook_rt4d.c), since KITSUNE v2.4
 +};
++#define USERS	0xA6u
 +
 +static uint8_t sum(const uint8_t *p, uint32_t n)
 +{
@@ -7022,10 +7223,10 @@ index 000000000..fd789c88c
 +		if (at >= r->size) {
 +			return false;
 +		}
-+		if (!*touched && !kstore_forget()) {	// from here on the copy is out of date: made again at the next start
++		if (r->id != USERS && !*touched && !kstore_forget()) {	// from here on the copy is out of date: made again at the next start
 +			return false;
 +		}
-+		*touched = true;
++		*touched = *touched || r->id != USERS;
 +		uint32_t a = r->addr + at;
 +		if ((at & 0xFFFu) == 0u) {
 +			page = r->id == 0x90u ? kstore_settings_bank() : r->id == 0x92u ? kstore_zone_page(at >> 12) : a;
@@ -17736,6 +17937,18 @@ index 0f4a8276e..bb5387c8f 100644
  
  // Flash image addresses (7.5) from where the flash image sits in the data flash: the board's map
  // (hal_flash_map_t.openfw_flash), as codeplug.c reads the codeplug. Without a map (a driver drops one its chip is too
+diff --git a/core/codeplug/dmr_iddb.h b/core/codeplug/dmr_iddb.h
+index 57369f90e..78235d223 100644
+--- a/core/codeplug/dmr_iddb.h
++++ b/core/codeplug/dmr_iddb.h
+@@ -25,4 +25,7 @@ char dmr_iddb_format(void);
+ bool dmr_iddb_lookup(uint32_t id, char *out, size_t len);
+ #endif
+ 
++// The user's town, state and country, where the board's list has them ("" and false otherwise). Only the RT-4D's
++bool dmr_iddb_place(uint32_t id, char *out, size_t len);
++
+ #endif
 diff --git a/core/config.h b/core/config.h
 index 630b41ad4..8e5db87a2 100644
 --- a/core/config.h
@@ -18983,7 +19196,7 @@ index 34e724847..47fa1866e 100644
  // Pages: settings_t is stored as records of SETTINGS_PAGE_BYTES each (settings-store.md 2.1). Only the pages its size
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..ed9b02e74
+index 000000000..e1a6b98ff
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -18994,7 +19207,7 @@ index 000000000..ed9b02e74
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.3"
++#define FIRMWARE_VERSION	"v2.4"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
@@ -20945,7 +21158,7 @@ index 01f548ce7..9dec8c1f7 100644
  extern ui_target_t ui_target;		// the target of SCR_ACTIONS / SCR_COMPOSE
  // The screens' one zone record for reading a zone and being done with it (a zone is too big for the UI task's stack,
 diff --git a/core/ui/ui_screens.c b/core/ui/ui_screens.c
-index 33f6f9c52..dd992e379 100644
+index 33f6f9c52..7b1652c9e 100644
 --- a/core/ui/ui_screens.c
 +++ b/core/ui/ui_screens.c
 @@ -1,8 +1,14 @@
@@ -20963,7 +21176,15 @@ index 33f6f9c52..dd992e379 100644
  #include "board.h"
  #include "ui_screens.h"
  #include "fmt.h"
-@@ -170,6 +176,8 @@ void ui_strip_set(bool filled)
+@@ -12,6 +18,7 @@
+ #include "cjk_font.h"	// CJK_FONT_H: the line height a CJK language needs (CONFIG_LANG_ZH)
+ #include "config.h"
+ #include "codeplug/codeplug_modes.h"	// channel kinds: the mode word
++#include "codeplug/dmr_iddb.h"
+ #if CONFIG_DMR_TRUNK
+ #include "dmr/trunk/t3_ms.h"	// the engine's states, for the trunked status words
+ #endif
+@@ -170,6 +177,8 @@ void ui_strip_set(bool filled)
  	ui_theme_set(ui_theme);
  }
  
@@ -20972,7 +21193,7 @@ index 33f6f9c52..dd992e379 100644
  void ui_layout_init(void)
  {
  	int w = gfx_width(), h = gfx_height();
-@@ -262,6 +270,13 @@ void ui_layout_init(void)
+@@ -262,6 +271,13 @@ void ui_layout_init(void)
  	L->activity_y = y;
  	L->activity_h = L->hint_y - y;
  	L->row_h = L->small->h + (wide ? 6 : tall ? 3 : h >= 100 ? 1 : 0);
@@ -20986,7 +21207,7 @@ index 33f6f9c52..dd992e379 100644
  }
  
  // --- shared pieces ---
-@@ -323,6 +338,41 @@ static const char *dual_mode_word(const ui_dual_pane_t *p)
+@@ -323,6 +339,41 @@ static const char *dual_mode_word(const ui_dual_pane_t *p)
  }
  #endif
  
@@ -21028,7 +21249,7 @@ index 33f6f9c52..dd992e379 100644
  // Status strip (P2): state pill, mode, monitor, lock, unread messages, signal, battery.
  // A titled screen (prefix and / or name) on a display under UI_TALL_PX high merges its title into the strip
  // (wireframes 160x128 and 128x64): the pill shows only while not idle, the signal bars and the battery give way to the
-@@ -418,6 +468,10 @@ static bool strip_fits(const font_t *f, int lx, int rx, const char *word)
+@@ -418,6 +469,10 @@ static bool strip_fits(const font_t *f, int lx, int rx, const char *word)
  static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t *s, const char *prefix, const char *name)
  {
  	ui_strip_draws++;
@@ -21039,7 +21260,7 @@ index 33f6f9c52..dd992e379 100644
  	const ui_layout_t *L = &ui_layout;
  	const font_t *f = L->small;
  	int w = gfx_width();
-@@ -569,7 +623,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
+@@ -569,7 +624,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
  	// Talkaround and reverse: the frequencies aren't the channel's (radio-features.md 6.3)
  	else if (v->split != RADIO_SPLIT_OFF && !v->aprs_tx && strip_fits(f, lx, rx, ui_split_word(v->split)))
  		lx = gfx_text(f, lx + f->w, ty, ui_split_word(v->split), swarn);
@@ -21048,7 +21269,7 @@ index 33f6f9c52..dd992e379 100644
  		 strip_fits(f, lx, rx, "MON"))
  		lx = gfx_text(f, lx + f->w, ty, "MON", swarn);
  #if CONFIG_USB_NETWORK && CONFIG_HOSTLINK
-@@ -759,7 +813,11 @@ void ui_draw_hint(const char *text, bool toast)
+@@ -759,7 +814,11 @@ void ui_draw_hint(const char *text, bool toast)
  	// The key names go into each alternate once it is picked, in buffers this function has anyway: no static (RAM is
  	// tight on some radios) and no more stack (the UI task's deepest chain runs through here, docs/dev/stack-check.md)
  	const ui_layout_t *L = &ui_layout;
@@ -21060,7 +21281,7 @@ index 33f6f9c52..dd992e379 100644
  	int w = gfx_width();
  	char fit[64];
  	color_t bg = toast ? ui_col.fg : ui_col.hint_bg;
-@@ -785,7 +843,7 @@ void ui_draw_hint(const char *text, bool toast)
+@@ -785,7 +844,7 @@ void ui_draw_hint(const char *text, bool toast)
  			memcpy(first, second, sizeof first);	// the rest below may point into it, and second is reused
  		}
  		const char *rest = wrap_line(f, first, w - 2, fit, sizeof fit);
@@ -21069,7 +21290,7 @@ index 33f6f9c52..dd992e379 100644
  		second[0] = 0;
  		if (*rest) {
  			// Two lines: the first ends at a word, the rest goes below it
-@@ -794,8 +852,10 @@ void ui_draw_hint(const char *text, bool toast)
+@@ -794,8 +853,10 @@ void ui_draw_hint(const char *text, bool toast)
  			memcpy(second, rest, n);
  			second[n] = 0;
  			y -= f->h;
@@ -21081,7 +21302,7 @@ index 33f6f9c52..dd992e379 100644
  		gfx_fill(0, top, w, gfx_height() - top, bg);
  		gfx_text(f, (w - gfx_text_width(f, fit)) / 2, y, fit, fg);
  		if (second[0]) {
-@@ -806,7 +866,7 @@ void ui_draw_hint(const char *text, bool toast)
+@@ -806,7 +867,7 @@ void ui_draw_hint(const char *text, bool toast)
  	}
  	gfx_fill(0, L->hint_y, w, gfx_height() - L->hint_y, bg);
  	if (gfx_bpp() == 1)
@@ -21090,7 +21311,7 @@ index 33f6f9c52..dd992e379 100644
  	// The longest alternate whose groups fit side by side (or the shortest there is)
  	char form[64], left[64], right[24];
  	bool more = true;
-@@ -849,81 +909,32 @@ void ui_draw_hint(const char *text, bool toast)
+@@ -849,81 +910,32 @@ void ui_draw_hint(const char *text, bool toast)
  // with no bitmap. Six flat colors fit the 16-entry palette of a 4 bpp panel. On a 1 bpp panel the hexagon is solid ink
  // with the radio and arcs cut out of it, and a small mark has one arc a side, so the strokes stay a pixel or more
  
@@ -21189,7 +21410,7 @@ index 33f6f9c52..dd992e379 100644
  	return f->h;
  }
  
-@@ -931,9 +942,15 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -931,9 +943,15 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  {
  	int w = gfx_width(), h = gfx_height();
  	const ui_layout_t *L = &ui_layout;
@@ -21206,7 +21427,7 @@ index 33f6f9c52..dd992e379 100644
  	const font_t *wf = gfx_text_width(L->large, word) <= w - 4 ? L->large :
  		gfx_text_width(L->medium, word) <= w - 4 ? L->medium : L->small;
  	// The owner's lines (the CPS boot text): as large as fits, never dropped
-@@ -961,6 +978,16 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -961,6 +979,16 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  			break;
  	}
  	int foot_y = h - ff->h;
@@ -21223,7 +21444,7 @@ index 33f6f9c52..dd992e379 100644
  
  	// Stack: mark, wordmark, rule, lines; centered in the space above the footer. The mark takes what is left
  	int gap = h >= 200 ? 8 : h >= 100 ? 4 : 2;
-@@ -978,7 +1005,7 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -978,7 +1006,7 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  	if (!mark) {
  		// The largest mark (14 px radius down to 10) whose row, with the name beside it, fits above the footer
  		for (int sr = 14; sr >= 10 && side_r == 0; sr--) {
@@ -21232,7 +21453,7 @@ index 33f6f9c52..dd992e379 100644
  			const font_t *sf = gfx_text_width(L->medium, word) <= w - 4 - sw ? L->medium :
  				gfx_text_width(L->small, word) <= w - 4 - sw ? L->small : NULL;
  			int row_h = 2 * sr > (sf != NULL ? sf->h : 0) ? 2 * sr : (sf != NULL ? sf->h : 0);
-@@ -1003,12 +1030,11 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -1003,12 +1031,11 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  		int sw = side_w, ww = gfx_text_width(wf, word);
  		int x0 = (w - sw - ww) / 2, row_h = 2 * side_r > wf->h ? 2 * side_r : wf->h;
  		draw_mark(x0 + (sw - 4) / 2, y + row_h / 2, side_r);
@@ -21247,7 +21468,7 @@ index 33f6f9c52..dd992e379 100644
  	y += gap;
  	if (n_lines > 0) {
  		y += gap;
-@@ -1020,6 +1046,9 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -1020,6 +1047,9 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  		}
  	}
  	gfx_text(ff, (w - gfx_text_width(ff, foot)) / 2, foot_y, foot, ui_col.dim);
@@ -21257,7 +21478,7 @@ index 33f6f9c52..dd992e379 100644
  }
  
  // --- Home ---
-@@ -1177,7 +1206,7 @@ static void draw_talk(const radio_view_t *v, bool label_first)
+@@ -1177,7 +1207,7 @@ static void draw_talk(const radio_view_t *v, bool label_first)
  			c = ui_col.dim;
  		} else if (v->p25.trunk == RADIO_P25_TRUNK_CONTROL && v->p25.p2 == RADIO_P25_P2_NO_CODEC) {
  			// A call we want on a TDMA voice channel, which this radio follows but can't play: as DMR says it
@@ -21266,7 +21487,7 @@ index 33f6f9c52..dd992e379 100644
  			c = ui_col.warn;
  		} else if (v->p25.trunk == RADIO_P25_TRUNK_CONTROL && RADIO_P25_P2_SKIPPED(v->p25.p2)) {
  			// A call we want on a TDMA voice channel this build or radio doesn't receive: say why none plays. The
-@@ -1436,7 +1465,7 @@ const char *ui_deny_text(const radio_view_t *v, uint8_t why, char *buf, size_t l
+@@ -1436,7 +1466,7 @@ const char *ui_deny_text(const radio_view_t *v, uint8_t why, char *buf, size_t l
  	case TXDENY_AES_KEY: sb_str(&b, TR(WHY_AES_KEY, "AES key or TX disabled")); break;
  	case TXDENY_AES_WAIT: sb_str(&b, TR(WHY_AES_WAIT, "AES: saving, try again")); break;
  	case TXDENY_MODE: sb_str(&b, TR(WHY_MODE_NOT_IN_BUILD, "Mode: not in this build")); break;
@@ -21275,7 +21496,7 @@ index 33f6f9c52..dd992e379 100644
  	case TXDENY_NO_DMR: sb_str(&b, TR(DENY_WHY_MODEM_NOT_RUNNING, "DMR modem not running")); break;
  	case TXDENY_BUSY: sb_str(&b, TR(DENY_WHY_CHANNEL_BUSY, "Channel busy")); break;
  	case TXDENY_NO_REPEATER: sb_str(&b, TR(DENY_WHY_NO_REPEATER, "No repeater answered")); break;
-@@ -1491,14 +1520,14 @@ static const char *deny_action(const radio_view_t *v)
+@@ -1491,14 +1521,14 @@ static const char *deny_action(const radio_view_t *v)
  		TR(DENY_FIX_PICK_ANOTHER_CHANNEL, "Pick another channel");
  	case TXDENY_TIMEOUT:
  	case TXDENY_CEASED: return TR(DENY_FIX_RELEASE_PTT, "Release PTT to talk again");
@@ -21292,7 +21513,7 @@ index 33f6f9c52..dd992e379 100644
  	case TXDENY_AM:
  	case TXDENY_BCAST: return v->vfo ? TR(DENY_FIX_TUNE_OUT_OF_BAND, "Tune out of the band") :
  		TR(DENY_FIX_PICK_ANOTHER_CHANNEL, "Pick another channel");
-@@ -1759,7 +1788,7 @@ static void draw_talk_dmr(const radio_view_t *v, bool label_first)
+@@ -1759,7 +1789,7 @@ static void draw_talk_dmr(const radio_view_t *v, bool label_first)
  		sb_str(&b, d->sfr_cw ? TR(HOME_STATE_SFR_SENDING_ID, "Sending ID") : d->sfr_busy ?
  			TR(HOME_STATE_SFR_REPEATING, "Repeating") : TR(HOME_STATE_SFR_REPEATER, "SFR repeater"));
  	} else if (!d->active && ui_st_dmr_off) {
@@ -21301,7 +21522,7 @@ index 33f6f9c52..dd992e379 100644
  		c = ui_col.warn;
  	} else {
  		// The target and its shorter forms: "TG 91 World (9s)", "TG 91 World", "TG 91 Wo…", "TG 91"; "Joe 3101234", "Joe"
-@@ -2022,7 +2051,7 @@ static void draw_last_heard(const radio_view_t *v, const ui_state_t *s, int y)
+@@ -2022,7 +2052,7 @@ static void draw_last_heard(const radio_view_t *v, const ui_state_t *s, int y)
  }
  
  // One text line of the call screens, if it still fits above the hint row; returns the next y
@@ -21310,7 +21531,7 @@ index 33f6f9c52..dd992e379 100644
  {
  	char fit[48];
  	if (y + f->h > ui_layout.hint_y)
-@@ -2033,7 +2062,7 @@ static int call_line(const font_t *f, int y, const char *text, color_t c)
+@@ -2033,7 +2063,7 @@ static int call_line(const font_t *f, int y, const char *text, color_t c)
  }
  
  // Receiving and Transmitting: the call takes the screen below the status strip
@@ -21319,7 +21540,7 @@ index 33f6f9c52..dd992e379 100644
  {
  	const ui_layout_t *L = &ui_layout;
  	const radio_dmr_view_t *d = &v->dmr;
-@@ -2158,7 +2187,7 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
+@@ -2158,7 +2188,7 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
  	// Then why it isn't heard, or where the call goes ("TG 91 World")
  	const char *why = d->state == RDMR_RX_OTHER ? (d->call.encrypted ?
  		TR(CALL_WHY_ENCRYPTED, "Encrypted: not played") :
@@ -21328,7 +21549,7 @@ index 33f6f9c52..dd992e379 100644
  			NULL;
  	if (why != NULL) {
  		y = call_line(L->small, y, why, ui_col.warn);
-@@ -2430,7 +2459,7 @@ static const char *home_hint(const radio_view_t *v, const ui_state_t *s)
+@@ -2430,7 +2460,7 @@ static const char *home_hint(const radio_view_t *v, const ui_state_t *s)
  		if (v->dmr.reply_active)
  			return TR(HOME_HINT_REPLY, "# caller  Back end reply");
  		if (!v->dmr.codec)
@@ -21337,7 +21558,7 @@ index 33f6f9c52..dd992e379 100644
  		if (v->dmr.hear_all)
  			return TR(HOME_HINT_DMON, "Digital monitor  Back off");
  	}
-@@ -2512,9 +2541,398 @@ static void draw_home_large(const radio_view_t *v, const ui_state_t *s)
+@@ -2512,9 +2542,425 @@ static void draw_home_large(const radio_view_t *v, const ui_state_t *s)
  	gfx_text(f, 0, y, fit, v->state == RS_TX ? ui_col.tx : v->state == RS_RX ? ui_col.rx : ui_col.fg);
  }
  
@@ -21666,6 +21887,23 @@ index 33f6f9c52..dd992e379 100644
 +}
 +
 +// A DMR call takes the whole screen: who (a call sign at twice the size), the rest of the name, and the talkgroup
++// What the user list has on a caller, looked up once for each: "CALL First", and the town
++static const char *call_user(uint32_t id, const char *name, const char **place)
++{
++	static uint32_t was;
++	static char text[32], town[24];
++	if (id != was) {
++		was = id;
++		if (!dmr_iddb_lookup(id, text, sizeof text))
++			text[0] = '\0';
++		if (!dmr_iddb_place(id, town, sizeof town))
++			town[0] = '\0';
++	}
++	*place = town;
++	size_t n = strlen(name);
++	return n != 0u && strncmp(text, name, n) == 0 ? text : name;	// the name in the view may be cut short
++}
++
 +static void block_call(const radio_view_t *v, const ui_state_t *s)
 +{
 +	const radio_dmr_view_t *d = &v->dmr;
@@ -21673,7 +21911,7 @@ index 33f6f9c52..dd992e379 100644
 +	char buf[64], big[12], alt[64], fit[24];
 +	sbuf_t b;
 +	bool tx = v->state == RS_TX, more;
-+	const char *rest;
++	const char *rest, *place = "";
 +	gfx_clear(ui_col.bg);
 +	home_bar(v, s);
 +	sb_init(&b, buf, sizeof buf);
@@ -21685,7 +21923,11 @@ index 33f6f9c52..dd992e379 100644
 +			sb_str(&b, d->target_name);
 +		}
 +	} else {
-+		sb_caller(&b, &d->call);
++		const char *who = call_user(d->call.src, d->call.src_name, &place);
++		if (who != d->call.src_name)
++			sb_str(&b, who);
++		else
++			sb_caller(&b, &d->call);
 +	}
 +	gfx_text_alt(buf, 0, alt, sizeof alt, &more);
 +	size_t n = 0;
@@ -21708,7 +21950,11 @@ index 33f6f9c52..dd992e379 100644
 +		rest = d->call.src_name[0] != '\0' ? buf : "";
 +	}
 +	gfx_text_fit(&font_block, rest, w, fit, sizeof fit);
-+	gfx_text(&font_block, (w - gfx_text_width(&font_block, fit)) / 2, 35, fit, ui_col.fg);
++	gfx_text(&font_block, (w - gfx_text_width(&font_block, fit)) / 2, place[0] ? 33 : 35, fit, ui_col.fg);
++	if (place[0] != '\0') {
++		gfx_text_fit(&font_block_small, place, w, fit, sizeof fit);
++		gfx_text(&font_block_small, (w - gfx_text_width(&font_block_small, fit)) / 2, 46, fit, ui_col.fg);
++	}
 +	// The last line: where the call goes and why it can't be heard, or how our own is coming along
 +	sb_init(&b, buf, sizeof buf);
 +	if (tx) {
@@ -21719,14 +21965,16 @@ index 33f6f9c52..dd992e379 100644
 +	} else {
 +		sb_call_dst(&b, &d->call);
 +	}
++	const font_t *last = place[0] ? &font_block_small : &font_block;
++	int top = place[0] ? 55 : 50;
 +	for (int level = 0;; level++) {
 +		gfx_text_alt(buf, level, alt, sizeof alt, &more);
-+		if (!more || gfx_text_width(&font_block, alt) <= w - 2)
++		if (!more || gfx_text_width(last, alt) <= w - 2)
 +			break;
 +	}
-+	gfx_fill(0, 50, w, 14, ui_col.fg);
-+	gfx_text_fit(&font_block, alt, w - 2, fit, sizeof fit);
-+	gfx_text(&font_block, (w - gfx_text_width(&font_block, fit)) / 2, 51, fit, ui_col.bg);
++	gfx_fill(0, top, w, 64 - top, ui_col.fg);
++	gfx_text_fit(last, alt, w - 2, fit, sizeof fit);
++	gfx_text(last, (w - gfx_text_width(last, fit)) / 2, top + 1, fit, ui_col.bg);
 +}
 +#endif
 +
@@ -21737,7 +21985,7 @@ index 33f6f9c52..dd992e379 100644
  	if (s->dual.on) {
  		ui_draw_home_dual(v, s);
  		return;
-@@ -2522,13 +2940,23 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
+@@ -2522,13 +2968,23 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
  #endif
  #if CONFIG_DMR
  	ui_st_dmr_off = s->dmr_off;
@@ -21762,7 +22010,7 @@ index 33f6f9c52..dd992e379 100644
  #endif
  	gfx_clear(ui_col.bg);
  	ui_draw_top(v, s, NULL, NULL);
-@@ -3104,7 +3532,7 @@ void ui_draw_bottom(const ui_state_t *s, const char *hint)
+@@ -3104,7 +3560,7 @@ void ui_draw_bottom(const ui_state_t *s, const char *hint)
  {
  	if (s->toast != NULL)
  		ui_draw_hint(s->toast, true);
@@ -21771,7 +22019,7 @@ index 33f6f9c52..dd992e379 100644
  		ui_draw_hint(hint, false);
  }
  
-@@ -3137,7 +3565,7 @@ void ui_draw_banner(const ui_state_t *s)
+@@ -3137,7 +3593,7 @@ void ui_draw_banner(const ui_state_t *s)
  	if (bn->kind == UI_BANNER_NONE)
  		return;
  	const ui_layout_t *L = &ui_layout;
@@ -21780,7 +22028,7 @@ index 33f6f9c52..dd992e379 100644
  	int w = gfx_width();
  	char title[2][64], text[2][64];
  	int nt;
-@@ -3206,6 +3634,8 @@ static int list_top(const radio_view_t *v, const ui_state_t *s, const ui_list_t
+@@ -3206,6 +3662,8 @@ static int list_top(const radio_view_t *v, const ui_state_t *s, const ui_list_t
  
  static int list_bottom(const ui_state_t *s)
  {
@@ -21789,7 +22037,7 @@ index 33f6f9c52..dd992e379 100644
  	return s == NULL || s->hints || s->toast ? ui_layout.hint_y : gfx_height();
  }
  
-@@ -3307,8 +3737,8 @@ int ui_draw_text_page(const radio_view_t *v, const ui_state_t *s, const char *ti
+@@ -3307,8 +3765,8 @@ int ui_draw_text_page(const radio_view_t *v, const ui_state_t *s, const char *ti
  	uint16_t *first, bool labels)
  {
  	const ui_layout_t *L = &ui_layout;
@@ -21800,7 +22048,7 @@ index 33f6f9c52..dd992e379 100644
  	char line[64];
  	gfx_clear(ui_col.bg);
  	// No status strip while idle: the page gets the whole height. A call or a transmission brings it back (P2: the
-@@ -3401,7 +3831,7 @@ static void fit_end(const font_t *f, const char *s, int max_w, char *out, size_t
+@@ -3401,7 +3859,7 @@ static void fit_end(const font_t *f, const char *s, int max_w, char *out, size_t
  // whole whenever it can be: the value gets the room that is left, as the longest of its alternates that fits (an
  // alternate may be empty: the value is left out). Only a label too long even next to the shortest value is shortened:
  // at the end for a preview, else from the middle (gfx_text_fit). Margins shrink to nothing before anything is cut
@@ -21809,7 +22057,7 @@ index 33f6f9c52..dd992e379 100644
  	color_t vfg, bool preview)
  {
  	char lab[48], val[48];
-@@ -3454,6 +3884,146 @@ bool ui_list_body_fits(const ui_state_t *s, const ui_list_t *l)
+@@ -3454,6 +3912,146 @@ bool ui_list_body_fits(const ui_state_t *s, const ui_list_t *l)
  	return true;
  }
  
@@ -21956,7 +22204,7 @@ index 33f6f9c52..dd992e379 100644
  int ui_list_rows(const ui_list_t *l)
  {
  	int y = list_top(NULL, NULL, l, false);
-@@ -3543,6 +4113,7 @@ void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l
+@@ -3543,6 +4141,7 @@ void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l
  	ui_draw_banner(s);
  	ui_draw_bottom(s, l->hint);
  }
@@ -21964,7 +22212,7 @@ index 33f6f9c52..dd992e379 100644
  
  // Received emergency: the whole screen, a word label and the caller (P5: never color alone)
  void ui_draw_emergency(const radio_view_t *v, const ui_state_t *s, uint32_t id, const char *name)
-@@ -3725,10 +4296,18 @@ void ui_draw_hotspot(const radio_view_t *v, const hotspot_view_t *h, const ui_st
+@@ -3725,10 +4324,18 @@ void ui_draw_hotspot(const radio_view_t *v, const hotspot_view_t *h, const ui_st
  uint8_t ui_quick_kind(int pos, const radio_view_t *v)
  {
  	static const uint8_t fm[UI_QUICK_TILES] = {
@@ -21985,7 +22233,7 @@ index 33f6f9c52..dd992e379 100644
  	};
  	if (pos < 0 || pos >= UI_QUICK_TILES)
  		return QT_POWER;
-@@ -3937,7 +4516,7 @@ static void __attribute__((noinline)) draw_quick_list(const radio_view_t *v, con
+@@ -3937,7 +4544,7 @@ static void __attribute__((noinline)) draw_quick_list(const radio_view_t *v, con
  	ui_list_t l = { TR(QUICK_TITLE, "Quick"), v->vfo ? "VFO" : v->ch.name, NULL, NULL, UI_QUICK_TILES,
  		quick_list_focus, &top,
  			quick_list_item, NULL, split_hint != NULL ? split_hint :
@@ -21994,7 +22242,7 @@ index 33f6f9c52..dd992e379 100644
  	ui_draw_list(v, s, &l);
  }
  
-@@ -4040,6 +4619,30 @@ void ui_draw_diag(const radio_view_t *v, uint32_t keys, int32_t enc_total, uint8
+@@ -4040,6 +4647,30 @@ void ui_draw_diag(const radio_view_t *v, uint32_t keys, int32_t enc_total, uint8
  	char buf[40];
  	sbuf_t b;
  	int y = 0;

@@ -1,9 +1,9 @@
 KITSUNE-CPS-UPDATE 1
-version 2.23
-bundle KITSUNE-CPS-2.23.bundle 639588 d5459afd7f0fdc0afe28661ff29c992615312a9270fac19850dfea366dbee4f1
-fw rt4d KITSUNE v2.3
+version 2.24
+bundle KITSUNE-CPS-2.24.bundle 653796 8c649f0d71f9b078f68166d2dcc34c0795354f7f1a595615357d0deff90f0158
+fw rt4d KITSUNE v2.4
 fw rt752 MIKA v1.4
 fw rt890 MIKA v2.5
 fw uv60d KITSUNE v1.2
-note RT-752: MIKA v1.4 with VOX: speaking switches the transmitter on. Five levels, and how long it stays on
-note RT-752: a recorder. It keeps the calls you receive, up to about 4 minutes 45 seconds, and plays them on the radio
+note RT-4D: a DMR users tab. It gets the whole user list from RadioID.net, packs it so that every user fits, and writes it to the radio. A DMR call then shows call sign, first name, and city with state and country. Needs KITSUNE v2.4 on the radio
+note RT-4D: KITSUNE v2.4, which reads that list. It includes the FM transmit repair of v2.3
