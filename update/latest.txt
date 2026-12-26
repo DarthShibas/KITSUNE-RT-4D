@@ -1,10 +1,8 @@
 KITSUNE-CPS-UPDATE 1
-version 2.26
-bundle KITSUNE-CPS-2.26.bundle 669615 223c8a5c7a0b4de46faad503c827dc70217d603e07a2635633aef4e080296e87
+version 2.27
+bundle KITSUNE-CPS-2.27.bundle 669699 f06558230982dc73786049b8d02f033443347928682629139f9783398c406319
 fw rt4d KITSUNE v2.4
-fw rt752 MIKA v1.5
+fw rt752 MIKA v1.6
 fw rt890 MIKA v2.6
 fw uv60d KITSUNE v2.0
-note UV60D: a Settings page with every setting of the radio, the start text included, a Buttons page for what each button does pressed and held, and a Zones page. They need KITSUNE v2.0 on the radio
-note UV60D: KITSUNE v2.0 works like the other radios. Each key held down does what is printed on it, the star key scans, EXIT changes between channels and VFO, and a scan ends where it is
-note UV60D: zones keep the Up and Down keys, the channel list and the scan inside a group of channels. All channels is always there
+note RT-752: MIKA v1.6. GMRS channels 8 to 14 transmit with half a watt and narrow, channels 1 to 7 with mid power at most, as the FCC's rules ask
