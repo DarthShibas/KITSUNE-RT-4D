@@ -1,11 +1,17 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.1 for the Radtel RT-4D
+# KITSUNE v2.2 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
-**v2.1 was tested in an emulator only.**
+**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
+
+## New in v2.2
+
+Radio Test: the DMR module's version is read right (its bytes are pairs of digits: 1.2.0.32 was shown as 1.2.0.50), the lines no
+longer change back and forth in dual standby with an FM and a DMR channel, the FM levels show on every channel, and KITSUNE's own
+version stands at the top.
 
 ## New in v2.1
 
@@ -157,7 +163,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.1 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.2 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

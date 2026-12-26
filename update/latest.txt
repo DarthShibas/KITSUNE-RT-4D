@@ -1,8 +1,8 @@
 KITSUNE-CPS-UPDATE 1
-version 2.17
-bundle KITSUNE-CPS-2.17.bundle 633065 b0e53ddf750a61551ec135df640c2c171c3626e9e6ffa363f50a659c0b9a4a6c
-fw rt4d KITSUNE v2.1
+version 2.18
+bundle KITSUNE-CPS-2.18.bundle 633114 678b5dad44749e57c172aafd31f57eb71a27bc3badcbd62ba8e4956b3b869a6d
+fw rt4d KITSUNE v2.2
 fw rt752 MIKA v1.0
 fw rt890 MIKA v2.5
 fw uv60d KITSUNE v1.2
-note RT-4D: KITSUNE v2.1 with high and low power on FM, taken from the levels the factory stored in each radio. Before, FM always sent at one low level. Not yet measured on a real radio
+note RT-4D: KITSUNE v2.2. Radio Test shows the DMR module's version correctly, stays still in dual standby, and always shows the FM power levels and KITSUNE's version

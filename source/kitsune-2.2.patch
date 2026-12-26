@@ -1,17 +1,23 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..2f5171a74
+index 000000000..b4447f853
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,170 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.1 for the Radtel RT-4D
++# KITSUNE v2.2 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 +from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 +
-+**v2.1 was tested in an emulator only.**
++**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
++
++## New in v2.2
++
++Radio Test: the DMR module's version is read right (its bytes are pairs of digits: 1.2.0.32 was shown as 1.2.0.50), the lines no
++longer change back and forth in dual standby with an FM and a DMR channel, the FM levels show on every channel, and KITSUNE's own
++version stands at the top.
 +
 +## New in v2.1
 +
@@ -163,7 +169,7 @@ index 000000000..2f5171a74
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.1 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.2 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -2335,7 +2341,7 @@ index 3ddd5f551..4e22ab169 100644
  // and 5 at 0xFF while building
  uint16_t rt4d_baseband_sum(const uint8_t *frame, uint16_t len);
 diff --git a/boards/rt4d/board.c b/boards/rt4d/board.c
-index c94c3f05d..e0e961474 100644
+index c94c3f05d..4b619e2fd 100644
 --- a/boards/rt4d/board.c
 +++ b/boards/rt4d/board.c
 @@ -1,16 +1,22 @@
@@ -2366,7 +2372,7 @@ index c94c3f05d..e0e961474 100644
  #include "platform.h"
  
  
-@@ -29,26 +35,111 @@ static const keymap_entry_t keymap[] = {
+@@ -29,26 +35,106 @@ static const keymap_entry_t keymap[] = {
  	{ KEY_9, ACT_DIGIT_9, ACT_DIGIT_9, false, false, '9' },
  	{ KEY_0, ACT_DIGIT_0, ACT_DIGIT_0, false, false, '0' },
  	{ KEY_STAR, ACT_QUICK, ACT_QUICK, false, false, '*' },
@@ -2421,49 +2427,44 @@ index c94c3f05d..e0e961474 100644
 +	uint8_t ver[4];
 +	uint32_t frames, bad;
 +	bool module_has_it;
++	static bool chip_seen;	// dual standby hands the chip back and forth: it answered once, so it works
 +	switch (i) {
 +	case 0:
-+		sb_str(&b, "RF chip ");
-+		if (rt4d_radio_chip_ok(&module_has_it))
-+			sb_str(&b, "OK");
-+		else
-+			sb_str(&b, module_has_it ? "used by DMR" : "NO ANSWER");
++		sb_str(&b, "RF chip  ");
++		chip_seen = rt4d_radio_chip_ok(&module_has_it) || chip_seen;
++		sb_str(&b, chip_seen ? "OK" : module_has_it ? "used by DMR" : "NO ANSWER");
 +		return true;
 +	case 1:
-+		sb_str(&b, "DMR     ");
++		sb_str(&b, "DMR      ");
 +		sb_str(&b, rt4d_module_state(ver, &frames, &bad));
 +		if (ver[0] != 0u) {
-+			for (int k = 0; k < 4; k++) {
++			for (int k = 0; k < 4; k++) {		// each byte reads as its two hex digits: 32h is version .32
 +				sb_chr(&b, k ? '.' : ' ');
-+				sb_u32(&b, ver[k], 1);
++				if (ver[k] > 15u)
++					sb_u32(&b, ver[k] >> 4, 1);
++				sb_u32(&b, ver[k] & 15u, 1);
 +			}
 +		}
++		if (bad != 0u)
++			sb_str(&b, " !");		// damaged messages from it
 +		return true;
-+	case 2:
-+		if (rt4d_radio_chip_ok(&module_has_it)) {	// on FM: the factory levels, low / high at 146 and 446 MHz
-+			sb_str(&b, "FM power ");
-+			if (rt4d_cal_level(146000000u, true) == 0u) {
-+				sb_str(&b, "no table");
-+				return true;
-+			}
-+			sb_u32(&b, rt4d_cal_level(146000000u, false), 1);
-+			sb_chr(&b, '/');
-+			sb_u32(&b, rt4d_cal_level(146000000u, true), 1);
-+			sb_chr(&b, ' ');
-+			sb_u32(&b, rt4d_cal_level(446000000u, false), 1);
-+			sb_chr(&b, '/');
-+			sb_u32(&b, rt4d_cal_level(446000000u, true), 1);
++	case 2:		// the factory's levels, low / high at 146 and at 446 MHz
++		sb_str(&b, "FM power ");
++		if (rt4d_cal_level(146000000u, true) == 0u) {
++			sb_str(&b, "no table");
 +			return true;
 +		}
-+		sb_str(&b, "DMR data ");
-+		(void)rt4d_module_state(ver, &frames, &bad);
-+		sb_u32(&b, frames, 1);
-+		sb_str(&b, " bad ");
-+		sb_u32(&b, bad, 1);
++		sb_u32(&b, rt4d_cal_level(146000000u, false), 1);
++		sb_chr(&b, '/');
++		sb_u32(&b, rt4d_cal_level(146000000u, true), 1);
++		sb_chr(&b, ' ');
++		sb_u32(&b, rt4d_cal_level(446000000u, false), 1);
++		sb_chr(&b, '/');
++		sb_u32(&b, rt4d_cal_level(446000000u, true), 1);
 +		return true;
 +	case 3: {
 +		uint16_t mv = rt4d_power.battery_mv();
-+		sb_str(&b, "Battery ");
++		sb_str(&b, "Battery  ");
 +		sb_u32(&b, mv / 1000u, 1);
 +		sb_chr(&b, '.');
 +		sb_u32(&b, mv % 1000u / 10u, 2);
@@ -2483,7 +2484,7 @@ index c94c3f05d..e0e961474 100644
  	.default_brightness = 10,	// the panel is already bright at 10 %
  	.bands = bands,
  	.band_count = sizeof(bands) / sizeof(bands[0]),
-@@ -57,11 +148,15 @@ const board_t board = {
+@@ -57,11 +143,15 @@ const board_t board = {
  	.flash = &rt4d_flash,
  	.power = &rt4d_power,
  	.radio = &rt4d_radio,
@@ -2503,7 +2504,7 @@ index c94c3f05d..e0e961474 100644
  	.keymap = keymap,
  	.keymap_len = sizeof(keymap) / sizeof(keymap[0]),
  };
-@@ -90,41 +185,83 @@ void board_init(void)
+@@ -90,41 +180,83 @@ void board_init(void)
  	// Power hardware: the battery pin as analogue and the ADC calibrated. The
  	// core never calls hal_power_t.init, so the board does it here.
  	rt4d_power.init();
@@ -3091,7 +3092,7 @@ index e424e141d..000000000
 -#endif
 diff --git a/boards/rt4d/dmr_module_rt4d.c b/boards/rt4d/dmr_module_rt4d.c
 new file mode 100644
-index 000000000..641acf189
+index 000000000..7add61348
 --- /dev/null
 +++ b/boards/rt4d/dmr_module_rt4d.c
 @@ -0,0 +1,600 @@
@@ -3566,7 +3567,7 @@ index 000000000..641acf189
 +
 +const char *rt4d_module_state(uint8_t version[4], uint32_t *frames, uint32_t *bad)
 +{
-+	static const char *const names[] = { "off", "starting", "starting", "OK", "asleep", "NO ANSWER" };
++	static const char *const names[] = { "off", "starting", "starting", "OK", "OK", "NO ANSWER" };
 +	memcpy(version, m.version, 4);
 +	*frames = m.frames;
 +	*bad = m.bad;
@@ -18414,7 +18415,7 @@ index 34e724847..a13f6323f 100644
  // Pages: settings_t is stored as records of SETTINGS_PAGE_BYTES each (settings-store.md 2.1). Only the pages its size
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..618d23182
+index 000000000..3c6c1ad47
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -18425,7 +18426,7 @@ index 000000000..618d23182
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.1"
++#define FIRMWARE_VERSION	"v2.2"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
@@ -20064,7 +20065,7 @@ index 01f548ce7..fd07f389c 100644
  extern ui_target_t ui_target;		// the target of SCR_ACTIONS / SCR_COMPOSE
  // The screens' one zone record for reading a zone and being done with it (a zone is too big for the UI task's stack,
 diff --git a/core/ui/ui_screens.c b/core/ui/ui_screens.c
-index 33f6f9c52..e382fd2f2 100644
+index 33f6f9c52..2ca168df4 100644
 --- a/core/ui/ui_screens.c
 +++ b/core/ui/ui_screens.c
 @@ -1,8 +1,14 @@
@@ -21096,7 +21097,7 @@ index 33f6f9c52..e382fd2f2 100644
  	ui_draw_list(v, s, &l);
  }
  
-@@ -4040,6 +4602,28 @@ void ui_draw_diag(const radio_view_t *v, uint32_t keys, int32_t enc_total, uint8
+@@ -4040,6 +4602,30 @@ void ui_draw_diag(const radio_view_t *v, uint32_t keys, int32_t enc_total, uint8
  	char buf[40];
  	sbuf_t b;
  	int y = 0;
@@ -21105,14 +21106,16 @@ index 33f6f9c52..e382fd2f2 100644
 +	gfx_clear(ui_col.bg);
 +	gfx_text(&font_block, 1, -1, "Radio Test", ui_col.fg);
 +	gfx_hline(0, BLOCK_TITLE_H - 1, gfx_width(), ui_col.fg);
-+	if (keys != 0) {
++	if (keys == 0) {
++		gfx_text(f, gfx_width() - gfx_text_width(f, FIRMWARE_VERSION), 2, FIRMWARE_VERSION, ui_col.fg);
++	} else {
 +		sb_init(&b, buf, sizeof buf);
 +		sb_str(&b, "key ");
 +		sb_u32(&b, (uint32_t)__builtin_ctz(keys), 1);
 +		gfx_text(f, gfx_width() - gfx_text_width(f, buf), 2, buf, ui_col.fg);
 +	}
 +	sb_init(&b, buf, sizeof buf);
-+	sb_str(&b, "Signal  ");
++	sb_str(&b, "Signal   ");
 +	sb_i32(&b, v->ch.mode == RADIO_MODE_DMR && v->dmr.rssi_dbm != 0 ? v->dmr.rssi_dbm : v->rssi_dbm);
 +	sb_str(&b, " dBm");
 +	sb_str(&b, v->state == RS_RX ? " open" : v->state == RS_TX ? " TX" : "");
