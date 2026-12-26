@@ -7,3 +7,4 @@ update.py: the Update button against a local copy of update/, with good and dama
 e4d.py: RT-4D with KITSUNE v1.6, settings included (e4d.py <work folder> <emulator> <firmware> <memory image>).
 set752.py: the RT-752's Settings page against MIKA in the emulator.
 gmrs.py: the GMRS channels and the transmit rule on every radio.
+allzone.py: the zone "All channels" on the RT-4D.
