@@ -1,9 +1,8 @@
 KITSUNE-CPS-UPDATE 1
-version 2.19
-bundle KITSUNE-CPS-2.19.bundle 633277 beb451c9e562c3ca42a9641f86bc8ad3d11fa170468e3a14ad10fa9a92a2fd7c
+version 2.20
+bundle KITSUNE-CPS-2.20.bundle 633392 d96e590a82d48a9e923dcdfbb4c8150d8363a5eb4a77c42d01fc375b948e8934
 fw rt4d KITSUNE v2.2
-fw rt752 MIKA v1.1
+fw rt752 MIKA v1.2
 fw rt890 MIKA v2.5
 fw uv60d KITSUNE v1.2
-note RT-752: MIKA v1.1. When the scan stops on a station, the knob or UP and DOWN go on scanning in that direction, and EXIT ends the scan there
-note RT-752: RDS names change as a whole, and the text is complete sooner
+note RT-752: MIKA v1.2. Themes and other settings are saved at once, so they are kept when the radio is switched off right after a change
