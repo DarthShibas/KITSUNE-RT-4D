@@ -1,9 +1,8 @@
 KITSUNE-CPS-UPDATE 1
-version 2.28
-bundle KITSUNE-CPS-2.28.bundle 670305 1714d3d44909db495ab34291332ba43fc40c8ecb9acdb9e9ef91801d3110d2e1
+version 2.29
+bundle KITSUNE-CPS-2.29.bundle 670305 57ccfe326ae9fb8257f60baaaef68912b03d95797cdc23238b1923be62df29a6
 fw rt4d KITSUNE v2.4
-fw rt752 MIKA v1.6
+fw rt752 MIKA v1.7
 fw rt890 MIKA v2.7
 fw uv60d KITSUNE v2.0
-note RT-890: MIKA v2.7. Low power can be set for VHF and UHF, in menus 84 and 85 or on the Settings page
-note RT-890: 1.25 m is receive only, because the radio puts out just 0.07 W there
+note RT-752: MIKA v1.7. More power on GMRS channels 8 to 14: about 0.4 W instead of 0.11 W, still within their half watt
