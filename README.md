@@ -5,7 +5,7 @@
 Two things:
 
 - **KITSUNE v2.0**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.15**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
+- **KITSUNE CPS 2.16**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -17,8 +17,8 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.15.dmg](downloads/KITSUNE-CPS-2.15.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.15-mac.zip](downloads/KITSUNE-CPS-2.15-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.16.dmg](downloads/KITSUNE-CPS-2.16.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.16-mac.zip](downloads/KITSUNE-CPS-2.16-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.0_RT-4D.bin](firmware/KITSUNE_v2.0_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -43,6 +43,13 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 |---|---|---|---|---|
 | Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on | Hold PTT while switching on |
 | Reading and writing channels | Switch on normally. KITSUNE v1.5 and older: hold DOWN while switching on | Switch on normally | Switch on normally | Switch on normally |
+
+## New in CPS 2.16
+
+- RT-752: MIKA v1.0 with a repaired spectrum. It waits until the signal meter has settled, so the picture stands still
+- RT-752: the scan shows every channel, not only every fourth one
+- RT-752: transmits on 1.25 m (222 to 225 MHz), and receives 33 cm and 23 cm. Channels up to 1300 MHz can be saved
+- RT-752, RT-890, UV60D: the 70 cm band of the spectrum is 420 to 480 MHz. MIKA v2.5 and KITSUNE v1.2
 
 ## New in CPS 2.15
 
