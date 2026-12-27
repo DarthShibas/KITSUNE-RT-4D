@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.13 for the Radtel RT-4D
+# KITSUNE v2.14 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -7,6 +7,14 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
+
+## New in v2.14
+
+**Low on 70 cm is 1 W.** Step 12 of v2.13's Radio Test, bias 96 with the chip's own output at 3 of 7, measured 1.08 W at 446.000 MHz on one
+radio; Low has that setting now. GMRS 8 to 14 still had nothing with bias 64 and the same output, measured at 467.6125 and 467.6375 MHz.
+They get bias 84, reckoned between the two for a little under half a watt; not measured yet.
+
+**Radio Test** has finer steps for it: the chip's output stays at 3 of 7 and the bias goes from 66 (step 1) to 96 (step 16) by 2.
 
 ## New in v2.13
 
@@ -365,7 +373,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.13 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.14 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

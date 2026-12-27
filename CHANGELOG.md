@@ -14,6 +14,10 @@ Newest first. What the current version does as a whole is on the [front page](RE
 
 Firmware since then, on the Firmware page of the program:
 
+- **RT-4D, KITSUNE v2.14:** Low on 70 cm is 1 W. It was 1.55 W; the new setting measured 1.08 W on one radio
+- **RT-4D:** GMRS channels 8 to 14 are stronger, for a little under half a watt. With v2.13 nothing was measured there. The new setting
+  isn't measured yet
+- **RT-4D:** Radio Test has finer steps between nothing and 1 W on 70 cm
 - **RT-4D, KITSUNE v2.13:** a frequency you type is taken by itself, at once with all eight digits and after 2 seconds with five or
   more. Before, the screen showed it, but PTT still transmitted on the old frequency until MENU or `#` was pressed
 - **RT-4D:** GMRS channels 8 to 14 have a new setting for half a watt. With v2.11 nothing was measured there. Not measured yet
