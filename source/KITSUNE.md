@@ -1,11 +1,17 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.6 for the Radtel RT-4D
+# KITSUNE v2.7 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
+
+## New in v2.7
+
+The lamp flashes: green while a computer reads the radio, red while it writes (`flash()`, `boards/rt4d/kitsune_link.c`), and green while
+the radio scans. RadioFoundry had the last one for other radios (`CAP_LED_SCAN_FLASH`). "Scan lamp" under Receiving switches it off;
+in the settings block it is 42. In the update mode the factory's loader runs, and its lamp is its own.
 
 ## New in v2.6
 
@@ -258,7 +264,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.6 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.7 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

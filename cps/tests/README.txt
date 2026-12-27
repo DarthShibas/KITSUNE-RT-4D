@@ -4,7 +4,7 @@ ui2.py: the page with files of both radios. e2e.py: RT-4D over an emulated cable
 emu890.c: the RT-890 emulator. The RT-4D one is source/tools-kitsune/emu4d.c.
 
 update.py: the Update button against a local copy of update/, with good and damaged updates.
-e4d.py: RT-4D with KITSUNE v2.6, settings included (e4d.py <work folder> <emulator> <firmware> <memory image>).
+e4d.py: RT-4D with KITSUNE v2.7, settings included (e4d.py <work folder> <emulator> <firmware> <memory image>).
 set752.py: the RT-752's Settings page against MIKA in the emulator.
 fm.py: the FM memory page on every radio.
 gmrs.py: the GMRS channels and the transmit rule on every radio.
@@ -13,3 +13,4 @@ users4d.py: the DMR user list, from a made-up user.csv (users_made.py <how many>
 uv60d_kitsune.py: the UV60D's Zones, Settings and Buttons pages against KITSUNE itself in its emulator.
 same.py: what every radio must have the same, against each firmware in its emulator: standard buttons, 40 FM stations, names and
 order of the settings; then changes to the radio and back.
+ptt.py: the update mode with PTT on the RT-890 and RT-752, through the Install button. mcu752.py: program memory for the RT-752's emulator.

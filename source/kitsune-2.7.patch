@@ -1,17 +1,23 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 0000000..d667da5
+index 0000000..fad75ff
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,265 @@
+@@ -0,0 +1,271 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.6 for the Radtel RT-4D
++# KITSUNE v2.7 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 +from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 +
 +**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
++
++## New in v2.7
++
++The lamp flashes: green while a computer reads the radio, red while it writes (`flash()`, `boards/rt4d/kitsune_link.c`), and green while
++the radio scans. RadioFoundry had the last one for other radios (`CAP_LED_SCAN_FLASH`). "Scan lamp" under Receiving switches it off;
++in the settings block it is 42. In the update mode the factory's loader runs, and its lamp is its own.
 +
 +## New in v2.6
 +
@@ -264,7 +270,7 @@ index 0000000..d667da5
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.6 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.7 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -2840,7 +2846,7 @@ index 0000000..5e59f65
 +
 +#endif
 diff --git a/boards/rt4d/board.c b/boards/rt4d/board.c
-index c94c3f0..bf8f657 100644
+index c94c3f0..da8ec5d 100644
 --- a/boards/rt4d/board.c
 +++ b/boards/rt4d/board.c
 @@ -1,16 +1,30 @@
@@ -3008,7 +3014,7 @@ index c94c3f0..bf8f657 100644
 +	.diag_line = diag_line,
  	.name = "RT-4D",
 -	.caps = CAP_KEYPAD | CAP_NO_MONITOR,
-+	.caps = CAP_KEYPAD | CAP_MONITOR_CLEARS | CAP_AM_RX,
++	.caps = CAP_KEYPAD | CAP_MONITOR_CLEARS | CAP_AM_RX | CAP_LED_SCAN_FLASH,
  	.default_brightness = 10,	// the panel is already bright at 10 %
  	.bands = bands,
  	.band_count = sizeof(bands) / sizeof(bands[0]),
@@ -7238,10 +7244,10 @@ index 286dcde..b431a9a 100644
  	}
 diff --git a/boards/rt4d/kitsune_link.c b/boards/rt4d/kitsune_link.c
 new file mode 100644
-index 0000000..d0867e1
+index 0000000..4b99549
 --- /dev/null
 +++ b/boards/rt4d/kitsune_link.c
-@@ -0,0 +1,271 @@
+@@ -0,0 +1,288 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project (based on RadioFoundry)
 +// PC link: a program on the computer reads and writes over the K1 cable while the radio is simply switched on. PA12 is PTT
@@ -7422,6 +7428,20 @@ index 0000000..d0867e1
 +	return yes;
 +}
 +
++// The lamp flashes, as on all KITSUNE and MIKA radios: green (PA14) while the computer reads, red (PA13) while it writes
++static void flash(uint32_t pin, uint32_t now)
++{
++	static uint32_t at;
++	static bool on;
++	if (now - at < 120u) {
++		return;
++	}
++	at = now;
++	on = !on;
++	at32_pin_write(GPIOA, AT32_PIN(13), pin == 13u && on);
++	at32_pin_write(GPIOA, AT32_PIN(14), pin == 14u && on);
++}
++
 +void kitsune_link(void (*line)(const char *text))
 +{
 +	uint32_t n = 0;
@@ -7475,6 +7495,9 @@ index 0000000..d0867e1
 +		uint8_t reply = NAK;
 +		if (sum(b, want - 1u) == b[want - 1u]) {
 +			heard = now;
++			if (b[0] != 0x34u) {
++				flash(b[0] == 0x52u ? 14u : 13u, now);
++			}
 +			if (b[0] == 0x52u) {
 +				uint32_t a = (((uint32_t)b[1] << 8) | b[2]) * BLOCK;
 +				bool own = settings && b[1] == (uint8_t)(KSET_BLOCK >> 8) && b[2] == (uint8_t)KSET_BLOCK;
@@ -7515,10 +7538,10 @@ index 0000000..d0867e1
 +}
 diff --git a/boards/rt4d/kitsune_set.c b/boards/rt4d/kitsune_set.c
 new file mode 100644
-index 0000000..e0d16fe
+index 0000000..002f7a6
 --- /dev/null
 +++ b/boards/rt4d/kitsune_set.c
-@@ -0,0 +1,233 @@
+@@ -0,0 +1,236 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project (based on RadioFoundry)
 +// See kitsune_set.h
@@ -7542,6 +7565,7 @@ index 0000000..e0d16fe
 +	K_DUAL, K_SCAN_MODE, K_SCAN_HOLD, K_BUSY,		// since v1.6
 +	K_HOLD0, K_HOLD9 = K_HOLD0 + 9,
 +	K_PAD0, K_PAD2 = K_PAD0 + 2,				// * pressed, # pressed, # held: since v2.6
++	K_SCAN_LAMP,						// since v2.7
 +	K_END
 +};
 +
@@ -7555,7 +7579,7 @@ index 0000000..e0d16fe
 +	[K_KEY1] = { 0, KEYFN_COUNT - 1 }, [K_KEY1_HOLD] = { 0, KEYFN_COUNT - 1 },
 +	[K_KEY2] = { 0, KEYFN_COUNT - 1 }, [K_KEY2_HOLD] = { 0, KEYFN_COUNT - 1 },
 +	[K_DUAL] = { 0, 1 }, [K_SCAN_MODE] = { 0, 2 }, [K_SCAN_HOLD] = { 1, 30 }, [K_BUSY] = { 0, 2 },
-+	[K_HOLD0 ... K_PAD2] = { 0, KEYFN_COUNT - 1 },
++	[K_HOLD0 ... K_PAD2] = { 0, KEYFN_COUNT - 1 }, [K_SCAN_LAMP] = { 0, 1 },
 +};
 +
 +// Static, not on the start-up task's stack; the link runs alone
@@ -7600,6 +7624,7 @@ index 0000000..e0d16fe
 +	case K_SCAN_MODE: return rs.scan_resume;
 +	case K_SCAN_HOLD: return rs.scan_hold_s;
 +	case K_BUSY: return rs.bcl;
++	case K_SCAN_LAMP: return !rs.scan_dark;
 +	case K_HOLD0 ... K_HOLD9:
 +		return st.hold_keys[id - K_HOLD0] != 0u ? st.hold_keys[id - K_HOLD0] : keyassign_standard_digit((uint8_t)(id - K_HOLD0));
 +	case K_PAD0 ... K_PAD2:
@@ -7646,6 +7671,7 @@ index 0000000..e0d16fe
 +	case K_SCAN_MODE: rs.scan_resume = (uint8_t)v; break;
 +	case K_SCAN_HOLD: rs.scan_hold_s = (uint8_t)v; break;
 +	case K_BUSY: rs.bcl = (uint8_t)v; break;
++	case K_SCAN_LAMP: rs.scan_dark = v == 0; break;
 +	case K_HOLD0 ... K_HOLD9:
 +		if (keyassign_allowed((uint8_t)v, true)) {
 +			st.hold_keys[id - K_HOLD0] = (uint8_t)v;
@@ -18958,10 +18984,18 @@ index 9c85d83..97680f2 100644
  
  void radio_set_mic_gain(uint8_t step);
 diff --git a/core/radio/radio.h b/core/radio/radio.h
-index 7c43c2a..732890e 100644
+index 7c43c2a..982138a 100644
 --- a/core/radio/radio.h
 +++ b/core/radio/radio.h
-@@ -205,6 +205,8 @@ typedef struct {
+@@ -90,6 +90,7 @@ typedef struct {
+ 	bool tx_inhibit;	// refuse every transmission
+ 	// Scan (CONFIG_SCAN)
+ 	uint8_t scan_resume;	// scan_resume_t (radio/scan.h): 0 time, 1 carrier, 2 stop
++	bool scan_dark;		// CAP_LED_SCAN_FLASH: the LED doesn't flash while scanning
+ 	uint8_t scan_hold_s;	// time mode: move on after this long on a signal
+ 	uint16_t scan_delay_ms;	// after the signal ends, move on after this long
+ 	uint16_t scan_dwell_ms;	// listen time per channel with nothing heard
+@@ -205,6 +206,8 @@ typedef struct {
  	uint32_t target_id;
  	bool target_private;
  	char target_name[CODEPLUG_NAME_LEN + 1];
@@ -18970,7 +19004,7 @@ index 7c43c2a..732890e 100644
  	bool reply_active;
  	uint8_t reply_s;	// reply window seconds left
  	bool target_manual;	// a talk target chosen for now (contact, typed ID, call back), until the channel changes
-@@ -895,4 +897,34 @@ bool radio_view_wakes(const radio_view_t *v);
+@@ -895,4 +898,34 @@ bool radio_view_wakes(const radio_view_t *v);
  uint32_t radio_hotspot_serial(void);
  #endif
  
@@ -19006,7 +19040,7 @@ index 7c43c2a..732890e 100644
 +
  #endif
 diff --git a/core/radio/radio_sm.c b/core/radio/radio_sm.c
-index 965cec2..c9f3594 100644
+index 965cec2..25761b2 100644
 --- a/core/radio/radio_sm.c
 +++ b/core/radio/radio_sm.c
 @@ -10,6 +10,7 @@
@@ -19080,6 +19114,15 @@ index 965cec2..c9f3594 100644
  	sm->view.squelch = sm->base_squelch;
  	if (!sm->view.vfo) {
  		sm->view.ch.bw = sm->base_bw;
+@@ -763,7 +782,7 @@ static void led_signals(radio_sm_t *sm, bool *red, bool *green)
+ #endif
+ #if CONFIG_SCAN
+ 	// Dual watch is a way of listening, not a scan: it runs for as long as the radio is on
+-	if ((board.caps & CAP_LED_SCAN_FLASH) != 0 && !*red && !*green &&
++	if ((board.caps & CAP_LED_SCAN_FLASH) != 0 && !sm->set.scan_dark && !*red && !*green &&
+ 	    (sm->scan.kind == SCAN_ZONE || sm->scan.kind == SCAN_VFO)) {
+ 		*green = (now / RADIO_LED_SCAN_STEP_MS & 1u) == 0;
+ 		timed = true;
 @@ -816,9 +835,6 @@ static bool channel_read(uint16_t number, channel_t *ch)
  // voice reaches the speaker through the board's path, open while a call is played. The green LED shows a call played
  static void outputs(radio_sm_t *sm)
@@ -19175,7 +19218,23 @@ index 965cec2..c9f3594 100644
  #if CONFIG_DMR
  		hotspot_follow_power(sm);	// the settings' power while a hotspot runs on it
  #endif
-@@ -8465,6 +8493,18 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
+@@ -8400,6 +8428,7 @@ static void settings_to_radio(const settings_t *st, radio_settings_t *s)
+ 	s->scan_beep = (st->rs_flags & SETTINGS_RS_SCAN_BEEP) != 0;
+ 	s->key_beep = (st->rs_flags & SETTINGS_RS_KEY_BEEP) != 0;
+ 	s->talk_permit = (st->rs_flags & SETTINGS_RS_NO_TALK_PERMIT) == 0;
++	s->scan_dark = (st->rs_flags & SETTINGS_RS_SCAN_DARK) != 0;
+ 	s->scan_resume = st->rs_scan_resume;
+ 	s->scan_hold_s = st->rs_scan_hold_s;
+ 	s->scan_delay_ms = st->rs_scan_delay_ms;
+@@ -8426,6 +8455,7 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
+ 	st->rs_flags = (uint8_t)((s->roger_beep ? SETTINGS_RS_ROGER_BEEP : 0) | (s->tx_inhibit ? SETTINGS_RS_TX_INHIBIT : 0) |
+ 				 (s->scan_priority ? SETTINGS_RS_SCAN_PRIORITY : 0) |
+ 				 (s->scan_beep ? SETTINGS_RS_SCAN_BEEP : 0) | (s->key_beep ? SETTINGS_RS_KEY_BEEP : 0) |
++				 (s->scan_dark ? SETTINGS_RS_SCAN_DARK : 0) |
+ 				 (s->talk_permit ? 0 : SETTINGS_RS_NO_TALK_PERMIT));
+ 	st->rs_scan_resume = s->scan_resume;
+ 	st->rs_scan_hold_s = s->scan_hold_s;
+@@ -8465,6 +8495,18 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
  	settings_end(now_ms);
  }
  
@@ -19194,7 +19253,7 @@ index 965cec2..c9f3594 100644
  static void use_settings(radio_sm_t *sm, const radio_settings_t *s, uint32_t now_ms)
  {
  #if CONFIG_DMR
-@@ -8969,7 +9009,7 @@ void radio_sm_init(radio_sm_t *sm, uint32_t now_ms)
+@@ -8969,7 +9011,7 @@ void radio_sm_init(radio_sm_t *sm, uint32_t now_ms)
  
  #if CONFIG_DMR
  	bool modem_voice = board_modem_voice();
@@ -19203,7 +19262,7 @@ index 965cec2..c9f3594 100644
  			(board.vocoder != NULL && board.vocoder->present != NULL && board.vocoder->present());
  	sm->view.dmr.codec = sm->codec;
  	dmr_call_init(board.dmr);	// board.dmr NULL: DMR channels receive nothing and refuse PTT
-@@ -9311,13 +9351,6 @@ static void ptt_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
+@@ -9311,13 +9353,6 @@ static void ptt_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
  
  static void monitor_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
  {
@@ -19217,7 +19276,7 @@ index 965cec2..c9f3594 100644
  #if CONFIG_SCAN && CONFIG_DUAL_WATCH
  	// Before the DMR test: the receiver may be on the other channel, of the other mode
  	if (req->arg == 1 && dual_running(sm)) {
-@@ -9370,14 +9403,20 @@ static void power_request(radio_sm_t *sm, const radio_req_t *req)
+@@ -9370,14 +9405,20 @@ static void power_request(radio_sm_t *sm, const radio_req_t *req)
  		return;
  	}
  	int p = ((sm->view.power + req->arg) % n + n) % n;
@@ -19240,9 +19299,18 @@ index 965cec2..c9f3594 100644
  	changed(sm);
  }
 diff --git a/core/radio/radio_sm.h b/core/radio/radio_sm.h
-index dcfb7b4..821a8e3 100644
+index dcfb7b4..6495345 100644
 --- a/core/radio/radio_sm.h
 +++ b/core/radio/radio_sm.h
+@@ -37,7 +37,7 @@
+ #define RADIO_LED_STUCK_STEP_MS	125	// a stuck PTT line: red and green in turn, to ask for a power cycle
+ #define RADIO_LED_DENY_STEP_MS	100
+ #define RADIO_LED_DENY_STEPS	6
+-#define RADIO_LED_SCAN_STEP_MS	250	// CAP_LED_SCAN_FLASH: green on, then off, this long each
++#define RADIO_LED_SCAN_STEP_MS	125	// CAP_LED_SCAN_FLASH: green on, then off, this long each
+ #define RADIO_TOT_DEFAULT_S	180	// TX time-out
+ #define RADIO_VFO_STEP_HZ	12500
+ 
 @@ -86,6 +86,7 @@
  #ifndef RADIO_SCAN_DWELL_MS
  #define RADIO_SCAN_DWELL_MS	150	// listen per channel (from the retune) with nothing heard
@@ -19582,7 +19650,7 @@ index bd54efc..af6314e 100644
  static settings_t live;			// under the quick lock
  static settings_t saved;		// what the newest record holds (or the defaults)
 diff --git a/core/settings/settings.h b/core/settings/settings.h
-index 34e7248..02f6c8f 100644
+index 34e7248..c6d94bd 100644
 --- a/core/settings/settings.h
 +++ b/core/settings/settings.h
 @@ -29,6 +29,8 @@
@@ -19612,9 +19680,17 @@ index 34e7248..02f6c8f 100644
  } settings_t;
  
  // Pages: settings_t is stored as records of SETTINGS_PAGE_BYTES each (settings-store.md 2.1). Only the pages its size
+@@ -450,6 +461,7 @@ static inline void settings_set_tones_off(settings_t *s, uint8_t off)
+ #define SETTINGS_RS_SCAN_PRIORITY	0x04u
+ #define SETTINGS_RS_SCAN_BEEP		0x08u
+ #define SETTINGS_RS_KEY_BEEP		0x10u
++#define SETTINGS_RS_SCAN_DARK		0x40u	// the LED doesn't flash while scanning (0 = it does)
+ #define SETTINGS_RS_NO_TALK_PERMIT	0x20u	// the talk permit tone off (0 = on, as before)
+ // settings_t.rpt_beacon (taken with the roam_ fields)
+ #define SETTINGS_RPT_BEACON		0x01u	// our repeater roles key an idle beacon
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 0000000..48a4978
+index 0000000..5c10b19
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -19625,7 +19701,7 @@ index 0000000..48a4978
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.6"
++#define FIRMWARE_VERSION	"v2.7"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
@@ -20788,7 +20864,7 @@ index 14f2bee..3f13ff5 100644
  		sb_str(&vb, TEXT_ALT_OPEN "VFO" TEXT_ALT_NEXT TEXT_ALT_CLOSE);
  		break;
 diff --git a/core/ui/ui_menus.c b/core/ui/ui_menus.c
-index 99a2801..a0ac0c9 100644
+index 99a2801..e19e207 100644
 --- a/core/ui/ui_menus.c
 +++ b/core/ui/ui_menus.c
 @@ -1,10 +1,12 @@
@@ -21305,7 +21381,7 @@ index 99a2801..a0ac0c9 100644
  	TRX(VALUE_2_H, "2 h") };
  #if CONFIG_DMR_SMS
  static const int16_t v_msgfmt[] = {
-@@ -6837,6 +6912,107 @@ static const tr_id_t n_sigout_local[] = { TRN(VALUE_DEFAULT, "Default"), TRN(VAL
+@@ -6837,6 +6912,108 @@ static const tr_id_t n_sigout_local[] = { TRN(VALUE_DEFAULT, "Default"), TRN(VAL
  #define LIST(nm, syn_, sid, v, nms) { nm, syn_, ST_LIST, sid, sizeof v / sizeof v[0], { .values = v, .names = nms } }
  #define ACTION(nm, syn_, a) { nm, syn_, ST_ACTION, a, 0, { { 0, 0, 0, NULL } } }
  
@@ -21359,6 +21435,7 @@ index 99a2801..a0ac0c9 100644
 +	LIST(TRX(CLASSIC_STEP, "Step"), "VFO frequency tuning", UI_SET_VFO_STEP, v_step, n_step),
 +	LIST(TRX(CLASSIC_SCAN_MODE, "Scan resumes"), "mode", UI_SET_SCAN_MODE, v_scanmode, n_scanmode),
 +	NUMBER(TRX(CLASSIC_SCAN_DWELL, "Scan stays"), "resume time dwell", UI_SET_SCAN_HOLD, 1, 30, 1, " s"),
++	TOGGLE(TRX(CLASSIC_SCAN_LAMP, "Scan lamp"), "LED light flash", UI_SET_SCAN_LAMP),
 +	ACTION(TRX(CLASSIC_DUAL, "Dual watch"), "standby A B", SA_DUAL),
 +	LIST(TRX(CLASSIC_DUAL_WAIT, "Dual delay"), "delay A B", UI_SET_DUAL_DELAY_MS, v_dual_wait, n_dual_wait),
 +	NUMBER(TRX(CLASSIC_SPK, "Speaker"), "volume loudness gain", UI_SET_VOLUME, 0, RADIO_VOLUME_MAX, 1, NULL),
@@ -21413,7 +21490,7 @@ index 99a2801..a0ac0c9 100644
  static const set_item_t s_sound[] = {
  	NUMBER(TRN(TITLE_VOLUME, "Volume"), "speaker loudness", UI_SET_VOLUME, 0, RADIO_VOLUME_MAX, 1, NULL),
  	TOGGLE(TRN(SET_LABEL_KEY_TONES, "Key tones"), "beep", UI_SET_KEY_TONES),
-@@ -7006,37 +7182,6 @@ static const set_item_t s_power[] = {
+@@ -7006,37 +7183,6 @@ static const set_item_t s_power[] = {
  	LIST(TRN(SET_LABEL_AUTO_POWER_OFF, "Auto power off"), NULL, UI_SET_AUTO_OFF_MIN, v_autooff, n_autooff),
  	NUMBER(TRN(SET_LABEL_LOW_BATTERY_WARNING, "Low battery warning"), NULL, UI_SET_LOW_BATTERY, 5, 30, 5, "%"),
  };
@@ -21451,7 +21528,7 @@ index 99a2801..a0ac0c9 100644
  static const set_item_t s_keys[] = {
  	NUMBER(TRN(SET_LABEL_LONG_PRESS_TIME, "Long press time"), NULL, UI_SET_LONG_PRESS_MS, 400, 1200, 100, " ms"),
  	NUMBER(TRN(SET_LABEL_KEY_REPEAT, "Key repeat"), NULL, UI_SET_REPEAT_MS, 60, 300, 20, " ms"),
-@@ -7083,9 +7228,15 @@ static const set_item_t s_advanced[] = {
+@@ -7083,9 +7229,15 @@ static const set_item_t s_advanced[] = {
  #endif
  };
  
@@ -21467,7 +21544,7 @@ index 99a2801..a0ac0c9 100644
  	GROUP(TRN(SET_ROW_SOUND, "Sound"), s_sound), GROUP(TRN(SET_ROW_DISPLAY, "Display"), s_display),
  	GROUP_T(TRN(SET_ROW_TALK_LISTEN, "Talk & listen"), TRN(SET_TITLE_TALK_LISTEN, "Talk & Listen"), s_talk),
  #if CONFIG_DMR && CONFIG_DMR_PRIVACY
-@@ -7104,6 +7255,7 @@ static const set_group_t groups[] = {
+@@ -7104,6 +7256,7 @@ static const set_group_t groups[] = {
  		s_sigtones),
  #endif
  	GROUP(TRN(SET_ROW_ADVANCED, "Advanced"), s_advanced),
@@ -21475,7 +21552,7 @@ index 99a2801..a0ac0c9 100644
  };
  #define GROUPS	(sizeof groups / sizeof groups[0])
  
-@@ -7126,8 +7278,51 @@ static uint16_t hwopt_visible(void)
+@@ -7126,8 +7279,51 @@ static uint16_t hwopt_visible(void)
  
  // Settings a radio without a battery (or a broadcast receiver, or the key) doesn't have are left out of the list, not
  // shown disabled
@@ -21527,7 +21604,7 @@ index 99a2801..a0ac0c9 100644
  #if RFOUNDRY_HWOPTS
  	if (s->type == ST_ACTION && s->id == SA_HARDWARE)
  		return hwopt_visible() == 0;	// none, or every one detected
-@@ -7201,52 +7396,68 @@ const char *ui_set_item_name(uint8_t g, uint8_t i, bool english, const char **sy
+@@ -7201,52 +7397,68 @@ const char *ui_set_item_name(uint8_t g, uint8_t i, bool english, const char **sy
  	return s != NULL ? set_name(s, english) : "";
  }
  
@@ -21623,7 +21700,7 @@ index 99a2801..a0ac0c9 100644
  	.count = settings_count, .item = settings_item, .select = settings_select,
  };
  
-@@ -7742,6 +7953,9 @@ static void group_select(uint16_t i, bool hold)
+@@ -7742,6 +7954,9 @@ static void group_select(uint16_t i, bool hold)
  				ui_toast(TR(WHY_DIAGNOSTICS_NOT_IN_BUILD, "Diagnostics: not in this build"));
  			break;
  		case SA_FIRMWARE: ui_push(SCR_ABOUT, 0); break;
@@ -21633,7 +21710,7 @@ index 99a2801..a0ac0c9 100644
  		case SA_CODEPLUG: ui_push(SCR_INFO, INFO_CODEPLUG); break;
  		case SA_MY_RADIO: ui_push(SCR_DMR_ID, 0); break;
  		case SA_RESET: ui_push(SCR_CONFIRM, 0); break;
-@@ -7986,7 +8200,7 @@ static uint16_t settings_count(void) { return 1; }
+@@ -7986,7 +8201,7 @@ static uint16_t settings_count(void) { return 1; }
  static void settings_item(uint16_t i, ui_item_t *it)
  {
  	(void)i;
@@ -21642,7 +21719,7 @@ index 99a2801..a0ac0c9 100644
  	it->flags |= UI_ITEM_INFO;
  }
  
-@@ -8127,7 +8341,7 @@ static void picker_select(uint16_t i, bool hold)
+@@ -8127,7 +8342,7 @@ static void picker_select(uint16_t i, bool hold)
  		return;
  	}
  	if (i == n_picks) {
@@ -21651,7 +21728,7 @@ index 99a2801..a0ac0c9 100644
  		ui_find_set("");
  		return;
  	}
-@@ -8180,7 +8394,7 @@ static void scan_select(uint16_t i, bool hold)
+@@ -8180,7 +8395,7 @@ static void scan_select(uint16_t i, bool hold)
  		ui_go_home();
  		ui_toast(TR(SCAN_TOAST_STOPPED_HERE, "Scan stopped here"));
  	} else {
@@ -21660,7 +21737,7 @@ index 99a2801..a0ac0c9 100644
  	}
  }
  
-@@ -8391,6 +8605,12 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
+@@ -8391,6 +8606,12 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
  #endif
  	[SCR_VOLUME] = &volume_screen, [SCR_MODE] = &mode_screen, [SCR_LANGUAGE] = &lang_screen,
  	[SCR_DMR_ID] = &dmr_id_screen,
@@ -23014,7 +23091,7 @@ index 0000000..9197a46
 +}
 +#endif
 diff --git a/core/ui/ui_svc.h b/core/ui/ui_svc.h
-index f58adbb..0a5ca0c 100644
+index f58adbb..8356493 100644
 --- a/core/ui/ui_svc.h
 +++ b/core/ui/ui_svc.h
 @@ -471,9 +471,17 @@ typedef enum {
@@ -23026,7 +23103,7 @@ index f58adbb..0a5ca0c 100644
 +	UI_SET_PAD_FIRST, UI_SET_PAD_LAST = UI_SET_PAD_FIRST + 2,	// * pressed, # pressed, # held (settings_t.pad_keys)
 +	UI_SET_HOLD_FIRST, UI_SET_HOLD_LAST = UI_SET_HOLD_FIRST + 9,	// holding 0-9 on Home: KEYFN_* (settings_t.hold_keys)
 +	// The radio core's: scan_resume_t, how long a scan stays on a signal (s, resume by time), radio_bcl_t
-+	UI_SET_SCAN_MODE, UI_SET_SCAN_HOLD, UI_SET_BUSY_LOCK, UI_SET_FM_FINE,
++	UI_SET_SCAN_MODE, UI_SET_SCAN_HOLD, UI_SET_SCAN_LAMP, UI_SET_BUSY_LOCK, UI_SET_FM_FINE,
  	UI_SET_COUNT
  } ui_setting_t;
  
@@ -23036,10 +23113,10 @@ index f58adbb..0a5ca0c 100644
  #define UI_SIG_STEP(ev, k, hz, ms)	((int32_t)(((hz) & 0xFFFu) | ((((ms) / 10u) & 0x7Fu) << 12) | (((k) & 15u) << 19) | (((ev) & 3u) << 23)))
  
 diff --git a/core/ui/ui_svc_radio.c b/core/ui/ui_svc_radio.c
-index fceb8cd..985bf7d 100644
+index fceb8cd..50b4dfb 100644
 --- a/core/ui/ui_svc_radio.c
 +++ b/core/ui/ui_svc_radio.c
-@@ -483,6 +483,15 @@ void ui_svc_apply(uint8_t id, int32_t value)
+@@ -483,6 +483,18 @@ void ui_svc_apply(uint8_t id, int32_t value)
  	case UI_SET_TONE_VOLUME:		// 0..10
  		rs.beep_level = (uint8_t)(v16 > 10 ? 100 : v16 * 10u);
  		break;
@@ -23049,6 +23126,9 @@ index fceb8cd..985bf7d 100644
 +	case UI_SET_SCAN_HOLD:
 +		rs.scan_hold_s = (uint8_t)(v16 < 1u ? 1u : v16 > 60u ? 60u : v16);
 +		break;
++	case UI_SET_SCAN_LAMP:
++		rs.scan_dark = v16 == 0u;
++		break;
 +	case UI_SET_BUSY_LOCK:
 +		rs.bcl = (uint8_t)(v16 > 2u ? 0u : v16);
 +		break;
@@ -23056,22 +23136,25 @@ index fceb8cd..985bf7d 100644
  		rs.tot_s = v16;
  		break;
 diff --git a/core/ui/ui_svc_storage.c b/core/ui/ui_svc_storage.c
-index 1238eba..e9756e0 100644
+index 1238eba..6bc4a98 100644
 --- a/core/ui/ui_svc_storage.c
 +++ b/core/ui/ui_svc_storage.c
-@@ -175,6 +175,11 @@ static __attribute__((noinline)) int32_t setting_get_radio(uint8_t id)
+@@ -175,6 +175,14 @@ static __attribute__((noinline)) int32_t setting_get_radio(uint8_t id)
  			return rs.backlight_off_s == 0 && rs.backlight_dim_s != 0 ? -(int32_t)rs.backlight_dim_s
  										    : rs.backlight_dim_s;
  		return rs.rx_save != 0;
 +	case UI_SET_SCAN_MODE:
 +	case UI_SET_SCAN_HOLD:
++	case UI_SET_SCAN_LAMP:
 +	case UI_SET_BUSY_LOCK:
 +		radio_get_settings(&rs);
++		if (id == UI_SET_SCAN_LAMP)
++			return !rs.scan_dark;
 +		return id == UI_SET_SCAN_MODE ? rs.scan_resume : id == UI_SET_SCAN_HOLD ? rs.scan_hold_s : rs.bcl;
  	case UI_SET_REPLY_S:
  		radio_get_settings(&rs);
  		return ui_svc_reply_shown(&rs);
-@@ -251,6 +256,18 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
+@@ -251,6 +259,18 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
  		return (SETTINGS_FIELD(sound_flags) & SETTINGS_KNOB_LOCK) == 0;	// stored as the lock, shown as the knob working
  	case UI_SET_HANDSET_SPK:
  		return (SETTINGS_FIELD(sound_flags) & SETTINGS_SOUND_HANDSET_SPK) != 0;
@@ -23090,17 +23173,18 @@ index 1238eba..e9756e0 100644
  	case UI_SET_MODE_PROFILE:
  		return mode_profile_normalize(SETTINGS_FIELD(mode_profile));
  	case UI_SET_BRIGHTNESS: {
-@@ -449,6 +466,9 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
+@@ -449,6 +469,10 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
  	case UI_SET_TOT_S:
  	case UI_SET_BACKLIGHT_S:
  	case UI_SET_BATTERY_SAVER:
 +	case UI_SET_SCAN_MODE:
 +	case UI_SET_SCAN_HOLD:
++	case UI_SET_SCAN_LAMP:
 +	case UI_SET_BUSY_LOCK:
  	case UI_SET_REPLY_S:
  	case UI_SET_TALK_PERMIT:
  	case UI_SET_SCAN_TONE:
-@@ -597,6 +617,30 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
+@@ -597,6 +621,30 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
  							st->sound_flags & ~SETTINGS_SOUND_HANDSET_SPK);
  		settings_end(hal_millis());
  		return true;
@@ -23131,7 +23215,7 @@ index 1238eba..e9756e0 100644
  	case UI_SET_MODE_PROFILE:
  		if (value < 0 || value >= (int32_t)MODE_PROFILE_COUNT)
  			return false;
-@@ -1675,6 +1719,10 @@ static int32_t key_get(uint8_t id)
+@@ -1675,6 +1723,10 @@ static int32_t key_get(uint8_t id)
  	if (k / 2u >= board.side_key_count && !keyassign_home_allowed(fn, (k & 1u) != 0)) {
  		return KEYFN_DEFAULT;
  	}

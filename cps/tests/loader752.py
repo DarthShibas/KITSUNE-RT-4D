@@ -31,7 +31,7 @@ while True:
                         if b%4096==0: sf[b:b+4096]=b'\xff'*4096
                         for i,v in enumerate(d): sf[b+i]&=v
                     else: mcu[b:b+n]=d
-                    send(bytes.fromhex('5a5488972569'))
+                    send(bytes.fromhex('5a5488972569')+chk(b''))
         continue
     try: buf+=os.read(m,4096)
     except OSError: pass

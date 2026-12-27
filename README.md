@@ -4,8 +4,8 @@
 
 Two things:
 
-- **KITSUNE v2.6**, firmware for the Radtel **RT-4D**
-- **KITSUNE CPS 2.33**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
+- **KITSUNE v2.7**, firmware for the Radtel **RT-4D**
+- **KITSUNE CPS 2.34**, a macOS program that edits channels, backs up and installs firmware on the **RT-4D**, the **RT-890**, the **RT-752** and the **KSUN UV60D**
 
 Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
 
@@ -17,9 +17,9 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.33.dmg](downloads/KITSUNE-CPS-2.33.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.33-mac.zip](downloads/KITSUNE-CPS-2.33-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v2.6_RT-4D.bin](firmware/KITSUNE_v2.6_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE-CPS-2.34.dmg](downloads/KITSUNE-CPS-2.34.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.34-mac.zip](downloads/KITSUNE-CPS-2.34-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE_v2.7_RT-4D.bin](firmware/KITSUNE_v2.7_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
@@ -42,8 +42,13 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 
 | | RT-4D | RT-890 | RT-752 | UV60D |
 |---|---|---|---|---|
-| Update mode | Hold PTT while switching on | Hold both side keys while switching on | Not needed. If the radio isn't found: hold PTT and both side keys while switching on | Hold PTT while switching on |
+| Update mode | Hold PTT while switching on | Hold PTT while switching on | Hold PTT while switching on | Hold PTT while switching on |
+| The first time, and after an update that broke off | The same | Hold both side keys while switching on | First time: just switch on. Broken off: hold PTT and both side keys while switching on | The same |
+| Lamp during the update | Up to the maker's loader | Flashes | Up to the maker's loader | On: the maker's loader |
 | Reading and writing channels | Switch on normally. KITSUNE v1.5 and older: hold DOWN while switching on | Switch on normally | Switch on normally | Switch on normally |
+
+PTT is the rule for new versions and new radios too, and so is the lamp: it flashes green while a computer reads, red while it writes, and
+during an update wherever our firmware does the update itself.
 
 ## Transmit power
 
@@ -83,9 +88,19 @@ Buttons page of the CPS changes them.
 |---|---|
 | Transmit time limit, light | 3 minutes, 30 seconds |
 | Dual watch, key beep, quiet tail, battery saver | On, where the radio has them |
-| Scan | Goes on when the signal ends |
+| Scan | Goes on when the signal ends. The lamp flashes meanwhile; "Scan lamp" switches that off |
 | VOX, roger beep, weather alert, automatic key lock | Off |
 | FM broadcast | 40 stations with names, 87.5 to 108 MHz. RDS on the RT-752; the FM chips of the other three have none |
+
+## New in CPS 2.34
+
+- All radios: hold PTT and switch on for the update mode. New on the RT-890 and RT-752. To install MIKA v3.1 on the RT-890, hold both side
+  keys one last time
+- All radios: the lamp flashes green while this program reads, red while it writes, and green while the radio scans. "Scan lamp" in the
+  radio's menu and on the Settings page switches the last one off
+- RT-890: the lamp also flashes during the update. On the other three the maker's loader does the update, and its lamp can't be changed
+- RT-752: MIKA reads and writes the memory itself, and its screen says PC LINK
+- RT-752: MIKA v2.0. RT-890: MIKA v3.1. UV60D: KITSUNE v2.4. RT-4D: KITSUNE v2.7
 
 ## New in CPS 2.33
 
@@ -353,7 +368,7 @@ Transmit only where you are licensed to.
 
 ## Build it yourself
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.6.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.7.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).
