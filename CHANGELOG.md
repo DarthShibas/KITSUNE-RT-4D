@@ -2,6 +2,13 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.44
+
+- **UV60D:** "Start: tone" on the Settings page switches the beep at the start on and off. It was part of the start picture and hard to find.
+  This needs KITSUNE v2.12 on the radio, which is in this version
+- The menu numbers on that page are those of v2.12: from 48 on they are one higher
+- The firmware for the other radios is the same as in 2.43, or what the Firmware page has got since
+
 ## CPS 2.43
 
 - **UV-13 Pro V2:** Read radio stopped on the first real one and said that the radio calls itself something else. The program took the

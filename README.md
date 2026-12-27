@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.43, and KITSUNE v2.8 for the Radtel RT-4D
+# KITSUNE CPS 2.44, and KITSUNE v2.8 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -40,18 +40,12 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.43
+## New in CPS 2.44
 
-- **UV-13 Pro V2:** Read radio stopped on the first real one and said that the radio calls itself something else. The program took the
-  list of its bands for its name. It looks for the name in the right place now. Reading and writing
-  work on a real radio
-- The firmware for the other radios is the same as in 2.42
-
-Firmware since then, on the Firmware page of the program:
-
-- **RT-4D, KITSUNE v2.8:** the FM squelch no longer stays open on empty channels. It uses the radio's own factory squelch table now
-- **RT-4D:** Brightness works, and the light dims and goes off after the time in the settings. Before, it was always fully on
-- **RT-4D:** the Shiba Inu is the start picture
+- **UV60D:** "Start: tone" on the Settings page switches the beep at the start on and off. It was part of the start picture and hard to find.
+  This needs KITSUNE v2.12 on the radio, which is in this version
+- The menu numbers on that page are those of v2.12: from 48 on they are one higher
+- The firmware for the other radios is the same as in 2.43, or what the Firmware page has got since
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -59,8 +53,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.43.dmg](downloads/KITSUNE-CPS-2.43.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.43-mac.zip](downloads/KITSUNE-CPS-2.43-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.44.dmg](downloads/KITSUNE-CPS-2.44.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.44-mac.zip](downloads/KITSUNE-CPS-2.44-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.8_RT-4D.bin](firmware/KITSUNE_v2.8_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
