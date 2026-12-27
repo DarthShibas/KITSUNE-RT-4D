@@ -19,6 +19,13 @@ Newest first. What the current version does as a whole is on the [front page](RE
 - Install another .bin: a file for another radio is named and refused. Before, the RT-4D's page took one for the RT-752
 - The firmware for every radio is the same as in 2.40
 
+## CPS 2.41
+
+- **UV60D, KITSUNE v2.8:** the battery no longer shows 100% with the programming cable in, confirmed on a real radio. The test line in
+  About is gone
+- **UV60D:** with the cable in, the radio can't be switched on. No firmware can change that, so switch it on first and then plug the cable in
+- The firmware for the other radios is the same as in 2.40
+
 ## CPS 2.40
 
 - **UV60D, KITSUNE v2.7:** a second try at the battery that shows 100% with the cable in, and at switching on with the cable in. Neither
