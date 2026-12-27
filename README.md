@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.36, and KITSUNE v2.7 for the Radtel RT-4D
+# KITSUNE CPS 2.37, and KITSUNE v2.7 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -37,11 +37,10 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.36
+## New in CPS 2.37
 
-- All radios: the FM memory page has Export CSV and Import CSV, so one list of FM stations can go into every radio. An import can add to
-  the list or replace it, and Undo is on that page now
-- The firmware for the radios is the same as in 2.35
+- **UV60D, KITSUNE v2.5:** the start picture is the Shiba Inu now. Nothing else changed, so your channels and settings stay
+- The firmware for the other radios is the same as in 2.36
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -49,8 +48,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.36.dmg](downloads/KITSUNE-CPS-2.36.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.36-mac.zip](downloads/KITSUNE-CPS-2.36-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.37.dmg](downloads/KITSUNE-CPS-2.37.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.37-mac.zip](downloads/KITSUNE-CPS-2.37-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.7_RT-4D.bin](firmware/KITSUNE_v2.7_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.

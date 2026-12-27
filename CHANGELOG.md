@@ -2,6 +2,11 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.37
+
+- **UV60D, KITSUNE v2.5:** the start picture is the Shiba Inu now. Nothing else changed, so your channels and settings stay
+- The firmware for the other radios is the same as in 2.36
+
 ## CPS 2.36
 
 - All radios: the FM memory page has Export CSV and Import CSV, so one list of FM stations can go into every radio. An import can add to

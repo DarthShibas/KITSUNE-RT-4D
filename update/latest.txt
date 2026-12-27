@@ -1,9 +1,9 @@
 KITSUNE-CPS-UPDATE 1
-version 2.36
-bundle KITSUNE-CPS-2.36.bundle 688666 4f6034d2351dd6fccf47ca3e792bfac04820d7d99ccd24775dd589689e511d6a
+version 2.37
+bundle KITSUNE-CPS-2.37.bundle 688802 e53dba30aa1046d873b3b6771280abbd37bd5222c516dacde4b0d03cb03dc369
 fw rt4d KITSUNE v2.7
 fw rt752 MIKA v2.0
 fw rt890 MIKA v3.1
-fw uv60d KITSUNE v2.4
-note All radios: the FM memory page has Export CSV and Import CSV, so one list of FM stations can go into every radio. An import can add to the list or replace it, and Undo is on that page now
-note The firmware for the radios is the same as in 2.35
+fw uv60d KITSUNE v2.5
+note UV60D, KITSUNE v2.5: the start picture is the Shiba Inu now. Nothing else changed, so your channels and settings stay
+note The firmware for the other radios is the same as in 2.36
