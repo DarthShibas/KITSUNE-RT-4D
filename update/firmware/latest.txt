@@ -1,9 +1,10 @@
 KITSUNE-FIRMWARE 1
 fw rt4d KITSUNE_v2.7_RT-4D.bin 213812 414a17c98209642d2525412da0d7d74dc081aa39e22ab109bb412a66e6a8075d 2.41 KITSUNE v2.7
-fw rt752 MIKA_v2.0_RT-752.bin 122880 e07bc780330a8aee9ba57f3e67b14e9a63729049f169797259903457b75a056d 2.41 MIKA v2.0
-fw rt890 MIKA_v3.2_RT-890.bin 60416 796e2b8b8433af776f10501c6568a151b3516fe2a6e0fa9e0d073fb59dbe325f 2.41 MIKA v3.2
-note rt890 The screen says PC LINK while the computer reads or writes the radio, as on the RT-752
-note rt890 A menu or the spectrum closes when the computer starts
+fw rt752 MIKA_v2.1_RT-752.bin 122880 b2b02b1fe907d282663f013751e0534e3305a43384cbbaeec60b8da2d90fc274 2.41 MIKA v2.1
+note rt752 The start picture is the Shiba Inu of the new icon, in place of the fox
+fw rt890 MIKA_v3.3_RT-890.bin 60416 205b769d8f862444df3b161528e59369c5f15367050d07c90161cc2eb1e64003 2.41 MIKA v3.3
+note rt890 The start picture is the Shiba Inu of the new icon, in place of the fox
+note rt890 Since v3.2 the screen says PC LINK while the computer reads or writes
 fw uv60d KITSUNE_v2.10_UV60D.bin 60270 a8402132ecaf1268e2eb4054267066395259b18c096c1ae45e610fb15dbf6d5c 2.41 KITSUNE v2.10
 note uv60d While a computer reads or writes, the screen says PC LINK, as on the RT-752, with Reading or Writing below. The keys and PTT do nothing meanwhile
 note uv60d The battery repair of v2.9 is in it
