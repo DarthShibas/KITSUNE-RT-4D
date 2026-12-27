@@ -10,6 +10,5 @@ fw rt890 MIKA_v3.9_RT-890.bin 60416 a4e020a5608550aaaa556ec1aff43f9c3753c536f6f3
 note rt890 FM radio: the name of a station is whole again. The dial covered the bottom of letters like g and y
 note rt890 Main screen: the line under side A goes all the way across
 note rt890 The two changes were tried in an emulator only
-fw uv60d KITSUNE_v2.16_UV60D.bin 60466 76ee01b4ae58da66ec0c3a77c0711265fac2fd9d08d1094d423da0b5af086382 2.44 KITSUNE v2.16
-note uv60d A frequency shows right while it is typed: 146.5-- instead of .146
-note uv60d GMRS: Low is about 1 W and Medium about 2.5 W, calculated from measurements on a real radio. Before, they were 0.37 and 1.68 W. Channels 8 to 14 stay below half a watt
+fw uv60d KITSUNE_v2.17_UV60D.bin 60490 82e48f623e948ff05cad05a418708a879e6691696013e976db5afd5a9e27ed3a 2.44 KITSUNE v2.17
+note uv60d Low is closer to 1 W on 2 m and GMRS, calculated from measurements on a real radio: it was 0.84 and 0.70 W. Medium and High stay
