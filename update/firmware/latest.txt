@@ -11,5 +11,7 @@ fw rt890 MIKA_v3.10_RT-890.bin 60416 087ddd00a36d64d6ca8fbfa18a1f4dd0c4665630d5e
 note rt890 Repaired: Write radio could break off with "The radio didn't confirm a block". The radio lost bytes while it drew the PC LINK screen again
 note rt890 A byte lost on the way no longer spoils the write
 note rt890 Tried in an emulator that loses bytes the same way, not on a real radio yet
-fw uv60d KITSUNE_v2.17_UV60D.bin 60490 82e48f623e948ff05cad05a418708a879e6691696013e976db5afd5a9e27ed3a 2.44 KITSUNE v2.17
-note uv60d Low is closer to 1 W on 2 m and GMRS, calculated from measurements on a real radio: it was 0.84 and 0.70 W. Medium and High stay
+fw uv60d KITSUNE_v2.18_UV60D.bin 60590 c827bffa64a52d2b21e91b49e7baeef842d147445931aa8abe6875252a5b4d1b 2.44 KITSUNE v2.18
+note uv60d Weather channels show their names, NOAA WX1 to WX7, as on the other radios
+note uv60d Up, Down and 1 to 7 always change the weather channel. With Weather alert on, the radio went back to the station it had found
+note uv60d Tried in an emulator, not on a real radio yet
