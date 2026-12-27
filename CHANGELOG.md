@@ -11,6 +11,9 @@ Newest first. What the current version does as a whole is on the [front page](RE
 
 Firmware since then, 27 December 2026:
 
+- **RT-4D, KITSUNE v2.10:** no more bright flash when the radio starts, or when a computer reads or writes
+- **RT-4D:** Low is set again after a measurement, for about 1 W. On 2 m it was only 0.05 W
+- **RT-4D:** FM broadcast shows the station's name in the top bar, and the screen says PC LINK while a computer reads or writes
 - **RT-4D, KITSUNE v2.9:** transmits on 2 m. The radio's switch between the 2 m and the 70 cm amplifier was never set
 - **RT-4D:** the FM broadcast radio works. Its chip had no power, so the screen said "FM chip: no answer"
 - **RT-4D:** Low and Medium on 70 cm are set after a measurement, for about 1 and 2.5 W

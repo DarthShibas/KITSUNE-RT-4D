@@ -1,8 +1,8 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.9_RT-4D.bin 214992 4070feb31bd29ca016c59135293d8974be444c411a12ff712ed6d3855426fbda 2.41 KITSUNE v2.9
-note rt4d Transmits on 2 m. The radio's switch between the 2 m and the 70 cm amplifier was never set
-note rt4d The FM broadcast radio works. Its chip had no power, so the screen said FM chip: no answer
-note rt4d Low and Medium on 70 cm are set after a measurement, for about 1 and 2.5 W
+fw rt4d KITSUNE_v2.10_RT-4D.bin 215384 8be6e71543e0d0e518934a9c1f4f217b23338824700e17d1dbe1261871d88171 2.41 KITSUNE v2.10
+note rt4d No more bright flash when the radio starts, or when a computer reads or writes
+note rt4d Low is set again after a measurement, for about 1 W. On 2 m it was only 0.05 W
+note rt4d FM broadcast shows the station's name in the top bar, and the screen says PC LINK while a computer reads or writes
 fw rt752 MIKA_v2.2_RT-752.bin 122880 5d06ea78c5a300976aead25db13c314b008c9b9067e151847255a8674edb79a3 2.45 MIKA v2.2
 note rt752 The startup beep has its own switch: "Start: tone", menu 31, and Settings in KITSUNE CPS. Before, it went with the key beep
 fw rt890 MIKA_v3.3_RT-890.bin 60416 205b769d8f862444df3b161528e59369c5f15367050d07c90161cc2eb1e64003 2.41 MIKA v3.3

@@ -1,12 +1,33 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.9 for the Radtel RT-4D
+# KITSUNE v2.10 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
-transmit on 70 cm with v2.8: 3.35 W on high.**
+transmit and the FM broadcast radio with v2.9: 5.5 W on 2 m and 3.35 W on 70 cm, on high.**
+
+## New in v2.10
+
+**No flash at the start.** The light came on fully for 37 ms, before the panel had been cleared, at every start, and a computer that reads
+or writes restarts the radio twice. It stays off now until the set brightness is known: 0.35 s at power-on. A restart for the
+computer keeps the brightness in memory (`rt4d_light_keep`, `boards/rt4d/board.c`), so the light is off for 46 ms and back as it was.
+
+**PC LINK** with Connected, Reading or Writing below, as on the other radios (`ui_draw_link`). Since v2.0 this screen was missing.
+
+**FM broadcast:** the top bar has the stored station's name, "FM 2 Name" in the list and "FREQ Name" by frequency. The last line is always the
+signal.
+
+**Powers**, measured on one radio with v2.9:
+
+| | Low | Medium | High |
+|---|---|---|---|
+| 2 m | 0.05 W, now 45 % of the factory's high instead of 85 % of its low | 2.88 W | 5.5 W |
+| 70 cm | 1.25 W, now 64 % of the factory's low instead of 80 % | 2.68 W | 3.35 W |
+
+Both should make about 1 W; that is reckoned from the readings and not measured yet, and so is the half watt of GMRS 8 to 14, now
+25 % of the factory's low.
 
 ## New in v2.9
 
@@ -304,7 +325,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.9 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.10 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 
