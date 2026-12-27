@@ -1,10 +1,10 @@
 KITSUNE-CPS-UPDATE 1
-version 2.39
-bundle KITSUNE-CPS-2.39.bundle 690115 1bd3965d1a9715d35832a75d5d193f722a49817cd74df042cb0f0e6e05e5deb4
+version 2.40
+bundle KITSUNE-CPS-2.40.bundle 690575 c1396458fba0a91a6e69f045f9a8fcbce296115635addd55b151a51aeac5cad0
 fw rt4d KITSUNE v2.7
 fw rt752 MIKA v2.0
 fw rt890 MIKA v3.1
-fw uv60d KITSUNE v2.6
-note UV60D, KITSUNE v2.6: a programming cable no longer makes the battery show 100%
-note UV60D: switched off and on with the cable in, KITSUNE starts anew instead of staying dark. This was tried only in an emulator, so keep plugging the cable in last
-note The firmware for the other radios is the same as in 2.38
+fw uv60d KITSUNE v2.7
+note UV60D, KITSUNE v2.7: a second try at the battery that shows 100% with the cable in, and at switching on with the cable in. Neither worked on the real radio with v2.6. This was tried only in an emulator
+note UV60D: About, menu 34, shows what the battery sensor measures, to find out more if it still doesn't work
+note The firmware for the other radios is the same as in 2.39

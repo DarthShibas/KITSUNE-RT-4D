@@ -2,6 +2,13 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.40
+
+- **UV60D, KITSUNE v2.7:** a second try at the battery that shows 100% with the cable in, and at switching on with the cable in. Neither
+  worked on the real radio with v2.6. This was tried only in an emulator
+- **UV60D:** About, menu 34, shows what the battery sensor measures, to find out more if it still doesn't work
+- The firmware for the other radios is the same as in 2.39
+
 ## CPS 2.39
 
 - **UV60D, KITSUNE v2.6:** a programming cable no longer makes the battery show 100%

@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.39, and KITSUNE v2.7 for the Radtel RT-4D
+# KITSUNE CPS 2.40, and KITSUNE v2.7 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -37,12 +37,12 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.39
+## New in CPS 2.40
 
-- **UV60D, KITSUNE v2.6:** a programming cable no longer makes the battery show 100%
-- **UV60D:** switched off and on with the cable in, KITSUNE starts anew instead of staying dark. This was tried only in an emulator, so
-  keep plugging the cable in last
-- The firmware for the other radios is the same as in 2.38
+- **UV60D, KITSUNE v2.7:** a second try at the battery that shows 100% with the cable in, and at switching on with the cable in. Neither
+  worked on the real radio with v2.6. This was tried only in an emulator
+- **UV60D:** About, menu 34, shows what the battery sensor measures, to find out more if it still doesn't work
+- The firmware for the other radios is the same as in 2.39
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -50,8 +50,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.39.dmg](downloads/KITSUNE-CPS-2.39.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.39-mac.zip](downloads/KITSUNE-CPS-2.39-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.40.dmg](downloads/KITSUNE-CPS-2.40.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.40-mac.zip](downloads/KITSUNE-CPS-2.40-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.7_RT-4D.bin](firmware/KITSUNE_v2.7_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
