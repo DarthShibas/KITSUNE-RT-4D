@@ -9,6 +9,12 @@ Newest first. What the current version does as a whole is on the [front page](RE
   work on a real radio
 - The firmware for the other radios is the same as in 2.42
 
+Firmware since then, 27 December 2026:
+
+- **RT-4D, KITSUNE v2.8:** the FM squelch no longer stays open on empty channels. It uses the radio's own factory squelch table now
+- **RT-4D:** Brightness works, and the light dims and goes off after the time in the settings. Before, it was always fully on
+- **RT-4D:** the Shiba Inu is the start picture
+
 ## CPS 2.42
 
 - **New radio: Baofeng UV-13 Pro V2**, with the firmware it came with. Channels, settings, CSV files, a backup before every write, and

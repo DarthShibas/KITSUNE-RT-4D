@@ -1,5 +1,8 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.7_RT-4D.bin 213812 414a17c98209642d2525412da0d7d74dc081aa39e22ab109bb412a66e6a8075d 2.41 KITSUNE v2.7
+fw rt4d KITSUNE_v2.8_RT-4D.bin 214808 1eb7823180cfc7e799dfe2fc6cbe14c9949169084ea9c96f25da1da13cf1eaa4 2.41 KITSUNE v2.8
+note rt4d The FM squelch no longer stays open on empty channels. It uses the radio's own factory squelch table now
+note rt4d Brightness works, and the light dims and goes off after the time in the settings. Before, it was always fully on
+note rt4d The Shiba Inu is the start picture
 fw rt752 MIKA_v2.1_RT-752.bin 122880 b2b02b1fe907d282663f013751e0534e3305a43384cbbaeec60b8da2d90fc274 2.41 MIKA v2.1
 note rt752 The start picture is the Shiba Inu of the new icon, in place of the fox
 fw rt890 MIKA_v3.3_RT-890.bin 60416 205b769d8f862444df3b161528e59369c5f15367050d07c90161cc2eb1e64003 2.41 MIKA v3.3

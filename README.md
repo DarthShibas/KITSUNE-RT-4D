@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.43, and KITSUNE v2.7 for the Radtel RT-4D
+# KITSUNE CPS 2.43, and KITSUNE v2.8 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -47,6 +47,12 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
   work on a real radio
 - The firmware for the other radios is the same as in 2.42
 
+Firmware since then, on the Firmware page of the program:
+
+- **RT-4D, KITSUNE v2.8:** the FM squelch no longer stays open on empty channels. It uses the radio's own factory squelch table now
+- **RT-4D:** Brightness works, and the light dims and goes off after the time in the settings. Before, it was always fully on
+- **RT-4D:** the Shiba Inu is the start picture
+
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
 ## Download
@@ -55,7 +61,7 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 |---|---|
 | [KITSUNE-CPS-2.43.dmg](downloads/KITSUNE-CPS-2.43.dmg) | The Mac program. Contains the firmware files for four radios |
 | [KITSUNE-CPS-2.43-mac.zip](downloads/KITSUNE-CPS-2.43-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v2.7_RT-4D.bin](firmware/KITSUNE_v2.7_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE_v2.8_RT-4D.bin](firmware/KITSUNE_v2.8_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
@@ -161,7 +167,7 @@ On the RT-4D:
 
 ## Build
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.7.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.8.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).

@@ -1,11 +1,34 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.7 for the Radtel RT-4D
+# KITSUNE v2.8 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
+
+## New in v2.8
+
+**FM squelch.** It stayed open on empty channels. The signal's strength alone decided, on lines chosen before v2.3 switched the receive
+filters on; since then the noise of an empty channel can be over them. Now the transceiver's own squelch decides (register 0x0C, bit 1):
+enough signal, little enough noise and few enough glitches, with room between opening and closing. The lines come from this radio's
+factory calibration, which has them for every 5 MHz, wide and narrow (`rt4d_cal_squelch`, `boards/rt4d/cal_rt4d.c`):
+
+| Table in a block of 112 bytes | Wide | Narrow |
+|---|---|---|
+| Noise, register 0x65 | 0x30 | 0x50 |
+| Signal, register 0x67 | 0x40 | 0x60 |
+
+Level 1 to 9 opens at the noise table + 6, 5, 4 ... -2 and the signal table + 2, 4, 6, 8, 12, 18, 24, 30, 36 (half dB). It closes 6 units
+later. Where the tables are and what a level adds was seen by running an unmodified image of a firmware that uses them in the
+project's emulator and recording the registers it writes. AM goes by the signal line alone. Radio Test, second page (`*`), shows the readings:
+"SQ S116 N90 G200 shut".
+
+**Brightness.** The setting did nothing, and neither did "Light dim/off": the light was a plain output, always on. It is TMR9's channel 2
+now (`set_backlight`, `boards/rt4d/display_rt4d.c`): function 3 of PA3, not 2, and the timer's main output has to be enabled. 100 % is still
+the plain output.
+
+**The start picture** is the Shiba Inu, the same dots as on the KITSUNE UV60D.
 
 ## New in v2.7
 
@@ -250,9 +273,9 @@ The first DMR channel after switching on takes about two seconds until the modul
 
 ## Not done
 
-DMR is unproven on air. FM's low and medium haven't been measured. No encrypted DMR: a channel with a key in
+DMR is unproven on air. FM has one transmit level, the port's low bench setting. No encrypted DMR: a channel with a key in
 the codeplug stays receive only, so it can't go out in the clear by mistake. No DMR texting, talker alias or roaming, no
-beeps, no VOX, no P25 or NXDN, no SSB.
+beeps, no VOX, no P25 or NXDN, no SSB, no broadcast FM.
 
 ## Keys at power on
 
@@ -264,7 +287,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.7 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.8 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 
