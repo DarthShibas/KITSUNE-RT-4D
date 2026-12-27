@@ -1,5 +1,5 @@
 # The program against KITSUNE itself in the emulator: read, change settings, buttons and zones, write, restart
-import subprocess,os,sys,time,shutil
+import subprocess,os,re,sys,time,shutil
 from playwright.sync_api import sync_playwright
 from uv60d_keys import image,E,B
 C=os.environ.get('CPS',os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); T='/tmp/e60'; shutil.rmtree(T,ignore_errors=True); os.makedirs(T); os.chdir(T); rd=lambda f:open(f,'rb').read()
@@ -15,7 +15,7 @@ with sync_playwright() as P:
     for t in('Zones','Settings','Buttons'): pg.click('nav >> text='+t); pg.screenshot(path=t+'.png')
     pg.click('nav >> text=Settings'); h=pg.evaluate("document.querySelector('.page').scrollHeight"); pg.set_viewport_size({'width':1240,'height':h+140}); pg.screenshot(path='Settings.png'); pg.set_viewport_size({'width':1240,'height':900})
     def setv(label,v):
-        q=pg.locator('fieldset >> text="%s"'%label); f=q.first.evaluate_handle("e=>{let n=e.nextElementSibling;return (e.querySelector('select,input')||n.matches('select,input')&&n||n.querySelector('select,input'))}").as_element()
+        q=pg.locator('fieldset >> text=/^'+re.escape(re.sub(r'  \(menu.*','',label))+r'(  \(menu \d+\))?$/'); f=q.first.evaluate_handle("e=>{let n=e.nextElementSibling;return (e.querySelector('select,input')||n.matches('select,input')&&n||n.querySelector('select,input'))}").as_element()
         t=f.evaluate("e=>e.tagName+(e.type||'')")
         if t.startswith('SELECT'): f.select_option(str(v))
         elif 'checkbox' in t: f.evaluate('(e,v)=>{if(e.checked!==v)e.click()}',v)
