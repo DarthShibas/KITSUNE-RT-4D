@@ -7,10 +7,9 @@ fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb87
 note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
 note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE
 note rt752 Tried in an emulator, not on a real radio yet
-fw rt890 MIKA_v3.5_RT-890.bin 60416 0441675600ddc26443754c2f3073107ec038488536845bfbb58b9dc3773dc496 2.41 MIKA v3.5
-note rt890 FM screen repaired: the big frequency covered the bottom of the words FM Radio and of the station's number
-note rt890 No flicker while scanning: the line with the scan list, like SCAN: ALL, stands still now
-note rt890 Tried in an emulator, not on a real radio yet
+fw rt890 MIKA_v3.6_RT-890.bin 60416 8b49bf0758226c9d40d0c01a912469804aebe99c6887dfb52aae6e9d2e834fe2 2.41 MIKA v3.6
+note rt890 Low on 70 cm is weaker, to come closer to 1 W. On one radio it gave 1.68 W. The new level lies between 0.4 and 1.4 W and isn't measured yet
+note rt890 Everything else is as in v3.5
 fw uv60d KITSUNE_v2.14_UV60D.bin 60278 09a48c77bf1f197bcd6c0c8fc0c33032fe5f3a1fb78d4911372a3de79a231c8c 2.44 KITSUNE v2.14
 note uv60d PC LINK says Reading and writing, as on the other radios
 note uv60d Tried in an emulator, not on a real radio yet
