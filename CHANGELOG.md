@@ -2,6 +2,12 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.35
+
+- A new icon: a Shiba Inu, at the top of the page and in the browser's tab. The app itself keeps its old icon until you install this
+  version once from the .dmg, because the Update button can't change it
+- The firmware for the radios is the same as in 2.34
+
 ## CPS 2.34
 
 - All radios: hold PTT and switch on for the update mode. New on the RT-890 and RT-752. To install MIKA v3.1 on the RT-890, hold both side

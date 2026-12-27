@@ -1,12 +1,9 @@
 KITSUNE-CPS-UPDATE 1
-version 2.34
-bundle KITSUNE-CPS-2.34.bundle 682454 b7d5369af176bdf350d9e1da054350c7ec38fbfa8eb6c71cef00eab412deb4ce
+version 2.35
+bundle KITSUNE-CPS-2.35.bundle 685198 5f3cfcbb5469d281ba530d3d93b97245c5d02c091a7245a2b37a74b760e11c81
 fw rt4d KITSUNE v2.7
 fw rt752 MIKA v2.0
 fw rt890 MIKA v3.1
 fw uv60d KITSUNE v2.4
-note All radios: hold PTT and switch on for the update mode. New on the RT-890 and RT-752. To install MIKA v3.1 on the RT-890, hold both side keys one last time
-note All radios: the lamp flashes green while this program reads, red while it writes, and green while the radio scans. "Scan lamp" in the radio's menu and on the Settings page switches the last one off
-note RT-890: the lamp also flashes during the update. On the other three the maker's loader does the update, and its lamp can't be changed
-note RT-752: MIKA reads and writes the memory itself, and its screen says PC LINK
-note RT-752: MIKA v2.0. RT-890: MIKA v3.1. UV60D: KITSUNE v2.4. RT-4D: KITSUNE v2.7
+note A new icon: a Shiba Inu, at the top of the page and in the browser's tab. The app itself keeps its old icon until you install this version once from the .dmg, because the Update button can't change it
+note The firmware for the radios is the same as in 2.34

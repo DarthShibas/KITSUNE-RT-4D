@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.34, and KITSUNE v2.7 for the Radtel RT-4D
+# KITSUNE CPS 2.35, and KITSUNE v2.7 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -36,15 +36,11 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.34
+## New in CPS 2.35
 
-- All radios: hold PTT and switch on for the update mode. New on the RT-890 and RT-752. To install MIKA v3.1 on the RT-890, hold both side
-  keys one last time
-- All radios: the lamp flashes green while this program reads, red while it writes, and green while the radio scans. "Scan lamp" in the
-  radio's menu and on the Settings page switches the last one off
-- RT-890: the lamp also flashes during the update. On the other three the maker's loader does the update, and its lamp can't be changed
-- RT-752: MIKA reads and writes the memory itself, and its screen says PC LINK
-- RT-752: MIKA v2.0. RT-890: MIKA v3.1. UV60D: KITSUNE v2.4. RT-4D: KITSUNE v2.7
+- A new icon: a Shiba Inu, at the top of the page and in the browser's tab. The app itself keeps its old icon until you install this
+  version once from the .dmg, because the Update button can't change it
+- The firmware for the radios is the same as in 2.34
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -52,8 +48,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.34.dmg](downloads/KITSUNE-CPS-2.34.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.34-mac.zip](downloads/KITSUNE-CPS-2.34-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.35.dmg](downloads/KITSUNE-CPS-2.35.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.35-mac.zip](downloads/KITSUNE-CPS-2.35-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.7_RT-4D.bin](firmware/KITSUNE_v2.7_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.

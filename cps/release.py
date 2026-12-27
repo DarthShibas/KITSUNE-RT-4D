@@ -16,7 +16,7 @@ for f, t in (("Info.plist", f"<string>{V}</string>"), ("Read me first.txt", f"CP
     if t not in rd(f).decode(): sys.exit(f"{f} doesn't say {V}")
 sec = re.search(rf"## New in CPS {re.escape(V)}\n(.*?)(?=\n## |\Z)", readme, re.S)
 if not sec: sys.exit(f"README.md has no section New in CPS {V}")
-notes = [re.sub(r"[*`]", "", " ".join(x.split())) for x in re.split(r"^- ", sec[1], flags=re.M)[1:]]
+notes = [re.sub(r"[*`]", "", " ".join(x.split())) for x in re.split(r"^- ", sec[1].split("\n\nAll versions are in")[0], flags=re.M)[1:]]
 subprocess.run(["perl", "-c", "server.pl"], check=True)
 # the bundle: a line for each file (checksum, size, name), an empty line, then the files one after another
 files = ["index.html", "server.pl"] + sorted(glob.glob("radios/*") + glob.glob("firmware/*.bin")) + sorted(glob.glob("licenses/*"))
