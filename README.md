@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.48, and KITSUNE v2.19 for the Radtel RT-4D
+# KITSUNE CPS 2.49, and KITSUNE v2.19 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -40,18 +40,12 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.48
+## New in CPS 2.49
 
-- **RT-890:** Write radio doesn't break off any more with "The radio didn't confirm a block". The program left the radio alone for a moment before
-  writing, and the radio lost bytes while it drew the PC LINK screen again. It stays in touch now, also with MIKA v3.9 and older
-- **RT-890:** a block without an answer is sent again, up to five times
-- **RT-890, MIKA v3.10:** the same repaired in the radio itself
-- Tried with MIKA v3.9 and v3.10 in an emulator that loses bytes the same way, not on a real radio yet
-
-Firmware since then, on the Firmware page of the program:
-
-- **RT-4D, KITSUNE v2.19:** when another firmware has left data where KITSUNE stores everything, the start asks whether to clear it: hold 1.
-  Before, it said "Memory in use" for a moment and went on dark, with its built-in channels and without saving anything
+- **After a broken-off update:** when the radio waits in its update mode, Install now offers "An update broke off" and goes on from there.
+  Before, it only said to switch the radio off and on normally, which a radio with half a firmware can't do
+- **UV60D:** when an update breaks off, the message says what to choose for the next try
+- Tried with an emulated radio in its update mode
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -59,8 +53,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.48.dmg](downloads/KITSUNE-CPS-2.48.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.48-mac.zip](downloads/KITSUNE-CPS-2.48-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.49.dmg](downloads/KITSUNE-CPS-2.49.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.49-mac.zip](downloads/KITSUNE-CPS-2.49-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.19_RT-4D.bin](firmware/KITSUNE_v2.19_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -87,7 +81,8 @@ Open the **Firmware** tab of your radio:
 2. **Check for newer firmware** gets the newest file for this radio. The radio isn't changed by that.
 3. **Check radio**: with the radio switched on normally, the program asks it which one it is. Nothing is written.
 4. **Install**, with the steps on the page. Without a check it asks the radio first, and when it is another one, nothing is installed. A radio
-   that doesn't start any more can't be asked: for that there is **The radio doesn't start**, and you go by its label.
+   that doesn't start any more can't be asked: for that there is **The radio doesn't start**, and you go by its label. If
+   it is in its update mode already, **An update broke off** does the same.
 
 **RT-4D:** if the first start says "Memory in use", another firmware has left data in the area KITSUNE needs. Make the full backup if you haven't
 yet, then hold 1 to clear it. EXIT starts without it, and then nothing is saved.

@@ -2,6 +2,13 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.49
+
+- **After a broken-off update:** when the radio waits in its update mode, Install now offers "An update broke off" and goes on from there.
+  Before, it only said to switch the radio off and on normally, which a radio with half a firmware can't do
+- **UV60D:** when an update breaks off, the message says what to choose for the next try
+- Tried with an emulated radio in its update mode
+
 ## CPS 2.48
 
 - **RT-890:** Write radio doesn't break off any more with "The radio didn't confirm a block". The program left the radio alone for a moment before

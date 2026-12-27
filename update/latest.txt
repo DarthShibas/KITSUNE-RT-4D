@@ -1,11 +1,10 @@
 KITSUNE-CPS-UPDATE 1
-version 2.48
-bundle KITSUNE-CPS-2.48.bundle 728882 828cb2670bb9e1edb0a51c1f71fa8814ccf183163033f226a40d90f6741e62a5
-fw rt4d KITSUNE v2.18
+version 2.49
+bundle KITSUNE-CPS-2.49.bundle 730485 97a77087c384f45739c04394a73edeb8623c4871e7c98d183e92c97b4956a8d2
+fw rt4d KITSUNE v2.19
 fw rt752 MIKA v2.3
 fw rt890 MIKA v3.10
-fw uv60d KITSUNE v2.17
-note RT-890: Write radio doesn't break off any more with "The radio didn't confirm a block". The program left the radio alone for a moment before writing, and the radio lost bytes while it drew the PC LINK screen again. It stays in touch now, also with MIKA v3.9 and older
-note RT-890: a block without an answer is sent again, up to five times
-note RT-890, MIKA v3.10: the same repaired in the radio itself
-note Tried with MIKA v3.9 and v3.10 in an emulator that loses bytes the same way, not on a real radio yet
+fw uv60d KITSUNE v2.18
+note After a broken-off update: when the radio waits in its update mode, Install now offers "An update broke off" and goes on from there. Before, it only said to switch the radio off and on normally, which a radio with half a firmware can't do
+note UV60D: when an update breaks off, the message says what to choose for the next try
+note Tried with an emulated radio in its update mode

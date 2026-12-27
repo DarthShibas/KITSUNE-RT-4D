@@ -140,7 +140,7 @@ async function write(d){const f=body(d),n=Math.ceil(f.length/256);step('Looking 
  for(let k=0;k<3;k++){await xf(pack([0x30,5,16,0,...[...'*KITSUNE'].map(c=>c.charCodeAt(0)),0,0,0,0,0,0,0,0]),0,1);if(await get(0x18,700))break}
  for(let k=0;k<n;k++){const b=new Uint8Array(256);b.set(f.subarray(k*256,k*256+256));step(`Writing ${k+1} of ${n}…`,.03+.96*k/n);let ok=false;
   for(let t=0;t<5&&!ok;t++){await xf(pack([0x19,5,12,1,0x8a,0x8d,0x9f,0x1d,k,0,n,0,1,0,0,0,...b]),0,1);const r=await get(0x1a,2000);ok=!!r&&r[8]===k&&r[9]===0&&!r[10]}
-  if(!ok)throw new Err('The radio didn’t confirm a block. It waits in its update mode, which is never overwritten: pull the plug out, switch it off, hold PTT, switch it on, push the plug in and choose Install again.')}
+  if(!ok)throw new Err('The radio didn’t confirm a block. It waits in its update mode, which is never overwritten: pull the plug out, switch it off, hold PTT, switch it on, push the plug in and choose Install again. When it asks to check the radio, choose “The radio doesn’t start”.')}
  step('Finished',1)}
 addRadio({id:'uv60d',name:'KSUN UV60D',short:'UV60D',nch:NCH,nameLen:10,ext:'.img',accept:'.img,.bin',setWord:'Zones',modes:MODES.map(m=>[m,m]),tabs:{Zones:zones,'FM memory':fmradio,Settings:settings,Buttons:buttons},
  startText:'The same radio as the Quansheng UV-K5. Opens the .img files CHIRP saves for it. Files saved here are CHIRP .img files.',
