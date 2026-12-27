@@ -6,9 +6,10 @@ fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb87
 note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
 note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE
 note rt752 Tried in an emulator, not on a real radio yet
-fw rt890 MIKA_v3.8_RT-890.bin 60416 48e12174140a68db3031115f6c09bccf1a1aceb3bca689ba4adf5dad85028371 2.41 MIKA v3.8
-note rt890 Low on 70 cm is even all over the band. With v3.7 it still gave 1.75 W just above 443 MHz
-note rt890 Everything else is as in v3.7
+fw rt890 MIKA_v3.9_RT-890.bin 60416 a4e020a5608550aaaa556ec1aff43f9c3753c536f6f39a739ec7ca40f3f1ad78 2.41 MIKA v3.9
+note rt890 FM radio: the name of a station is whole again. The dial covered the bottom of letters like g and y
+note rt890 Main screen: the line under side A goes all the way across
+note rt890 The two changes were tried in an emulator only
 fw uv60d KITSUNE_v2.15_UV60D.bin 60334 e1c49802265e3bc87db3b80d10f636b96e3c6aa9bff5418492d93ab16fce004e 2.44 KITSUNE v2.15
 note uv60d Low and Medium are stronger. Measured on a real radio, on 2 m and 70 cm: Low 0.84 and 1.01 W, Medium 2.68 and 3.00 W, High 4.85 and 4.2 W as before
 note uv60d GMRS channels 8 to 14 are a little stronger, still below half a watt: channel 8 measured 0.26 W
