@@ -1,10 +1,12 @@
 KITSUNE-CPS-UPDATE 1
-version 2.45
-bundle KITSUNE-CPS-2.45.bundle 721816 e64becf09e828184f0dd17cbe7518c7b9a17ded2a3392b4ab4099fc0c7726d56
-fw rt4d KITSUNE v2.8
-fw rt752 MIKA v2.2
-fw rt890 MIKA v3.3
-fw uv60d KITSUNE v2.12
-note Sounds on the Settings page of every radio, with the same three lines: startup beep, key beep and voice prompts. Where a radio doesn't make one of these sounds, the line says so
-note RT-752, MIKA v2.2: the startup beep has its own switch. Before, it went with the key beep
-note On the RT-752, RT-890 and UV60D the startup beep is called "Start: tone" in the radio's menu
+version 2.46
+bundle KITSUNE-CPS-2.46.bundle 723436 9b1c8dac15abe68a9a47c92df4fc0ac025d1d80832d66210f40b155961b5904f
+fw rt4d KITSUNE v2.12
+fw rt752 MIKA v2.3
+fw rt890 MIKA v3.4
+fw uv60d KITSUNE v2.14
+note RT-752, RT-890 and RT-4D: the FM radio looks the same as on the UV60D. # goes from the frequency to the station list and back, the station's number is at the top right, and its name is under the frequency
+note RT-890: repaired, with all 40 stations saved, going back past the first one could land on a wrong station
+note PC LINK says "Reading and writing" on all four radios
+note RT-752 and RT-890: the update mode says FIRMWARE UPDATE instead of UPDATE MODE, and the steps in this program say so too
+note With it: KITSUNE v2.12 for the RT-4D, with the transmit repairs of v2.11, MIKA v2.3 for the RT-752, MIKA v3.4 for the RT-890 and KITSUNE v2.14 for the UV60D. The new screens were tried in emulators, not on real radios yet

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.11 for the Radtel RT-4D
+# KITSUNE v2.12 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -7,6 +7,15 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
+
+## New in v2.12
+
+**The FM radio looks like the one of the other radios** (`core/ui/ui_bcast.c`). `#` goes from the frequency to the station list and back,
+on the same screen: the station's number, like 2/6, is at the top right, its name under the frequency, the signal as bars over MHz, and
+the keys in the bottom line.
+
+**PC LINK** (`ui_draw_link()`, `core/ui/ui_screens.c`) says "Reading and writing", as on the RT-752, RT-890 and UV60D. In the update mode the
+factory's loader runs instead of KITSUNE, so its screen can't be changed.
 
 ## New in v2.11
 
@@ -340,7 +349,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.11 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.12 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

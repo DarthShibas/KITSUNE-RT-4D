@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.45, and KITSUNE v2.11 for the Radtel RT-4D
+# KITSUNE CPS 2.46, and KITSUNE v2.12 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -40,23 +40,15 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.45
+## New in CPS 2.46
 
-- **Sounds** on the Settings page of every radio, with the same three lines: startup beep, key beep and voice prompts. Where a radio
-  doesn't make one of these sounds, the line says so
-- **RT-752, MIKA v2.2:** the startup beep has its own switch. Before, it went with the key beep
-- On the RT-752, RT-890 and UV60D the startup beep is called "Start: tone" in the radio's menu
-
-Firmware since then, on the Firmware page of the program:
-
-- **RT-4D, KITSUNE v2.11:** Low is set for 1 W from more measurements: with v2.10 it was 0.28 W on 2 m and 1.48 W on 70 cm. GMRS channels
-  8 to 14 transmit again; with v2.10 nothing went out there
-- **RT-4D, KITSUNE v2.10:** no more bright flash when the radio starts, or when a computer reads or writes
-- **RT-4D:** Low is set again after a measurement, for about 1 W. On 2 m it was only 0.05 W
-- **RT-4D:** FM broadcast shows the station's name in the top bar, and the screen says PC LINK while a computer reads or writes
-- **RT-4D, KITSUNE v2.9:** transmits on 2 m. The radio's switch between the 2 m and the 70 cm amplifier was never set
-- **RT-4D:** the FM broadcast radio works. Its chip had no power, so the screen said "FM chip: no answer"
-- **RT-4D:** Low and Medium on 70 cm are set after a measurement, for about 1 and 2.5 W
+- **RT-752, RT-890 and RT-4D:** the FM radio looks the same as on the UV60D. `#` goes from the frequency to the station list and back, the
+  station's number is at the top right, and its name is under the frequency
+- **RT-890:** repaired, with all 40 stations saved, going back past the first one could land on a wrong station
+- **PC LINK** says "Reading and writing" on all four radios
+- **RT-752 and RT-890:** the update mode says FIRMWARE UPDATE instead of UPDATE MODE, and the steps in this program say so too
+- With it: KITSUNE v2.12 for the RT-4D, with the transmit repairs of v2.11, MIKA v2.3 for the RT-752, MIKA v3.4 for the RT-890 and KITSUNE v2.14 for the UV60D. The new screens
+  were tried in emulators, not on real radios yet
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -64,9 +56,9 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.45.dmg](downloads/KITSUNE-CPS-2.45.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.45-mac.zip](downloads/KITSUNE-CPS-2.45-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v2.11_RT-4D.bin](firmware/KITSUNE_v2.11_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE-CPS-2.46.dmg](downloads/KITSUNE-CPS-2.46.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.46-mac.zip](downloads/KITSUNE-CPS-2.46-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE_v2.12_RT-4D.bin](firmware/KITSUNE_v2.12_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
@@ -98,6 +90,8 @@ Open the **Firmware** tab of your radio:
 |---|---|---|---|---|
 | Update mode | Hold PTT while switching on | Hold PTT while switching on | Hold PTT while switching on | Hold PTT while switching on with the cable unplugged, then plug it in |
 | The first time, and after an update that broke off | The same | Hold both side keys while switching on | First time: just switch on. Broken off: hold PTT and both side keys while switching on | The same |
+| Screen in the update mode | Dark or blank: the maker's loader runs | FIRMWARE UPDATE. After an update that broke off: dark | FIRMWARE UPDATE, then dark while the maker's loader writes | Dark: the maker's loader runs |
+| Screen while reading and writing channels | PC LINK | PC LINK | PC LINK | PC LINK |
 | Lamp during the update | Up to the maker's loader | Flashes | Up to the maker's loader | On: the maker's loader |
 | Reading and writing channels | Switch on normally. KITSUNE v1.5 and older: hold DOWN while switching on | Switch on normally | Switch on normally | Switch on normally |
 
@@ -173,7 +167,7 @@ On the RT-4D:
 
 ## Build
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.11.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.12.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).

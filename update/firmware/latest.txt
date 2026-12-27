@@ -1,12 +1,19 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.11_RT-4D.bin 215384 8c9327ee0807cd1dc4c382ce2c72bb2ccc0bc4b96f013a1568a7de8d40f59901 2.41 KITSUNE v2.11
-note rt4d Low is set for 1 W from more measurements. With v2.10 it was 0.28 W on 2 m and 1.48 W on 70 cm
-note rt4d GMRS channels 8 to 14 transmit again. With v2.10 nothing went out there
-fw rt752 MIKA_v2.2_RT-752.bin 122880 5d06ea78c5a300976aead25db13c314b008c9b9067e151847255a8674edb79a3 2.45 MIKA v2.2
-note rt752 The startup beep has its own switch: "Start: tone", menu 31, and Settings in KITSUNE CPS. Before, it went with the key beep
-fw rt890 MIKA_v3.3_RT-890.bin 60416 205b769d8f862444df3b161528e59369c5f15367050d07c90161cc2eb1e64003 2.41 MIKA v3.3
-note rt890 The start picture is the Shiba Inu of the new icon, in place of the fox
-note rt890 Since v3.2 the screen says PC LINK while the computer reads or writes
-fw uv60d KITSUNE_v2.13_UV60D.bin 60354 6b3329530ce38bf2e475045f0d7cc3473b87b72ef80af59eb073294c4ad35b8c 2.44 KITSUNE v2.13
-note uv60d Update mode from the menu is out again: the radio only takes it when it is switched on with PTT held, so that way stays
-note uv60d About, menu 34, shows the version, the radio and the battery
+fw rt4d KITSUNE_v2.12_RT-4D.bin 215576 298117fa0adaa87455ddca28d55e9e001e96708f0ccd9f182f2fc389af1c8545 2.41 KITSUNE v2.12
+note rt4d The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency, the signal over MHz
+note rt4d PC LINK says Reading and writing, as on the other radios
+note rt4d With the repairs of v2.11: Low is set for 1 W, and GMRS channels 8 to 14 transmit again. With v2.10 nothing went out there
+note rt4d The new screens were tried in an emulator, not on a real radio yet
+fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb872516bf01b9f1f204d337f 2.45 MIKA v2.3
+note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
+note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE
+note rt752 Tried in an emulator, not on a real radio yet
+fw rt890 MIKA_v3.4_RT-890.bin 60416 0065d127b1c15acdf0aa4d273d6597a498ac6fd6420610222c81f8d27f2ed288 2.41 MIKA v3.4
+note rt890 The FM station list is on the FM screen now, as on the other radios: # goes to it and back, the station's number is at the top right, its name under the frequency
+note rt890 UP is the next station, DOWN the one before
+note rt890 Repaired: with all 40 stations saved, going back past the first one could land on a wrong station
+note rt890 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE
+note rt890 Tried in an emulator, not on a real radio yet
+fw uv60d KITSUNE_v2.14_UV60D.bin 60278 09a48c77bf1f197bcd6c0c8fc0c33032fe5f3a1fb78d4911372a3de79a231c8c 2.44 KITSUNE v2.14
+note uv60d PC LINK says Reading and writing, as on the other radios
+note uv60d Tried in an emulator, not on a real radio yet

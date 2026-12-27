@@ -2,6 +2,16 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.46
+
+- **RT-752, RT-890 and RT-4D:** the FM radio looks the same as on the UV60D. `#` goes from the frequency to the station list and back, the
+  station's number is at the top right, and its name is under the frequency
+- **RT-890:** repaired, with all 40 stations saved, going back past the first one could land on a wrong station
+- **PC LINK** says "Reading and writing" on all four radios
+- **RT-752 and RT-890:** the update mode says FIRMWARE UPDATE instead of UPDATE MODE, and the steps in this program say so too
+- With it: KITSUNE v2.12 for the RT-4D, with the transmit repairs of v2.11, MIKA v2.3 for the RT-752, MIKA v3.4 for the RT-890 and KITSUNE v2.14 for the UV60D. The new screens
+  were tried in emulators, not on real radios yet
+
 ## CPS 2.45
 
 - **Sounds** on the Settings page of every radio, with the same three lines: startup beep, key beep and voice prompts. Where a radio
@@ -9,7 +19,7 @@ Newest first. What the current version does as a whole is on the [front page](RE
 - **RT-752, MIKA v2.2:** the startup beep has its own switch. Before, it went with the key beep
 - On the RT-752, RT-890 and UV60D the startup beep is called "Start: tone" in the radio's menu
 
-Firmware since then, 27 December 2026:
+Firmware since then, on the Firmware page of the program:
 
 - **RT-4D, KITSUNE v2.11:** Low is set for 1 W from more measurements: with v2.10 it was 0.28 W on 2 m and 1.48 W on 70 cm. GMRS channels
   8 to 14 transmit again; with v2.10 nothing went out there
