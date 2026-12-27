@@ -1,10 +1,10 @@
 KITSUNE-CPS-UPDATE 1
-version 2.38
-bundle KITSUNE-CPS-2.38.bundle 689631 511aa6442e2251c9714ee35be3fb36931fdcea561a12a62dd70bd31e0bc30b51
+version 2.39
+bundle KITSUNE-CPS-2.39.bundle 690115 1bd3965d1a9715d35832a75d5d193f722a49817cd74df042cb0f0e6e05e5deb4
 fw rt4d KITSUNE v2.7
 fw rt752 MIKA v2.0
 fw rt890 MIKA v3.1
-fw uv60d KITSUNE v2.5
-note UV60D, installing firmware: the steps say now to pull the plug out of the radio first, switch it on with PTT held, and plug the cable in after that. With the cable in first, the radio may not start or reach its update mode
-note The program looks for the UV60D in its update mode for a minute instead of 20 seconds
-note The firmware for every radio is the same as in 2.37
+fw uv60d KITSUNE v2.6
+note UV60D, KITSUNE v2.6: a programming cable no longer makes the battery show 100%
+note UV60D: switched off and on with the cable in, KITSUNE starts anew instead of staying dark. This was tried only in an emulator, so keep plugging the cable in last
+note The firmware for the other radios is the same as in 2.38
