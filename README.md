@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.44, and KITSUNE v2.8 for the Radtel RT-4D
+# KITSUNE CPS 2.45, and KITSUNE v2.8 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -40,12 +40,12 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.44
+## New in CPS 2.45
 
-- **UV60D:** "Start: tone" on the Settings page switches the beep at the start on and off. It was part of the start picture and hard to find.
-  This needs KITSUNE v2.12 on the radio, which is in this version
-- The menu numbers on that page are those of v2.12: from 48 on they are one higher
-- The firmware for the other radios is the same as in 2.43, or what the Firmware page has got since
+- **Sounds** on the Settings page of every radio, with the same three lines: startup beep, key beep and voice prompts. Where a radio
+  doesn't make one of these sounds, the line says so
+- **RT-752, MIKA v2.2:** the startup beep has its own switch. Before, it went with the key beep
+- On the RT-752, RT-890 and UV60D the startup beep is called "Start: tone" in the radio's menu
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -53,8 +53,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.44.dmg](downloads/KITSUNE-CPS-2.44.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.44-mac.zip](downloads/KITSUNE-CPS-2.44-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.45.dmg](downloads/KITSUNE-CPS-2.45.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.45-mac.zip](downloads/KITSUNE-CPS-2.45-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.8_RT-4D.bin](firmware/KITSUNE_v2.8_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -119,6 +119,7 @@ Buttons page of the CPS changes them.
 |---|---|
 | Transmit time limit, light | 3 minutes, 30 seconds |
 | Dual watch, key beep, quiet tail, battery saver | On, where the radio has them |
+| Startup beep, key beep, voice prompts | A switch for each. RT-890: all three. RT-752 and UV60D: both beeps, no voice. RT-4D: makes none of them yet |
 | Scan | Goes on when the signal ends. The lamp flashes meanwhile; "Scan lamp" switches that off |
 | VOX, roger beep, weather alert, automatic key lock | Off |
 | FM broadcast | 40 stations with names, 87.5 to 108 MHz. RDS on the RT-752; the FM chips of the other three have none |

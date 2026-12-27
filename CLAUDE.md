@@ -41,6 +41,8 @@ transmits**, **What it can't do**, **Build**, **The other radios**, **License**.
 - **Lamp:** green while a computer reads, red while it writes, flashing during an update and while scanning ("Scan lamp", on as standard)
 - **Standard settings:** transmit limit 3 minutes, light 30 seconds, dual watch, key beep, quiet tail and battery saver on, scan goes on
   after the signal, VOX, roger beep and weather alert off
+- **Sounds:** startup beep, key beep and voice prompts, each with its own switch, in the group Sounds of KITSUNE CPS, in this order. Where a
+  radio doesn't make one of them, the line stays and says so
 - **Every setting and button is in KITSUNE CPS too**, with the same name
 - Where a radio can't do one of these, its page says so
 

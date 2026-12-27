@@ -2,6 +2,13 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.45
+
+- **Sounds** on the Settings page of every radio, with the same three lines: startup beep, key beep and voice prompts. Where a radio
+  doesn't make one of these sounds, the line says so
+- **RT-752, MIKA v2.2:** the startup beep has its own switch. Before, it went with the key beep
+- On the RT-752, RT-890 and UV60D the startup beep is called "Start: tone" in the radio's menu
+
 ## CPS 2.44
 
 - **UV60D:** "Start: tone" on the Settings page switches the beep at the start on and off. It was part of the start picture and hard to find.

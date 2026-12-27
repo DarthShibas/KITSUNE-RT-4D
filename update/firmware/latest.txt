@@ -3,8 +3,8 @@ fw rt4d KITSUNE_v2.8_RT-4D.bin 214808 1eb7823180cfc7e799dfe2fc6cbe14c9949169084e
 note rt4d The FM squelch no longer stays open on empty channels. It uses the radio's own factory squelch table now
 note rt4d Brightness works, and the light dims and goes off after the time in the settings. Before, it was always fully on
 note rt4d The Shiba Inu is the start picture
-fw rt752 MIKA_v2.1_RT-752.bin 122880 b2b02b1fe907d282663f013751e0534e3305a43384cbbaeec60b8da2d90fc274 2.41 MIKA v2.1
-note rt752 The start picture is the Shiba Inu of the new icon, in place of the fox
+fw rt752 MIKA_v2.2_RT-752.bin 122880 5d06ea78c5a300976aead25db13c314b008c9b9067e151847255a8674edb79a3 2.45 MIKA v2.2
+note rt752 The startup beep has its own switch: "Start: tone", menu 31, and Settings in KITSUNE CPS. Before, it went with the key beep
 fw rt890 MIKA_v3.3_RT-890.bin 60416 205b769d8f862444df3b161528e59369c5f15367050d07c90161cc2eb1e64003 2.41 MIKA v3.3
 note rt890 The start picture is the Shiba Inu of the new icon, in place of the fox
 note rt890 Since v3.2 the screen says PC LINK while the computer reads or writes
