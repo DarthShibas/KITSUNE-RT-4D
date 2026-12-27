@@ -10,6 +10,11 @@ Newest first. What the current version does as a whole is on the [front page](RE
 - **RT-890, MIKA v3.10:** the same repaired in the radio itself
 - Tried with MIKA v3.9 and v3.10 in an emulator that loses bytes the same way, not on a real radio yet
 
+Firmware since then, on the Firmware page of the program:
+
+- **RT-4D, KITSUNE v2.19:** when another firmware has left data where KITSUNE stores everything, the start asks whether to clear it: hold 1.
+  Before, it said "Memory in use" for a moment and went on dark, with its built-in channels and without saving anything
+
 ## CPS 2.47
 
 - **RT-4D, KITSUNE v2.16:** one All Channels zone, always the first, with every channel, up to 1024. Before, there were several with 80
