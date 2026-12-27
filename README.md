@@ -137,7 +137,7 @@ the radio has. This is the rule for new versions and new radios too.
 | 2 m / 70 cm | Low | Medium | High |
 |---|---|---|---|
 | RT-752 | 1 / 1 W | 4.5 / 4.25 W | **11.5 / 8.5 W** |
-| RT-890 | **1.1** / 1 W | **2.5 / 2.8 W** | **4.5 / 3.7 W** |
+| RT-890 | **1.1 / 1.1 W** | **2.5 / 2.8 W** | **4.5 / 3.7 W** |
 | UV60D | 1 / 1 W | 2.5 / 2.5 W | 5 / 5 W |
 | RT-4D, FM | **0.86 / 1.05 W** | **3.0 / 2.9 W** | **5.8 / 3.6 W** |
 

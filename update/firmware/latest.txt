@@ -7,9 +7,9 @@ fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb87
 note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
 note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE
 note rt752 Tried in an emulator, not on a real radio yet
-fw rt890 MIKA_v3.6_RT-890.bin 60416 8b49bf0758226c9d40d0c01a912469804aebe99c6887dfb52aae6e9d2e834fe2 2.41 MIKA v3.6
-note rt890 Low on 70 cm is weaker, to come closer to 1 W. On one radio it gave 1.68 W. The new level lies between 0.4 and 1.4 W and isn't measured yet
-note rt890 Everything else is as in v3.5
+fw rt890 MIKA_v3.7_RT-890.bin 60416 0930dd6521e26439d6fac04a4aedddb37e2b65988af47e1b9ef184e879fef82a 2.41 MIKA v3.7
+note rt890 The battery is shown in percent at the top of the screen instead of volts
+note rt890 Low on 70 cm is weaker below 443 MHz, where v3.6 still gave 2 W on 440 MHz. It should be about 0.8 W now, not measured yet. On 446 and 449 MHz it was measured at 1.1 and 1 W and stays
 fw uv60d KITSUNE_v2.14_UV60D.bin 60278 09a48c77bf1f197bcd6c0c8fc0c33032fe5f3a1fb78d4911372a3de79a231c8c 2.44 KITSUNE v2.14
 note uv60d PC LINK says Reading and writing, as on the other radios
 note uv60d Tried in an emulator, not on a real radio yet
