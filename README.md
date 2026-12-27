@@ -48,7 +48,7 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **RT-4D:** Clean up zones, on the Zones page, takes out empty zones, double entries and entries without a channel
 - **RT-4D:** Write radio doesn't add zones named "All channels" any more, and leaves out those it made before. Install KITSUNE v2.16, then write
   once
-- The zones were tried in an emulator with 449 channels, not on a real radio yet.
+- The zones were tried in an emulator with 449 channels, and work on a real radio
 
 Firmware since then, on the Firmware page of the program:
 
