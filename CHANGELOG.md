@@ -2,6 +2,14 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.48
+
+- **RT-890:** Write radio doesn't break off any more with "The radio didn't confirm a block". The program left the radio alone for a moment before
+  writing, and the radio lost bytes while it drew the PC LINK screen again. It stays in touch now, also with MIKA v3.9 and older
+- **RT-890:** a block without an answer is sent again, up to five times
+- **RT-890, MIKA v3.10:** the same repaired in the radio itself
+- Tried with MIKA v3.9 and v3.10 in an emulator that loses bytes the same way, not on a real radio yet
+
 ## CPS 2.47
 
 - **RT-4D, KITSUNE v2.16:** one All Channels zone, always the first, with every channel, up to 1024. Before, there were several with 80

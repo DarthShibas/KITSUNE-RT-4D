@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.47, and KITSUNE v2.18 for the Radtel RT-4D
+# KITSUNE CPS 2.48, and KITSUNE v2.18 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -40,22 +40,13 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.47
+## New in CPS 2.48
 
-- **RT-4D, KITSUNE v2.16:** one All Channels zone, always the first, with every channel, up to 1024. Before, there were several with 80
-  channels each
-- **RT-4D:** a zone of up to 200 channels stays one zone. Before, it was cut into "Name", "Name 2" and so on after every 80 channels
-- **RT-4D:** Clean up zones, on the Zones page, takes out empty zones, double entries and entries without a channel
-- **RT-4D:** Write radio doesn't add zones named "All channels" any more, and leaves out those it made before. Install KITSUNE v2.16, then write
-  once
-- The zones were tried in an emulator with 449 channels, and work on a real radio
-
-Firmware since then, on the Firmware page of the program:
-
-- **RT-4D, KITSUNE v2.18:** the weather radio opens on the first channel and stays there. OK or `*` looks for the strongest. The channels are
-  called NOAA WX1 to NOAA WX7
-- **RT-4D, KITSUNE v2.17:** GMRS channels 8 to 14 transmit with half a watt. Nothing was measured there before; this setting measured 0.45 W on
-  one radio
+- **RT-890:** Write radio doesn't break off any more with "The radio didn't confirm a block". The program left the radio alone for a moment before
+  writing, and the radio lost bytes while it drew the PC LINK screen again. It stays in touch now, also with MIKA v3.9 and older
+- **RT-890:** a block without an answer is sent again, up to five times
+- **RT-890, MIKA v3.10:** the same repaired in the radio itself
+- Tried with MIKA v3.9 and v3.10 in an emulator that loses bytes the same way, not on a real radio yet
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -63,8 +54,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.47.dmg](downloads/KITSUNE-CPS-2.47.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.47-mac.zip](downloads/KITSUNE-CPS-2.47-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.48.dmg](downloads/KITSUNE-CPS-2.48.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.48-mac.zip](downloads/KITSUNE-CPS-2.48-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.18_RT-4D.bin](firmware/KITSUNE_v2.18_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.

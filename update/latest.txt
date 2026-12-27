@@ -1,12 +1,11 @@
 KITSUNE-CPS-UPDATE 1
-version 2.47
-bundle KITSUNE-CPS-2.47.bundle 727333 3b16c2399c1a5461e8c2293a5d18952337e99c54c634cbd58ce82b107116f3ed
-fw rt4d KITSUNE v2.16
+version 2.48
+bundle KITSUNE-CPS-2.48.bundle 728882 828cb2670bb9e1edb0a51c1f71fa8814ccf183163033f226a40d90f6741e62a5
+fw rt4d KITSUNE v2.18
 fw rt752 MIKA v2.3
-fw rt890 MIKA v3.6
-fw uv60d KITSUNE v2.14
-note RT-4D, KITSUNE v2.16: one All Channels zone, always the first, with every channel, up to 1024. Before, there were several with 80 channels each
-note RT-4D: a zone of up to 200 channels stays one zone. Before, it was cut into "Name", "Name 2" and so on after every 80 channels
-note RT-4D: Clean up zones, on the Zones page, takes out empty zones, double entries and entries without a channel
-note RT-4D: Write radio doesn't add zones named "All channels" any more, and leaves out those it made before. Install KITSUNE v2.16, then write once
-note The zones were tried in an emulator with 449 channels, not on a real radio yet.
+fw rt890 MIKA v3.10
+fw uv60d KITSUNE v2.17
+note RT-890: Write radio doesn't break off any more with "The radio didn't confirm a block". The program left the radio alone for a moment before writing, and the radio lost bytes while it drew the PC LINK screen again. It stays in touch now, also with MIKA v3.9 and older
+note RT-890: a block without an answer is sent again, up to five times
+note RT-890, MIKA v3.10: the same repaired in the radio itself
+note Tried with MIKA v3.9 and v3.10 in an emulator that loses bytes the same way, not on a real radio yet
