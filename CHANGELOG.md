@@ -2,6 +2,13 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.39
+
+- **UV60D, KITSUNE v2.6:** a programming cable no longer makes the battery show 100%
+- **UV60D:** switched off and on with the cable in, KITSUNE starts anew instead of staying dark. This was tried only in an emulator, so
+  keep plugging the cable in last
+- The firmware for the other radios is the same as in 2.38
+
 ## CPS 2.38
 
 - **UV60D, installing firmware:** the steps say now to pull the plug out of the radio first, switch it on with PTT held, and plug the cable
