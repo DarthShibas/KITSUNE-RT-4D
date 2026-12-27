@@ -11,6 +11,8 @@ Newest first. What the current version does as a whole is on the [front page](RE
 
 Firmware since then, 27 December 2026:
 
+- **RT-4D, KITSUNE v2.11:** Low is set for 1 W from more measurements: with v2.10 it was 0.28 W on 2 m and 1.48 W on 70 cm. GMRS channels
+  8 to 14 transmit again; with v2.10 nothing went out there
 - **RT-4D, KITSUNE v2.10:** no more bright flash when the radio starts, or when a computer reads or writes
 - **RT-4D:** Low is set again after a measurement, for about 1 W. On 2 m it was only 0.05 W
 - **RT-4D:** FM broadcast shows the station's name in the top bar, and the screen says PC LINK while a computer reads or writes

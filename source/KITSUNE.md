@@ -1,12 +1,27 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.10 for the Radtel RT-4D
+# KITSUNE v2.11 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
-transmit and the FM broadcast radio with v2.9: 5.5 W on 2 m and 3.35 W on 70 cm, on high.**
+transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
+
+## New in v2.11
+
+**Low power** again. With the factory's levels of the measured radio known (25 low, 55 high on both bands), every reading can be set against the
+bias in register 0x36 that made it:
+
+| Bias | 2 m | Bias | 70 cm |
+|---|---|---|---|
+| 85 | 0.05 W | 25 | 0.00 W |
+| 99 | 0.28 W | 64 / 80 / 96 | 1.48 / 1.25 / 1.43 W |
+| 147 | 2.88 to 3.01 W | 154 / 173 | 2.25 / 2.68 to 2.87 W |
+| 220 | 5.5 to 5.7 W | 220 | 3.35 to 3.55 W |
+
+Low is 54 % of the factory's high on 2 m, bias 118, and 59 % of its low on 70 cm. GMRS 8 to 14 had nothing at all with v2.10 and get 47 %.
+On 70 cm the output falls off steeply somewhere between 25 and 64, so these two are the least certain; not measured yet.
 
 ## New in v2.10
 
@@ -325,7 +340,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.10 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.11 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

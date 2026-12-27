@@ -1,18 +1,33 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..ca7418678
+index 000000000..9a9ec9ee1
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,332 @@
+@@ -0,0 +1,347 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.10 for the Radtel RT-4D
++# KITSUNE v2.11 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 +from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 +
 +**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
-+transmit and the FM broadcast radio with v2.9: 5.5 W on 2 m and 3.35 W on 70 cm, on high.**
++transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
++
++## New in v2.11
++
++**Low power** again. With the factory's levels of the measured radio known (25 low, 55 high on both bands), every reading can be set against the
++bias in register 0x36 that made it:
++
++| Bias | 2 m | Bias | 70 cm |
++|---|---|---|---|
++| 85 | 0.05 W | 25 | 0.00 W |
++| 99 | 0.28 W | 64 / 80 / 96 | 1.48 / 1.25 / 1.43 W |
++| 147 | 2.88 to 3.01 W | 154 / 173 | 2.25 / 2.68 to 2.87 W |
++| 220 | 5.5 to 5.7 W | 220 | 3.35 to 3.55 W |
++
++Low is 54 % of the factory's high on 2 m, bias 118, and 59 % of its low on 70 cm. GMRS 8 to 14 had nothing at all with v2.10 and get 47 %.
++On 70 cm the output falls off steeply somewhere between 25 and 64, so these two are the least certain; not measured yet.
 +
 +## New in v2.10
 +
@@ -331,7 +346,7 @@ index 000000000..ca7418678
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.10 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.11 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -3374,10 +3389,10 @@ index 3757ff69f..91d45adf2 100644
 +MCU_DEFS += -DCONFIG_HOME_CLASSIC=1
 diff --git a/boards/rt4d/cal_rt4d.c b/boards/rt4d/cal_rt4d.c
 new file mode 100644
-index 000000000..82deae480
+index 000000000..fe6369df3
 --- /dev/null
 +++ b/boards/rt4d/cal_rt4d.c
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,113 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +// The radio's factory transmit levels and squelch lines. Every radio leaves the factory with a table in its data flash: 4 KB at 0, first
@@ -3479,14 +3494,15 @@ index 000000000..82deae480
 +}
 +
 +// The same three on every MIKA and KITSUNE radio: low 1 W, medium about half of high, high all the factory gives it.
-+// Measured on one RT-4D, on 70 cm: all of the factory's high 3.35 W, 79 % of it 2.68 W, 96 % of its low 1.43 W and 80 % 1.25 W.
-+// On 2 m: all of its high 5.5 W, 67 % of it 2.88 W, 85 % of its low only 0.05 W. So low goes by the high on 2 m: the line through
-+// the two others reaches 1 W at 43 %, and the curve bends below it. Low, and the half watt, are still reckoned from these
++// Measured on one RT-4D whose table has 25 for low and 55 for high on both bands, as the bias this makes and the watts:
++//   2 m    85 0.05   99 0.28   147 3.01   220 5.7	 the root of the watts goes straight up: 1 W at 118, 54 % of the high
++//   70 cm  25 0.00   64 1.48   80 1.25   96 1.43   154 2.25   173 2.87   220 3.55	 flat, and steep below 64: 1 W is at 57 to
++// 62 and half a watt at 48 to 60, depending on where it cuts in, so the half watt takes the lower end
 +uint8_t rt4d_cal_drive(uint32_t hz, uint8_t power, bool half_watt)
 +{
-+	static const uint8_t share[2][3] = { { 45u, 67u, 100u }, { 64u, 79u, 100u } };	// % of the factory's high; low on 70 cm: of its low
++	static const uint8_t share[2][3] = { { 54u, 67u, 100u }, { 59u, 79u, 100u } };	// % of the factory's high; low on 70 cm: of its low
 +	uint32_t level = rt4d_cal_level(hz, !half_watt && (power != 0u || hz < 400000000u));
-+	uint32_t percent = half_watt ? 25u : share[hz >= 400000000u][power < 2u ? power : 2u];
++	uint32_t percent = half_watt ? 47u : share[hz >= 400000000u][power < 2u ? power : 2u];
 +	uint8_t drive = (uint8_t)(level * 4u * percent / 100u);
 +	return drive != 0u ? drive : 32u;
 +}
@@ -19999,7 +20015,7 @@ index 34e724847..c6d94bd7f 100644
  #define SETTINGS_RPT_BEACON		0x01u	// our repeater roles key an idle beacon
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..f1a15d55d
+index 000000000..919b71380
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -20010,7 +20026,7 @@ index 000000000..f1a15d55d
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.10"
++#define FIRMWARE_VERSION	"v2.11"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
