@@ -8,7 +8,7 @@ note rt752 The start picture is the Shiba Inu of the new icon, in place of the f
 fw rt890 MIKA_v3.3_RT-890.bin 60416 205b769d8f862444df3b161528e59369c5f15367050d07c90161cc2eb1e64003 2.41 MIKA v3.3
 note rt890 The start picture is the Shiba Inu of the new icon, in place of the fox
 note rt890 Since v3.2 the screen says PC LINK while the computer reads or writes
-fw uv60d KITSUNE_v2.10_UV60D.bin 60270 a8402132ecaf1268e2eb4054267066395259b18c096c1ae45e610fb15dbf6d5c 2.41 KITSUNE v2.10
-note uv60d While a computer reads or writes, the screen says PC LINK, as on the RT-752, with Reading or Writing below. The keys and PTT do nothing meanwhile
-note uv60d The battery repair of v2.9 is in it
-note uv60d Tried in an emulator with this program, not on a real radio yet
+fw uv60d KITSUNE_v2.11_UV60D.bin 60458 462ae2334dbd9caf08e816e504dcfbeeddb5362a03c0ca20f62aa61a0d04c23c 2.41 KITSUNE v2.11
+note uv60d To be tried: About, menu 34, MENU, then hold PTT starts the update mode with the cable left in, and the screen says UPDATE MODE. If the radio doesn't take it, it simply starts as usual
+note uv60d PC LINK and the steady battery reading with the cable in are confirmed on a real radio
+note uv60d The Test line in About is gone
