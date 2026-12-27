@@ -43,8 +43,8 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 ## New in CPS 2.43
 
 - **UV-13 Pro V2:** Read radio stopped on the first real one and said that the radio calls itself something else. The program took the
-  list of its bands for its name. It looks for the name in the right place now. Reading and writing after that are still waiting for a real
-  radio
+  list of its bands for its name. It looks for the name in the right place now. Reading and writing
+  work on a real radio
 - The firmware for the other radios is the same as in 2.42
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.

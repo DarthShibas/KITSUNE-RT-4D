@@ -5,5 +5,5 @@ fw rt4d KITSUNE v2.7
 fw rt752 MIKA v2.0
 fw rt890 MIKA v3.1
 fw uv60d KITSUNE v2.7
-note UV-13 Pro V2: Read radio stopped on the first real one and said that the radio calls itself something else. The program took the list of its bands for its name. It looks for the name in the right place now. Reading and writing after that are still waiting for a real radio
+note UV-13 Pro V2: Read radio stopped on the first real one and said that the radio calls itself something else. The program took the list of its bands for its name. It looks for the name in the right place now. Reading and writing work on a real radio
 note The firmware for the other radios is the same as in 2.42
