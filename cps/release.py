@@ -5,8 +5,10 @@ Update button in update/, and SHA256SUMS. Then commit and push; the button finds
 Before: put the new version in index.html ("Version x.y"), Info.plist, "Read me first.txt" and README.md, and
 write a "## New in CPS x.y" section in README.md: its points are what the Update button shows. The section of the version
 before goes to the top of CHANGELOG.md, with the new one above it. Take new pictures and set them in tools/page.json.
-Any new firmware file needs a new CPS version too, or nobody is offered it."""
+New firmware for a radio alone doesn't need a new version: release_firmware.py. Firmware that is new here is put on its list as well,
+for this version of the program and later."""
 import glob, hashlib, os, re, subprocess, sys, zipfile
+import release_firmware as RF
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda p: open(p, "rb").read()
 sha = lambda b: hashlib.sha256(b).hexdigest()
@@ -51,7 +53,9 @@ with zipfile.ZipFile(f"../downloads/KITSUNE-CPS-{V}-mac.zip", "w", zipfile.ZIP_D
     os.chdir("../..")
 subprocess.run(["rm", "-rf", "build"])
 os.chdir("..")
-S = sorted(glob.glob("downloads/*") + glob.glob("firmware/*.bin") + glob.glob("cps/firmware/*.bin") + glob.glob("update/*.bundle"))
-open("SHA256SUMS", "w").write("".join(f"{sha(rd(p))}  {p}\n" for p in S))
+for f in fw:  # the list of firmware must not be behind the program
+    i, n = f[3:].split(" ", 1); L = RF.feed().get(i); short = {"rt4d": "RT-4D", "rt890": "RT-890", "rt752": "RT-752"}.get(i, "UV60D")
+    if not L or RF.num(RF.LINE.fullmatch(L[0])[6]) < RF.num(n): RF.put(i, "cps/firmware/" + RF.radio(i)[1][2], n, V, [x.split(": ", 1)[-1] for x in notes if x.startswith(short)])
+RF.sums()
 print(f"KITSUNE CPS {V}:", len(files), "files,", len(b), "bytes;", ", ".join(fw)); print("\n".join(notes))
 sys.exit(subprocess.run([sys.executable, "tools/check_page.py"]).returncode)  # the front page must belong to this version

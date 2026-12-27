@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.40, and KITSUNE v2.7 for the Radtel RT-4D
+# KITSUNE CPS 2.41, and KITSUNE v2.7 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -21,8 +21,9 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 - **Every setting and every button of the radio**, with the same names, groups and order for all four
 - Channels, zones, 40 FM stations with names, and for DMR the talkgroups and contacts
 - **CSV files** for channels, also from CHIRP, and for FM stations, to take a list from one radio to the others
-- **Full backup and firmware install**, with the steps for the radio you chose. The firmware files are built in
-- **One Update button** for the program and the firmware of every radio
+- **Full backup and firmware install**, with the steps for the radio you chose. Before it installs, it asks the radio which one it is, and
+  stops when it is another one
+- **Newer firmware for each radio** with one button on its Firmware page, and an Update button for the program itself
 - All DMR users from RadioID.net, packed so that every one fits into the RT-4D
 - Everything stays on your Mac
 
@@ -37,12 +38,14 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.40
+## New in CPS 2.41
 
-- **UV60D, KITSUNE v2.7:** a second try at the battery that shows 100% with the cable in, and at switching on with the cable in. Neither
-  worked on the real radio with v2.6. This was tried only in an emulator
-- **UV60D:** About, menu 34, shows what the battery sensor measures, to find out more if it still doesn't work
-- The firmware for the other radios is the same as in 2.39
+- **Check radio** on the Firmware page: the program asks the radio on the cable which one it is, and says so. Install does it first, and
+  stops when it is another radio
+- **Check for newer firmware** on the Firmware page: gets new firmware for that radio alone. From now on firmware comes that way, and this
+  program only gets a new version when something in the program changes
+- Install another .bin: a file for another radio is named and refused. Before, the RT-4D's page took one for the RT-752
+- The firmware for every radio is the same as in 2.40
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -50,8 +53,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.40.dmg](downloads/KITSUNE-CPS-2.40.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.40-mac.zip](downloads/KITSUNE-CPS-2.40-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.41.dmg](downloads/KITSUNE-CPS-2.41.dmg) | The Mac program. Contains the firmware files for all four radios |
+| [KITSUNE-CPS-2.41-mac.zip](downloads/KITSUNE-CPS-2.41-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.7_RT-4D.bin](firmware/KITSUNE_v2.7_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -67,13 +70,18 @@ The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/Darth
    open **System Settings > Privacy & Security**, and choose **Open Anyway**.
 3. It opens in your usual browser. Everything stays on your Mac.
 4. Choose your radio in the menu at the top left.
-5. Later versions: use the **Update** button at the top. It brings the program and the firmware for every radio, and macOS
-   doesn't ask again. Checking for updates asks this GitHub page for one small file; nothing about you or your radios is sent.
+5. Later versions: use the **Update** button at the top. It brings the program, and macOS doesn't ask again. Checking for updates asks this GitHub page for two small files; nothing about you or your radios is sent.
    The DMR user list comes from RadioID.net, only when you ask for it.
 
 ### Back up and install firmware
 
-Open the **Firmware** tab. It has a full backup, the install button and the steps for the radio you chose.
+Open the **Firmware** tab of your radio:
+
+1. **Back up** the whole radio, once.
+2. **Check for newer firmware** gets the newest file for this radio. The radio isn't changed by that.
+3. **Check radio**: with the radio switched on normally, the program asks it which one it is. Nothing is written.
+4. **Install**, with the steps on the page. Without a check it asks the radio first, and when it is another one, nothing is installed. A radio
+   that doesn't start any more can't be asked: for that there is **The radio doesn't start**, and you go by its label.
 
 | | RT-4D | RT-890 | RT-752 | UV60D |
 |---|---|---|---|---|

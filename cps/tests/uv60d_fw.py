@@ -16,7 +16,7 @@ def go(env,plain):
         if not env:
             print('set = get changes',pg.evaluate("()=>{const s=img.slice();const L=all(R.nch,hasCh);for(const i of L)setCh(i,getCh(i));const d=[];img.forEach((x,i)=>{if(x!==s[i])d.push(i.toString(16)+':'+s[i]+'>'+x)});return d}"))
             print(pg.evaluate("()=>{const o=[],f=i=>{const c=getCh(i);return[c.name,c.tx/1e5,c.perm,img[16*i+11]&15,img[16*i+12].toString(16)].join(' ')};o.push(f(172));let c=getCh(172);c.perm=0;setCh(172,c);o.push(f(172));c=getCh(172);c.perm=1;setCh(172,c);o.push(f(172));c=getCh(0);c.lists=5;c.scan=true;setCh(0,c);o.push(f(0)+' lists '+getCh(0).lists+' '+img[0xd60].toString(16));o.push(f(16));return o}"))
-        pg.click('nav >> text=Firmware'); pg.screenshot(path='fw.png'); t=time.time(); pg.click('button:has-text("Install KITSUNE")'); pg.click('dialog >> text=Continue')
+        pg.click('nav >> text=Firmware'); pg.screenshot(path='fw.png'); t=time.time(); pg.click('button:has-text("Install KITSUNE")'); pg.click('text=The radio doesn’t start…'); pg.click('dialog >> text=/^It is /'); pg.click('dialog >> text=Continue')
         pg.wait_for_selector('dialog >> text=/^(Done|OK|Close)$/',timeout=100000); print(env,'%.0fs'%(time.time()-t),pg.inner_text('#dlg')[:200].replace('\n',' | '),errs)
     S.kill(); L.kill(); e=rd('o') if os.path.exists('o') else b''; print('  image right:',e[:len(plain)]==plain and not any(e[len(plain):]),'|',open('o.log').read().replace('\n',' '))
 go({},rd(sys.argv[2])); go({'DROP':'9'},rd(sys.argv[2])); go({'V':'7.00.07'},rd(sys.argv[2]))

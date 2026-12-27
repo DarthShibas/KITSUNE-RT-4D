@@ -1,10 +1,11 @@
 KITSUNE-CPS-UPDATE 1
-version 2.40
-bundle KITSUNE-CPS-2.40.bundle 690575 c1396458fba0a91a6e69f045f9a8fcbce296115635addd55b151a51aeac5cad0
+version 2.41
+bundle KITSUNE-CPS-2.41.bundle 702257 118cb7ea8f7f1d2d7579560adbfc8dcc88c9a5130f05a93e5a9ec71fdfc5e2bd
 fw rt4d KITSUNE v2.7
 fw rt752 MIKA v2.0
 fw rt890 MIKA v3.1
 fw uv60d KITSUNE v2.7
-note UV60D, KITSUNE v2.7: a second try at the battery that shows 100% with the cable in, and at switching on with the cable in. Neither worked on the real radio with v2.6. This was tried only in an emulator
-note UV60D: About, menu 34, shows what the battery sensor measures, to find out more if it still doesn't work
-note The firmware for the other radios is the same as in 2.39
+note Check radio on the Firmware page: the program asks the radio on the cable which one it is, and says so. Install does it first, and stops when it is another radio
+note Check for newer firmware on the Firmware page: gets new firmware for that radio alone. From now on firmware comes that way, and this program only gets a new version when something in the program changes
+note Install another .bin: a file for another radio is named and refused. Before, the RT-4D's page took one for the RT-752
+note The firmware for every radio is the same as in 2.40

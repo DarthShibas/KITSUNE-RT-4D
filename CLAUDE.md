@@ -4,7 +4,10 @@
 - The RT-4D firmware is `source/kitsune-*.patch` on RadioFoundry; `source/KITSUNE.md` describes it. Build: `source/build.sh`
 - Release: `cps/release.py`. It takes the points of "New in CPS" in `README.md` for the Update button and writes `SHA256SUMS`, so those
   points must stand on their own. It runs `tools/check_page.py` at the end
-- Any new firmware for any radio needs a new CPS version here, or nobody is offered it
+- New firmware for a radio comes **without** a new CPS version: `cps/release_firmware.py` puts it on the list in `update/firmware/`, and the
+  Firmware page offers it. A new CPS version only when something in the program changes. If the firmware needs that change, release the
+  program first, then the firmware with `--cps`
+- A new radio needs `who(port)` in its file: it tells whether this radio is on the cable, without changing anything
 - **This page is the overview of the family.** The tables for buttons, settings, power and update mode cover all radios
 
 <!-- shared: the text below is the same in every MIKA and KITSUNE repository. Change it in all of them. -->
@@ -19,8 +22,9 @@ An update isn't finished until GitHub shows it. With **every** change that reach
 4. Take new pictures from the released firmware if a screen has changed. Then set `pictures` in `tools/page.json`.
 5. `python3 tools/check_page.py` must say ok.
 6. Fetch first, because other chats push here too, and keep their changes. Then push to `main`.
-7. If the radio is in KITSUNE CPS, its firmware goes there too, with a new version of the program (`cps/release.py` in KITSUNE-RT-4D), and
-   the tables on that page are brought up to date.
+7. If the radio is in KITSUNE CPS, its firmware goes there too: in KITSUNE-RT-4D run `cps/release_firmware.py` with the file and what is new,
+   and push. **No new version of the program for that**; only when a page, a setting or a text of the program has to change: `cps/release.py`
+   first, then the firmware with `--cps` and that version. The tables on that page are brought up to date.
 
 Order of the page: icon, title with the version, what it is and that it is unofficial, how far it is tested, pictures, **Highlights** with
 the best first, **New in**, **Install** (update mode, broken-off update, going back), **Buttons and settings**, **Transmit power**, **When it

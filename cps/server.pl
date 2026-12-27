@@ -71,6 +71,34 @@ sub userlist {
 
 sub news { my $t = fetch('latest.txt', 20000, $_[0]) // return undef; return $t =~ /\AKITSUNE-CPS-UPDATE 1\nversion \d+(?:\.\d+)+\nbundle [\w.-]+ \d+ [0-9a-f]{64}\n/ ? $t : undef }
 
+# Radio firmware comes on its own too, without a new version of the program: update/firmware/latest.txt has a line for each radio
+# (id, file, size, checksum, the program version it needs, its name) and notes. What was fetched is kept beside the updates.
+my $fwdir = "$support/firmware";
+my $fwline = qr/fw (\w+) ([A-Za-z0-9][\w.-]*\.bin) (\d+) ([0-9a-f]{64}) (\d+(?:\.\d+)+) ([A-Z]+ v\d+(?:\.\d+)+)/;
+sub fwnews { my $t = fetch('firmware/latest.txt', 60000, $_[0]) // return undef; return $t =~ /\AKITSUNE-FIRMWARE 1\n(?:$fwline\n|note \w+ [^\n]*\n)+\z/ ? $t : undef }
+sub fwget {	# one radio's firmware. Gives back an error, or nothing
+	my $id = shift;
+	my $t = fwnews(20) // return "Couldn't reach GitHub, or it had no firmware list. Check the internet connection and try again.";
+	my ($l) = grep { /^fw \Q$id\E / } split /\n/, $t;
+	return 'There is no firmware for this radio on GitHub.' unless defined $l && $l =~ /^$fwline$/;
+	my ($file, $size, $sum) = ($2, $3, $4);
+	return 'The firmware file is not what was announced. Nothing was changed.' if $size < 1024 || $size > 2_000_000;
+	my $d = fetch("firmware/$file", $size, 120) // return "The download didn't finish. Nothing was changed; try again in a few minutes.";
+	return "The download doesn't match its checksum, so it was thrown away. Nothing was changed; try again in a few minutes."
+		unless length $d == $size && Digest::SHA::sha256_hex($d) eq $sum;
+	my $old = (slurp("$fwdir/$id.txt") // '') =~ /^$fwline$/m ? $2 : '';
+	eval { make_path($fwdir); 1 } && spew("$fwdir/$file", $d) && spew("$fwdir/$id.txt", join '', map { "$_\n" } $l, grep { /^note \Q$id\E / } split /\n/, $t)
+		or return "The firmware couldn't be saved: $!";
+	unlink "$fwdir/$old" if length $old && $old ne $file;
+	return '';
+}
+sub fwhave {	# what was fetched, if it is still whole
+	opendir my $d, $fwdir or return '';
+	my @t = map { slurp("$fwdir/$_") // '' } sort grep { /^\w+\.txt$/ } readdir $d;
+	closedir $d;
+	return join '', grep { /^$fwline$/m && Digest::SHA::sha256_hex(slurp("$fwdir/$2") // '') eq $4 } @t;
+}
+
 # Gets the new version, checks every file, and puts it in place in one step. Gives back an error, or nothing.
 sub update {
 	my $t = news(20) // return "Couldn't reach GitHub, or it had no update information. Check the internet connection and try again.";
@@ -210,7 +238,7 @@ sub handle {
 	if ($method eq 'GET' && $path eq '/') { return reply($c, '200 OK', 'text/html; charset=utf-8', page()) }
 	return reply($c, '405 Method Not Allowed', 'text/plain', '') unless $method eq 'POST';
 	if ($path eq '/ping') { return reply($c, '200 OK', 'text/plain', 'ok') }
-	if ($path eq '/firmware') { my $n = arg($q, 'f'); my $f = $n =~ /^[A-Za-z0-9][A-Za-z0-9 ._-]*\.bin$/ ? slurp("$dir/firmware/$n") : undef; return defined $f ? reply($c, '200 OK', 'application/octet-stream', $f) : fail($c, 'The firmware file is missing from the app.') }
+	if ($path eq '/firmware') { my $n = arg($q, 'f'); my $f = $n =~ /^[A-Za-z0-9][A-Za-z0-9 ._-]*\.bin$/ ? slurp("$dir/firmware/$n") // slurp("$fwdir/$n") : undef; return defined $f ? reply($c, '200 OK', 'application/octet-stream', $f) : fail($c, 'The firmware file is missing from the app.') }
 	if ($path eq '/ready') {	# the page works: the versions before the one before aren't needed any more
 		if (-e "$dir/tries") { spew("$dir/tries", 0); my (undef, @old) = grep { newer($mine, $_) } versions(); remove_tree("$support/$_") for @old }
 		# The page sends its list of radio firmware, kept for the next version. After an update, once: "new" and the list from before
@@ -226,6 +254,9 @@ sub handle {
 		my $e = update();
 		return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '');
 	}
+	if ($path eq '/fwnews') { my $t = fwnews(8); return defined $t ? reply($c, '200 OK', 'text/plain; charset=utf-8', $t) : fail($c, "Couldn't reach GitHub. Check the internet connection and try again.") }
+	if ($path eq '/fwhave') { return reply($c, '200 OK', 'text/plain; charset=utf-8', fwhave()) }
+	if ($path eq '/fwget') { my $e = fwget(arg($q, 'id')); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/restart') {
 		return fail($c, 'The cable is in use.') if defined $fd;
 		reply($c, '200 OK', 'text/plain', '');

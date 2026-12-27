@@ -2,6 +2,15 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.41
+
+- **Check radio** on the Firmware page: the program asks the radio on the cable which one it is, and says so. Install does it first, and
+  stops when it is another radio
+- **Check for newer firmware** on the Firmware page: gets new firmware for that radio alone. From now on firmware comes that way, and this
+  program only gets a new version when something in the program changes
+- Install another .bin: a file for another radio is named and refused. Before, the RT-4D's page took one for the RT-752
+- The firmware for every radio is the same as in 2.40
+
 ## CPS 2.40
 
 - **UV60D, KITSUNE v2.7:** a second try at the battery that shows 100% with the cable in, and at switching on with the cable in. Neither
