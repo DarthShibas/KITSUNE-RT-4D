@@ -2,6 +2,13 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.38
+
+- **UV60D, installing firmware:** the steps say now to pull the plug out of the radio first, switch it on with PTT held, and plug the cable
+  in after that. With the cable in first, the radio may not start or reach its update mode
+- The program looks for the UV60D in its update mode for a minute instead of 20 seconds
+- The firmware for every radio is the same as in 2.37
+
 ## CPS 2.37
 
 - **UV60D, KITSUNE v2.5:** the start picture is the Shiba Inu now. Nothing else changed, so your channels and settings stay

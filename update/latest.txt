@@ -1,9 +1,10 @@
 KITSUNE-CPS-UPDATE 1
-version 2.37
-bundle KITSUNE-CPS-2.37.bundle 688802 e53dba30aa1046d873b3b6771280abbd37bd5222c516dacde4b0d03cb03dc369
+version 2.38
+bundle KITSUNE-CPS-2.38.bundle 689631 511aa6442e2251c9714ee35be3fb36931fdcea561a12a62dd70bd31e0bc30b51
 fw rt4d KITSUNE v2.7
 fw rt752 MIKA v2.0
 fw rt890 MIKA v3.1
 fw uv60d KITSUNE v2.5
-note UV60D, KITSUNE v2.5: the start picture is the Shiba Inu now. Nothing else changed, so your channels and settings stay
-note The firmware for the other radios is the same as in 2.36
+note UV60D, installing firmware: the steps say now to pull the plug out of the radio first, switch it on with PTT held, and plug the cable in after that. With the cable in first, the radio may not start or reach its update mode
+note The program looks for the UV60D in its update mode for a minute instead of 20 seconds
+note The firmware for every radio is the same as in 2.37
