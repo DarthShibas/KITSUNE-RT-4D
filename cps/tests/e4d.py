@@ -1,4 +1,4 @@
-# RT-4D with KITSUNE v2.17: the page, the helper and the emulated radio: read, change settings and a channel, write, check
+# RT-4D with KITSUNE v2.18: the page, the helper and the emulated radio: read, change settings and a channel, write, check
 import subprocess,time,os,sys
 from playwright.sync_api import sync_playwright
 W,EMU,FW,FLASH=sys.argv[1:5]; CPS=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); os.chdir(W)

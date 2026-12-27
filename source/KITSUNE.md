@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.17 for the Radtel RT-4D
+# KITSUNE v2.18 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -7,6 +7,14 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
+
+## New in v2.18
+
+**Weather radio** opens on the first channel and stays there. Before, it went through all seven and stopped at the strongest; OK or `*` still
+does that. The channels are called NOAA WX1 to NOAA WX7.
+
+On a real radio now: GMRS 10 measured 0.41 W with v2.17; the squelch (v2.8), the zones (v2.16) and the talkgroup that follows the channel on a DMR
+hotspot work.
 
 ## New in v2.17
 
@@ -163,7 +171,7 @@ in the settings block it is 42. In the update mode the factory's loader runs, an
 
 VOX, on 7 on the other radios, isn't possible: the microphone doesn't reach the processor.
 
-**Weather radio** (`core/ui/ui_weather.c`): the seven NOAA channels. It measures all seven and stays on the strongest. Up, Down or 1 to
+**Weather radio** (`core/ui/ui_weather.c`): the seven NOAA channels. It opens on NOAA WX1 and stays there; OK or `*` looks for the strongest. Up, Down or 1 to
 7 choose another one, `*` or the four squares look again. PTT transmits on the channel, not here.
 
 **40 FM stations with names**, in flash at 0x330000 (`kstore_fm_load`, `boards/rt4d/kitsune_store.c`); the 20 of older versions are taken
@@ -398,7 +406,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.17 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.18 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

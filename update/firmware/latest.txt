@@ -1,7 +1,8 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.17_RT-4D.bin 217304 3c7f5f8f82467ba867f5f39a0741a188cf38faf64ae4ba9165311a05d01220ed 2.47 KITSUNE v2.17
-note rt4d GMRS channels 8 to 14 transmit with half a watt. Nothing was measured there before; this setting measured 0.45 W on one radio
-note rt4d With v2.16: one All Channels zone with every channel, and zones of up to 200 channels stay whole. Press Write radio once after the update
+fw rt4d KITSUNE_v2.18_RT-4D.bin 217312 6769c8fd7ecdadc62b715ca0e23d941031d2a8eefaf94265c339eea12a57ab2b 2.47 KITSUNE v2.18
+note rt4d The weather radio opens on the first channel and stays there. OK or looks for the strongest
+note rt4d The weather channels are called NOAA WX1 to NOAA WX7
+note rt4d With v2.17: GMRS channels 8 to 14 transmit with half a watt
 fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb872516bf01b9f1f204d337f 2.45 MIKA v2.3
 note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
 note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE

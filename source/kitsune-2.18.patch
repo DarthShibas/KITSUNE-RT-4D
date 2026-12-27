@@ -1,11 +1,11 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..90c4e6abb
+index 000000000..acb51f5dd
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,405 @@
+@@ -0,0 +1,413 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.17 for the Radtel RT-4D
++# KITSUNE v2.18 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -13,6 +13,14 @@ index 000000000..90c4e6abb
 +
 +**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 +transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
++
++## New in v2.18
++
++**Weather radio** opens on the first channel and stays there. Before, it went through all seven and stopped at the strongest; OK or `*` still
++does that. The channels are called NOAA WX1 to NOAA WX7.
++
++On a real radio now: GMRS 10 measured 0.41 W with v2.17; the squelch (v2.8), the zones (v2.16) and the talkgroup that follows the channel on a DMR
++hotspot work.
 +
 +## New in v2.17
 +
@@ -169,7 +177,7 @@ index 000000000..90c4e6abb
 +
 +VOX, on 7 on the other radios, isn't possible: the microphone doesn't reach the processor.
 +
-+**Weather radio** (`core/ui/ui_weather.c`): the seven NOAA channels. It measures all seven and stays on the strongest. Up, Down or 1 to
++**Weather radio** (`core/ui/ui_weather.c`): the seven NOAA channels. It opens on NOAA WX1 and stays there; OK or `*` looks for the strongest. Up, Down or 1 to
 +7 choose another one, `*` or the four squares look again. PTT transmits on the channel, not here.
 +
 +**40 FM stations with names**, in flash at 0x330000 (`kstore_fm_load`, `boards/rt4d/kitsune_store.c`); the 20 of older versions are taken
@@ -404,7 +412,7 @@ index 000000000..90c4e6abb
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.17 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.18 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -20831,7 +20839,7 @@ index 34e724847..c6d94bd7f 100644
  #define SETTINGS_RPT_BEACON		0x01u	// our repeater roles key an idle beacon
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..bd9e754f5
+index 000000000..f8664c45f
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -20842,7 +20850,7 @@ index 000000000..bd9e754f5
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.17"
++#define FIRMWARE_VERSION	"v2.18"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
@@ -24814,14 +24822,14 @@ index 4ec9a6a2e..d1d7aa0cf 100644
  		*total = one ? 1 : (uint8_t)z.count;
 diff --git a/core/ui/ui_weather.c b/core/ui/ui_weather.c
 new file mode 100644
-index 000000000..b9226cda9
+index 000000000..aadca694d
 --- /dev/null
 +++ b/core/ui/ui_weather.c
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,132 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
-+// The seven US weather channels. It begins with the strongest one. The keys are those of the other radios: Up / Down or 1 to 7
-+// choose a channel, OK or * looks for the strongest again, Exit or the key that opened it goes back to the channel
++// The seven US weather channels. It opens on the first and stays there. The keys are those of the other radios: Up / Down or 1 to 7
++// choose a channel, OK or * looks for the strongest, Exit or the key that opened it goes back to the channel
 +#include "config.h"
 +#if CONFIG_HOME_CLASSIC
 +#include <string.h>
@@ -24854,7 +24862,11 @@ index 000000000..b9226cda9
 +	go(0);
 +}
 +
-+static void enter(void) { search(); }
++static void enter(void)
++{
++	look = N;
++	go(0);
++}
 +
 +// While it looks: a quarter of a second on each, then the strongest
 +static void step(void)
@@ -24917,7 +24929,7 @@ index 000000000..b9226cda9
 +	sb_chr(&b, '%');
 +	gfx_text(sm, w - gfx_text_width(sm, buf) - 1, 1, buf, ui_col.bg);
 +	sb_init(&b, buf, sizeof buf);
-+	sb_str(&b, "WX");
++	sb_str(&b, "NOAA WX");
 +	sb_u32(&b, at + 1u, 1);
 +	gfx_text2(big, (w - gfx_text2_width(big, buf)) / 2, 11, buf, ui_col.fg);
 +	sb_init(&b, buf, sizeof buf);

@@ -14,6 +14,8 @@ Newest first. What the current version does as a whole is on the [front page](RE
 
 Firmware since then, on the Firmware page of the program:
 
+- **RT-4D, KITSUNE v2.18:** the weather radio opens on the first channel and stays there. OK or `*` looks for the strongest. The channels are
+  called NOAA WX1 to NOAA WX7
 - **RT-4D, KITSUNE v2.17:** GMRS channels 8 to 14 transmit with half a watt. Nothing was measured there before; this setting measured 0.45 W on
   one radio
 
