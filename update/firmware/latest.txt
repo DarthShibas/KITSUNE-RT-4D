@@ -10,7 +10,5 @@ fw rt890 MIKA_v3.10_RT-890.bin 60416 087ddd00a36d64d6ca8fbfa18a1f4dd0c4665630d5e
 note rt890 Repaired: Write radio could break off with "The radio didn't confirm a block". The radio lost bytes while it drew the PC LINK screen again
 note rt890 A byte lost on the way no longer spoils the write
 note rt890 Tried in an emulator that loses bytes the same way, not on a real radio yet
-fw uv60d KITSUNE_v2.18_UV60D.bin 60590 c827bffa64a52d2b21e91b49e7baeef842d147445931aa8abe6875252a5b4d1b 2.44 KITSUNE v2.18
-note uv60d Weather channels show their names, NOAA WX1 to WX7, as on the other radios
-note uv60d Up, Down and 1 to 7 always change the weather channel. With Weather alert on, the radio went back to the station it had found
-note uv60d Tried in an emulator, not on a real radio yet
+fw uv60d KITSUNE_v2.19_UV60D.bin 60630 7eb5cbd70609dc6b77e1ac8ffc2d0f932a349cb21696ee462c023a77270d8f89 2.44 KITSUNE v2.19
+note uv60d EXIT leaves the weather channels. EXIT and the weather button go back to the channel or VFO from before
