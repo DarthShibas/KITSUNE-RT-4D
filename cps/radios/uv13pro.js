@@ -35,11 +35,12 @@ function build(m){const meta=extra||{mem_extra:{},rclass:'DynamicRadioAlias',ven
 const L=t=>t.map((x,i)=>[i,x]),each=(a,b,f)=>[...Array(b-a+1).keys()].map(k=>[k+a,f(k+a)]),SHOW=L(['Name','Frequency','Channel number']),MODE=L(['Frequency','Channel']);
 const SETS=[['Receiving',[['Squelch',0,L(['0 (open)',1,2,3,4,5])],['Scan resumes',10,[[1,'After the signal'],[0,'After some seconds'],[2,'Never: stays on a signal']]],['Dual watch',4,0],['Side A shows',26,MODE,0,4],['Side B shows',26,MODE,4,4],['FM broadcast switched off',25,0]]],
  ['Transmitting',[['Time limit',5,[[0,'Off'],...each(1,12,i=>i*15<60?i*15+' s':Math.floor(i/4)+' min'+(i%4?` ${i%4*15} s`:''))]],['Time limit alert',40,[[0,'Off'],...each(1,10,i=>i+' s before')]],['VOX',2,[[0,'Off'],...each(1,9,i=>i+' of 9')]],['VOX ends after',32,each(0,15,i=>(i+5)*100+' ms')],['Quiet tail',20,0],['Roger beep',23,0],['Repeater tail',21,each(0,10,i=>i*100+' ms')],['Repeater tail, delay',22,each(0,10,i=>i*100+' ms')],['DTMF heard while sending',9,L(['Off','Keys','ID','Keys and ID'])]]],
- ['Screen and sound',[['Light goes off after',3,[[0,'Always on'],...each(1,4,i=>i*5+' s')]],['Channels on side A show',13,SHOW],['Channels on side B show',14,SHOW],['Menu closes after',33,[...each(0,9,i=>(i+1)*5+' s'),[10,'1 min']]],['Key beep',6,L(['Off','Beep','Voice','Both'])],['Voice prompts',7,0],['Voice',8,L(['English','Chinese'])],['Start picture',28,L(['Text','Battery'])]]],
+ ['Sounds',[['Startup beep',null],['Key beep',6,L(['Off','Beep','Voice','Both'])],['Voice prompts',7,0],['Voice',8,L(['English','Chinese'])]]],
+ ['Screen',[['Light goes off after',3,[[0,'Always on'],...each(1,4,i=>i*5+' s')]],['Channels on side A show',13,SHOW],['Channels on side B show',14,SHOW],['Menu closes after',33,[...each(0,9,i=>(i+1)*5+' s'),[10,'1 min']]],['Start picture',28,L(['Text','Battery'])]]],
  ['Radio',[['Keys lock by themselves',16,0],['Battery saver',1,'save'],['Alarm key',17,L(['Sounds here only','Sends a tone','Sends a code'])],['Alarm is heard here',18,0],['A tone that was found is saved for',43,L(['Both','Receiving','Transmitting'])],['The radio’s menu has Reset',55,0]]]];
 const at=r=>[SET+r[1],r[3]||0,r[4]||8],gbit=([a,l,n],m=img)=>m[a]>>l&(1<<n)-1,pbit=([a,l,n],v)=>{const k=(1<<n)-1<<l;img[a]=img[a]&~k|v<<l&k};
 const hasSet=()=>!blank(SET,BL);
-function ctl(r){const w=at(r),v=gbit(w),to=x=>{pbit(w,+x);touch();draw()};if(!r[2])return el('input',{type:'checkbox',checked:v===1,onchange(e){to(e.target.checked?1:0)}});
+function ctl(r){if(r[1]===null)return noSound('No switch: none is known in its maker’s firmware');const w=at(r),v=gbit(w),to=x=>{pbit(w,+x);touch();draw()};if(!r[2])return el('input',{type:'checkbox',checked:v===1,onchange(e){to(e.target.checked?1:0)}});
  // The relatives have one or three ways to save the battery: what the radio had is kept, on means the first one
  if(r[2]==='save')return el('input',{type:'checkbox',checked:v>0&&v<255,onchange(e){to(e.target.checked?1:0)}});
  return sl(v,r[2].some(([k])=>k===v)?r[2]:[[v,`as on the radio (${v})`],...r[2]],to)}
@@ -72,7 +73,7 @@ async function readAll(name,f0,f1){const d=new Uint8Array(SIZE);for(let k=0;k<BL
 async function put(d,f0,f1){for(let k=0;k<BLOCKS.length;k++){const a=BLOCKS[k];if(!(k&7))step('Writing…',f0+(f1-f0)*k/BLOCKS.length);const r=await xf([0x57,a>>8,a&255,BL,...mix(d.slice(k*BL,k*BL+BL))],1,4000,true);
   if(r[0]!==6)throw new Err('The radio didn’t confirm a block, so its memory is incomplete now. Switch it off and on and choose Write radio again. The backup made just before is in the backups folder.')}}
 // Channels, settings, DTMF codes and start text come from the file; the VFOs, and what isn't known, stay as they are on the radio
-function plan(old){const want=old.slice();want.set(img.subarray(0,32*NCH));if(hasSet()){for(const[,R]of SETS)for(const r of R){const[a,l,n]=at(r),k=(1<<n)-1<<l;want[a]=old[a]&~k|img[a]&k}
+function plan(old){const want=old.slice();want.set(img.subarray(0,32*NCH));if(hasSet()){for(const[,R]of SETS)for(const r of R){if(r[1]===null)continue;const[a,l,n]=at(r),k=(1<<n)-1<<l;want[a]=old[a]&~k|img[a]&k}
   if(!blank(0x8080,BL))want.set(img.subarray(0x8080,0x81e0),0x8080);for(const a of[TXT,TXT+32])if(!blank(a,12))want.set(img.subarray(a,a+12),a)}
  const eq=(a,b)=>a.every((x,i)=>x===b[i]||i>=0x8000&&i<0x8040);	// the VFOs may move while it is written
  return eq(want,old)?[]:[{name:'Channels and settings',size:SIZE,write:(a,b)=>put(want,a,b),good:now=>eq(want,now)}]}

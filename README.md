@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.43, and KITSUNE v2.9 for the Radtel RT-4D
+# KITSUNE CPS 2.45, and KITSUNE v2.9 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -40,21 +40,18 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.43
+## New in CPS 2.45
 
-- **UV-13 Pro V2:** Read radio stopped on the first real one and said that the radio calls itself something else. The program took the
-  list of its bands for its name. It looks for the name in the right place now. Reading and writing
-  work on a real radio
-- The firmware for the other radios is the same as in 2.42
+- **Sounds** on the Settings page of every radio, with the same three lines: startup beep, key beep and voice prompts. Where a radio
+  doesn't make one of these sounds, the line says so
+- **RT-752, MIKA v2.2:** the startup beep has its own switch. Before, it went with the key beep
+- On the RT-752, RT-890 and UV60D the startup beep is called "Start: tone" in the radio's menu
 
 Firmware since then, on the Firmware page of the program:
 
 - **RT-4D, KITSUNE v2.9:** transmits on 2 m. The radio's switch between the 2 m and the 70 cm amplifier was never set
 - **RT-4D:** the FM broadcast radio works. Its chip had no power, so the screen said "FM chip: no answer"
 - **RT-4D:** Low and Medium on 70 cm are set after a measurement, for about 1 and 2.5 W
-- **RT-4D, KITSUNE v2.8:** the FM squelch no longer stays open on empty channels. It uses the radio's own factory squelch table now
-- **RT-4D:** Brightness works, and the light dims and goes off after the time in the settings. Before, it was always fully on
-- **RT-4D:** the Shiba Inu is the start picture
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -62,8 +59,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.43.dmg](downloads/KITSUNE-CPS-2.43.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.43-mac.zip](downloads/KITSUNE-CPS-2.43-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.45.dmg](downloads/KITSUNE-CPS-2.45.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.45-mac.zip](downloads/KITSUNE-CPS-2.45-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.9_RT-4D.bin](firmware/KITSUNE_v2.9_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -128,6 +125,7 @@ Buttons page of the CPS changes them.
 |---|---|
 | Transmit time limit, light | 3 minutes, 30 seconds |
 | Dual watch, key beep, quiet tail, battery saver | On, where the radio has them |
+| Startup beep, key beep, voice prompts | A switch for each. RT-890: all three. RT-752 and UV60D: both beeps, no voice. RT-4D: makes none of them yet |
 | Scan | Goes on when the signal ends. The lamp flashes meanwhile; "Scan lamp" switches that off |
 | VOX, roger beep, weather alert, automatic key lock | Off |
 | FM broadcast | 40 stations with names, 87.5 to 108 MHz. RDS on the RT-752; the FM chips of the other three have none |

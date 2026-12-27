@@ -2,6 +2,26 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.45
+
+- **Sounds** on the Settings page of every radio, with the same three lines: startup beep, key beep and voice prompts. Where a radio
+  doesn't make one of these sounds, the line says so
+- **RT-752, MIKA v2.2:** the startup beep has its own switch. Before, it went with the key beep
+- On the RT-752, RT-890 and UV60D the startup beep is called "Start: tone" in the radio's menu
+
+Firmware since then, 27 December 2026:
+
+- **RT-4D, KITSUNE v2.9:** transmits on 2 m. The radio's switch between the 2 m and the 70 cm amplifier was never set
+- **RT-4D:** the FM broadcast radio works. Its chip had no power, so the screen said "FM chip: no answer"
+- **RT-4D:** Low and Medium on 70 cm are set after a measurement, for about 1 and 2.5 W
+
+## CPS 2.44
+
+- **UV60D:** "Start: tone" on the Settings page switches the beep at the start on and off. It was part of the start picture and hard to find.
+  This needs KITSUNE v2.12 on the radio, which is in this version
+- The menu numbers on that page are those of v2.12: from 48 on they are one higher
+- The firmware for the other radios is the same as in 2.43, or what the Firmware page has got since
+
 ## CPS 2.43
 
 - **UV-13 Pro V2:** Read radio stopped on the first real one and said that the radio calls itself something else. The program took the
@@ -11,9 +31,6 @@ Newest first. What the current version does as a whole is on the [front page](RE
 
 Firmware since then, 27 December 2026:
 
-- **RT-4D, KITSUNE v2.9:** transmits on 2 m. The radio's switch between the 2 m and the 70 cm amplifier was never set
-- **RT-4D:** the FM broadcast radio works. Its chip had no power, so the screen said "FM chip: no answer"
-- **RT-4D:** Low and Medium on 70 cm are set after a measurement, for about 1 and 2.5 W
 - **RT-4D, KITSUNE v2.8:** the FM squelch no longer stays open on empty channels. It uses the radio's own factory squelch table now
 - **RT-4D:** Brightness works, and the light dims and goes off after the time in the settings. Before, it was always fully on
 - **RT-4D:** the Shiba Inu is the start picture

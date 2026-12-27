@@ -20,7 +20,7 @@ with sync_playwright() as P:
         if t.startswith('SELECT'): f.select_option(str(v))
         elif 'checkbox' in t: f.evaluate('(e,v)=>{if(e.checked!==v)e.click()}',v)
         else: f.fill(v); f.dispatch_event('change')
-    setv('Squelch  (menu 1)',5); setv('Dual watch  (menu 17)',1); setv('Contrast  (menu 39)',12); setv('Light goes off after  (menu 26)',6); setv('Receive lamp  (menu 28)',False); setv('Menu closes after  (menu 30)',4); setv('Automatic repeater shift (VFO, US bands)  (menu 10)',False); setv('Battery saver  (menu 31)',True); setv('Line 1','TEST'); setv('VOX  (menu 22)',0); setv('Zone  (menu 15)',1); setv('Timer while receiving and transmitting  (menu 44)',False)
+    setv('Squelch  (menu 1)',5); setv('Dual watch  (menu 17)',1); setv('Contrast  (menu 39)',12); setv('Light goes off after  (menu 26)',6); setv('Receive lamp  (menu 28)',False); setv('Menu closes after  (menu 30)',4); setv('Automatic repeater shift (VFO, US bands)  (menu 10)',False); setv('Battery saver  (menu 31)',True); setv('Line 1','TEST'); setv('Startup beep',False); setv('Start picture',3); setv('VOX  (menu 22)',0); setv('Zone  (menu 15)',1); setv('Timer while receiving and transmitting  (menu 44)',False)
     pg.click('nav >> text=Buttons'); pg.locator('fieldset select').nth(6).select_option('21')
     pg.click('nav >> text=Zones'); i=pg.locator('fieldset input').nth(1); i.fill('4-6, 9'); i.dispatch_event('change')
     pg.click('nav >> text=FM memory'); pg.click('text=New station'); q=pg.locator('aside input'); q.nth(0).fill('WKIT'); q.nth(0).dispatch_event('change'); q.nth(1).fill('101.1'); q.nth(1).dispatch_event('change')
