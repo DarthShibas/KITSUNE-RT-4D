@@ -1,12 +1,12 @@
 KITSUNE-CPS-UPDATE 1
-version 2.46
-bundle KITSUNE-CPS-2.46.bundle 723436 9b1c8dac15abe68a9a47c92df4fc0ac025d1d80832d66210f40b155961b5904f
-fw rt4d KITSUNE v2.12
+version 2.47
+bundle KITSUNE-CPS-2.47.bundle 727271 eaecbd8f03ac0cdcc883c7903a385e0dea5e7d849b9c9ac85b71a232a6c21478
+fw rt4d KITSUNE v2.16
 fw rt752 MIKA v2.3
-fw rt890 MIKA v3.4
+fw rt890 MIKA v3.6
 fw uv60d KITSUNE v2.14
-note RT-752, RT-890 and RT-4D: the FM radio looks the same as on the UV60D. # goes from the frequency to the station list and back, the station's number is at the top right, and its name is under the frequency
-note RT-890: repaired, with all 40 stations saved, going back past the first one could land on a wrong station
-note PC LINK says "Reading and writing" on all four radios
-note RT-752 and RT-890: the update mode says FIRMWARE UPDATE instead of UPDATE MODE, and the steps in this program say so too
-note With it: KITSUNE v2.12 for the RT-4D, with the transmit repairs of v2.11, MIKA v2.3 for the RT-752, MIKA v3.4 for the RT-890 and KITSUNE v2.14 for the UV60D. The new screens were tried in emulators, not on real radios yet
+note RT-4D, KITSUNE v2.16: one All Channels zone, always the first, with every channel, up to 1024. Before, there were several with 80 channels each
+note RT-4D: a zone of up to 200 channels stays one zone. Before, it was cut into "Name", "Name 2" and so on after every 80 channels
+note RT-4D: Clean up zones, on the Zones page, takes out empty zones, double entries and entries without a channel
+note RT-4D: Write radio doesn't add zones named "All channels" any more, and leaves out those it made before. Install KITSUNE v2.16, then write once
+note The zones were tried in an emulator with 449 channels, not on a real radio yet.

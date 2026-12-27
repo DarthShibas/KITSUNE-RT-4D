@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.15 for the Radtel RT-4D
+# KITSUNE v2.16 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -7,6 +7,17 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
+
+## New in v2.16
+
+**Zones.** The first zone is always "All Channels", every channel there is, up to 1024. It takes no memory: the channel at a position is looked up
+in the map of used channels (`codeplug_zone_ch()`, `core/codeplug/codeplug.c`). Up to v2.15 a zone held 80 channels: longer ones were
+cut into "Name", "Name 2"..., and the "All channels" zones that KITSUNE CPS wrote, 200 each, were cut again. Those are left out now, and
+a zone of up to 200 channels stays one zone: its further records are marked with 0x01 as the first byte of the name. After an update from an
+older version the pieces of long zones are still there until the next write from the computer.
+
+Zones of more than 80 channels, and All Channels, can't be changed with the radio's keys; the others can. The radio has room for 68 records
+of 80 channels. The Zones page of KITSUNE CPS says so when that isn't enough, and has "Clean up zones".
 
 ## New in v2.15
 
@@ -381,7 +392,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.15 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.16 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

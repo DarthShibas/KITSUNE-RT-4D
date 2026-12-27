@@ -1,11 +1,11 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..34dea73f4
+index 000000000..0ed57ff62
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,388 @@
+@@ -0,0 +1,399 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.15 for the Radtel RT-4D
++# KITSUNE v2.16 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -13,6 +13,17 @@ index 000000000..34dea73f4
 +
 +**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 +transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
++
++## New in v2.16
++
++**Zones.** The first zone is always "All Channels", every channel there is, up to 1024. It takes no memory: the channel at a position is looked up
++in the map of used channels (`codeplug_zone_ch()`, `core/codeplug/codeplug.c`). Up to v2.15 a zone held 80 channels: longer ones were
++cut into "Name", "Name 2"..., and the "All channels" zones that KITSUNE CPS wrote, 200 each, were cut again. Those are left out now, and
++a zone of up to 200 channels stays one zone: its further records are marked with 0x01 as the first byte of the name. After an update from an
++older version the pieces of long zones are still there until the next write from the computer.
++
++Zones of more than 80 channels, and All Channels, can't be changed with the radio's keys; the others can. The radio has room for 68 records
++of 80 channels. The Zones page of KITSUNE CPS says so when that isn't enough, and has "Clean up zones".
 +
 +## New in v2.15
 +
@@ -387,7 +398,7 @@ index 000000000..34dea73f4
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.15 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.16 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -8110,7 +8121,7 @@ index 000000000..a1decaf80
 +#endif
 diff --git a/boards/rt4d/kitsune_store.c b/boards/rt4d/kitsune_store.c
 new file mode 100644
-index 000000000..ad199158a
+index 000000000..a62e13c47
 --- /dev/null
 +++ b/boards/rt4d/kitsune_store.c
 @@ -0,0 +1,739 @@
@@ -8402,13 +8413,10 @@ index 000000000..ad199158a
 +	uint8_t o[16];
 +	uint32_t a = DST_ZONES + slot * DST_ZN_SIZE;
 +	memcpy(o, name, sizeof(o));
-+	if (part != 0u) {			// a zone too long for one record goes on in "Name 2", "Name 3"
-+		uint32_t at = 14;
-+		while (at > 0u && (o[at - 1u] == 0xFFu || o[at - 1u] == ' ')) {
-+			at--;
-+		}
-+		o[at] = ' ';
-+		o[at + 1u] = (uint8_t)('1' + part);
++	if (part != 0u) {			// a zone too long for one record goes on in the next ones
++		memset(o, 0, sizeof(o));
++		o[0] = CODEPLUG_ZONE_PART;
++		o[1] = part;
 +	}
 +	return wr(a, o, sizeof(o));
 +}
@@ -8441,6 +8449,9 @@ index 000000000..ad199158a
 +			continue;
 +		}
 +		name_copy(name, h + 4, 16u, "Zone ", (uint16_t)(z + 1u));
++		if (codeplug_zone_name_all(name)) {
++			continue;	// from an older version of the program: zone 0 has every channel by itself
++		}
 +		// Write the members straight through in small runs: a whole record would not fit this task's stack
 +		uint16_t in = 0;
 +		while (in < count && slot < CODEPLUG_ZONES_MAX) {
@@ -18692,6 +18703,363 @@ index 9f1f87163..1f4b7fe3f 100644
  // Restart the longest-gap measurement
  void watchdog_clear_gap(void);
  // How long a task that can keep the idle task out with work the host asks for (the host link) should sleep now, in ms:
+diff --git a/core/codeplug/codeplug.c b/core/codeplug/codeplug.c
+index 407bb2d86..a71f4e60d 100644
+--- a/core/codeplug/codeplug.c
++++ b/core/codeplug/codeplug.c
+@@ -482,8 +482,9 @@ static void index_zones(void)
+ 		if ((bits[slot / 8u] & (1u << (slot % 8u))) == 0) {
+ 			continue;
+ 		}
+-		uint8_t first;
+-		if (flash_read(ZONE_DATA + slot * zone_record, &first, 1) && first != 0x00 && first != 0xFF) {
++		uint8_t name[ZONE_NAME_LEN];
++		if (flash_read(ZONE_DATA + slot * zone_record, name, sizeof(name)) && name[0] != 0x00 && name[0] != 0xFF &&
++		    name[0] != CODEPLUG_ZONE_PART && !codeplug_zone_name_all(name)) {
+ 			zone_slot[zone_count++] = (uint8_t)slot;
+ 		}
+ 	}
+@@ -504,7 +505,7 @@ static void index_evidence(void)
+ 		for (unsigned slot = 0; slot < ZONE_SLOTS; slot++) {
+ 			uint32_t a = ZONE_DATA + slot * rec;
+ 			if ((bits[slot / 8u] & (1u << (slot % 8u))) != 0 && !erased(a, rec, r, sizeof(r)) &&
+-			    flash_read(a, r, ZONE_NAME_LEN)) {
++			    flash_read(a, r, ZONE_NAME_LEN) && r[0] != CODEPLUG_ZONE_PART) {
+ 				named(r);
+ 			}
+ 		}
+@@ -927,10 +928,7 @@ bool codeplug_channel_names_each(codeplug_name_fn fn, void *ctx, bool names)
+ 
+ uint16_t codeplug_zone_count(void)
+ {
+-	if (source == CODEPLUG_NONE) {
+-		return 0;
+-	}
+-	return zone_count > 0 ? zone_count : 1;
++	return source == CODEPLUG_NONE ? 0 : (uint16_t)(zone_count + 1u);
+ }
+ 
+ bool codeplug_zones_stored(void)
+@@ -938,16 +936,119 @@ bool codeplug_zones_stored(void)
+ 	return source == CODEPLUG_OPENFW && zone_count > 0;
+ }
+ 
+-// The virtual zone: every used channel, as many as a zone_t holds
+-#define ALL_CHANNELS	"All channels"	// the zone there is without stored ones
++#define ALL_CHANNELS	"All Channels"
+ 
+-static void all_channels(zone_t *out)
++bool codeplug_zone_name_all(const uint8_t *name)
+ {
+-	strncpy(out->name, ALL_CHANNELS, CODEPLUG_NAME_LEN);
+-	uint16_t top = codeplug_channel_count();
+-	for (uint16_t n = 1; n <= top && out->count < CODEPLUG_ZONE_MAX; n++) {
+-		if (source == CODEPLUG_BUILTIN || is_used(n)) {
+-			out->channels[out->count++] = n;
++	static const char all[] = "All channels";
++	if (memcmp(name, all, sizeof(all) - 1u) != 0) {
++		return false;
++	}
++	for (unsigned i = sizeof(all) - 1u; i < ZONE_NAME_LEN && name[i] != 0x00 && name[i] != 0xFF; i++) {
++		if (name[i] != ' ' && (name[i] < '0' || name[i] > '9')) {
++			return false;
++		}
++	}
++	return true;
++}
++
++static unsigned bits_in(unsigned byte)
++{
++	unsigned n = 0;
++	for (; byte != 0; byte &= byte - 1u) {
++		n++;
++	}
++	return n;
++}
++
++// How many channels are in use up to and with number n
++static uint16_t used_to(uint16_t n)
++{
++	uint16_t c = 0;
++	if (source == CODEPLUG_BUILTIN) {
++		return n < builtin_count ? n : builtin_count;
++	}
++	n = n < CH_MAX ? n : CH_MAX;
++	for (uint16_t i = 0; i < n / 8u; i++) {
++		c = (uint16_t)(c + bits_in(used[i]));
++	}
++	return (uint16_t)(c + (n % 8u ? bits_in(used[n / 8u] & ((1u << (n % 8u)) - 1u)) : 0u));
++}
++
++uint16_t codeplug_zone_ch(const zone_t *z, uint16_t pos)
++{
++	uint16_t n;
++	uint8_t r[2];
++	if (pos >= z->count) {
++		return 0;
++	}
++	if (z->kind == ZONE_ALL) {
++		if (source == CODEPLUG_BUILTIN) {
++			return pos < builtin_count ? (uint16_t)(pos + 1u) : 0;
++		}
++		for (uint16_t i = 0; i < sizeof(used); i++) {
++			uint16_t here = (uint16_t)bits_in(used[i]);
++			for (uint8_t bit = 0; pos < here && bit < 8u; bit++) {
++				if ((used[i] & (1u << bit)) != 0 && pos-- == 0) {
++					return (uint16_t)(8u * i + bit + 1u);
++				}
++			}
++			pos = (uint16_t)(pos - here);
++		}
++		return 0;
++	}
++	if (pos < CODEPLUG_ZONE_MAX) {
++		n = z->channels[pos];
++	} else {
++		n = flash_read(ZONE_DATA + (z->slot + pos / CODEPLUG_ZONE_MAX) * ZONE_RECORD_80 + ZONE_NAME_LEN + 2u * (pos % CODEPLUG_ZONE_MAX), r, 2) ?
++			le16(r) : 0;
++	}
++	return z->kind == ZONE_LONG && !codeplug_channel_used(n) ? 0 : n;
++}
++
++int codeplug_zone_find(const zone_t *z, uint16_t number)
++{
++	if (number == 0) {
++		return -1;
++	}
++	if (z->kind == ZONE_ALL) {
++		return codeplug_channel_used(number) ? (int)used_to(number) - 1 : -1;
++	}
++	for (uint16_t i = 0; i < z->count; i++) {
++		if (codeplug_zone_ch(z, i) == number) {
++			return i;
++		}
++	}
++	return -1;
++}
++
++// Is record slot in use, and the next part of the zone before it?
++static bool zone_part(unsigned slot)
++{
++	uint8_t bits, first;
++	return slot < ZONE_SLOTS && zone_channels == 80 && flash_read(ZONE_BITMAP + slot / 8u, &bits, 1) && (bits & (1u << (slot % 8u))) != 0 &&
++	       flash_read(ZONE_DATA + slot * zone_record, &first, 1) && first == CODEPLUG_ZONE_PART;
++}
++
++// The zone goes on in the records after its first one, whose bytes r holds: all of it, in order, with the gaps that deleted
++// channels leave
++static void long_zone(zone_t *out, uint8_t slot, uint8_t r[ZONE_RECORD_80])
++{
++	if (!zone_part(slot + 1u)) {
++		return;
++	}
++	out->kind = ZONE_LONG;
++	out->slot = slot;
++	for (unsigned i = 0; i < CODEPLUG_ZONE_MAX; i++) {
++		out->channels[i] = le16(&r[ZONE_NAME_LEN + 2u * i]);
++	}
++	out->count = CODEPLUG_ZONE_MAX;
++	for (unsigned at = slot + 1u; out->count < CODEPLUG_ZONE_LONG && zone_part(at); at++) {
++		if (!flash_read(ZONE_DATA + at * zone_record, r, ZONE_RECORD_80)) {
++			return;
++		}
++		for (unsigned i = 0; i < CODEPLUG_ZONE_MAX && le16(&r[ZONE_NAME_LEN + 2u * i]) != 0; i++) {
++			out->count++;
+ 		}
+ 	}
+ }
+@@ -961,11 +1062,14 @@ bool codeplug_zone(uint16_t index, zone_t *out)
+ 		return false;
+ 	}
+ 	memset(out, 0, sizeof(*out));
+-	if (zone_count == 0) {
+-		all_channels(out);
++	if (index == 0) {
++		strncpy(out->name, ALL_CHANNELS, CODEPLUG_NAME_LEN);
++		out->kind = ZONE_ALL;
++		out->count = used_to(CH_MAX);
+ 	} else {
+ 		uint8_t r[ZONE_RECORD_80];
+-		ok = flash_read(ZONE_DATA + zone_slot[index] * zone_record, r, zone_record);
++		uint8_t slot = zone_slot[index - 1u];
++		ok = flash_read(ZONE_DATA + slot * zone_record, r, zone_record);
+ 		if (ok) {
+ 			copy_name(out->name, r, ZONE_NAME_LEN);
+ 			for (unsigned i = 0; i < zone_channels && out->count < CODEPLUG_ZONE_MAX; i++) {
+@@ -977,6 +1081,7 @@ bool codeplug_zone(uint16_t index, zone_t *out)
+ 					out->channels[out->count++] = n;	// skip references to empty or broken records
+ 				}
+ 			}
++			long_zone(out, slot, r);
+ 		}
+ 	}
+ 	storage_unlock();
+@@ -990,11 +1095,11 @@ bool codeplug_zone_name(uint16_t index, char out[CODEPLUG_NAME_LEN + 1])
+ 	storage_lock();
+ 	if (index >= codeplug_zone_count()) {
+ 		ok = false;
+-	} else if (zone_count == 0) {
++	} else if (index == 0) {
+ 		strncpy(out, ALL_CHANNELS, CODEPLUG_NAME_LEN + 1);
+ 		ok = true;
+ 	} else {
+-		ok = flash_read(ZONE_DATA + zone_slot[index] * zone_record, r, sizeof(r));
++		ok = flash_read(ZONE_DATA + zone_slot[index - 1u] * zone_record, r, sizeof(r));
+ 		if (ok) {
+ 			copy_name(out, r, ZONE_NAME_LEN);
+ 		}
+@@ -1255,12 +1360,27 @@ static bool write_zone_bitmap(uint8_t slot, bool on)
+ 	return flash_write(a, &byte, 1);
+ }
+ 
++// The lowest free record, ZONE_SLOTS: none
++static unsigned free_zone_slot(void)
++{
++	unsigned slot = 0;
++	for (uint16_t i = 0; slot < ZONE_SLOTS; slot++) {	// zone_slot[] is in slot order
++		if (i < zone_count && zone_slot[i] == slot) {
++			i++;
++		} else if (!zone_part(slot)) {
++			break;
++		}
++	}
++	return slot;
++}
++
+ bool codeplug_set_zone(uint16_t index, const zone_t *z)
+ {
+ 	uint8_t r[ZONE_RECORD_80];
+-	if (z->count > CODEPLUG_ZONE_MAX || z->name[0] == '\0') {
++	if (z->count > CODEPLUG_ZONE_MAX || z->name[0] == '\0' || z->kind != ZONE_LIST || index == 0) {
+ 		return false;
+ 	}
++	index--;		// zone 0 isn't a stored one
+ 	storage_lock();
+ 	bool ok = materialize();
+ 	// Every channel must exist
+@@ -1296,12 +1416,7 @@ bool codeplug_set_zone(uint16_t index, const zone_t *z)
+ 		if (index != zone_count) {
+ 			ok = false;
+ 		}
+-		bool taken[ZONE_SLOTS] = { false };
+-		for (uint8_t i = 0; i < zone_count; i++) {
+-			taken[zone_slot[i]] = true;
+-		}
+-		for (slot = 0; slot < ZONE_SLOTS && taken[slot]; slot++) {
+-		}
++		slot = (uint8_t)free_zone_slot();
+ 		ok = ok && slot < ZONE_SLOTS;
+ 	} else if (ok) {
+ 		slot = zone_slot[index];
+@@ -1318,7 +1433,7 @@ bool codeplug_set_zone(uint16_t index, const zone_t *z)
+ 		index_zones();
+ 		for (uint16_t i = 0; i < zone_count; i++) {
+ 			if (zone_slot[i] == slot) {
+-				zone_written = i;	// an added zone takes the lowest free slot: not always the last index
++				zone_written = (uint16_t)(i + 1u);	// an added zone takes the lowest free slot: not always the last index
+ 			}
+ 		}
+ 		serial++;
+@@ -1334,18 +1449,15 @@ uint16_t codeplug_zone_written(void)
+ 
+ uint16_t codeplug_zone_add_index(void)
+ {
+-	// The lowest free slot; zones are indexed in slot order, so the slots before it are zones 0..slot-1
++	// Zones are indexed in slot order, after zone 0
+ 	storage_lock();
+-	bool taken[ZONE_SLOTS] = { false };
+-	for (uint8_t i = 0; i < zone_count; i++) {
+-		taken[zone_slot[i]] = true;
+-	}
+-	uint16_t slot = 0;
+-	while (slot < ZONE_SLOTS && taken[slot]) {
+-		slot++;
++	unsigned slot = free_zone_slot();
++	uint16_t at = 1;
++	for (uint16_t i = 0; i < zone_count; i++) {
++		at = (uint16_t)(at + (zone_slot[i] < slot));
+ 	}
+ 	storage_unlock();
+-	return slot;
++	return at;
+ }
+ 
+ uint16_t codeplug_zone_capacity(void)
+@@ -1359,7 +1471,14 @@ uint16_t codeplug_zone_capacity(void)
+ bool codeplug_delete_zone(uint16_t index)
+ {
+ 	storage_lock();
+-	bool ok = source == CODEPLUG_OPENFW && index < zone_count && write_zone_bitmap(zone_slot[index], false);
++	bool ok = source == CODEPLUG_OPENFW && index >= 1 && index <= zone_count;
++	if (ok) {
++		uint8_t slot = zone_slot[index - 1u];
++		for (unsigned at = slot + 1u; ok && zone_part(at); at++) {
++			ok = write_zone_bitmap((uint8_t)at, false);
++		}
++		ok = ok && write_zone_bitmap(slot, false);
++	}
+ 	if (ok) {
+ 		index_zones();
+ 		serial++;
+diff --git a/core/codeplug/codeplug.h b/core/codeplug/codeplug.h
+index 04dbdfac1..753dddc83 100644
+--- a/core/codeplug/codeplug.h
++++ b/core/codeplug/codeplug.h
+@@ -76,9 +76,25 @@ typedef struct {
+ typedef struct {
+ 	char name[CODEPLUG_NAME_LEN + 1];
+ 	uint16_t count;
+-	uint16_t channels[CODEPLUG_ZONE_MAX];	// codeplug channel numbers, 1-based
++	uint8_t kind;		// zone_kind_t: only a ZONE_LIST has all its channels below, and only it can be edited
++	uint8_t slot;		// a ZONE_LONG's first record
++	uint16_t channels[CODEPLUG_ZONE_MAX];	// codeplug channel numbers, 1-based: read them with codeplug_zone_ch
+ } zone_t;
+ 
++// ZONE_ALL: every used channel, up to 1024, from the in-use bitmap. ZONE_LONG: up to CODEPLUG_ZONE_LONG channels, the ones
++// after CODEPLUG_ZONE_MAX read from flash as they are asked for
++typedef enum { ZONE_LIST, ZONE_ALL, ZONE_LONG } zone_kind_t;
++#define CODEPLUG_ZONE_LONG	200
++// The channel number at position pos of a zone, 0: none (past the end, or a channel deleted since)
++uint16_t codeplug_zone_ch(const zone_t *z, uint16_t pos);
++// The position of a channel number in it, -1: not in it
++int codeplug_zone_find(const zone_t *z, uint16_t number);
++// A stored zone with this name (16 bytes) is one the program made to have every channel, "All channels", "All channels 2"...: left
++// out, as zone 0 does that
++bool codeplug_zone_name_all(const uint8_t *name);
++// A record whose name begins with this byte is the next part of the zone before it
++#define CODEPLUG_ZONE_PART	0x01u
++
+ typedef enum { CODEPLUG_NONE, CODEPLUG_BUILTIN, CODEPLUG_OPENFW } codeplug_source_t;
+ 
+ // Find and check the stored codeplug. Call once the board's flash works
+@@ -112,7 +128,7 @@ bool codeplug_channel(uint16_t number, channel_t *out);
+ // Reads of a used channel that failed (flash read or record decode), since start-up
+ uint32_t codeplug_channel_errors(void);
+ 
+-// Zones 0..count-1. With no zones stored there is one zone "All channels" holding every used channel
++// Zones 0..count-1. Zone 0 is always "All Channels" with every used channel; the stored ones follow
+ uint16_t codeplug_zone_count(void);
+ bool codeplug_zone(uint16_t index, zone_t *out);
+ // The name alone, false as codeplug_channel / codeplug_zone: a search by name reads 16 bytes a record, not all of it
+@@ -129,7 +145,7 @@ bool codeplug_channel_used(uint16_t number);
+ // bitmap without a flash read; the name is "" then. False when the codeplug can't be read
+ typedef bool (*codeplug_name_fn)(uint16_t number, const char *name, void *ctx);
+ bool codeplug_channel_names_each(codeplug_name_fn fn, void *ctx, bool names);
+-// true when the zones are stored ones (false: the virtual "All channels" zone)
++// true when the zones are stored ones (false: zone 0 only)
+ bool codeplug_zones_stored(void);
+ 
+ // --- Editing. Each returns false if nothing is stored and can't be (no flash), the argument is invalid, or the
+@@ -154,8 +170,7 @@ typedef enum {
+ codeplug_migrate_t codeplug_power_migrate(uint8_t saved_levels);
+ // The lowest unused channel number, 0 if all are used
+ uint16_t codeplug_free_channel(void);
+-// Replace zone index (0..count-1), or add one with index == codeplug_zone_count() (when only the virtual zone
+-// exists, index 0 replaces it with a stored zone). Channels that aren't stored are refused
++// Replace zone index (1..count-1), or add one with index == codeplug_zone_count(). Zone 0 can't be changed. Channels that aren't stored are refused
+ bool codeplug_set_zone(uint16_t index, const zone_t *z);
+ bool codeplug_delete_zone(uint16_t index);
+ // The index of the zone the last successful codeplug_set_zone wrote. An added zone takes the lowest free record, so
 diff --git a/core/codeplug/dmr_iddb.c b/core/codeplug/dmr_iddb.c
 index 0f4a8276e..bb5387c8f 100644
 --- a/core/codeplug/dmr_iddb.c
@@ -18717,6 +19085,119 @@ index 57369f90e..78235d223 100644
 +bool dmr_iddb_place(uint32_t id, char *out, size_t len);
 +
  #endif
+diff --git a/core/codeplug/zone_edit.c b/core/codeplug/zone_edit.c
+index 05bd0b262..41a250231 100644
+--- a/core/codeplug/zone_edit.c
++++ b/core/codeplug/zone_edit.c
+@@ -10,12 +10,7 @@
+ 
+ int zone_list_find(const zone_t *z, uint16_t channel)
+ {
+-	for (uint16_t i = 0; i < z->count; i++) {
+-		if (z->channels[i] == channel) {
+-			return i;
+-		}
+-	}
+-	return -1;
++	return codeplug_zone_find(z, channel);
+ }
+ 
+ zone_edit_result_t zone_list_insert(zone_t *z, uint16_t pos, uint16_t channel, uint16_t cap)
+@@ -26,7 +21,7 @@ zone_edit_result_t zone_list_insert(zone_t *z, uint16_t pos, uint16_t channel, u
+ 	if (zone_list_find(z, channel) >= 0) {
+ 		return ZONE_EDIT_IN_ZONE;
+ 	}
+-	if (z->count >= cap || z->count >= CODEPLUG_ZONE_MAX) {
++	if (z->kind != ZONE_LIST || z->count >= cap || z->count >= CODEPLUG_ZONE_MAX) {
+ 		return ZONE_EDIT_FULL;
+ 	}
+ 	memmove(&z->channels[pos + 1u], &z->channels[pos], (size_t)(z->count - pos) * sizeof(z->channels[0]));
+@@ -37,7 +32,7 @@ zone_edit_result_t zone_list_insert(zone_t *z, uint16_t pos, uint16_t channel, u
+ 
+ zone_edit_result_t zone_list_remove(zone_t *z, uint16_t pos)
+ {
+-	if (pos >= z->count) {
++	if (pos >= z->count || z->kind != ZONE_LIST) {
+ 		return ZONE_EDIT_NO_CHANNEL;
+ 	}
+ 	z->count--;
+@@ -47,7 +42,7 @@ zone_edit_result_t zone_list_remove(zone_t *z, uint16_t pos)
+ 
+ zone_edit_result_t zone_list_move(zone_t *z, uint16_t pos, int dir)
+ {
+-	if (pos >= z->count) {
++	if (pos >= z->count || z->kind != ZONE_LIST) {
+ 		return ZONE_EDIT_NO_CHANNEL;
+ 	}
+ 	int to = (int)pos + (dir < 0 ? -1 : 1);
+@@ -89,22 +84,13 @@ static zone_edit_result_t load(uint16_t zone)
+ 	return ZONE_EDIT_OK;
+ }
+ 
+-// Room for one more zone. Without stored zones the radio shows one virtual zone ("All channels"): it is stored first,
+-// so the user keeps the zone they saw and the new one comes after it. Refused while a detour holds the settings (before
+-// anything is written): the saved indexes couldn't move with the zones
++// Room for one more zone. Refused while a detour holds the settings (before anything is written): the saved indexes couldn't
++// move with the zones
+ static zone_edit_result_t make_room(void)
+ {
+ 	if (settings_held()) {
+ 		return ZONE_EDIT_FAILED;
+ 	}
+-	if (!codeplug_zones_stored()) {
+-		if (load(0) != ZONE_EDIT_OK || work.count == 0) {
+-			return ZONE_EDIT_OK;	// nothing to keep (no channels): the new zone is the first
+-		}
+-		if (write_back(0) != ZONE_EDIT_OK) {
+-			return ZONE_EDIT_FAILED;
+-		}
+-	}
+ 	return codeplug_zone_count() >= CODEPLUG_ZONES_MAX ? ZONE_EDIT_ZONES_FULL : ZONE_EDIT_OK;
+ }
+ 
+@@ -114,6 +100,9 @@ static zone_edit_result_t create_locked(uint16_t *index)
+ 	if (work.name[0] == '\0') {
+ 		return ZONE_EDIT_NO_NAME;
+ 	}
++	if (work.kind != ZONE_LIST) {
++		return ZONE_EDIT_FULL;
++	}
+ 	if (work.count > codeplug_zone_capacity() || work.count > CODEPLUG_ZONE_MAX) {
+ 		return ZONE_EDIT_FULL;
+ 	}
+@@ -131,7 +120,7 @@ static zone_edit_result_t create_locked(uint16_t *index)
+ 	if (!first) {
+ 		zone_settle_begin(false, codeplug_zone_add_index());	// the saved indexes, should the power go now
+ 	}
+-	zone_edit_result_t r = write_back(first ? 0 : codeplug_zone_count());
++	zone_edit_result_t r = write_back(codeplug_zone_count());
+ 	if (r == ZONE_EDIT_OK) {
+ 		uint16_t at = codeplug_zone_written();
+ 		if (!first) {
+@@ -229,14 +218,22 @@ zone_edit_result_t zone_edit_add_new(uint16_t zone, uint16_t pos, uint16_t numbe
+ 	}
+ 	if (r == ZONE_EDIT_OK) {
+ 		// The zone's checks first, so a full zone leaves no channel behind (a free number is in no zone)
+-		r = pos > work.count ? ZONE_EDIT_NO_CHANNEL : work.count >= codeplug_zone_capacity() ? ZONE_EDIT_FULL :
++		r = pos > work.count ? ZONE_EDIT_NO_CHANNEL : work.kind != ZONE_LIST || work.count >= codeplug_zone_capacity() ? ZONE_EDIT_FULL :
+ 										      ZONE_EDIT_OK;
+ 	}
++	bool all = work.kind == ZONE_ALL;	// it has the new channel as soon as that is stored
+ 	bool wrote = false;
++	if (r == ZONE_EDIT_FULL && all) {
++		r = ZONE_EDIT_OK;
++	}
+ 	if (r == ZONE_EDIT_OK) {
+ 		wrote = codeplug_set_channel(number, ch);
+ 		r = wrote ? ZONE_EDIT_OK : ZONE_EDIT_FAILED;
+ 	}
++	if (r == ZONE_EDIT_OK && all) {
++		storage_unlock();
++		return r;
++	}
+ 	if (r == ZONE_EDIT_OK) {
+ 		// Read the zone again: writing the channel can turn the built-in set into a stored codeplug, and the virtual
+ 		// zone (every channel) holds the new one already, at the end
 diff --git a/core/config.h b/core/config.h
 index 630b41ad4..8e5db87a2 100644
 --- a/core/config.h
@@ -19461,7 +19942,7 @@ index 7c43c2af1..982138a92 100644
 +
  #endif
 diff --git a/core/radio/radio_sm.c b/core/radio/radio_sm.c
-index 965cec218..b8a201f24 100644
+index 965cec218..b146aba94 100644
 --- a/core/radio/radio_sm.c
 +++ b/core/radio/radio_sm.c
 @@ -10,6 +10,7 @@
@@ -19576,7 +20057,42 @@ index 965cec218..b8a201f24 100644
  		sm->view.monitor = false;
  	}
  #if CONFIG_SFR_CWID
-@@ -2095,6 +2110,9 @@ static void dmr_configure(radio_sm_t *sm)
+@@ -1286,7 +1301,7 @@ static bool find_channel(const zone_t *z, int start, int dir, uint16_t *pos, cha
+ 	int n = z->count;
+ 	for (int i = 0; i < n; i++) {
+ 		int p = ((start + dir * i) % n + n) % n;
+-		if (channel_read(z->channels[p], ch)) {
++		if (channel_read(codeplug_zone_ch(z, p), ch)) {
+ 			*pos = (uint16_t)p;
+ 			return true;
+ 		}
+@@ -1337,13 +1352,13 @@ static void set_channel(radio_sm_t *sm, uint16_t pos, const channel_t *ch)
+ #if CONFIG_DMR_TRUNK
+ 	// A trunked channel starts its system; any other leaves it. Another channel of the system running keeps the
+ 	// engine where it is (a payload channel, another TSCC), not on the record's frequencies
+-	bool kept = t3_channel(sm, sm->zone.channels[pos], ch);
++	bool kept = t3_channel(sm, codeplug_zone_ch(&sm->zone, pos), ch);
+ 	uint32_t rx_hz = sm->view.ch.rx_hz, tx_hz = sm->view.ch.tx_hz;
+ 	uint8_t cc = sm->view.ch.color_code, ts = sm->view.ch.timeslot;
+ #endif
+ 	sm->view.vfo = false;
+ 	sm->view.zone_pos = pos;
+-	sm->view.channel_number = sm->zone.channels[pos];
++	sm->view.channel_number = codeplug_zone_ch(&sm->zone, pos);
+ 	load_channel(sm, ch);
+ #if CONFIG_DMR_TRUNK
+ 	if (kept) {
+@@ -1366,9 +1381,6 @@ static bool read_zone(uint16_t index, zone_t *z)
+ 	if (!codeplug_zone(index, z)) {
+ 		return false;
+ 	}
+-	if (z->count > CODEPLUG_ZONE_MAX) {
+-		z->count = CODEPLUG_ZONE_MAX;
+-	}
+ 	return z->count > 0;
+ }
+ 
+@@ -2095,6 +2107,9 @@ static void dmr_configure(radio_sm_t *sm)
  	}
  #endif
  	dmr_call_configure(&cfg);
@@ -19586,7 +20102,7 @@ index 965cec218..b8a201f24 100644
  	if (board.radio->dmr_channel != NULL && !sm->view.vfo) {
  		board.radio->dmr_channel(ch->rx_hz, ch->tx_hz, cfg.cc, cfg.ts,
  					 (uint16_t)cfg.talk_target.id,
-@@ -2116,8 +2134,8 @@ static void dmr_configure(radio_sm_t *sm)
+@@ -2116,8 +2131,8 @@ static void dmr_configure(radio_sm_t *sm)
  	sm->view.dmr.target_manual = sm->manual;
  	// The target with its flags in one update (dmr_publish copies the stack's own at the next tick): a reader never
  	// sees the new manual / one-shot flag beside the old target
@@ -19597,7 +20113,7 @@ index 965cec218..b8a201f24 100644
  	find_name(sm, cfg.talk_target.id, !cfg.talk_target.private_call, sm->view.dmr.target_name);
  	sm->view.dmr.alias_tx = alias;
  	sm->view.dmr.privacy = privacy;
-@@ -2360,13 +2378,13 @@ static void dmr_begin(radio_sm_t *sm)
+@@ -2360,13 +2375,13 @@ static void dmr_begin(radio_sm_t *sm)
  	// A new frequency with the stack running: the receiver drops the slot timing it took on the last one and searches
  	// again. Without it a modem may keep that timing and decode nothing from another transmitter until its own stale
  	// restart, 390-600 ms later: longer than a scan's dwell (gotchas 17.2). A start (set_mode) searches anyway
@@ -19613,7 +20129,67 @@ index 965cec218..b8a201f24 100644
  		sm->dmr_running = dmr_call_start();
  	}
  	sm->view.dmr.active = sm->dmr_running;
-@@ -5620,6 +5638,16 @@ static void scan_service(radio_sm_t *sm, const radio_status_t *st, uint32_t now_
+@@ -4813,8 +4828,8 @@ static bool scan_usable(uint16_t pos, void *ctx)
+ {
+ 	const radio_sm_t *sm = ctx;
+ 	channel_t ch;
+-	return pos < sm->zone.count && channel_read(sm->zone.channels[pos], &ch) && !ch.scan_skip &&
+-	       scan_listens(&ch, sm->zone.channels[pos]);
++	return pos < sm->zone.count && channel_read(codeplug_zone_ch(&sm->zone, pos), &ch) && !ch.scan_skip &&
++	       scan_listens(&ch, codeplug_zone_ch(&sm->zone, pos));
+ }
+ 
+ // Dual watch (SCAN_DUAL): the receiver alternates between two channels, dual[0] and dual[1], skip flags ignored. With
+@@ -4876,8 +4891,8 @@ static const zone_t *dual_read(const radio_sm_t *sm, const radio_dual_ref_t *r,
+ #else
+ 	(void)buf;
+ #endif
+-	return z != NULL && r->pos < z->count && channel_read(z->channels[r->pos], ch) &&
+-	       scan_listens(ch, z->channels[r->pos]) ? z : NULL;
++	return z != NULL && r->pos < z->count && channel_read(codeplug_zone_ch(z, r->pos), ch) &&
++	       scan_listens(ch, codeplug_zone_ch(z, r->pos)) ? z : NULL;
+ }
+ 
+ static bool dual_ok(const radio_sm_t *sm, const radio_dual_ref_t *r)
+@@ -5189,7 +5204,7 @@ static void scan_stop(radio_sm_t *sm, bool cancel, uint32_t now_ms)
+ 			}
+ 		} else if (sm->view.zone_pos != sc->origin_pos) {
+ 			channel_t ch;
+-			if (channel_read(sm->zone.channels[sc->origin_pos], &ch)) {
++			if (channel_read(codeplug_zone_ch(&sm->zone, sc->origin_pos), &ch)) {
+ 				set_channel(sm, sc->origin_pos, &ch);
+ 				tune(sm, now_ms);
+ 			}
+@@ -5211,7 +5226,7 @@ static void scan_stop(radio_sm_t *sm, bool cancel, uint32_t now_ms)
+ static bool scan_tune_pos(radio_sm_t *sm, uint16_t pos, uint32_t now_ms)
+ {
+ 	channel_t ch;
+-	if (pos >= sm->zone.count || !channel_read(sm->zone.channels[pos], &ch)) {
++	if (pos >= sm->zone.count || !channel_read(codeplug_zone_ch(&sm->zone, pos), &ch)) {
+ 		return false;
+ 	}
+ 	set_channel(sm, pos, &ch);
+@@ -5226,8 +5241,8 @@ static int scan_twin_pos(const radio_sm_t *sm, uint16_t fm, uint16_t from)
+ {
+ 	for (uint16_t pos = from; pos < sm->zone.count; pos++) {
+ 		channel_t ch;
+-		if (pos == fm || scan_pos_skipped(&sm->scan, pos) || !channel_read(sm->zone.channels[pos], &ch) ||
+-		    ch.scan_skip || ch.rx_hz != sm->view.ch.rx_hz || !scan_listens(&ch, sm->zone.channels[pos])) {
++		if (pos == fm || scan_pos_skipped(&sm->scan, pos) || !channel_read(codeplug_zone_ch(&sm->zone, pos), &ch) ||
++		    ch.scan_skip || ch.rx_hz != sm->view.ch.rx_hz || !scan_listens(&ch, codeplug_zone_ch(&sm->zone, pos))) {
+ 			continue;
+ 		}
+ 		if ((CONFIG_DMR && ch.mode == RADIO_MODE_DMR) || air_mode(ch.mode)) {
+@@ -5314,7 +5329,7 @@ static bool scan_step(radio_sm_t *sm, uint32_t now_ms)
+ 	} else {
+ 		int pos = scan_next_pos(sc, sm->zone.count, scan_usable, sm);
+ 		channel_t ch;
+-		if (pos < 0 || !channel_read(sm->zone.channels[pos], &ch)) {
++		if (pos < 0 || !channel_read(codeplug_zone_ch(&sm->zone, pos), &ch)) {
+ 			scan_stop(sm, false, now_ms);
+ 			return false;
+ 		}
+@@ -5620,6 +5635,16 @@ static void scan_service(radio_sm_t *sm, const radio_status_t *st, uint32_t now_
  #endif
  	scan_pause(sc, sm->view.monitor, now_ms);
  	bool dmr = sm->view.ch.mode == RADIO_MODE_DMR;
@@ -19630,7 +20206,34 @@ index 965cec218..b8a201f24 100644
  	bool air = air_mode(sm->view.ch.mode);
  	bool carrier = carrier_heard(sm, st->noise);
  	bool active, sync = false, digital = false;	// digital: the stop's own digital mode heard (scan_mixed)
-@@ -8016,7 +8044,7 @@ static void apply_prefs(radio_sm_t *sm, const settings_t *st)
+@@ -5885,7 +5910,7 @@ static void roam_rebuild(radio_sm_t *sm, uint32_t now_ms, bool user)
+ 	for (uint16_t p = 0; p < sm->zone.count; p++) {
+ 		uint32_t id;
+ 		bool priv;
+-		if (!channel_read(sm->zone.channels[p], &ch)) {
++		if (!channel_read(codeplug_zone_ch(&sm->zone, p), &ch)) {
+ 			continue;
+ 		}
+ 		any_flag |= ch.roam;
+@@ -5898,7 +5923,7 @@ static void roam_rebuild(radio_sm_t *sm, uint32_t now_ms, bool user)
+ 		}
+ 		memset(&sites[n], 0, sizeof(sites[n]));
+ 		sites[n].pos = p;
+-		sites[n].number = sm->zone.channels[p];
++		sites[n].number = codeplug_zone_ch(&sm->zone, p);
+ 		flagged[n] = ch.roam;
+ 		n++;
+ 	}
+@@ -5963,7 +5988,7 @@ static bool roam_tune(radio_sm_t *sm, uint8_t idx, bool force, uint32_t now_ms)
+ {
+ 	const roam_site_t *s = &sm->roam.site[idx];
+ 	channel_t ch;
+-	if (idx >= sm->roam.count || s->pos >= sm->zone.count || sm->zone.channels[s->pos] != s->number ||
++	if (idx >= sm->roam.count || s->pos >= sm->zone.count || codeplug_zone_ch(&sm->zone, s->pos) != s->number ||
+ 	    !channel_read(s->number, &ch)) {
+ 		return false;
+ 	}
+@@ -8016,7 +8041,7 @@ static void apply_prefs(radio_sm_t *sm, const settings_t *st)
  		}
  	}
  	if (!sm->temp_power) {
@@ -19639,7 +20242,30 @@ index 965cec218..b8a201f24 100644
  #if CONFIG_DMR
  		hotspot_follow_power(sm);	// the settings' power while a hotspot runs on it
  #endif
-@@ -8400,6 +8428,7 @@ static void settings_to_radio(const settings_t *st, radio_settings_t *s)
+@@ -8171,12 +8196,7 @@ static void persist_vfo(const radio_sm_t *sm, settings_t *st, uint8_t idx)
+ // The position of channel number in z, or -1
+ static int zone_find(const zone_t *z, uint16_t number)
+ {
+-	for (uint16_t i = 0; number != 0 && i < z->count; i++) {
+-		if (z->channels[i] == number) {
+-			return i;
+-		}
+-	}
+-	return -1;
++	return codeplug_zone_find(z, number);
+ }
+ 
+ // Zone zi, on channel number (or else near pos); false if the zone has no readable channel
+@@ -8250,7 +8270,7 @@ static void persist(radio_sm_t *sm, uint32_t now_ms)
+ 	if (z != NULL && !ZONES_MOVED(sm)) {
+ 		st->zone_index = zone;
+ 		st->zone_pos = pos;
+-		st->channel = pos < z->count ? z->channels[pos] : 0;
++		st->channel = pos < z->count ? codeplug_zone_ch(z, pos) : 0;
+ 	}
+ 	persist_vfo(sm, st, sm->vfo_idx);
+ 	if (sm->squelch_save) {
+@@ -8400,6 +8420,7 @@ static void settings_to_radio(const settings_t *st, radio_settings_t *s)
  	s->scan_beep = (st->rs_flags & SETTINGS_RS_SCAN_BEEP) != 0;
  	s->key_beep = (st->rs_flags & SETTINGS_RS_KEY_BEEP) != 0;
  	s->talk_permit = (st->rs_flags & SETTINGS_RS_NO_TALK_PERMIT) == 0;
@@ -19647,7 +20273,7 @@ index 965cec218..b8a201f24 100644
  	s->scan_resume = st->rs_scan_resume;
  	s->scan_hold_s = st->rs_scan_hold_s;
  	s->scan_delay_ms = st->rs_scan_delay_ms;
-@@ -8426,6 +8455,7 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
+@@ -8426,6 +8447,7 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
  	st->rs_flags = (uint8_t)((s->roger_beep ? SETTINGS_RS_ROGER_BEEP : 0) | (s->tx_inhibit ? SETTINGS_RS_TX_INHIBIT : 0) |
  				 (s->scan_priority ? SETTINGS_RS_SCAN_PRIORITY : 0) |
  				 (s->scan_beep ? SETTINGS_RS_SCAN_BEEP : 0) | (s->key_beep ? SETTINGS_RS_KEY_BEEP : 0) |
@@ -19655,7 +20281,7 @@ index 965cec218..b8a201f24 100644
  				 (s->talk_permit ? 0 : SETTINGS_RS_NO_TALK_PERMIT));
  	st->rs_scan_resume = s->scan_resume;
  	st->rs_scan_hold_s = s->scan_hold_s;
-@@ -8465,6 +8495,18 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
+@@ -8465,6 +8487,18 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
  	settings_end(now_ms);
  }
  
@@ -19674,7 +20300,26 @@ index 965cec218..b8a201f24 100644
  static void use_settings(radio_sm_t *sm, const radio_settings_t *s, uint32_t now_ms)
  {
  #if CONFIG_DMR
-@@ -8969,7 +9011,7 @@ void radio_sm_init(radio_sm_t *sm, uint32_t now_ms)
+@@ -8549,7 +8583,7 @@ static uint32_t zone_sum(const radio_sm_t *sm)
+ {
+ 	uint32_t h = sm->have_channels ? 2166136261u ^ sm->zone.count : 0;
+ 	for (uint16_t i = 0; sm->have_channels && i < sm->zone.count; i++) {
+-		h = (h ^ sm->zone.channels[i]) * 16777619u;
++		h = (h ^ codeplug_zone_ch(&sm->zone, i)) * 16777619u;
+ 	}
+ 	return h ^ sm->view.zone_index;
+ }
+@@ -8574,7 +8608,8 @@ static void reload(radio_sm_t *sm, uint32_t now_ms)
+ 	memset(sm->lookups, 0, sizeof(sm->lookups));
+ 	sm->lookup_next = 0;
+ #endif
+-	uint16_t number = sm->have_channels && sm->view.zone_pos < sm->zone.count ? sm->zone.channels[sm->view.zone_pos] : 0;
++	// The number as it was tuned: with "All Channels" the position may mean another channel by now
++	uint16_t number = !sm->have_channels ? 0 : sm->view.channel_number != 0 ? sm->view.channel_number : codeplug_zone_ch(&sm->zone, sm->view.zone_pos);
+ 	bool vfo = sm->view.vfo;
+ 	uint16_t zi = sm->view.zone_index, pos = sm->view.zone_pos;
+ #if CONFIG_ZONE_WRITE && CONFIG_SCAN
+@@ -8969,7 +9004,7 @@ void radio_sm_init(radio_sm_t *sm, uint32_t now_ms)
  
  #if CONFIG_DMR
  	bool modem_voice = board_modem_voice();
@@ -19683,7 +20328,16 @@ index 965cec218..b8a201f24 100644
  			(board.vocoder != NULL && board.vocoder->present != NULL && board.vocoder->present());
  	sm->view.dmr.codec = sm->codec;
  	dmr_call_init(board.dmr);	// board.dmr NULL: DMR channels receive nothing and refuse PTT
-@@ -9311,13 +9353,6 @@ static void ptt_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
+@@ -9183,7 +9218,7 @@ static void zone_pos_request(radio_sm_t *sm, const radio_req_t *req, bool busy,
+ 		return;
+ 	}
+ 	uint16_t pos = (uint16_t)req->arg;
+-	if (channel_read(sm->zone.channels[pos], &ch)) {
++	if (channel_read(codeplug_zone_ch(&sm->zone, pos), &ch)) {
+ 		set_channel(sm, pos, &ch);
+ 		tune(sm, now_ms);
+ 	}
+@@ -9311,13 +9346,6 @@ static void ptt_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
  
  static void monitor_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
  {
@@ -19697,7 +20351,7 @@ index 965cec218..b8a201f24 100644
  #if CONFIG_SCAN && CONFIG_DUAL_WATCH
  	// Before the DMR test: the receiver may be on the other channel, of the other mode
  	if (req->arg == 1 && dual_running(sm)) {
-@@ -9370,14 +9405,20 @@ static void power_request(radio_sm_t *sm, const radio_req_t *req)
+@@ -9370,14 +9398,20 @@ static void power_request(radio_sm_t *sm, const radio_req_t *req)
  		return;
  	}
  	int p = ((sm->view.power + req->arg) % n + n) % n;
@@ -19719,7 +20373,7 @@ index 965cec218..b8a201f24 100644
  #endif
  	changed(sm);
  }
-@@ -10431,7 +10472,11 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
+@@ -10431,7 +10465,11 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
  		bcast_status(sm, &st);
  	else
  #endif
@@ -20070,6 +20724,51 @@ index 79bd13b4f..690327e1d 100644
  		bool polled = false;
  		if (woken || (int32_t)(now - next_tick) >= 0) {
  			radio_sm_tick(&sm, hal_millis());
+diff --git a/core/radio/scan.c b/core/radio/scan.c
+index 28a27f9a5..b7b24da84 100644
+--- a/core/radio/scan.c
++++ b/core/radio/scan.c
+@@ -175,12 +175,12 @@ scan_act_t scan_poll(scan_t *s, uint32_t now_ms, bool active, bool carrier, bool
+ 
+ bool scan_pos_skipped(const scan_t *s, uint16_t pos)
+ {
+-	return pos < CODEPLUG_ZONE_MAX && (s->skip[pos / 8] & (1u << (pos % 8))) != 0;
++	return pos < CODEPLUG_CHANNELS_MAX && (s->skip[pos / 8] & (1u << (pos % 8))) != 0;
+ }
+ 
+ bool scan_nuisance_pos(scan_t *s, uint16_t pos)
+ {
+-	if (pos >= CODEPLUG_ZONE_MAX || scan_pos_skipped(s, pos)) {
++	if (pos >= CODEPLUG_CHANNELS_MAX || scan_pos_skipped(s, pos)) {
+ 		return false;
+ 	}
+ 	s->skip[pos / 8] |= (uint8_t)(1u << (pos % 8));
+diff --git a/core/radio/scan.h b/core/radio/scan.h
+index 9766347db..7d99f4b03 100644
+--- a/core/radio/scan.h
++++ b/core/radio/scan.h
+@@ -56,7 +56,7 @@ typedef struct {
+ 	uint16_t sweep_pos;	// the zone sweep's last position (priority revisits don't move it)
+ 	uint8_t since_priority;	// stops since the start channel
+ 	// Nuisance delete: zone positions, or VFO frequencies, left out until the scan stops
+-	uint8_t skip[(CODEPLUG_ZONE_MAX + 7) / 8];
++	uint8_t skip[(CODEPLUG_CHANNELS_MAX + 7) / 8];
+ 	uint32_t skip_hz[SCAN_VFO_NUISANCE_MAX];
+ 	uint8_t skipped;
+ 	// VFO range (inclusive)
+diff --git a/core/satellite/channels.c b/core/satellite/channels.c
+index d90a57379..0ae2ed4a1 100644
+--- a/core/satellite/channels.c
++++ b/core/satellite/channels.c
+@@ -48,7 +48,7 @@ static bool has_channel(const zone_t *zone, const char *name)
+ {
+ 	channel_t channel;
+ 	for (uint16_t i = 0; i < zone->count; i++) {
+-		if (codeplug_channel(zone->channels[i], &channel) && strcmp(channel.name, name) == 0)
++		if (codeplug_channel(codeplug_zone_ch(zone, i), &channel) && strcmp(channel.name, name) == 0)
+ 			return true;
+ 	}
+ 	return false;
 diff --git a/core/settings/settings.c b/core/settings/settings.c
 index bd54efc0d..af6314e00 100644
 --- a/core/settings/settings.c
@@ -20124,7 +20823,7 @@ index 34e724847..c6d94bd7f 100644
  #define SETTINGS_RPT_BEACON		0x01u	// our repeater roles key an idle beacon
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..dc96fb614
+index 000000000..9dd363d8e
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -20135,7 +20834,7 @@ index 000000000..dc96fb614
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.15"
++#define FIRMWARE_VERSION	"v2.16"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
@@ -21273,10 +21972,38 @@ index 000000000..0381da826
 +}
 +#endif
 diff --git a/core/ui/ui_dual.c b/core/ui/ui_dual.c
-index 4a22e9b07..05670e2de 100644
+index 4a22e9b07..37d3ccfa8 100644
 --- a/core/ui/ui_dual.c
 +++ b/core/ui/ui_dual.c
-@@ -263,6 +263,10 @@ static void pane_fill(uint8_t i)
+@@ -107,11 +107,10 @@ static bool find_code(int32_t code, uint16_t first, ui_dual_ref_t *r)
+ 		uint16_t zi = (uint16_t)((first + k) % n);
+ 		if (!codeplug_zone(zi, z))
+ 			continue;
+-		for (uint16_t p = 0; p < z->count && p < CODEPLUG_ZONE_MAX; p++) {
+-			if (z->channels[p] == code) {
+-				*r = (ui_dual_ref_t){ false, zi, p };
+-				return true;
+-			}
++		int p = codeplug_zone_find(z, (uint16_t)code);
++		if (p >= 0) {
++			*r = (ui_dual_ref_t){ false, zi, (uint16_t)p };
++			return true;
+ 		}
+ 	}
+ 	return false;
+@@ -216,9 +215,9 @@ static void pane_fill(uint8_t i)
+ 		if (!ui_svc_vfo_get((uint8_t)ref[i].pos, &ui_tmp_ch) && ui_view()->vfo && ui_view()->vfo_index == ref[i].pos)
+ 			ui_tmp_ch = ui_view()->ch;
+ 	} else {
+-		if (!codeplug_zone(ref[i].zone, z) || ref[i].pos >= z->count || !codeplug_channel(z->channels[ref[i].pos], &ui_tmp_ch))
++		if (!codeplug_zone(ref[i].zone, z) || ref[i].pos >= z->count || !codeplug_channel(codeplug_zone_ch(z, ref[i].pos), &ui_tmp_ch))
+ 			return;
+-		p->number = z->channels[ref[i].pos];
++		p->number = codeplug_zone_ch(z, ref[i].pos);
+ 		strcpy(p->zone, z->name);
+ 		strcpy(p->name, ui_tmp_ch.name);
+ 	}
+@@ -263,6 +262,10 @@ static void pane_fill(uint8_t i)
  	}
  #endif
  	if (ui_tmp_ch.rx_tone.type == TONE_NONE && ui_tmp_ch.tx_tone.type == TONE_NONE) {
@@ -21287,7 +22014,7 @@ index 4a22e9b07..05670e2de 100644
  		sb_str(&b, TR(CHIP_NO_TONE, "No tone"));
  	} else {
  		const subtone_t *t = ui_tmp_ch.tx_tone.type != TONE_NONE ? &ui_tmp_ch.tx_tone : &ui_tmp_ch.rx_tone;
-@@ -270,7 +274,10 @@ static void pane_fill(uint8_t i)
+@@ -270,7 +273,10 @@ static void pane_fill(uint8_t i)
  			sb_chr(&b, 'T');
  		sb_tone(&b, t);
  	}
@@ -21299,7 +22026,7 @@ index 4a22e9b07..05670e2de 100644
  }
  
  static void snap_take(uint8_t i, const radio_view_t *v)
-@@ -352,12 +359,12 @@ static void snap_put(uint8_t i, radio_view_t *v)
+@@ -352,12 +358,12 @@ static void snap_put(uint8_t i, radio_view_t *v)
  	v->dmr.active = s->active;
  	v->dmr.rmo = s->rmo;
  	v->dmr.alias_tx = s->alias_tx;
@@ -21314,7 +22041,43 @@ index 4a22e9b07..05670e2de 100644
  	memcpy(v->dmr.target_name, s->target_name, sizeof v->dmr.target_name);
  	v->dmr.reply_active = false;	// the reply window is the tuned channel's
  #endif
-@@ -742,8 +749,8 @@ bool ui_dual_home_key(const input_event_t *ev)
+@@ -375,12 +381,12 @@ static void snap_seed(uint8_t i, const radio_view_t *v)
+ 			return;
+ 		strcpy(s->zone_name, "VFO");
+ 	} else {
+-		if (!codeplug_zone(ref[i].zone, z) || ref[i].pos >= z->count || !codeplug_channel(z->channels[ref[i].pos], &s->ch))
++		if (!codeplug_zone(ref[i].zone, z) || ref[i].pos >= z->count || !codeplug_channel(codeplug_zone_ch(z, ref[i].pos), &s->ch))
+ 			return;
+ 		s->zone_index = ref[i].zone;
+ 		s->zone_pos = ref[i].pos;
+ 		s->zone_size = z->count;
+-		s->channel_number = z->channels[ref[i].pos];
++		s->channel_number = codeplug_zone_ch(z, ref[i].pos);
+ 		strcpy(s->zone_name, z->name);
+ 	}
+ 	s->valid = true;
+@@ -471,9 +477,9 @@ static bool b_default(const ui_dual_ref_t *a, ui_dual_ref_t *out)
+ 		if (!codeplug_zone(zi, z) || z->count == 0)
+ 			continue;
+ 		uint16_t start = k == 0 && !a->vfo ? (uint16_t)(a->pos + 1u) : 0;
+-		for (uint16_t j = 0; j < z->count && j < CODEPLUG_ZONE_MAX; j++) {
++		for (uint16_t j = 0; j < z->count; j++) {
+ 			ui_dual_ref_t r = { false, zi, (uint16_t)((start + j) % z->count) };
+-			if (!ref_same(&r, a) && codeplug_channel(z->channels[r.pos], &ui_tmp_ch)) {
++			if (!ref_same(&r, a) && codeplug_channel(codeplug_zone_ch(z, r.pos), &ui_tmp_ch)) {
+ 				*out = r;
+ 				return true;
+ 			}
+@@ -622,7 +628,7 @@ static void pane_changed(uint8_t pane, const ui_dual_ref_t *old)
+ 		chan[pane] = *old;	// the VFO key goes back to it
+ 		chan_ok[pane] = true;
+ #if CONFIG_ZONE_WRITE
+-		chan_num[pane] = codeplug_zone(old->zone, z) && old->pos < z->count ? z->channels[old->pos] : 0;
++		chan_num[pane] = codeplug_zone(old->zone, z) && old->pos < z->count ? codeplug_zone_ch(z, old->pos) : 0;
+ 		chan_ok[pane] = chan_num[pane] != 0;
+ #endif
+ 	}
+@@ -742,8 +748,8 @@ bool ui_dual_home_key(const input_event_t *ev)
  		ui_dual_select(ev->action == ACT_NAV_RIGHT ? 1 : 0);
  		return true;
  	case ACT_CONTEXT:
@@ -21325,7 +22088,7 @@ index 4a22e9b07..05670e2de 100644
  		// Home commits typed VFO digits with #; the actions open only with no entry in progress.
  		ui_push(SCR_DUAL, 0);
  		return true;
-@@ -1018,9 +1025,12 @@ static bool resume_poll(ui_dual_t *d, const radio_view_t *v)
+@@ -1018,9 +1024,12 @@ static bool resume_poll(ui_dual_t *d, const radio_view_t *v)
  		return false;
  	uint8_t sel = (code & UI_DUAL_B_SEL) ? 1 : 0;
  	ui_dual_ref_t other;
@@ -21340,8 +22103,29 @@ index 4a22e9b07..05670e2de 100644
  	ref[!sel] = other;
  	if (ref_same(&ref[0], &ref[1]) || !ui_svc_dual(ref, sel))
  		return false;
+@@ -1315,9 +1324,9 @@ static bool pick_raw_label(uint16_t raw, char *buf, uint8_t len)
+ 		sb_str(&b, TR(WORD_ZONE, "Zone"));
+ 		return true;
+ 	}
+-	if (!pick_z_ok || raw - 1u >= pz->count || !codeplug_channel_name(pz->channels[raw - 1u], name))
++	if (!pick_z_ok || raw - 1u >= pz->count || !codeplug_channel_name(codeplug_zone_ch(pz, raw - 1u), name))
+ 		return false;
+-	sb_u32(&b, pz->channels[raw - 1u], 1);
++	sb_u32(&b, codeplug_zone_ch(pz, raw - 1u), 1);
+ 	sb_chr(&b, ' ');
+ 	sb_str(&b, name);
+ 	return true;
+@@ -1354,7 +1363,7 @@ static void pick_item(uint16_t i, ui_item_t *it)
+ 		}
+ 		return;
+ 	}
+-	if (!pick_z_ok || raw - 1u >= pick_z.count || !codeplug_channel(pick_z.channels[raw - 1u], &ui_tmp_ch))
++	if (!pick_z_ok || raw - 1u >= pick_z.count || !codeplug_channel(codeplug_zone_ch(&pick_z, raw - 1u), &ui_tmp_ch))
+ 		return;
+ 	pick_raw_label(raw, it->label, sizeof it->label);
+ 	sb_init(&b, it->value, sizeof it->value);
 diff --git a/core/ui/ui_find.c b/core/ui/ui_find.c
-index 14f2bee69..3f13ff52f 100644
+index 14f2bee69..2c9522023 100644
 --- a/core/ui/ui_find.c
 +++ b/core/ui/ui_find.c
 @@ -34,8 +34,10 @@ static const struct {
@@ -21373,6 +22157,15 @@ index 14f2bee69..3f13ff52f 100644
  		uint32_t hz = ui_freq_parse(query, (uint8_t)len);
  		if (hz != 0)
  			add(FR_FREQ, hz);
+@@ -203,7 +206,7 @@ void ui_find_run(void)
+ 	// 2. Names: channels in this zone
+ 	uint8_t found = 0;
+ 	for (uint16_t i = 0; have_zone && i < zone.count && found < 4; i++) {
+-		if (codeplug_channel_name(zone.channels[i], rec_name) && ui_t9_match(rec_name, query)) {
++		if (codeplug_channel_name(codeplug_zone_ch(&zone, i), rec_name) && ui_t9_match(rec_name, query)) {
+ 			add(FR_CHANNEL, i);
+ 			found++;
+ 		}
 @@ -219,7 +222,7 @@ void ui_find_run(void)
  	// Zones by name
  	uint16_t zn = codeplug_zone_count();
@@ -21399,6 +22192,15 @@ index 14f2bee69..3f13ff52f 100644
  		for (uint8_t i = 0; i < ui_set_item_count(g) && found < 3; i++) {
  			const char *syn = NULL;
  			if (ui_t9_match(ui_set_item_name(g, i, false, &syn), query) ||
+@@ -345,7 +348,7 @@ static void find_item(uint16_t i, ui_item_t *it)
+ 		sb_str(&b, TR(FIND_ROW_CH, "Ch "));
+ 		sb_u32(&b, r->ref + 1u, 1);
+ 		if (codeplug_zone(v->zone_index, &zone) && r->ref < zone.count &&
+-		    codeplug_channel_name(zone.channels[r->ref], rec_name)) {
++		    codeplug_channel_name(codeplug_zone_ch(&zone, r->ref), rec_name)) {
+ 			sb_chr(&b, ' ');
+ 			sb_str(&b, rec_name);
+ 		}
 @@ -377,7 +380,7 @@ static void find_item(uint16_t i, ui_item_t *it)
  		sb_str(&vb, TR(CHIP_NOT_SAVED, TEXT_ALT_OPEN "Not saved" TEXT_ALT_NEXT TEXT_ALT_CLOSE));
  		break;
@@ -21418,7 +22220,7 @@ index 14f2bee69..3f13ff52f 100644
  		sb_str(&vb, TEXT_ALT_OPEN "VFO" TEXT_ALT_NEXT TEXT_ALT_CLOSE);
  		break;
 diff --git a/core/ui/ui_menus.c b/core/ui/ui_menus.c
-index 99a280107..e19e2079d 100644
+index 99a280107..f2f89a028 100644
 --- a/core/ui/ui_menus.c
 +++ b/core/ui/ui_menus.c
 @@ -1,10 +1,12 @@
@@ -21595,7 +22397,117 @@ index 99a280107..e19e2079d 100644
  	.count = ui_filter_count, .item = contacts_list_item, .select = contacts_select, .context = contacts_context,
  	.target = contacts_list_target,
  	.filter = &(const ui_filter_def_t){ .raw_count = contacts_list_raw_count, .raw_label = contacts_list_raw_label,
-@@ -2495,7 +2578,7 @@ static bool chlist_raw_label(uint16_t raw, char *buf, uint8_t len)
+@@ -1450,7 +1533,9 @@ static zone_t zone_cache;
+ static uint16_t zone_cached = 0xFFFF;
+ 
+ // With the zone editor (ui.md 2.2) the list's raw rows are "Add channel", the channels, "Zone options"
+-#define ZE_ADD		(CONFIG_ZONE_EDIT ? 1u : 0u)
++// Not in "All Channels" and in a zone too long to edit here: those show their channels only
++#define ZE_ADD		(CONFIG_ZONE_EDIT && zone_of_frame()->kind == ZONE_LIST ? 1u : 0u)
++static const zone_t *zone_of_frame(void);
+ #if CONFIG_ZONE_EDIT
+ #if !CONFIG_CHANNEL_EDIT
+ #error "CONFIG_ZONE_EDIT needs CONFIG_CHANNEL_EDIT"
+@@ -1510,12 +1595,20 @@ static uint16_t zone_raw_count(void)
+ // The editor's rows: their label, NULL for a channel's row
+ static const char *zone_edit_row(uint16_t raw)
+ {
++	if (ZE_ADD == 0u)
++		return NULL;
+ 	if (raw == 0)
+ 		return TR(ZONE_ROW_ADD_CHANNEL, "Add channel");
+ 	return raw > zone_of_frame()->count ? TR(ZONE_ROW_OPTIONS, "Zone options") : NULL;
+ }
+ #endif
+ 
++// The number in front: the position in a zone, and in "All Channels" the channel's own, as everywhere else
++static uint16_t zone_row_number(const zone_t *z, uint16_t pos)
++{
++	return z->kind == ZONE_ALL ? codeplug_zone_ch(z, pos) : (uint16_t)(pos + 1u);
++}
++
+ static bool zone_raw_label(uint16_t raw, char *buf, uint8_t len)
+ {
+ 	char name[CODEPLUG_NAME_LEN + 1];
+@@ -1529,9 +1622,9 @@ static bool zone_raw_label(uint16_t raw, char *buf, uint8_t len)
+ 	}
+ #endif
+ 	uint16_t pos = (uint16_t)(raw - ZE_ADD);
+-	if (pos >= z->count || !codeplug_channel_name(z->channels[pos], name))
++	if (pos >= z->count || !codeplug_channel_name(codeplug_zone_ch(z, pos), name))
+ 		return false;
+-	sb_u32(&b, pos + 1u, 1);
++	sb_u32(&b, zone_row_number(z, pos), 1);
+ 	sb_chr(&b, ' ');
+ 	sb_str(&b, name);
+ 	return true;
+@@ -1546,7 +1639,7 @@ static void zone_focus(uint16_t num)
+ 		uint16_t pos = (uint16_t)(ui_filter_raw(i) - ZE_ADD);
+ 		if (pos >= z->count)
+ 			continue;
+-		if (num != 0 ? z->channels[pos] == num : !v->vfo && v->zone_index == ui_frame()->arg && pos == v->zone_pos)
++		if (num != 0 ? codeplug_zone_ch(z, pos) == num : !v->vfo && v->zone_index == ui_frame()->arg && pos == v->zone_pos)
+ 			ui_frame()->focus = i;
+ 	}
+ }
+@@ -1596,15 +1689,15 @@ static void zone_item(uint16_t i, ui_item_t *it)
+ 	}
+ #endif
+ 	raw = (uint16_t)(raw - ZE_ADD);		// the position in the zone
+-	if (raw >= z->count || !codeplug_channel(z->channels[raw], ch))
++	if (raw >= z->count || !codeplug_channel(codeplug_zone_ch(z, raw), ch))
+ 		return;
+ 	sbuf_t b;
+ 	sb_init(&b, it->label, sizeof it->label);
+-	sb_u32(&b, raw + 1u, 2);
++	sb_u32(&b, zone_row_number(z, raw), 2);
+ 	sb_chr(&b, ' ');
+ 	sb_str(&b, ch->name);
+ 	sb_init(&b, it->value, sizeof it->value);
+-	if (!sb_channel_row(&b, z->channels[raw], ch))
++	if (!sb_channel_row(&b, codeplug_zone_ch(z, raw), ch))
+ 		it->flags |= UI_ITEM_DIM;	// a trunked channel whose system isn't set up: locked out
+ 	const radio_view_t *v = ui_view();
+ 	if (!v->vfo && v->zone_index == ui_frame()->arg && v->zone_pos == raw)
+@@ -1617,6 +1710,10 @@ static void zone_context(uint16_t i)
+ 	uint16_t raw = ui_filter_raw(i);
+ 	if (zone_edit_row(raw) != NULL)
+ 		return;
++	if (zone_of_frame()->kind != ZONE_LIST) {
++		ui_toast(zone_of_frame()->kind == ZONE_ALL ? "Has every channel" : "Edit on computer");
++		return;
++	}
+ 	ze_zone = ui_frame()->arg;
+ 	ui_push(SCR_ZCHANNEL, (uint16_t)(raw - ZE_ADD));
+ }
+@@ -1641,7 +1738,7 @@ static void zone_select(uint16_t i, bool hold)
+ 	(void)hold;
+ 	const zone_t *z = zone_of_frame();
+ 	uint16_t pos = (uint16_t)(raw - ZE_ADD);
+-	if (pos < z->count && ch_locked(z->channels[pos]))
++	if (pos < z->count && ch_locked(codeplug_zone_ch(z, pos)))
+ 		return;
+ 	if (v->vfo)
+ 		radio_req_vfo(false);
+@@ -1653,7 +1750,7 @@ static void zone_select(uint16_t i, bool hold)
+ 
+ static const char *zone_title(void)
+ {
+-	return zone_of_frame()->name;
++	return zone_of_frame()->kind == ZONE_ALL ? "Channels" : zone_of_frame()->name;
+ }
+ 
+ #if CONFIG_ZONE_SHARE || CONFIG_CONTACT_EDIT
+@@ -2473,7 +2570,7 @@ static uint16_t chlist_current(void)
+ 	const radio_view_t *v = ui_view();
+ 	if (v->vfo || !codeplug_zone(v->zone_index, z) || v->zone_pos >= z->count)
+ 		return 0;
+-	return z->channels[v->zone_pos];
++	return codeplug_zone_ch(z, v->zone_pos);
+ }
+ 
+ static uint16_t chlist_raw_count(void)
+@@ -2495,7 +2592,7 @@ static bool chlist_raw_label(uint16_t raw, char *buf, uint8_t len)
  {
  	char name[CODEPLUG_NAME_LEN + 1];
  	if (CHLIST_NEW && raw == 0) {
@@ -21604,7 +22516,7 @@ index 99a280107..e19e2079d 100644
  		return true;
  	}
  	if (!codeplug_channel_name(CHLIST_NUM(raw), name))
-@@ -2537,7 +2620,7 @@ static bool chlist_raw_used(uint16_t raw)
+@@ -2537,7 +2634,7 @@ static bool chlist_raw_used(uint16_t raw)
  
  static void chlist_raw_each(ui_raw_fn fn, void *ctx, bool labels)
  {
@@ -21613,7 +22525,7 @@ index 99a280107..e19e2079d 100644
  		return;
  	ch_rows(CHLIST_NEW, NULL, fn, ctx, labels);
  }
-@@ -2557,7 +2640,7 @@ static void chlist_item(uint16_t i, ui_item_t *it)
+@@ -2557,7 +2654,7 @@ static void chlist_item(uint16_t i, ui_item_t *it)
  {
  	channel_t *const ch = &ui_tmp_ch;
  	if (CHLIST_NEW && ui_filter_raw(i) == 0) {
@@ -21622,7 +22534,25 @@ index 99a280107..e19e2079d 100644
  		return;
  	}
  	uint16_t num = CHLIST_NUM(ui_filter_raw(i));
-@@ -3837,7 +3920,7 @@ static void chinfo_select(uint16_t i, bool hold)
+@@ -2586,7 +2683,7 @@ static bool chlist_tune(uint16_t num)
+ 		if ((k == 0 && v->vfo) || (k > 0 && zi == v->zone_index && !v->vfo) || !codeplug_zone(zi, z))
+ 			continue;
+ 		for (uint16_t pos = 0; pos < z->count; pos++) {
+-			if (z->channels[pos] != num)
++			if (codeplug_zone_ch(z, pos) != num)
+ 				continue;
+ 			if (v->vfo)
+ 				radio_req_vfo(false);
+@@ -3055,7 +3152,7 @@ static void sb_chinfo_zones(sbuf_t *b, uint16_t num)
+ 		if (!codeplug_zone(zi, z))
+ 			continue;
+ 		for (uint16_t pos = 0; pos < z->count; pos++) {
+-			if (z->channels[pos] != num)
++			if (codeplug_zone_ch(z, pos) != num)
+ 				continue;
+ 			if (found++)
+ 				sb_str(&ab, ", ");
+@@ -3837,7 +3934,7 @@ static void chinfo_select(uint16_t i, bool hold)
  #if CONFIG_ZONE_EDIT
  	case CE_ZONES: ui_push(SCR_CHZONES, ced_num); break;
  #else
@@ -21631,7 +22561,45 @@ index 99a280107..e19e2079d 100644
  #endif
  	case CE_GO:
  		if (ced_changed(CE_COUNT))
-@@ -4998,6 +5081,8 @@ static char id_body[48];
+@@ -4199,7 +4296,7 @@ static void zchan_enter(void)
+ 	ze_read();
+ 	uint16_t pos = ui_frame()->arg;
+ 	zc_name[0] = 0;
+-	if (pos < ze_z.count && codeplug_channel(ze_z.channels[pos], ch))
++	if (pos < ze_z.count && codeplug_channel(codeplug_zone_ch(&ze_z, pos), ch))
+ 		strcpy(zc_name, ch->name);
+ }
+ 
+@@ -4231,7 +4328,7 @@ static void zchan_select(uint16_t i, bool hold)
+ 	uint16_t pos = ui_frame()->arg;
+ 	if (pos >= ze_z.count)
+ 		return;
+-	uint16_t num = ze_z.channels[pos];
++	uint16_t num = codeplug_zone_ch(&ze_z, pos);
+ 	if (i == ZC_UP || i == ZC_DOWN) {
+ 		int dir = i == ZC_UP ? -1 : 1;
+ 		if (zone_list_move(&ze_z, pos, dir) != ZONE_EDIT_OK) {
+@@ -4388,6 +4485,10 @@ static void chz_select(uint16_t i, bool hold)
+ 	int at = chz_pos(i);
+ 	if (at == -2)
+ 		return;
++	if (ui_tmp_zone.kind != ZONE_LIST) {
++		ui_toast(ui_tmp_zone.kind == ZONE_ALL ? "Has every channel" : "Edit on computer");
++		return;
++	}
+ 	if (at < 0 && ui_tmp_zone.count >= codeplug_zone_capacity()) {
+ 		ui_toast("Zone full");
+ 		return;
+@@ -4549,7 +4650,7 @@ void ui_menus_codeplug(void)
+ 	ui_frame_t *f = ui_frame();
+ 	if (f->scr != SCR_ZCHANNEL && f->scr != SCR_ZPICK && f->scr != SCR_ZONEEDIT && f->scr != SCR_ZONEDEL)
+ 		return;
+-	uint16_t num = f->scr == SCR_ZCHANNEL && f->arg < ze_z.count ? ze_z.channels[f->arg] : 0;
++	uint16_t num = f->scr == SCR_ZCHANNEL && f->arg < ze_z.count ? codeplug_zone_ch(&ze_z, f->arg) : 0;
+ 	ze_read();
+ 	if (f->scr == SCR_ZCHANNEL) {
+ 		int at = zone_list_find(&ze_z, num);
+@@ -4998,6 +5099,8 @@ static char id_body[48];
  
  static const char *dmr_id_body(void)
  {
@@ -21640,7 +22608,7 @@ index 99a280107..e19e2079d 100644
  	sbuf_t b;
  	sb_init(&b, id_body, sizeof id_body);
  	sb_str(&b, TR(BODY_SAVED_IN_CODEPLUG, "Saved in the codeplug"));
-@@ -5513,8 +5598,6 @@ static const ui_scr_def_t trim_screen = {
+@@ -5513,8 +5616,6 @@ static const ui_scr_def_t trim_screen = {
  // image and the codec. From AUTHORS and platform/<platform>/THIRD_PARTY, through the header make generates
  // (tools/gen_about.py)
  
@@ -21649,7 +22617,7 @@ index 99a280107..e19e2079d 100644
  static uint16_t about_first;	// first line shown
  static uint16_t about_max;	// the largest first line (from the last draw)
  
-@@ -5577,65 +5660,23 @@ static const char *about_text(void)
+@@ -5577,65 +5678,23 @@ static const char *about_text(void)
  	static char t[ABOUT_TEXT_MAX];
  	sbuf_t b;
  	sb_init(&b, t, sizeof t);
@@ -21720,7 +22688,7 @@ index 99a280107..e19e2079d 100644
  	return t;
  }
  
-@@ -5831,7 +5872,7 @@ static void bt_draw(void)
+@@ -5831,7 +5890,7 @@ static void bt_draw(void)
  			sb_str(&sb, "us");
  		}
  	}
@@ -21729,7 +22697,7 @@ index 99a280107..e19e2079d 100644
  }
  
  // A step from the knob (1) or Up / Down: 1 on a knob with end stops, which can't turn far, else 50
-@@ -6369,7 +6410,7 @@ static void crash_to_raw_each(ui_raw_fn fn, void *ctx, bool labels) { (void)labe
+@@ -6369,7 +6428,7 @@ static void crash_to_raw_each(ui_raw_fn fn, void *ctx, bool labels) { (void)labe
  static const ui_scr_def_t crash_to_screen = {
  	.name = "crash_to", .flags = SF_LIST | SF_FILTER, .prefix = TRN(CRASH_TITLE_SEND_TO, "Send To"),
  	.hint = TRN(HINT_FIND_OK_PICK_BACK, "0-9 find  OK pick  Back"),
@@ -21738,7 +22706,7 @@ index 99a280107..e19e2079d 100644
  	.count = ui_filter_count, .item = contacts_item, .select = crash_to_select,
  	.filter = &(const ui_filter_def_t){ .raw_count = contacts_raw_count, .raw_label = contacts_raw_label,
  		.raw_each = crash_to_raw_each },
-@@ -6428,8 +6469,7 @@ void ui_crash_tick(uint32_t now_ms)
+@@ -6428,8 +6487,7 @@ void ui_crash_tick(uint32_t now_ms)
  
  // ======================= Tools =======================
  
@@ -21748,7 +22716,7 @@ index 99a280107..e19e2079d 100644
  enum { T_SCAN, T_POSITION, T_HOTSPOT, T_USB_NET, T_SFR, T_ROAM, T_DIAG, T_APRS, T_SATELLITE, T_ZONE_OFFER, T_COUNT };
  
  // A tool this build doesn't have is left out of the list
-@@ -6439,7 +6479,18 @@ static bool tool_shown(uint16_t i)
+@@ -6439,7 +6497,18 @@ static bool tool_shown(uint16_t i)
  	if (i == T_ZONE_OFFER)
  		return offer_waiting();	// 0 on the keypad: only while another radio's zone waits
  #endif
@@ -21768,7 +22736,7 @@ index 99a280107..e19e2079d 100644
  }
  
  static uint16_t tools_last;	// the highest tool's number, found on each count (the list counts before the hint)
-@@ -6450,7 +6501,7 @@ static uint16_t tools_count(void)
+@@ -6450,7 +6519,7 @@ static uint16_t tools_count(void)
  	for (uint16_t i = 0; i < T_COUNT; i++) {
  		if (tool_shown(i)) {
  			n++;
@@ -21777,7 +22745,7 @@ index 99a280107..e19e2079d 100644
  		}
  	}
  	tools_last = last;
-@@ -6490,7 +6541,7 @@ static void tools_item(uint16_t row, ui_item_t *it)
+@@ -6490,7 +6559,7 @@ static void tools_item(uint16_t row, ui_item_t *it)
  	if (i >= T_COUNT)
  		return;
  	str_copy(it->label, sizeof it->label, tr(names[i]));
@@ -21786,7 +22754,7 @@ index 99a280107..e19e2079d 100644
  	sbuf_t b;
  	sb_init(&b, it->value, sizeof it->value);
  	switch (i) {
-@@ -6592,7 +6643,7 @@ static const ui_scr_def_t tools_screen = {
+@@ -6592,7 +6661,7 @@ static const ui_scr_def_t tools_screen = {
  
  typedef enum { ST_TOGGLE, ST_LIST, ST_NUMBER, ST_ACTION } set_type_t;
  enum { SA_DIAG, SA_FIRMWARE, SA_CODEPLUG, SA_RESET, SA_MY_RADIO, SA_CRASH, SA_LANGUAGE, SA_HARDWARE, SA_FIXED_POS,
@@ -21795,7 +22763,7 @@ index 99a280107..e19e2079d 100644
  
  typedef struct {
  	tr_id_t name;			// TRN; TR_NONE for a key's row (set_name)
-@@ -6646,10 +6697,10 @@ static const tr_id_t n_tot[] = { TRN(VALUE_OFF, "Off"), TRX(VALUE_30_S, "30 s"),
+@@ -6646,10 +6715,10 @@ static const tr_id_t n_tot[] = { TRN(VALUE_OFF, "Off"), TRX(VALUE_30_S, "30 s"),
  static const int16_t v_lock[] = { 0, 30, 60, 300 };
  static const tr_id_t n_lock[] = { TRN(VALUE_OFF, "Off"), TRX(VALUE_30_S, "30 s"), TRN(VALUE_1_MIN, "1 min"),
  	TRN(VALUE_5_MIN, "5 min") };
@@ -21809,7 +22777,7 @@ index 99a280107..e19e2079d 100644
  #if CONFIG_POSITION
  // position_pref_t: where our position comes from. A computer's NMEA only where something takes it in
  #if CONFIG_POSITION_HOST
-@@ -6661,7 +6712,7 @@ static const int16_t v_possrc[] = { 0, 1, 3 };
+@@ -6661,7 +6730,7 @@ static const int16_t v_possrc[] = { 0, 1, 3 };
  static const tr_id_t n_possrc[] = { TRN(VALUE_AUTO, "Auto"), TRX(WORD_GPS, "GPS"), TRN(POS_VALUE_FIXED, "Fixed") };
  #endif
  #endif
@@ -21818,7 +22786,7 @@ index 99a280107..e19e2079d 100644
  	TRN(VALUE_15_MIN, "15 min") };
  #if CONFIG_KEY_ASSIGN
  // Side keys (core/input/keyassign.h, KEYFN_* values): monitor needs the key held, so it is a press only;
-@@ -6678,33 +6729,45 @@ static const int16_t v_keyfn_press[] = { KEYFN_DEFAULT, KEYFN_NONE, KEYFN_MONITO
+@@ -6678,33 +6747,45 @@ static const int16_t v_keyfn_press[] = { KEYFN_DEFAULT, KEYFN_NONE, KEYFN_MONITO
  					 KEYFN_COPY_VFO, KEYFN_VFO_TOGGLE,
  #endif
  #if CONFIG_DMR
@@ -21872,7 +22840,7 @@ index 99a280107..e19e2079d 100644
  #endif
  };
  static const int16_t v_keyfn_hold[] = { KEYFN_DEFAULT, KEYFN_NONE, KEYFN_TALK_TARGET, KEYFN_POWER, KEYFN_ZONE_UP,
-@@ -6718,32 +6781,44 @@ static const int16_t v_keyfn_hold[] = { KEYFN_DEFAULT, KEYFN_NONE, KEYFN_TALK_TA
+@@ -6718,32 +6799,44 @@ static const int16_t v_keyfn_hold[] = { KEYFN_DEFAULT, KEYFN_NONE, KEYFN_TALK_TA
  					KEYFN_COPY_VFO, KEYFN_VFO_TOGGLE,
  #endif
  #if CONFIG_DMR
@@ -21924,7 +22892,7 @@ index 99a280107..e19e2079d 100644
  #endif
  };
  #endif
-@@ -6775,8 +6850,8 @@ static const int16_t v_dual_wait[] = { 500, 1000, 1500, 2000, 3000, 5000 };	// m
+@@ -6775,8 +6868,8 @@ static const int16_t v_dual_wait[] = { 500, 1000, 1500, 2000, 3000, 5000 };	// m
  static const tr_id_t n_dual_wait[] = { TRX(VALUE_0_5_S, "0.5 s"), TRX(VALUE_1_S, "1 s"), TRX(VALUE_1_5_S, "1.5 s"),
  	TRX(VALUE_2_S, "2 s"), TRX(VALUE_3_S, "3 s"), TRX(VALUE_5_S, "5 s") };
  #endif
@@ -21935,7 +22903,7 @@ index 99a280107..e19e2079d 100644
  	TRX(VALUE_2_H, "2 h") };
  #if CONFIG_DMR_SMS
  static const int16_t v_msgfmt[] = {
-@@ -6837,6 +6912,108 @@ static const tr_id_t n_sigout_local[] = { TRN(VALUE_DEFAULT, "Default"), TRN(VAL
+@@ -6837,6 +6930,108 @@ static const tr_id_t n_sigout_local[] = { TRN(VALUE_DEFAULT, "Default"), TRN(VAL
  #define LIST(nm, syn_, sid, v, nms) { nm, syn_, ST_LIST, sid, sizeof v / sizeof v[0], { .values = v, .names = nms } }
  #define ACTION(nm, syn_, a) { nm, syn_, ST_ACTION, a, 0, { { 0, 0, 0, NULL } } }
  
@@ -22044,7 +23012,7 @@ index 99a280107..e19e2079d 100644
  static const set_item_t s_sound[] = {
  	NUMBER(TRN(TITLE_VOLUME, "Volume"), "speaker loudness", UI_SET_VOLUME, 0, RADIO_VOLUME_MAX, 1, NULL),
  	TOGGLE(TRN(SET_LABEL_KEY_TONES, "Key tones"), "beep", UI_SET_KEY_TONES),
-@@ -7006,37 +7183,6 @@ static const set_item_t s_power[] = {
+@@ -7006,37 +7201,6 @@ static const set_item_t s_power[] = {
  	LIST(TRN(SET_LABEL_AUTO_POWER_OFF, "Auto power off"), NULL, UI_SET_AUTO_OFF_MIN, v_autooff, n_autooff),
  	NUMBER(TRN(SET_LABEL_LOW_BATTERY_WARNING, "Low battery warning"), NULL, UI_SET_LOW_BATTERY, 5, 30, 5, "%"),
  };
@@ -22082,7 +23050,7 @@ index 99a280107..e19e2079d 100644
  static const set_item_t s_keys[] = {
  	NUMBER(TRN(SET_LABEL_LONG_PRESS_TIME, "Long press time"), NULL, UI_SET_LONG_PRESS_MS, 400, 1200, 100, " ms"),
  	NUMBER(TRN(SET_LABEL_KEY_REPEAT, "Key repeat"), NULL, UI_SET_REPEAT_MS, 60, 300, 20, " ms"),
-@@ -7083,9 +7229,15 @@ static const set_item_t s_advanced[] = {
+@@ -7083,9 +7247,15 @@ static const set_item_t s_advanced[] = {
  #endif
  };
  
@@ -22098,7 +23066,7 @@ index 99a280107..e19e2079d 100644
  	GROUP(TRN(SET_ROW_SOUND, "Sound"), s_sound), GROUP(TRN(SET_ROW_DISPLAY, "Display"), s_display),
  	GROUP_T(TRN(SET_ROW_TALK_LISTEN, "Talk & listen"), TRN(SET_TITLE_TALK_LISTEN, "Talk & Listen"), s_talk),
  #if CONFIG_DMR && CONFIG_DMR_PRIVACY
-@@ -7104,6 +7256,7 @@ static const set_group_t groups[] = {
+@@ -7104,6 +7274,7 @@ static const set_group_t groups[] = {
  		s_sigtones),
  #endif
  	GROUP(TRN(SET_ROW_ADVANCED, "Advanced"), s_advanced),
@@ -22106,7 +23074,7 @@ index 99a280107..e19e2079d 100644
  };
  #define GROUPS	(sizeof groups / sizeof groups[0])
  
-@@ -7126,8 +7279,51 @@ static uint16_t hwopt_visible(void)
+@@ -7126,8 +7297,51 @@ static uint16_t hwopt_visible(void)
  
  // Settings a radio without a battery (or a broadcast receiver, or the key) doesn't have are left out of the list, not
  // shown disabled
@@ -22158,7 +23126,7 @@ index 99a280107..e19e2079d 100644
  #if RFOUNDRY_HWOPTS
  	if (s->type == ST_ACTION && s->id == SA_HARDWARE)
  		return hwopt_visible() == 0;	// none, or every one detected
-@@ -7201,52 +7397,68 @@ const char *ui_set_item_name(uint8_t g, uint8_t i, bool english, const char **sy
+@@ -7201,52 +7415,68 @@ const char *ui_set_item_name(uint8_t g, uint8_t i, bool english, const char **sy
  	return s != NULL ? set_name(s, english) : "";
  }
  
@@ -22254,7 +23222,7 @@ index 99a280107..e19e2079d 100644
  	.count = settings_count, .item = settings_item, .select = settings_select,
  };
  
-@@ -7742,6 +7954,9 @@ static void group_select(uint16_t i, bool hold)
+@@ -7742,6 +7972,9 @@ static void group_select(uint16_t i, bool hold)
  				ui_toast(TR(WHY_DIAGNOSTICS_NOT_IN_BUILD, "Diagnostics: not in this build"));
  			break;
  		case SA_FIRMWARE: ui_push(SCR_ABOUT, 0); break;
@@ -22264,7 +23232,7 @@ index 99a280107..e19e2079d 100644
  		case SA_CODEPLUG: ui_push(SCR_INFO, INFO_CODEPLUG); break;
  		case SA_MY_RADIO: ui_push(SCR_DMR_ID, 0); break;
  		case SA_RESET: ui_push(SCR_CONFIRM, 0); break;
-@@ -7986,7 +8201,7 @@ static uint16_t settings_count(void) { return 1; }
+@@ -7986,7 +8219,7 @@ static uint16_t settings_count(void) { return 1; }
  static void settings_item(uint16_t i, ui_item_t *it)
  {
  	(void)i;
@@ -22273,7 +23241,7 @@ index 99a280107..e19e2079d 100644
  	it->flags |= UI_ITEM_INFO;
  }
  
-@@ -8127,7 +8342,7 @@ static void picker_select(uint16_t i, bool hold)
+@@ -8127,7 +8360,7 @@ static void picker_select(uint16_t i, bool hold)
  		return;
  	}
  	if (i == n_picks) {
@@ -22282,7 +23250,7 @@ index 99a280107..e19e2079d 100644
  		ui_find_set("");
  		return;
  	}
-@@ -8180,7 +8395,7 @@ static void scan_select(uint16_t i, bool hold)
+@@ -8180,7 +8413,7 @@ static void scan_select(uint16_t i, bool hold)
  		ui_go_home();
  		ui_toast(TR(SCAN_TOAST_STOPPED_HERE, "Scan stopped here"));
  	} else {
@@ -22291,7 +23259,7 @@ index 99a280107..e19e2079d 100644
  	}
  }
  
-@@ -8391,6 +8606,12 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
+@@ -8391,6 +8624,12 @@ const ui_scr_def_t *const ui_scr[SCR_COUNT] = {
  #endif
  	[SCR_VOLUME] = &volume_screen, [SCR_MODE] = &mode_screen, [SCR_LANGUAGE] = &lang_screen,
  	[SCR_DMR_ID] = &dmr_id_screen,
@@ -23678,9 +24646,20 @@ index f58adbb00..835649329 100644
  #define UI_SIG_STEP(ev, k, hz, ms)	((int32_t)(((hz) & 0xFFFu) | ((((ms) / 10u) & 0x7Fu) << 12) | (((k) & 15u) << 19) | (((ev) & 3u) << 23)))
  
 diff --git a/core/ui/ui_svc_radio.c b/core/ui/ui_svc_radio.c
-index fceb8cdc6..50b4dfb2d 100644
+index fceb8cdc6..2229cebef 100644
 --- a/core/ui/ui_svc_radio.c
 +++ b/core/ui/ui_svc_radio.c
+@@ -292,8 +292,8 @@ bool ui_svc_dual(const ui_dual_ref_t ref[2], uint8_t sel)
+ 		if (r[i].vfo) {
+ 			if (!(CONFIG_VFO_FM || CONFIG_VFO_DMR))
+ 				return false;
+-		} else if (r[i].pos >= CODEPLUG_ZONE_MAX || !codeplug_zone(r[i].zone, &z) || r[i].pos >= z.count ||
+-			   !codeplug_channel(z.channels[r[i].pos], &ch) || codeplug_kind_trunked(ch.kind)) {
++		} else if (!codeplug_zone(r[i].zone, &z) || r[i].pos >= z.count ||
++			   !codeplug_channel(codeplug_zone_ch(&z, r[i].pos), &ch) || codeplug_kind_trunked(ch.kind)) {
+ 			return false;	// a trunked channel (P25 or Tier III) follows its system: not one to watch
+ 		}
+ 	}
 @@ -483,6 +483,18 @@ void ui_svc_apply(uint8_t id, int32_t value)
  	case UI_SET_TONE_VOLUME:		// 0..10
  		rs.beep_level = (uint8_t)(v16 > 10 ? 100 : v16 * 10u);
@@ -23812,6 +24791,19 @@ index 85d8be5be..d213fb3f7 100644
  	[UI_SET_PTT_LOCKED] = 1, [UI_SET_LOW_BATTERY] = 15, [UI_SET_LONG_PRESS_MS] = 600, [UI_SET_REPEAT_MS] = 120,
  	[UI_SET_ROAM_SURVEY] = 1, [UI_SET_ROAM_BEACON_S] = 60, [UI_SET_ROAM_BEACON_LEN] = 4, [UI_SET_TFTP_WRITE] = 1,
  	[UI_SET_MSG_FORMAT] = 255,	// Automatic
+diff --git a/core/ui/ui_svc_zone.c b/core/ui/ui_svc_zone.c
+index 4ec9a6a2e..d1d7aa0cf 100644
+--- a/core/ui/ui_svc_zone.c
++++ b/core/ui/ui_svc_zone.c
+@@ -49,7 +49,7 @@ uint8_t ui_svc_zone_send(uint16_t zone, uint16_t pos, bool one, uint32_t dst, bo
+ 		if (one && pos >= z.count)
+ 			return 0;
+ 		if (one)
+-			num = z.channels[pos];
++			num = codeplug_zone_ch(&z, pos);
+ 	}
+ 	if (total != NULL)
+ 		*total = one ? 1 : (uint8_t)z.count;
 diff --git a/core/ui/ui_weather.c b/core/ui/ui_weather.c
 new file mode 100644
 index 000000000..b9226cda9

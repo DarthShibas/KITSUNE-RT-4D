@@ -2,6 +2,16 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.47
+
+- **RT-4D, KITSUNE v2.16:** one All Channels zone, always the first, with every channel, up to 1024. Before, there were several with 80
+  channels each
+- **RT-4D:** a zone of up to 200 channels stays one zone. Before, it was cut into "Name", "Name 2" and so on after every 80 channels
+- **RT-4D:** Clean up zones, on the Zones page, takes out empty zones, double entries and entries without a channel
+- **RT-4D:** Write radio doesn't add zones named "All channels" any more, and leaves out those it made before. Install KITSUNE v2.16, then write
+  once
+- The zones were tried in an emulator with 449 channels, not on a real radio yet.
+
 ## CPS 2.46
 
 - **RT-752, RT-890 and RT-4D:** the FM radio looks the same as on the UV60D. `#` goes from the frequency to the station list and back, the

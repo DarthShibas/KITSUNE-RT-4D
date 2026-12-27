@@ -1,8 +1,8 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.15_RT-4D.bin 216148 99576267f5b961fe7f723bd5a4acea8bc716984d30b4b36765b96f4f5bc317ad 2.41 KITSUNE v2.15
-note rt4d Radio Test can try the power steps on GMRS channels 8 to 14 too, for a watt meter with a dummy load. The page shows the step while PTT is held
-note rt4d Nothing has been measured on GMRS channels 8 to 14 so far, so they may not be heard
-note rt4d With v2.14: Low on 70 cm is 1 W
+fw rt4d KITSUNE_v2.16_RT-4D.bin 217292 ba323ef69d08343dc13d245bd740e1667c101aab54604902b75f477124a56834 2.47 KITSUNE v2.16
+note rt4d One All Channels zone, always the first, with every channel, up to 1024. Before, there were several with 80 channels each
+note rt4d A zone of up to 200 channels stays one zone. After the update, press Write radio once: until then long zones are still in pieces of 80
+note rt4d Tried in an emulator, not on a real radio yet
 fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb872516bf01b9f1f204d337f 2.45 MIKA v2.3
 note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
 note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE

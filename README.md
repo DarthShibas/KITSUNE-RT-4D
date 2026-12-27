@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.46, and KITSUNE v2.15 for the Radtel RT-4D
+# KITSUNE CPS 2.47, and KITSUNE v2.16 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -40,28 +40,15 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.46
+## New in CPS 2.47
 
-- **RT-752, RT-890 and RT-4D:** the FM radio looks the same as on the UV60D. `#` goes from the frequency to the station list and back, the
-  station's number is at the top right, and its name is under the frequency
-- **RT-890:** repaired, with all 40 stations saved, going back past the first one could land on a wrong station
-- **PC LINK** says "Reading and writing" on all four radios
-- **RT-752 and RT-890:** the update mode says FIRMWARE UPDATE instead of UPDATE MODE, and the steps in this program say so too
-- With it: KITSUNE v2.12 for the RT-4D, with the transmit repairs of v2.11, MIKA v2.3 for the RT-752, MIKA v3.4 for the RT-890 and KITSUNE v2.14 for the UV60D. The new screens
-  were tried in emulators, not on real radios yet
-
-Firmware since then, on the Firmware page of the program:
-
-- **RT-4D, KITSUNE v2.15:** Radio Test can try the power steps on GMRS channels 8 to 14 too, to find their half watt with a watt meter and a
-  dummy load. Nothing has been measured there so far. The page shows the step while PTT is held
-- **RT-4D, KITSUNE v2.14:** Low on 70 cm is 1 W. It was 1.55 W; the new setting measured 1.08 W on one radio
-- **RT-4D:** GMRS channels 8 to 14 are stronger, for a little under half a watt. With v2.13 nothing was measured there. The new setting
-  isn't measured yet
-- **RT-4D:** Radio Test has finer steps between nothing and 1 W on 70 cm
-- **RT-4D, KITSUNE v2.13:** a frequency you type is taken by itself, at once with all eight digits and after 2 seconds with five or
-  more. Before, the screen showed it, but PTT still transmitted on the old frequency until MENU or `#` was pressed
-- **RT-4D:** GMRS channels 8 to 14 have a new setting for half a watt. With v2.11 nothing was measured there. Not measured yet
-- **RT-4D:** Radio Test can try 16 weaker powers on a watt meter: hold PTT there and press Up or Down
+- **RT-4D, KITSUNE v2.16:** one All Channels zone, always the first, with every channel, up to 1024. Before, there were several with 80
+  channels each
+- **RT-4D:** a zone of up to 200 channels stays one zone. Before, it was cut into "Name", "Name 2" and so on after every 80 channels
+- **RT-4D:** Clean up zones, on the Zones page, takes out empty zones, double entries and entries without a channel
+- **RT-4D:** Write radio doesn't add zones named "All channels" any more, and leaves out those it made before. Install KITSUNE v2.16, then write
+  once
+- The zones were tried in an emulator with 449 channels, not on a real radio yet.
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -69,9 +56,9 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.46.dmg](downloads/KITSUNE-CPS-2.46.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.46-mac.zip](downloads/KITSUNE-CPS-2.46-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v2.15_RT-4D.bin](firmware/KITSUNE_v2.15_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE-CPS-2.47.dmg](downloads/KITSUNE-CPS-2.47.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.47-mac.zip](downloads/KITSUNE-CPS-2.47-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE_v2.16_RT-4D.bin](firmware/KITSUNE_v2.16_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
@@ -181,7 +168,7 @@ On the RT-4D:
 
 ## Build
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.15.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.16.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).
