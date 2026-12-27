@@ -1,8 +1,7 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.18_RT-4D.bin 217312 6769c8fd7ecdadc62b715ca0e23d941031d2a8eefaf94265c339eea12a57ab2b 2.47 KITSUNE v2.18
-note rt4d The weather radio opens on the first channel and stays there. OK or looks for the strongest
-note rt4d The weather channels are called NOAA WX1 to NOAA WX7
-note rt4d With v2.17: GMRS channels 8 to 14 transmit with half a watt
+fw rt4d KITSUNE_v2.19_RT-4D.bin 218036 4fc40ae48a42a61cf89b3a51d0af853d71eb5f4a484c48fc7a80c8f3e383f16c 2.47 KITSUNE v2.19
+note rt4d When another firmware has left data where KITSUNE stores everything, the start says Memory in use and asks. Hold 1 to clear it, after the full backup; then your channels are copied. EXIT starts without it, and then nothing is saved
+note rt4d Before, it went on dark, with built-in channels, and lost every change when switched off
 fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb872516bf01b9f1f204d337f 2.45 MIKA v2.3
 note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
 note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE

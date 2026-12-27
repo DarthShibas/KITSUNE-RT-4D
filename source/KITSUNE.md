@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.18 for the Radtel RT-4D
+# KITSUNE v2.19 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -8,13 +8,22 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
 
+## New in v2.19
+
+**"Memory in use".** KITSUNE keeps everything in 0x280000 to 0x331FFF of the memory chip. That was blank on the first radio, and not on the second one
+it was installed on, which had run another firmware. KITSUNE never erases what it didn't write, so up to v2.18 it showed "Memory in use" for 2.5 seconds
+and went on with its built-in channels, at 10 % brightness, and without saving. Now it asks (`ask_clear()`, `boards/rt4d/board.c`) and shows the
+address where the old data begins: 1 held for two seconds erases the area, and then the channels are copied as usual; EXIT, or a minute without
+a key, starts without it, at full brightness, and the next start asks again. What the data is isn't known. The full backup of KITSUNE CPS
+has it, as long as it is made before the area is cleared.
+
 ## New in v2.18
 
 **Weather radio** opens on the first channel and stays there. Before, it went through all seven and stopped at the strongest; OK or `*` still
 does that. The channels are called NOAA WX1 to NOAA WX7.
 
 On a real radio now: GMRS 10 measured 0.41 W with v2.17; the squelch (v2.8), the zones (v2.16) and the talkgroup that follows the channel on a DMR
-hotspot work.
+hotspot work. DMR transmit through the hotspot works too, with clear audio: 1.65 W on low and 5.4 W on high.
 
 ## New in v2.17
 
@@ -406,7 +415,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.18 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.19 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

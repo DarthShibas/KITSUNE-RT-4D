@@ -1,11 +1,11 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..acb51f5dd
+index 000000000..05ffc940c
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,413 @@
+@@ -0,0 +1,422 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.18 for the Radtel RT-4D
++# KITSUNE v2.19 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -14,13 +14,22 @@ index 000000000..acb51f5dd
 +**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 +transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
 +
++## New in v2.19
++
++**"Memory in use".** KITSUNE keeps everything in 0x280000 to 0x331FFF of the memory chip. That was blank on the first radio, and not on the second one
++it was installed on, which had run another firmware. KITSUNE never erases what it didn't write, so up to v2.18 it showed "Memory in use" for 2.5 seconds
++and went on with its built-in channels, at 10 % brightness, and without saving. Now it asks (`ask_clear()`, `boards/rt4d/board.c`) and shows the
++address where the old data begins: 1 held for two seconds erases the area, and then the channels are copied as usual; EXIT, or a minute without
++a key, starts without it, at full brightness, and the next start asks again. What the data is isn't known. The full backup of KITSUNE CPS
++has it, as long as it is made before the area is cleared.
++
 +## New in v2.18
 +
 +**Weather radio** opens on the first channel and stays there. Before, it went through all seven and stopped at the strongest; OK or `*` still
 +does that. The channels are called NOAA WX1 to NOAA WX7.
 +
 +On a real radio now: GMRS 10 measured 0.41 W with v2.17; the squelch (v2.8), the zones (v2.16) and the talkgroup that follows the channel on a DMR
-+hotspot work.
++hotspot work. DMR transmit through the hotspot works too, with clear audio: 1.65 W on low and 5.4 W on high.
 +
 +## New in v2.17
 +
@@ -412,7 +421,7 @@ index 000000000..acb51f5dd
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.18 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.19 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -3001,10 +3010,10 @@ index 000000000..5e59f650d
 +
 +#endif
 diff --git a/boards/rt4d/board.c b/boards/rt4d/board.c
-index c94c3f05d..d303da5e8 100644
+index c94c3f05d..a66c97bb4 100644
 --- a/boards/rt4d/board.c
 +++ b/boards/rt4d/board.c
-@@ -1,16 +1,32 @@
+@@ -1,16 +1,33 @@
  // SPDX-License-Identifier: MIT
 -// Draft RT-4D board descriptor. This is a registry placeholder, not a working board.
 +// Copyright (c) 2026 The RadioFoundry Authors
@@ -3032,6 +3041,7 @@ index c94c3f05d..d303da5e8 100644
 +
 +void rt4d_squelch_line(sbuf_t *b);	// radio_rt4d.c
 +#include "hal_time.h"
++#include "hal_watchdog.h"
 +#include "kitsune_store.h"
 +#include "codeplug/codeplug.h"
 +#include "input/keyassign.h"
@@ -3042,7 +3052,7 @@ index c94c3f05d..d303da5e8 100644
  #include "platform.h"
  
  
-@@ -29,26 +45,145 @@ static const keymap_entry_t keymap[] = {
+@@ -29,26 +46,145 @@ static const keymap_entry_t keymap[] = {
  	{ KEY_9, ACT_DIGIT_9, ACT_DIGIT_9, false, false, '9' },
  	{ KEY_0, ACT_DIGIT_0, ACT_DIGIT_0, false, false, '0' },
  	{ KEY_STAR, ACT_QUICK, ACT_QUICK, false, false, '*' },
@@ -3195,7 +3205,7 @@ index c94c3f05d..d303da5e8 100644
  	.default_brightness = 10,	// the panel is already bright at 10 %
  	.bands = bands,
  	.band_count = sizeof(bands) / sizeof(bands[0]),
-@@ -57,11 +192,16 @@ const board_t board = {
+@@ -57,11 +193,16 @@ const board_t board = {
  	.flash = &rt4d_flash,
  	.power = &rt4d_power,
  	.radio = &rt4d_radio,
@@ -3216,7 +3226,7 @@ index c94c3f05d..d303da5e8 100644
  	.keymap = keymap,
  	.keymap_len = sizeof(keymap) / sizeof(keymap[0]),
  };
-@@ -82,49 +222,150 @@ void board_init(void)
+@@ -82,49 +223,206 @@ void board_init(void)
  {
  	at32_pin_out(GPIOA, AT32_PIN(13), false, false);
  	at32_pin_out(GPIOA, AT32_PIN(14), false, false);
@@ -3274,6 +3284,64 @@ index c94c3f05d..d303da5e8 100644
 +	board.display->set_backlight(p != 0u ? p : 50u);
 +}
 +
++static bool not_saving;		// this start has nowhere to store anything
++
++static void clearing(uint32_t n)
++{
++	char buf[16];
++	sbuf_t b;
++	sb_init(&b, buf, sizeof(buf));
++	sb_str(&b, "Clearing ");
++	sb_u32(&b, n, 1);
++	sb_chr(&b, '%');
++	progress(buf);
++}
++
++// Another firmware left something in the area KITSUNE stores everything in. Up to v2.18 it only said "Memory in use" and went on:
++// with the built-in channels, dark, and without saving. Erasing it is the user's decision: 1 held for two seconds. EXIT, or a
++// minute without a key, starts without it, and the next start asks again
++static bool ask_clear(void)
++{
++	char where[24];
++	const char *line[4] = { where, "Nothing can be saved.", "Hold 1: clear it", "EXIT: start without" };
++	sbuf_t b;
++	sb_init(&b, where, sizeof(where));
++	uint32_t at = kstore_foreign();		// takes a second: once
++	sb_str(&b, "Old data at ");
++	for (int k = 20; k >= 0; k -= 4) {
++		sb_chr(&b, "0123456789ABCDEF"[at >> k & 15u]);
+ 	}
++	ui_boot_page("Memory in use", line);
++	board.display->set_backlight(50);
++	uint32_t from = hal_millis(), down = 0;
++	while (hal_millis() - from < 60000u) {
++#if CONFIG_WATCHDOG
++		hal_watchdog_feed();
+ #endif
+-	// The settings store needs the NOR's size before storage_init(). Probe it here, before the
+-	// panel is configured: the post-splash probe was the image that flashed, and this ordering
+-	// keeps the bit-banged bus away from the display's start-up. A failed probe leaves the size
+-	// at zero, so storage stays off and settings live in RAM as before.
+-	// Recovery: no boot-time NOR probe. It is the path that flashed/dark-screened before; settings
+-	// stay in RAM until it is verified separately.
+-	if (0 && board.flash != NULL && board.flash->init != NULL) {
+-		(void)board.flash->init();
++		uint32_t keys = rt4d_input.scan();
++		if (keys == 1u << KEY_EXIT) {
++			return false;
++		}
++		if (keys != 1u << KEY_1) {
++			down = 0;
++		} else if (down == 0u) {
++			down = hal_millis();
++		} else if (hal_millis() - down >= 2000u) {
++			return true;
++		}
++		hal_delay_ms(20);
++	}
++	return false;
++}
++
 +// UP held while switching on copies the channels again. A program on the cable asked for the PC link: that first
 +void board_storage_prepare(void)
 +{
@@ -3289,23 +3357,15 @@ index c94c3f05d..d303da5e8 100644
 +	for (uint8_t i = 0; i < 4u; i++) {
 +		held = rt4d_input.scan();
 +		hal_delay_ms(5);
- 	}
--#endif
--	// The settings store needs the NOR's size before storage_init(). Probe it here, before the
--	// panel is configured: the post-splash probe was the image that flashed, and this ordering
--	// keeps the bit-banged bus away from the display's start-up. A failed probe leaves the size
--	// at zero, so storage stays off and settings live in RAM as before.
--	// Recovery: no boot-time NOR probe. It is the path that flashed/dark-screened before; settings
--	// stay in RAM until it is verified separately.
--	if (0 && board.flash != NULL && board.flash->init != NULL) {
--		(void)board.flash->init();
++	}
 +	bool again = held == 1u << KEY_UP;
 +	kstore_state_t st = kstore_start(again, progress);
++	if (st == KSTORE_OCCUPIED && ask_clear()) {
++		st = kstore_clear(clearing) ? kstore_start(false, progress) : KSTORE_OFF;
++	}
 +	rt4d_cal_load();		// the flash is up now
-+	if (st == KSTORE_OCCUPIED) {
-+		progress("Memory in use");	// something else is stored there: nothing is saved
-+		hal_delay_ms(2500);
-+	} else if (st == KSTORE_OFF) {
++	not_saving = st != KSTORE_READY;
++	if (st == KSTORE_OFF) {
 +		progress("Memory error");
 +		hal_delay_ms(2500);
  	}
@@ -3322,6 +3382,11 @@ index c94c3f05d..d303da5e8 100644
 +	radio_settings_t rs;
 +	static settings_t now;		// not on the start-up task's stack
 +	settings_read(&now);
++	if (not_saving) {
++		// Nowhere to store them: at least a screen that can be read, instead of the 10 % it would have
++		settings_begin()->brightness = 100;
++		settings_end(hal_millis());
++	}
 +	if (now.shared != 0u || board.flash->size == 0u) {
 +		return;
 +	}
@@ -8137,10 +8202,10 @@ index 000000000..a1decaf80
 +#endif
 diff --git a/boards/rt4d/kitsune_store.c b/boards/rt4d/kitsune_store.c
 new file mode 100644
-index 000000000..a62e13c47
+index 000000000..7efa400b9
 --- /dev/null
 +++ b/boards/rt4d/kitsune_store.c
-@@ -0,0 +1,739 @@
+@@ -0,0 +1,765 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project (based on RadioFoundry)
 +// See kitsune_store.h. The source record layouts are the published facts of the 4.rdmf codeplug format (channel,
@@ -8839,6 +8904,32 @@ index 000000000..a62e13c47
 +	return ok;
 +}
 +
++uint32_t kstore_foreign(void)
++{
++	for (uint32_t a = KSTORE_BASE; a < KSTORE_END; a += SECTOR) {
++		if (!rt4d_flash_erased(a, SECTOR)) {
++			return a;
++		}
++	}
++	return 0;
++}
++
++bool kstore_clear(void (*percent)(uint32_t n))
++{
++	const uint32_t end = KSTORE_FM + KSTORE_FM_SIZE;	// the stations' sectors follow the window
++	_Static_assert(KSTORE_END == KSTORE_FM, "one piece");
++	bool ok = true;
++	rt4d_flash_arm(true);
++	// The first sector last: a power cut in between leaves an area that is still not ours, and the question comes again
++	for (uint32_t a = end; ok && a > KSTORE_BASE;) {
++		a -= SECTOR;
++		percent((end - a) * 100u / (end - KSTORE_BASE));
++		ok = rt4d_flash_erased(a, SECTOR) || (board.flash->erase(a) && rt4d_flash_erased(a, SECTOR));
++	}
++	rt4d_flash_arm(false);
++	return ok;
++}
++
 +kstore_state_t kstore_start(bool again, void (*line)(const char *text))
 +{
 +	uint8_t s[SIG_LEN];
@@ -8882,10 +8973,10 @@ index 000000000..a62e13c47
 +}
 diff --git a/boards/rt4d/kitsune_store.h b/boards/rt4d/kitsune_store.h
 new file mode 100644
-index 000000000..55b4a220f
+index 000000000..fe0f2ce6a
 --- /dev/null
 +++ b/boards/rt4d/kitsune_store.h
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,80 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project (based on RadioFoundry)
 +// KITSUNE's own part of the RT-4D's 16 MB data flash, and the one-time copy of the installed firmware's channels
@@ -8925,6 +9016,10 @@ index 000000000..55b4a220f
 +bool kstore_source_known(void);			// its mark is there, so the table addresses are certain
 +uint32_t kstore_settings_bank(void);		// the settings bank in use
 +uint32_t kstore_zone_page(uint32_t page);	// where zone page 0..31 is now
++// KSTORE_OCCUPIED: the first address that isn't blank, and all of the window and the stations' sectors erased, which only the
++// user may decide. percent(n) shows how far it is. False: a sector couldn't be erased
++uint32_t kstore_foreign(void);
++bool kstore_clear(void (*percent)(uint32_t n));
 +bool kstore_forget(void);			// the copied channels are out of date: copied again at the next start
 +// The PC link (kitsune_link.c)
 +void kitsune_link_listen(void);			// the cable's data line watched while the radio runs
@@ -20839,7 +20934,7 @@ index 34e724847..c6d94bd7f 100644
  #define SETTINGS_RPT_BEACON		0x01u	// our repeater roles key an idle beacon
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..f8664c45f
+index 000000000..47aec493b
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -20850,7 +20945,7 @@ index 000000000..f8664c45f
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.18"
++#define FIRMWARE_VERSION	"v2.19"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
@@ -21205,7 +21300,7 @@ index 5fda768b7..8acb17065 100644
  // whether a higher level would give something different. Returns the length
  size_t gfx_text_alt(const char *s, int level, char *out, size_t cap, bool *more);
 diff --git a/core/ui/ui.c b/core/ui/ui.c
-index e459a27cc..cd7520cec 100644
+index e459a27cc..a68fffd1e 100644
 --- a/core/ui/ui.c
 +++ b/core/ui/ui.c
 @@ -1,5 +1,6 @@
@@ -21232,7 +21327,7 @@ index e459a27cc..cd7520cec 100644
  		gfx_flush();
  	}
  	ui_app_init();
-@@ -258,7 +260,22 @@ void ui_boot_splash(void)
+@@ -258,7 +260,29 @@ void ui_boot_splash(void)
  		return;
  	ui_layout_init();
  	gfx_frame_begin();
@@ -21253,17 +21348,25 @@ index e459a27cc..cd7520cec 100644
 +{
 +	gfx_frame_begin();
 +	ui_draw_link();
++	gfx_flush();
++}
++
++void ui_boot_page(const char *title, const char *const line[4])
++{
++	gfx_frame_begin();
++	ui_draw_boot_page(title, line);
  	gfx_flush();
  }
  
 diff --git a/core/ui/ui.h b/core/ui/ui.h
-index 521231f45..b3bbe7eec 100644
+index 521231f45..f9b4d81d3 100644
 --- a/core/ui/ui.h
 +++ b/core/ui/ui.h
-@@ -10,6 +10,8 @@ void ui_start(void);
+@@ -10,6 +10,9 @@ void ui_start(void);
  // The boot splash without the boot text, drawn as soon as the display is up (the start-up task, before the storage and
  // the radio's set-up): the UI task draws it again with the boot text once it starts
  void ui_boot_splash(void);
++void ui_boot_page(const char *title, const char *const line[4]);	// a question at the start, before the UI task runs
 +void ui_boot_link(void);		// PC LINK, before the UI task runs
 +void ui_boot_status(const char *text);	// the splash with a line of text, before the UI task runs
  // The screen shown now, for the debug link's view: "home", "quick", "hub", "find", "diag", "hotspot", ... (any task)
@@ -23320,7 +23423,7 @@ index 01f548ce7..fbd2a72c9 100644
  extern ui_target_t ui_target;		// the target of SCR_ACTIONS / SCR_COMPOSE
  // The screens' one zone record for reading a zone and being done with it (a zone is too big for the UI task's stack,
 diff --git a/core/ui/ui_screens.c b/core/ui/ui_screens.c
-index 33f6f9c52..c03f52606 100644
+index 33f6f9c52..87be092e0 100644
 --- a/core/ui/ui_screens.c
 +++ b/core/ui/ui_screens.c
 @@ -1,8 +1,14 @@
@@ -23473,7 +23576,7 @@ index 33f6f9c52..c03f52606 100644
  	// The longest alternate whose groups fit side by side (or the shortest there is)
  	char form[64], left[64], right[24];
  	bool more = true;
-@@ -849,91 +910,59 @@ void ui_draw_hint(const char *text, bool toast)
+@@ -849,91 +910,69 @@ void ui_draw_hint(const char *text, bool toast)
  // with no bitmap. Six flat colors fit the 16-entry palette of a 4 bpp panel. On a 1 bpp panel the hexagon is solid ink
  // with the radio and arcs cut out of it, and a small mark has one arc a side, so the strokes stay a pixel or more
  
@@ -23589,6 +23692,16 @@ index 33f6f9c52..c03f52606 100644
 +	gfx_text(sm, (w - gfx_text_width(sm, text)) / 2, 38, text, ui_col.fg);
 +}
 +
++void ui_draw_boot_page(const char *title, const char *const line[4])
++{
++	gfx_clear(ui_col.bg);
++	gfx_text(&font_block, 1, -1, title, ui_col.fg);
++	gfx_hline(0, BLOCK_TITLE_H - 1, gfx_width(), ui_col.fg);
++	for (int i = 0; i < 4; i++)
++		if (line[i] != NULL)
++			gfx_text(&font_block_small, 1, 17 + 12 * i, line[i], ui_col.fg);
++}
++
  void ui_draw_splash(const char *board_name, const char *version, const char *line1, const char *line2)
  {
  	int w = gfx_width(), h = gfx_height();
@@ -23600,7 +23713,7 @@ index 33f6f9c52..c03f52606 100644
  	const font_t *wf = gfx_text_width(L->large, word) <= w - 4 ? L->large :
  		gfx_text_width(L->medium, word) <= w - 4 ? L->medium : L->small;
  	// The owner's lines (the CPS boot text): as large as fits, never dropped
-@@ -961,6 +990,18 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -961,6 +1000,18 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  			break;
  	}
  	int foot_y = h - ff->h;
@@ -23619,7 +23732,7 @@ index 33f6f9c52..c03f52606 100644
  
  	// Stack: mark, wordmark, rule, lines; centered in the space above the footer. The mark takes what is left
  	int gap = h >= 200 ? 8 : h >= 100 ? 4 : 2;
-@@ -978,7 +1019,7 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -978,7 +1029,7 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  	if (!mark) {
  		// The largest mark (14 px radius down to 10) whose row, with the name beside it, fits above the footer
  		for (int sr = 14; sr >= 10 && side_r == 0; sr--) {
@@ -23628,7 +23741,7 @@ index 33f6f9c52..c03f52606 100644
  			const font_t *sf = gfx_text_width(L->medium, word) <= w - 4 - sw ? L->medium :
  				gfx_text_width(L->small, word) <= w - 4 - sw ? L->small : NULL;
  			int row_h = 2 * sr > (sf != NULL ? sf->h : 0) ? 2 * sr : (sf != NULL ? sf->h : 0);
-@@ -1003,12 +1044,11 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
+@@ -1003,12 +1054,11 @@ void ui_draw_splash(const char *board_name, const char *version, const char *lin
  		int sw = side_w, ww = gfx_text_width(wf, word);
  		int x0 = (w - sw - ww) / 2, row_h = 2 * side_r > wf->h ? 2 * side_r : wf->h;
  		draw_mark(x0 + (sw - 4) / 2, y + row_h / 2, side_r);
@@ -23643,7 +23756,7 @@ index 33f6f9c52..c03f52606 100644
  	y += gap;
  	if (n_lines > 0) {
  		y += gap;
-@@ -1177,7 +1217,7 @@ static void draw_talk(const radio_view_t *v, bool label_first)
+@@ -1177,7 +1227,7 @@ static void draw_talk(const radio_view_t *v, bool label_first)
  			c = ui_col.dim;
  		} else if (v->p25.trunk == RADIO_P25_TRUNK_CONTROL && v->p25.p2 == RADIO_P25_P2_NO_CODEC) {
  			// A call we want on a TDMA voice channel, which this radio follows but can't play: as DMR says it
@@ -23652,7 +23765,7 @@ index 33f6f9c52..c03f52606 100644
  			c = ui_col.warn;
  		} else if (v->p25.trunk == RADIO_P25_TRUNK_CONTROL && RADIO_P25_P2_SKIPPED(v->p25.p2)) {
  			// A call we want on a TDMA voice channel this build or radio doesn't receive: say why none plays. The
-@@ -1436,7 +1476,7 @@ const char *ui_deny_text(const radio_view_t *v, uint8_t why, char *buf, size_t l
+@@ -1436,7 +1486,7 @@ const char *ui_deny_text(const radio_view_t *v, uint8_t why, char *buf, size_t l
  	case TXDENY_AES_KEY: sb_str(&b, TR(WHY_AES_KEY, "AES key or TX disabled")); break;
  	case TXDENY_AES_WAIT: sb_str(&b, TR(WHY_AES_WAIT, "AES: saving, try again")); break;
  	case TXDENY_MODE: sb_str(&b, TR(WHY_MODE_NOT_IN_BUILD, "Mode: not in this build")); break;
@@ -23661,7 +23774,7 @@ index 33f6f9c52..c03f52606 100644
  	case TXDENY_NO_DMR: sb_str(&b, TR(DENY_WHY_MODEM_NOT_RUNNING, "DMR modem not running")); break;
  	case TXDENY_BUSY: sb_str(&b, TR(DENY_WHY_CHANNEL_BUSY, "Channel busy")); break;
  	case TXDENY_NO_REPEATER: sb_str(&b, TR(DENY_WHY_NO_REPEATER, "No repeater answered")); break;
-@@ -1491,14 +1531,14 @@ static const char *deny_action(const radio_view_t *v)
+@@ -1491,14 +1541,14 @@ static const char *deny_action(const radio_view_t *v)
  		TR(DENY_FIX_PICK_ANOTHER_CHANNEL, "Pick another channel");
  	case TXDENY_TIMEOUT:
  	case TXDENY_CEASED: return TR(DENY_FIX_RELEASE_PTT, "Release PTT to talk again");
@@ -23678,7 +23791,7 @@ index 33f6f9c52..c03f52606 100644
  	case TXDENY_AM:
  	case TXDENY_BCAST: return v->vfo ? TR(DENY_FIX_TUNE_OUT_OF_BAND, "Tune out of the band") :
  		TR(DENY_FIX_PICK_ANOTHER_CHANNEL, "Pick another channel");
-@@ -1759,7 +1799,7 @@ static void draw_talk_dmr(const radio_view_t *v, bool label_first)
+@@ -1759,7 +1809,7 @@ static void draw_talk_dmr(const radio_view_t *v, bool label_first)
  		sb_str(&b, d->sfr_cw ? TR(HOME_STATE_SFR_SENDING_ID, "Sending ID") : d->sfr_busy ?
  			TR(HOME_STATE_SFR_REPEATING, "Repeating") : TR(HOME_STATE_SFR_REPEATER, "SFR repeater"));
  	} else if (!d->active && ui_st_dmr_off) {
@@ -23687,7 +23800,7 @@ index 33f6f9c52..c03f52606 100644
  		c = ui_col.warn;
  	} else {
  		// The target and its shorter forms: "TG 91 World (9s)", "TG 91 World", "TG 91 Wo…", "TG 91"; "Joe 3101234", "Joe"
-@@ -2022,7 +2062,7 @@ static void draw_last_heard(const radio_view_t *v, const ui_state_t *s, int y)
+@@ -2022,7 +2072,7 @@ static void draw_last_heard(const radio_view_t *v, const ui_state_t *s, int y)
  }
  
  // One text line of the call screens, if it still fits above the hint row; returns the next y
@@ -23696,7 +23809,7 @@ index 33f6f9c52..c03f52606 100644
  {
  	char fit[48];
  	if (y + f->h > ui_layout.hint_y)
-@@ -2033,7 +2073,7 @@ static int call_line(const font_t *f, int y, const char *text, color_t c)
+@@ -2033,7 +2083,7 @@ static int call_line(const font_t *f, int y, const char *text, color_t c)
  }
  
  // Receiving and Transmitting: the call takes the screen below the status strip
@@ -23705,7 +23818,7 @@ index 33f6f9c52..c03f52606 100644
  {
  	const ui_layout_t *L = &ui_layout;
  	const radio_dmr_view_t *d = &v->dmr;
-@@ -2158,7 +2198,7 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
+@@ -2158,7 +2208,7 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
  	// Then why it isn't heard, or where the call goes ("TG 91 World")
  	const char *why = d->state == RDMR_RX_OTHER ? (d->call.encrypted ?
  		TR(CALL_WHY_ENCRYPTED, "Encrypted: not played") :
@@ -23714,7 +23827,7 @@ index 33f6f9c52..c03f52606 100644
  			NULL;
  	if (why != NULL) {
  		y = call_line(L->small, y, why, ui_col.warn);
-@@ -2430,7 +2470,7 @@ static const char *home_hint(const radio_view_t *v, const ui_state_t *s)
+@@ -2430,7 +2480,7 @@ static const char *home_hint(const radio_view_t *v, const ui_state_t *s)
  		if (v->dmr.reply_active)
  			return TR(HOME_HINT_REPLY, "# caller  Back end reply");
  		if (!v->dmr.codec)
@@ -23723,7 +23836,7 @@ index 33f6f9c52..c03f52606 100644
  		if (v->dmr.hear_all)
  			return TR(HOME_HINT_DMON, "Digital monitor  Back off");
  	}
-@@ -2512,9 +2552,425 @@ static void draw_home_large(const radio_view_t *v, const ui_state_t *s)
+@@ -2512,9 +2562,425 @@ static void draw_home_large(const radio_view_t *v, const ui_state_t *s)
  	gfx_text(f, 0, y, fit, v->state == RS_TX ? ui_col.tx : v->state == RS_RX ? ui_col.rx : ui_col.fg);
  }
  
@@ -24150,7 +24263,7 @@ index 33f6f9c52..c03f52606 100644
  	if (s->dual.on) {
  		ui_draw_home_dual(v, s);
  		return;
-@@ -2522,13 +2978,23 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
+@@ -2522,13 +2988,23 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
  #endif
  #if CONFIG_DMR
  	ui_st_dmr_off = s->dmr_off;
@@ -24175,7 +24288,7 @@ index 33f6f9c52..c03f52606 100644
  #endif
  	gfx_clear(ui_col.bg);
  	ui_draw_top(v, s, NULL, NULL);
-@@ -3104,7 +3570,7 @@ void ui_draw_bottom(const ui_state_t *s, const char *hint)
+@@ -3104,7 +3580,7 @@ void ui_draw_bottom(const ui_state_t *s, const char *hint)
  {
  	if (s->toast != NULL)
  		ui_draw_hint(s->toast, true);
@@ -24184,7 +24297,7 @@ index 33f6f9c52..c03f52606 100644
  		ui_draw_hint(hint, false);
  }
  
-@@ -3137,7 +3603,7 @@ void ui_draw_banner(const ui_state_t *s)
+@@ -3137,7 +3613,7 @@ void ui_draw_banner(const ui_state_t *s)
  	if (bn->kind == UI_BANNER_NONE)
  		return;
  	const ui_layout_t *L = &ui_layout;
@@ -24193,7 +24306,7 @@ index 33f6f9c52..c03f52606 100644
  	int w = gfx_width();
  	char title[2][64], text[2][64];
  	int nt;
-@@ -3206,6 +3672,8 @@ static int list_top(const radio_view_t *v, const ui_state_t *s, const ui_list_t
+@@ -3206,6 +3682,8 @@ static int list_top(const radio_view_t *v, const ui_state_t *s, const ui_list_t
  
  static int list_bottom(const ui_state_t *s)
  {
@@ -24202,7 +24315,7 @@ index 33f6f9c52..c03f52606 100644
  	return s == NULL || s->hints || s->toast ? ui_layout.hint_y : gfx_height();
  }
  
-@@ -3307,8 +3775,8 @@ int ui_draw_text_page(const radio_view_t *v, const ui_state_t *s, const char *ti
+@@ -3307,8 +3785,8 @@ int ui_draw_text_page(const radio_view_t *v, const ui_state_t *s, const char *ti
  	uint16_t *first, bool labels)
  {
  	const ui_layout_t *L = &ui_layout;
@@ -24213,7 +24326,7 @@ index 33f6f9c52..c03f52606 100644
  	char line[64];
  	gfx_clear(ui_col.bg);
  	// No status strip while idle: the page gets the whole height. A call or a transmission brings it back (P2: the
-@@ -3401,7 +3869,7 @@ static void fit_end(const font_t *f, const char *s, int max_w, char *out, size_t
+@@ -3401,7 +3879,7 @@ static void fit_end(const font_t *f, const char *s, int max_w, char *out, size_t
  // whole whenever it can be: the value gets the room that is left, as the longest of its alternates that fits (an
  // alternate may be empty: the value is left out). Only a label too long even next to the shortest value is shortened:
  // at the end for a preview, else from the middle (gfx_text_fit). Margins shrink to nothing before anything is cut
@@ -24222,7 +24335,7 @@ index 33f6f9c52..c03f52606 100644
  	color_t vfg, bool preview)
  {
  	char lab[48], val[48];
-@@ -3454,6 +3922,146 @@ bool ui_list_body_fits(const ui_state_t *s, const ui_list_t *l)
+@@ -3454,6 +3932,146 @@ bool ui_list_body_fits(const ui_state_t *s, const ui_list_t *l)
  	return true;
  }
  
@@ -24369,7 +24482,7 @@ index 33f6f9c52..c03f52606 100644
  int ui_list_rows(const ui_list_t *l)
  {
  	int y = list_top(NULL, NULL, l, false);
-@@ -3543,6 +4151,7 @@ void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l
+@@ -3543,6 +4161,7 @@ void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l
  	ui_draw_banner(s);
  	ui_draw_bottom(s, l->hint);
  }
@@ -24377,7 +24490,7 @@ index 33f6f9c52..c03f52606 100644
  
  // Received emergency: the whole screen, a word label and the caller (P5: never color alone)
  void ui_draw_emergency(const radio_view_t *v, const ui_state_t *s, uint32_t id, const char *name)
-@@ -3725,10 +4334,18 @@ void ui_draw_hotspot(const radio_view_t *v, const hotspot_view_t *h, const ui_st
+@@ -3725,10 +4344,18 @@ void ui_draw_hotspot(const radio_view_t *v, const hotspot_view_t *h, const ui_st
  uint8_t ui_quick_kind(int pos, const radio_view_t *v)
  {
  	static const uint8_t fm[UI_QUICK_TILES] = {
@@ -24398,7 +24511,7 @@ index 33f6f9c52..c03f52606 100644
  	};
  	if (pos < 0 || pos >= UI_QUICK_TILES)
  		return QT_POWER;
-@@ -3937,7 +4554,7 @@ static void __attribute__((noinline)) draw_quick_list(const radio_view_t *v, con
+@@ -3937,7 +4564,7 @@ static void __attribute__((noinline)) draw_quick_list(const radio_view_t *v, con
  	ui_list_t l = { TR(QUICK_TITLE, "Quick"), v->vfo ? "VFO" : v->ch.name, NULL, NULL, UI_QUICK_TILES,
  		quick_list_focus, &top,
  			quick_list_item, NULL, split_hint != NULL ? split_hint :
@@ -24407,7 +24520,7 @@ index 33f6f9c52..c03f52606 100644
  	ui_draw_list(v, s, &l);
  }
  
-@@ -4040,6 +4657,30 @@ void ui_draw_diag(const radio_view_t *v, uint32_t keys, int32_t enc_total, uint8
+@@ -4040,6 +4667,30 @@ void ui_draw_diag(const radio_view_t *v, uint32_t keys, int32_t enc_total, uint8
  	char buf[40];
  	sbuf_t b;
  	int y = 0;
@@ -24439,7 +24552,7 @@ index 33f6f9c52..c03f52606 100644
  	gfx_clear(ui_col.bg);
  	gfx_text(f, 0, y, TR(TITLE_DIAGNOSTICS, "Diagnostics"), ui_col.warn);
 diff --git a/core/ui/ui_screens.h b/core/ui/ui_screens.h
-index a2e7b5f98..df77c9e7f 100644
+index a2e7b5f98..add8a5e0a 100644
 --- a/core/ui/ui_screens.h
 +++ b/core/ui/ui_screens.h
 @@ -18,7 +18,12 @@
@@ -24463,11 +24576,12 @@ index a2e7b5f98..df77c9e7f 100644
  	bool large_text;	// Home shows only the channel and the talk target (Settings > Display)
  	bool privacy;		// the next DMR transmission is encrypted
  	bool hear_all;		// hear all latched (quick tile 5 on DMR); follows the radio view where the radio has it
-@@ -258,6 +264,7 @@ int ui_list_rows(const ui_list_t *l);
+@@ -258,6 +264,8 @@ int ui_list_rows(const ui_list_t *l);
  bool ui_list_body_fits(const ui_state_t *s, const ui_list_t *l);
  
  // The boot screen: the mark, the name, the owner's two boot text lines (empty: left out), board and version
-+void ui_draw_link(void);	// PC LINK
++void ui_draw_link(void);
++void ui_draw_boot_page(const char *title, const char *const line[4]);	// PC LINK
  void ui_draw_splash(const char *board_name, const char *version, const char *line1, const char *line2);
  void ui_draw_home(const radio_view_t *v, const ui_state_t *s);
  #if CONFIG_DUAL_WATCH
