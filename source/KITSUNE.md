@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.12 for the Radtel RT-4D
+# KITSUNE v2.13 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -7,6 +7,22 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
+
+## New in v2.13
+
+**A typed frequency.** Up to v2.12 the screen showed the digits, but the radio went there only after MENU or `#`; PTT before that transmitted
+on the frequency from before. Now all eight digits are taken at once, and five or more after a pause of 2 seconds. While a frequency
+is being typed PTT doesn't transmit: with five digits or more it tunes there and says "PTT again", with fewer it says "Not complete"
+(`ptt_block()`, `core/ui/ui_app.c`).
+
+**Power.** Measured with v2.11: 2 m 5.78, 3.01 and 0.86 W, 70 cm 3.63, 2.91 and 1.55 W, GMRS 10 nothing. On 70 cm the bias makes 1.25 to 1.55 W
+anywhere from 59 to 96 and nothing at 47, so it can't set 1 W there. What is left is the chip's own output, bits 5:3 and 2:0 of
+register 0x36. GMRS 8 to 14 use bias 64 % of four times the factory's low with step 3 of 7 there; not measured yet. 70 cm Low is
+unchanged until it is known which step makes 1 W.
+
+**Radio Test finds it with a watt meter:** hold PTT on an FM channel, and Up and Down go through 16 weaker settings, "FM power step 1" to
+16. 1 to 8 have bias 64 and 9 to 16 bias 96, each with the chip's output from 0 to 7. Letting go of PTT brings the ordinary power back.
+GMRS 8 to 14 don't take part.
 
 ## New in v2.12
 
@@ -349,7 +365,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.12 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.13 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

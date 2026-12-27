@@ -1,9 +1,8 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.12_RT-4D.bin 215576 298117fa0adaa87455ddca28d55e9e001e96708f0ccd9f182f2fc389af1c8545 2.41 KITSUNE v2.12
-note rt4d The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency, the signal over MHz
-note rt4d PC LINK says Reading and writing, as on the other radios
-note rt4d With the repairs of v2.11: Low is set for 1 W, and GMRS channels 8 to 14 transmit again. With v2.10 nothing went out there
-note rt4d The new screens were tried in an emulator, not on a real radio yet
+fw rt4d KITSUNE_v2.13_RT-4D.bin 216032 e771e2752d0a96cb709f1d48792245bc6cbe92a798098e72fd312384abd1c44e 2.41 KITSUNE v2.13
+note rt4d A frequency you type is taken by itself, at once with all eight digits and after 2 seconds with five or more. Before, the screen showed it, but PTT still transmitted on the old frequency until MENU or # was pressed
+note rt4d GMRS channels 8 to 14 have a new setting for half a watt. With v2.11 nothing was measured there. The new one isn't measured yet
+note rt4d Radio Test can try 16 weaker powers on a watt meter: hold PTT there and press Up or Down
 fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb872516bf01b9f1f204d337f 2.45 MIKA v2.3
 note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
 note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE

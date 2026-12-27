@@ -12,6 +12,13 @@ Newest first. What the current version does as a whole is on the [front page](RE
 - With it: KITSUNE v2.12 for the RT-4D, with the transmit repairs of v2.11, MIKA v2.3 for the RT-752, MIKA v3.4 for the RT-890 and KITSUNE v2.14 for the UV60D. The new screens
   were tried in emulators, not on real radios yet
 
+Firmware since then, on the Firmware page of the program:
+
+- **RT-4D, KITSUNE v2.13:** a frequency you type is taken by itself, at once with all eight digits and after 2 seconds with five or
+  more. Before, the screen showed it, but PTT still transmitted on the old frequency until MENU or `#` was pressed
+- **RT-4D:** GMRS channels 8 to 14 have a new setting for half a watt. With v2.11 nothing was measured there. Not measured yet
+- **RT-4D:** Radio Test can try 16 weaker powers on a watt meter: hold PTT there and press Up or Down
+
 ## CPS 2.45
 
 - **Sounds** on the Settings page of every radio, with the same three lines: startup beep, key beep and voice prompts. Where a radio
