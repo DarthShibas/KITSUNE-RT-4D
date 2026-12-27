@@ -50,6 +50,14 @@ Open the **Firmware** tab. It has a full backup, the install button and the step
 PTT is the rule for new versions and new radios too, and so is the lamp: it flashes green while a computer reads, red while it writes, and
 during an update wherever our firmware does the update itself.
 
+## Channels
+
+Every radio has one list of channels, and A and B both use all of it.
+
+| RT-4D | RT-890 | RT-752 | UV60D |
+|---|---|---|---|
+| 1,024 | 999 | 999. Radtel's firmware has separate lists for A and B, 256 each | 200 |
+
 ## Transmit power
 
 Every MIKA and KITSUNE firmware has the same three, and no others: **Low** 1 W, **Medium** about half of High but 2.5 to 4.5 W, **High** all
