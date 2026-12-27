@@ -1,7 +1,9 @@
 KITSUNE-FIRMWARE 1
 fw rt4d KITSUNE_v2.7_RT-4D.bin 213812 414a17c98209642d2525412da0d7d74dc081aa39e22ab109bb412a66e6a8075d 2.41 KITSUNE v2.7
 fw rt752 MIKA_v2.0_RT-752.bin 122880 e07bc780330a8aee9ba57f3e67b14e9a63729049f169797259903457b75a056d 2.41 MIKA v2.0
-fw rt890 MIKA_v3.1_RT-890.bin 60416 d9b4cab77ddf4df93ed22cbb1c03af2c3afc9fd7cf16494b64f5c43f9b858237 2.41 MIKA v3.1
+fw rt890 MIKA_v3.2_RT-890.bin 60416 796e2b8b8433af776f10501c6568a151b3516fe2a6e0fa9e0d073fb59dbe325f 2.41 MIKA v3.2
+note rt890 The screen says PC LINK while the computer reads or writes the radio, as on the RT-752
+note rt890 A menu or the spectrum closes when the computer starts
 fw uv60d KITSUNE_v2.9_UV60D.bin 59942 d19eac6670c286cdb270eec3a6d1b7d6f08581a3a45fb9404438531af006e3cf 2.41 KITSUNE v2.9
 note uv60d Repaired: with the programming cable in, the battery could run down to low battery on the screen, although it was fine. That was a fault of v2.7
 note uv60d Switched on with the cable in, a first reading that is too low no longer stays
