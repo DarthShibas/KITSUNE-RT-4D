@@ -2,6 +2,12 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.36
+
+- All radios: the FM memory page has Export CSV and Import CSV, so one list of FM stations can go into every radio. An import can add to
+  the list or replace it, and Undo is on that page now
+- The firmware for the radios is the same as in 2.35
+
 ## CPS 2.35
 
 - A new icon: a Shiba Inu, at the top of the page and in the browser's tab. The app itself keeps its old icon until you install this
