@@ -149,7 +149,7 @@ the radio has. This is the rule for new versions and new radios too.
 | RT-4D, FM | **0.86 / 1.05 W** | **3.0 / 2.9 W** | **5.8 / 3.6 W** |
 
 Bold: measured on one radio. The others are calculated and wait for a meter. Two exceptions: DMR on the RT-4D has only Low and High,
-because its DMR module knows only these. GMRS channels 8 to 14 always get half a watt at most, narrow (FCC 95.1767).
+because its DMR module knows only these: 1.65 and 5.4 W, measured on one radio. GMRS channels 8 to 14 always get half a watt at most, narrow (FCC 95.1767).
 
 ## When it transmits
 
@@ -169,7 +169,7 @@ On the RT-4D:
 - No encrypted DMR and no DMR text messages
 - DMR has Low and High only: its DMR module knows only these
 - No VOX: the microphone doesn't reach the processor. No RDS: the FM chip has none
-- DMR transmit hasn't been tried on the air yet: make the first call on low power to a parrot or somebody nearby
+- DMR calls were tried through a hotspot, with clear audio, but not through a repeater yet
 
 [source/KITSUNE.md](source/KITSUNE.md) lists all changes and limits.
 
