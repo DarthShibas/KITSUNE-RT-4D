@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.42, and KITSUNE v2.7 for the Radtel RT-4D
+# KITSUNE CPS 2.43, and KITSUNE v2.7 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -40,13 +40,12 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.42
+## New in CPS 2.43
 
-- **New radio: Baofeng UV-13 Pro V2**, with the firmware it came with. Channels, settings, CSV files, a backup before every write, and
-  copying channels from and to the other radios. It opens and saves CHIRP's .img files. There is no KITSUNE firmware for it, so its
-  buttons and FM stations can't be changed here. This was tried with a simulated radio only, not on a real one yet
-- **RT-752:** no longer takes a UV-13 Pro file for one of its own
-- The firmware for the other radios is the same as in 2.41
+- **UV-13 Pro V2:** Read radio stopped on the first real one and said that the radio calls itself something else. The program took the
+  list of its bands for its name. It looks for the name in the right place now. Reading and writing after that are still waiting for a real
+  radio
+- The firmware for the other radios is the same as in 2.42
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -54,8 +53,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.42.dmg](downloads/KITSUNE-CPS-2.42.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.42-mac.zip](downloads/KITSUNE-CPS-2.42-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.43.dmg](downloads/KITSUNE-CPS-2.43.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.43-mac.zip](downloads/KITSUNE-CPS-2.43-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.7_RT-4D.bin](firmware/KITSUNE_v2.7_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.

@@ -56,11 +56,13 @@ const chars=s=>[...s].map(c=>c.charCodeAt(0)),HI=chars('PROGRAMBFNORMALU'),GO=[0
 const mix=b=>b.map((x,i)=>{const k=XO[i&3];return k===32||x===0||x===255||x===k||x===(k^255)?x:x^k});
 const wait=ms=>new Promise(f=>setTimeout(f,ms));
 const LOST='No answer from the radio. Switch it off, push the plug all the way in, switch it on and wait until it shows its frequencies.';
-let id='';
-async function knock(){id='';const r=await xf(HI,1,700,true);if(r[0]!==6)return false;id=String.fromCharCode(...await xf([0x46],16,1000)).replace(/[^ -~]/g,' ').trim();
- if(!/^UV-?13/.test(id)){if(!id)return false;throw new Err(`This radio calls itself “${id}”, and not UV13S as the UV-13 Pro V2 does. Its memory may be laid out in another way, so it is left alone. Nothing was changed.`)}
- if((await xf([0x4d],15,1000)).length<15)return false;return(await xf(GO,1,1000)).length===1}
-async function hello(p){await api('/open?port='+encodeURIComponent(p));for(let t=0;t<6;t++){if(stop)throw new Err('');if(await knock())return;await wait(400)}throw new Err(LOST)}
+// The first answer is the bands it covers (16 bytes, such as 01 36 01 74 for 136 to 174 MHz), the second its name: UV13S   +L00000
+let id='';const text=b=>String.fromCharCode(...b).replace(/[^ -~]+/g,' ').trim(),hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
+async function knock(){id='';const r=await xf(HI,1,700,true);if(r[0]!==6)return false;const F=await xf([0x46],16,1000);if(F.length<16)return false;const M=await xf([0x4d],15,1000);if(M.length<15)return false;
+ id=text(M);if(!/UV-?13/i.test(id))throw new Err(`This radio calls itself “${id||'?'}”, and not UV13S as the UV-13 Pro V2 does. Its memory may be laid out in another way, so it is left alone. Nothing was changed.\n\nIts answers: ${hex(F)} / ${hex(M)}`);
+ return(await xf(GO,1,1000)).length===1}
+// After a read the radio takes a while to leave its programming mode, so it is asked for some seconds
+async function hello(p){await api('/open?port='+encodeURIComponent(p));for(let t=0;t<10;t++){if(stop)throw new Err('');if(await knock())return;await wait(400)}throw new Err(LOST)}
 const bye=async()=>{try{await api('/close')}catch(e){}};
 async function who(p){await api('/open?port='+encodeURIComponent(p));for(let t=0;t<3;t++){if(stop)throw new Err('');try{if(await knock()){await bye();return{fw:''}}}catch(e){if(id)return null;throw e}await wait(300)}return null}
 async function rd(a){for(let t=0;t<6;t++){const r=await xf([0x52,a>>8,a&255,BL],BL+4,1200,true);if(r.length===BL+4)return mix(r.slice(4));await wait(700);await knock()}	// it may have started again after a write

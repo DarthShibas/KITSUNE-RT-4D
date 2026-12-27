@@ -1,14 +1,15 @@
-05a09356a70f21e408188e4393214563e80e2d631e2c7482dc8a522718390ffd 63240 index.html
+5cbfd61e1b11b47386458ccf810368ff0ab31a17489ebe3e6cde6ae4e4e73e76 63500 index.html
 332ed7e064e000048ebf244dab86abde9084866fdf7fd1028cb0b652f6d97e92 18413 server.pl
 414a17c98209642d2525412da0d7d74dc081aa39e22ab109bb412a66e6a8075d 213812 firmware/KITSUNE_v2.7_RT-4D.bin
 75ac8faabda4d260ce206906eaaea451946b1647473f7c5230f694f88977ca27 60030 firmware/KITSUNE_v2.7_UV60D.bin
 e07bc780330a8aee9ba57f3e67b14e9a63729049f169797259903457b75a056d 122880 firmware/MIKA_v2.0_RT-752.bin
 d9b4cab77ddf4df93ed22cbb1c03af2c3afc9fd7cf16494b64f5c43f9b858237 60416 firmware/MIKA_v3.1_RT-890.bin
-7168d92d69cc31900082723c659f378cf1ea93100c87ec2d88fe689a2dbd4375 1940 radios/README.txt
+5a4224076aeff05918cb28fde7af18da857e0ed6809ef2c26450434d1e802af3 2020 radios/README.txt
 d20700ba95a7c725d58af5fac1370785fd2582df612bb687c9771b5457e7c8da 2939 radios/THEMES.txt
 39972206b0d5740596fc05622736524664477754c6e87557bd32b2e993007168 45663 radios/rt4d.js
-ffb68114dd951f6c75e2f6c74311d8f49b33c131da55215c58792463626d6bac 35521 radios/rt752.js
+803c5c2ed95698a2a03b50b9512401d24beb38a16073d33c474e308abcf0b152 35651 radios/rt752.js
 feb8041190be22c6ce87fa86be6b1aa8c52927a257a19a465002c5879caef9d2 28773 radios/rt890.js
+4b0b2670f56343560268f052506d8a07d49d6a0274313c05f0b7e29f211cf122 15062 radios/uv13pro.js
 87687a106f38777822395540815a175c880bda604a8dde75a35b77b733a6fd6c 32635 radios/uv60d.js
 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4 11357 LICENSE MIKA.txt
 9988da23b503eebd9b627eca5bea80742257eec657c2a6916a705a301de42f67 1095 LICENSE RadioFoundry.txt
@@ -66,7 +67,7 @@ p.yes{color:var(--ok);font-weight:600}#say{position:fixed;left:16px;bottom:16px;
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d2422"/><g transform="translate(12 11) scale(.76)"><path fill="#fff" d="M50 26.5L57.1 26.9L63 28.4L63.5 28.6L67.8 22.5L71.9 17.5L76.4 13.1L80.9 9.6L83.9 9.4L85.7 11.4L87.4 22.6L88.5 33.5L89 41L93.3 49.8L95.4 55.1L96.5 59.7L96.8 62.5L96.7 65.6L96.2 68.6L95.2 71.5L93.9 74.2L92.3 76.9L90.4 79.4L88.1 81.7L85.6 83.9L81.4 86.9L76.8 89.5L70.7 92.1L63.9 94L57 95.1L50 95.5L43 95.1L36.1 94L29.3 92.1L24.8 90.3L20.1 87.8L15.7 85L13.1 82.9L10.7 80.6L8.6 78.1L6.8 75.6L5.4 72.9L4.3 70L3.5 67.1L3.2 64.1L3.5 59.7L4.6 55.1L7.1 48.9L11 41L11.8 29.8L13.5 15.7L14.3 11.4L16.4 9.3L19.1 9.6L23.6 13.1L28.1 17.5L32.9 23.3L36.5 28.6L42.3 27L50 26.5z"/><path fill="#1d2422" d="M70 28.6L75.7 21.1L80.6 16L82.1 30.7L82.4 36.5L77.8 32.6L72.4 29.6L70 28.6zM30 28.6L24.3 21.1L19.4 16L17.9 30.7L17.6 36.5L22.2 32.6L27.6 29.6L30 28.6zM50 67.5L55 68L57.5 69.6L57.6 72.1L55.8 74.7L52.6 76.7L49.2 77.1L45.7 75.8L43.2 73.6L42.2 71.2L43.1 68.9L46.6 67.7L50 67.5z"/><path fill="none" stroke="#1d2422" stroke-width="2.4" stroke-linecap="round" d="M95.6 54.5L91.4 59.1L88 62.1L84.5 64.5L80.9 66.1L77.3 66.9L73.6 66.9L70.4 65.8L67.2 63.6M4.4 54.5L8.6 59.1L12 62.1L15.5 64.5L19.1 66.1L22.7 66.9L26.4 66.9L29.6 65.8L32.8 63.6M50 79.5L51.7 82.1L54.1 83.4L56.7 83.5L59.3 82.6L61 81M50 79.5L48.3 82.1L45.9 83.4L43.3 83.5L40.7 82.6L39 81M50 76v3.5"/><circle cx="68" cy="52.5" r="4.1" fill="#1d2422"/><circle cx="32" cy="52.5" r="4.1" fill="#1d2422"/></g></svg>
-<h1>KITSUNE CPS</h1><span id="ver">Version 2.41</span><button id="bupd">Check for updates</button><select id="radio" aria-label="Radio"></select><span id="file"></span>
+<h1>KITSUNE CPS</h1><span id="ver">Version 2.43</span><button id="bupd">Check for updates</button><select id="radio" aria-label="Radio"></select><span id="file"></span>
 <div id="acts"><button id="bopen">Open…</button><button id="bsave">Save</button><button id="bread">Read radio</button><button id="bwrite" class="go">Write radio</button></div></header>
 <nav role="tablist" id="tabs"></nav><main id="main"></main>
 <dialog id="dlg"><h2 id="dt"></h2><div id="dmsg"></div><div id="dx"></div><progress id="dp" max="1" value="0" hidden></progress><div class="row" id="db"></div></dialog>
@@ -276,11 +277,11 @@ async function writeRadio(){if(!all(R.nch,hasCh).length)return say('There are no
 async function fullBackup(){const b=R.memory,p=await port('Full memory backup',R.how+'\n\n'+b.say);if(!p)return;await run('Full memory backup',async()=>{step('Connecting…',0);await R.hello(p);const o=new Uint8Array(b.size),N=b.size/b.unit,t=Date.now();for(let i=0;i<N;i++){if(stop)throw new Err('');o.set(await b.read(i),i*b.unit);if(!(i&15)){const s=(Date.now()-t)/1000/(i+1)*(N-i);step(`Reading ${Math.floor(i*b.unit/1024).toLocaleString()} of ${(b.size/1024).toLocaleString()} KB…${i>63?` about ${Math.max(1,Math.round(s/60))} min left`:''}`,i/N)}}await R.bye();const n=`${R.short} full backup ${stamp()}.bin`,w=await(await api('/backup?name='+encodeURIComponent(n),new Blob([o]))).text();await ask('Backup complete',`Saved to:\n${w}`,[['Show it','f'],['Done',1,'go']]).then(a=>a==='f'&&api('/folder'))},true)}
 /* ---------- firmware ---------- */
 // 1 backup, 2 the newest firmware, 3 which radio is on the cable, 4 install
-async function firmware(m){const f=R.fw,n=R.fwNew,ok=f&&knows(R);m.replaceChildren(el('div',{className:'page'},el('div',{},el('h2',{textContent:'1. Back up the whole radio'}),el('p',{textContent:'Do this once, while the radio still runs the firmware it has now. Its calibration is unique to your unit.'}),btn(R.memory.size<1048576?`Back up ${R.memory.size/1024} KB`:`Back up ${R.memory.size/1048576} MB`,fullBackup),...(f?[
+async function firmware(m){const f=R.fw,n=R.fwNew,ok=f&&knows(R);m.replaceChildren(el('div',{className:'page'},el('div',{},el('h2',{textContent:'1. Back up the whole radio'}),el('p',{textContent:R.memory.why||'Do this once, while the radio still runs the firmware it has now. Its calibration is unique to your unit.'}),btn(R.memory.size<1048576?`Back up ${Math.round(R.memory.size/1024)} KB`:`Back up ${R.memory.size/1048576} MB`,fullBackup),...(f?[
  el('h2',{textContent:'2. Look for newer firmware'}),el('p',{id:'fwis',textContent:n?`${n.name} is out for the ${R.short}. This program has ${f.name} now.`:`This program has ${f.name} for the ${R.short}. Newer firmware comes by itself, without a new version of the program.`}),btn(n?`Get ${n.name}`:'Check for newer firmware',fwUpdate,n?'go':''),
  el('h2',{textContent:'3. Check the radio'}),el('p',{textContent:`Makes sure that the radio on the cable is ${an(R.short)} ${R.short}, before anything is installed. It only asks the radio, and writes nothing. ${R.how}`}),el('p',{id:'fwsaw',className:ok?'yes':'note',textContent:ok?`✓ ${sawText(R)}`:'Not checked yet. Install asks for it too.'}),btn(ok?'Check again':'Check radio',()=>checkRadio()),
  el('h2',{textContent:`4. Install ${f.name}`}),...(f.news||[]).map(t=>el('p',{textContent:`New in ${f.name}: ${t}`})),...f.about.map(t=>el('p',{textContent:t})),el('ol',{},...(f.steps||['Switch the radio off and plug in the cable. Charge the battery first.',f.enter,'Choose Install, then don’t touch the cable until it says it is finished.']).map(t=>el('li',{textContent:t}))),el('div',{className:'lnk'},btn(`Install ${f.name}`,()=>flash(true),'go'),btn('Install another .bin…',()=>flash(false))),
- el('h2',{textContent:'Going back'}),el('p',{textContent:f.back})]:[el('h2',{textContent:'2. New firmware'}),el('p',{textContent:R.noFw})]))))}
+ el('h2',{textContent:'Going back'}),el('p',{textContent:f.back})]:[...(R.who?[el('h2',{textContent:'2. Check the radio'}),el('p',{textContent:`Asks the radio on the cable whether it is ${an(R.short)} ${R.short}. Nothing is written. ${R.how}`}),btn('Check radio',()=>checkRadio())]:[]),el('h2',{textContent:'Firmware'}),el('p',{textContent:R.noFw})]))))}
 /* Which radio is on the cable? Each radio's who(port) asks in its own way, while the radio runs normally, and answers
    {fw: name or ''} for its own radio, 'update' for one that waits in an update mode, or null. In the update mode the radios are too much alike. */
 let saw=null;const knows=r=>!!saw&&saw.id===r.id&&Date.now()-saw.at<15*60000;
@@ -290,9 +291,9 @@ const OUT='out';	// a radio that can't be asked any more
 async function checkRadio(inst){for(;;){const p=await port('Check the radio',`${inst?'First a check that this is the right radio. ':''}${R.how}\n\nThis only asks the radio what it is. Nothing is written.`,inst?['The radio doesn’t start…',OUT]:null);if(!p)return null;
  if(p===OUT)return await ask('Without the check',`Only for a radio that doesn’t start any more, or when an update broke off. The program can’t tell which radio it is then.\n\nLook at the label on the radio, or behind its battery. The firmware is for the ${R.name} and nothing else.`,[['Cancel',null],[`It is ${an(R.short)} ${R.short}`,OUT,'go']]);
  const w=await run('Check the radio',async()=>{const w=await whoIs(p);$('#dlg').close();return w},true);if(!w)return null;
- if(w.r===R){saw={id:R.id,fw:w.fw,port:p,at:Date.now()};if(tab==='Firmware')draw();if(!inst)await ask('The right radio',sawText(R)+(w.fw&&w.fw===R.fw.name?' That is the version on this page.':'')+'\n\nInstall is ready for it. If you plug in another radio, check again.',[['OK',1,'go']]);return p}
+ if(w.r===R){saw={id:R.id,fw:w.fw,port:p,at:Date.now()};if(tab==='Firmware')draw();if(!inst)await ask('The right radio',sawText(R)+(R.fw?(w.fw&&w.fw===R.fw.name?' That is the version on this page.':'')+'\n\nInstall is ready for it. If you plug in another radio, check again.':''),[['OK',1,'go']]);return p}
  saw=null;if(tab==='Firmware')draw();
- if(w.r){if(await ask('Another radio',`The radio on the cable is ${an(w.r.short)} ${w.r.short}. This page is for the ${R.short}, and its firmware doesn’t fit. Nothing was installed.`,[['Cancel',0],[`Go to the ${w.r.short}`,1,'go']]))use(w.r);return null}
+ if(w.r){if(await ask('Another radio',`The radio on the cable is ${an(w.r.short)} ${w.r.short}. This page is for the ${R.short}${R.fw?', and its firmware doesn’t fit. Nothing was installed':''}.`,[['Cancel',0],[`Go to the ${w.r.short}`,1,'go']]))use(w.r);return null}
  if(!await ask(w.upd?'The radio is in its update mode':'No radio answered',w.upd?'There it can’t say which radio it is. Switch it off, and on again without holding any key. Then check again.':`${R.how}\n\nCheck that the plug is pushed all the way in, and that no key is held.`,[['Cancel',0],['Try again',1,'go']]))return null}}
 const word=(d,o)=>(d[o]|d[o+1]<<8|d[o+2]<<16|d[o+3]<<24)>>>0;
 async function flash(own){let d,n=R.fw.name;if(own)d=new Uint8Array(await(await api('/firmware?f='+encodeURIComponent(R.fw.file))).arrayBuffer());else{const f=await choose('.bin');if(!f)return;d=new Uint8Array(await f.arrayBuffer());n=f.name}const e=R.fw.check(d);if(e){const o=RADIOS.find(r=>r!==R&&r.fw&&!r.fw.check(d));return ask('Can’t install this file',(o?`This is firmware for the ${o.short}, not the ${R.short}.\n\n`:'')+e,[['OK',1,'go']])}
@@ -3366,6 +3367,7 @@ page's menu lists what they register. The file calls addRadio({...}) once, with:
   problems() askWrite() plan(old, how)                  writing: a list of {name, size, write(from, to), good(now)}
   memory {size, unit, read(i), say}                     the full backup
   who(port)              is this radio on the cable? {fw: its version or ''}, 'update' in an update mode, null if not. Writes nothing
+  noFw                   instead of fw: why there is none, as for the UV-13 Pro
   fw {name, file, check, write, enter, about, warn, done, back}   firmware; file is in ../firmware. baud if not 115200
 
 A channel is {name, rx, tx, mode, narrow, rxt, txt, high, mid, scan, perm, ...}: frequencies in 10 Hz units, tones as text
@@ -3696,6 +3698,7 @@ const b64=a=>{let t='';for(const x of a)t+=String.fromCharCode(x);return btoa(t)
 function parse(d){if(d.length===0x440000){const s=parts(d,0x40000);return looks(s)?{img:mark9(s)}:null}
  if(d.length<BASE||d.length>BASE+65536)return null;const s=new Uint8Array(IMG).fill(255);s.set(d.subarray(0,BASE));if(!looks(s))return null;let ex=null;
  for(let i=BASE;i<=d.length-MAGIC.length;i++)if(MAGIC.every((m,k)=>d[i+k]===m)){try{ex=JSON.parse(atob(new TextDecoder().decode(d.slice(i+MAGIC.length))))}catch(e){}break}
+ if(ex&&ex.model&&!/752|M10/.test(ex.model)||!ex&&d.length===0x8380)return null;	// another radio's file, such as the UV-13 Pro's
  if(ex&&ex.model==='RT-752'){try{const x=un64(ex.mika_501_999||ex.mika_501_512);if(x.length<=SIZE-BASE&&x.length%32===0)s.set(x,BASE);
    const y=un64(ex.mika_settings),f=new Uint8Array(MLEN).fill(255);if(y.length&&y.length<=MLEN){f.set(y);if(mok(f))s.set(f,MS)}
    const z=un64(ex.mika_zones);if(z.length===ZLEN)s.set(z,ZN);const q=un64(ex.mika_fm);if(q.length===FLEN||q.length===360)s.set(q,FMA)}catch(e){}for(const k of['mika_501_999','mika_501_512','mika_settings','mika_zones','mika_fm'])delete ex[k]}else ex=null;
@@ -3926,6 +3929,102 @@ addRadio({id:'rt890',name:'Radtel RT-890',short:'RT-890',nch:NCH,nameLen:10,ext:
   done:'The radio starts MIKA by itself. You see the MIKA picture, and PTT transmits right away. Menu 30 changes the colors; menu 83 shows the version.',
   back:'Install the .bin of Radtel’s own firmware here in the same way. No firmware replaces the update mode, so a failed or interrupted update can always be repeated.'},
  help:[['Changing channels on an RT-890','Switch the radio on normally, then Read radio, edit, Write radio. The radio restarts by itself after a write.','A channel set to “Receive only” doesn’t transmit when you press PTT. This was checked with MIKA; other firmware may differ, so try it with a dummy load first.'],['Keys on MIKA','Held down: 0 FM broadcast, 1 scan, 2 switch A/B, 3 channels or VFO, 4 copy frequency, 5 weather, 6 power, 7 VOX, 8 reverse, 9 Night Red, # locks the keys. Side key 1 spectrum, side key 2 monitor.','Pressed: side key 1 power, side key 2 weather, * scan, # channels or VFO, EXIT goes back, and on the main screen between A and B. The Buttons page changes most of them.'],['Keys while switching on','PTT: firmware update mode, since MIKA v3.1. Both side keys: the update mode of the maker, which no firmware replaces. It works with every firmware, and also after an update that broke off.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP with its RT-890 driver.']],
+});
+})();
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The KITSUNE Project
+// Baofeng UV-13 Pro V2 (its ID screen, held 8 while switching on, says UV13SNRF) with the firmware of its maker: 1000 channels of 32 bytes,
+// then the two VFOs, the settings, DTMF codes and the start text, in the order CHIRP's .img files have them.
+// Layout and cable commands as published for its relatives, the UV-17 Pro and 5RM. There is no KITSUNE firmware for this radio.
+(()=>{
+'use strict';
+const NCH=1000,BL=64,SIZE=0x8380,SET=0x8040,TXT=0x8340,AREAS=[[0,0x8040],[0x9000,0x40],[0xa000,0x2c0],[0xd000,0x40]],o=i=>32*i;
+const BLOCKS=AREAS.flatMap(([a,n])=>[...Array(n/BL).keys()].map(k=>a+k*BL));	// where each 64 bytes of the file are on the radio
+const D=['023','025','026','031','032','036','043','047','051','053','054','065','071','072','073','074','114','115','116','122','125','131','132','134','143','145','152','155','156','162','165','172','174','205','212','223','225','226','243','244','245','246','251','252','255','261','263','265','266','271','274','306','311','315','325','331','332','343','346','351','356','364','365','371','411','412','413','423','431','432','445','446','452','454','455','462','464','465','466','503','506','516','523','526','532','546','565','606','612','624','627','631','632','645','654','662','664','703','712','723','731','732','734','743','754'].map(x=>parseInt(x,8));
+const bcd=(d,a)=>{let v=0;for(let k=3;k>=0;k--){const x=d[a+k];if((x&15)>9||x>>4>9)return 0;v=v*100+(x>>4)*10+(x&15)}return v},wbcd=(a,v)=>{for(let k=0;k<4;k++){const x=v%100;img[a+k]=Math.floor(x/10)<<4|x%10;v=Math.floor(v/100)}};
+const RX=[[10800000,13600000],[13600000,17400000],[20000000,26000000],[35000000,39000000],[40000000,52000000]],air=f=>f>=10800000&&f<13600000,can=f=>RX.some(([a,b])=>f>=a&&f<=b);
+const tin=v=>v===0||v===65535?'':v>=600?(v/10).toFixed(1):v<=D.length?tdec(0x2000|D[v-1]):v<=2*D.length?tdec(0x3000|D[v-D.length-1]):'';
+const tout=s=>{const v=tenc(s||'');if(!v)return 0;const k=v>>12,x=v&4095;if(k===1)return x;const n=D.indexOf(x);return n<0?null:n+1+(k===3?D.length:0)};
+const hasCh=i=>img[o(i)]!==255&&bcd(img,o(i))>0;
+// Byte 14, bits 0 and 1: 0 High, 1 Low, 2 Medium. Byte 15: 64 narrow, 8 busy lock, 4 scan
+function getCh(i){const a=o(i),rx=bcd(img,a),tx=bcd(img,a+4),p=img[a+14]&3,f=img[a+15],am=air(rx);
+ return{name:gname(a+20,12),rx,tx,perm:tx?0:1,mode:am?'AM':'FM',narrow:!!(f&64),rxt:tin(rd16(a+8)),txt:tin(rd16(a+10)),high:p===0||p===3,mid:p===2,scan:!!(f&4),busy:!!(f&8)}}
+function setCh(i,c){const a=o(i),was=hasCh(i)?bcd(img,a+4):-1;if(was<0){img.fill(0,a,a+16);img.fill(255,a+16,a+32)}
+ wbcd(a,c.rx);if(c.perm===1||!c.tx)img.fill(255,a+4,a+8);else if(c.tx!==was)air(c.tx)?img.fill(255,a+4,a+8):wbcd(a+4,c.tx);	// nothing new in the air band
+ wr16(a+8,tout(c.rxt)||0);wr16(a+10,tout(c.txt)||0);img[a+14]=img[a+14]&0xfc|(c.high?0:c.mid?2:1);img[a+15]=img[a+15]&0xb3|(c.narrow?64:0)|(c.busy?8:0)|(c.scan?4:0);
+ if(c.name!==gname(a+20,12))pname(a+20,12,c.name||'')}
+const delCh=i=>wipe(o(i),32),dupCh=(i,j)=>{img.copyWithin(o(j),o(i),o(i)+32)};
+const swapCh=(a,b)=>{const t=img.slice(o(a),o(a)+32);img.copyWithin(o(a),o(b),o(b)+32);img.set(t,o(b))};
+/* ---------- files ---------- */
+const MAGIC=[0,255,...[...'chirp'].map(c=>c.charCodeAt(0)),0xee,...[...'img'].map(c=>c.charCodeAt(0)),0,1];
+const looks=d=>{let bad=0;for(let i=0;i<NCH;i++)if(d[o(i)]!==255&&!can(bcd(d,o(i))))bad++;return bad<=2};
+function parse(d){if(d.length<SIZE||d.length>SIZE+4096)return null;const s=d.slice(0,SIZE);if(!looks(s))return null;let ex=null;
+ for(let i=SIZE;i<=d.length-MAGIC.length;i++)if(MAGIC.every((m,k)=>d[i+k]===m)){try{ex=JSON.parse(atob(new TextDecoder().decode(d.slice(i+MAGIC.length))))}catch(e){}break}
+ if(d.length>SIZE&&!(ex&&/^(UV-17R-Plus|UV-17Pro|5RM)$/.test(ex.model||'')))return null;return{img:s,extra:ex}}
+function build(m){const meta=extra||{mem_extra:{},rclass:'DynamicRadioAlias',vendor:'Baofeng',model:'UV-17R-Plus',variant:'',chirp_version:'next-20261120'};
+ return[m,new Uint8Array(MAGIC),btoa(JSON.stringify(meta).replace(/[\u0080-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))]}
+/* ---------- settings ---------- */
+// heading, rows: name, byte behind 0x8040, choices (0: on or off), then the lowest bit and the number of bits if it isn't the whole byte
+const L=t=>t.map((x,i)=>[i,x]),each=(a,b,f)=>[...Array(b-a+1).keys()].map(k=>[k+a,f(k+a)]),SHOW=L(['Name','Frequency','Channel number']),MODE=L(['Frequency','Channel']);
+const SETS=[['Receiving',[['Squelch',0,L(['0 (open)',1,2,3,4,5])],['Scan resumes',10,[[1,'After the signal'],[0,'After some seconds'],[2,'Never: stays on a signal']]],['Dual watch',4,0],['Side A shows',26,MODE,0,4],['Side B shows',26,MODE,4,4],['FM broadcast switched off',25,0]]],
+ ['Transmitting',[['Time limit',5,[[0,'Off'],...each(1,12,i=>i*15<60?i*15+' s':Math.floor(i/4)+' min'+(i%4?` ${i%4*15} s`:''))]],['Time limit alert',40,[[0,'Off'],...each(1,10,i=>i+' s before')]],['VOX',2,[[0,'Off'],...each(1,9,i=>i+' of 9')]],['VOX ends after',32,each(0,15,i=>(i+5)*100+' ms')],['Quiet tail',20,0],['Roger beep',23,0],['Repeater tail',21,each(0,10,i=>i*100+' ms')],['Repeater tail, delay',22,each(0,10,i=>i*100+' ms')],['DTMF heard while sending',9,L(['Off','Keys','ID','Keys and ID'])]]],
+ ['Screen and sound',[['Light goes off after',3,[[0,'Always on'],...each(1,4,i=>i*5+' s')]],['Channels on side A show',13,SHOW],['Channels on side B show',14,SHOW],['Menu closes after',33,[...each(0,9,i=>(i+1)*5+' s'),[10,'1 min']]],['Key beep',6,L(['Off','Beep','Voice','Both'])],['Voice prompts',7,0],['Voice',8,L(['English','Chinese'])],['Start picture',28,L(['Text','Battery'])]]],
+ ['Radio',[['Keys lock by themselves',16,0],['Battery saver',1,'save'],['Alarm key',17,L(['Sounds here only','Sends a tone','Sends a code'])],['Alarm is heard here',18,0],['A tone that was found is saved for',43,L(['Both','Receiving','Transmitting'])],['The radio’s menu has Reset',55,0]]]];
+const at=r=>[SET+r[1],r[3]||0,r[4]||8],gbit=([a,l,n],m=img)=>m[a]>>l&(1<<n)-1,pbit=([a,l,n],v)=>{const k=(1<<n)-1<<l;img[a]=img[a]&~k|v<<l&k};
+const hasSet=()=>!blank(SET,BL);
+function ctl(r){const w=at(r),v=gbit(w),to=x=>{pbit(w,+x);touch();draw()};if(!r[2])return el('input',{type:'checkbox',checked:v===1,onchange(e){to(e.target.checked?1:0)}});
+ // The relatives have one or three ways to save the battery: what the radio had is kept, on means the first one
+ if(r[2]==='save')return el('input',{type:'checkbox',checked:v>0&&v<255,onchange(e){to(e.target.checked?1:0)}});
+ return sl(v,r[2].some(([k])=>k===v)?r[2]:[[v,`as on the radio (${v})`],...r[2]],to)}
+function settings(m){const t=$('.page')?.scrollTop||0,P=(...k)=>{m.replaceChildren(el('div',{className:'page set'},el('div',{},...k)));$('.page').scrollTop=t};
+ if(!hasSet())return P(el('h2',{textContent:'Settings'}),el('p',{textContent:'This file has no radio settings in it. Read the radio first.'}));
+ const txt=a=>inp(gname(a,12),v=>{pname(a,12,plain(v).slice(0,12).padEnd(12));touch();draw()},{maxLength:12});
+ P(...SETS.flatMap(([h,R])=>[el('h2',{textContent:h}),el('fieldset',{},...R.flatMap(r=>field(r[0],ctl(r))))]),
+  el('h2',{textContent:'Text on the start picture'}),el('fieldset',{},...field('Line 1',txt(TXT)),...field('Line 2',txt(TXT+32))),
+  el('p',{className:'note',textContent:'Power, bandwidth, tones and busy lock belong to a channel. The buttons and the FM stations of this radio can’t be changed here: its maker’s firmware doesn’t say where it keeps them.'}),
+  el('p',{className:'note',textContent:'Squelch goes up to 5 here. If the radio’s menu has more, a higher value set there is kept.'}),el('p',{className:'note',textContent:'Write radio sends the settings together with the channels.'}))}
+/* ---------- cable ---------- */
+const chars=s=>[...s].map(c=>c.charCodeAt(0)),HI=chars('PROGRAMBFNORMALU'),GO=[0x53,0x45,0x4e,0x44,0x21,5,13,1,1,1,4,17,8,5,13,13,1,17,15,9,18,9,16,4,0],XO=[0x43,0x4f,0x20,0x37];
+// Blocks travel scrambled: the same step both ways
+const mix=b=>b.map((x,i)=>{const k=XO[i&3];return k===32||x===0||x===255||x===k||x===(k^255)?x:x^k});
+const wait=ms=>new Promise(f=>setTimeout(f,ms));
+const LOST='No answer from the radio. Switch it off, push the plug all the way in, switch it on and wait until it shows its frequencies.';
+// The first answer is the bands it covers (16 bytes, such as 01 36 01 74 for 136 to 174 MHz), the second its name: UV13S   +L00000
+let id='';const text=b=>String.fromCharCode(...b).replace(/[^ -~]+/g,' ').trim(),hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
+async function knock(){id='';const r=await xf(HI,1,700,true);if(r[0]!==6)return false;const F=await xf([0x46],16,1000);if(F.length<16)return false;const M=await xf([0x4d],15,1000);if(M.length<15)return false;
+ id=text(M);if(!/UV-?13/i.test(id))throw new Err(`This radio calls itself “${id||'?'}”, and not UV13S as the UV-13 Pro V2 does. Its memory may be laid out in another way, so it is left alone. Nothing was changed.\n\nIts answers: ${hex(F)} / ${hex(M)}`);
+ return(await xf(GO,1,1000)).length===1}
+// After a read the radio takes a while to leave its programming mode, so it is asked for some seconds
+async function hello(p){await api('/open?port='+encodeURIComponent(p));for(let t=0;t<10;t++){if(stop)throw new Err('');if(await knock())return;await wait(400)}throw new Err(LOST)}
+const bye=async()=>{try{await api('/close')}catch(e){}};
+async function who(p){await api('/open?port='+encodeURIComponent(p));for(let t=0;t<3;t++){if(stop)throw new Err('');try{if(await knock()){await bye();return{fw:''}}}catch(e){if(id)return null;throw e}await wait(300)}return null}
+async function rd(a){for(let t=0;t<6;t++){const r=await xf([0x52,a>>8,a&255,BL],BL+4,1200,true);if(r.length===BL+4)return mix(r.slice(4));await wait(700);await knock()}	// it may have started again after a write
+ throw new Err('The radio stopped answering. Switch it off and on, push the plug all the way in and try again.')}
+async function readAll(name,f0,f1){const d=new Uint8Array(SIZE);for(let k=0;k<BLOCKS.length;k++){if(stop)throw new Err('');if(!(k&7))step(name,f0+(f1-f0)*k/BLOCKS.length);d.set(await rd(BLOCKS[k]),k*BL)}if(!looks(d))throw new Err('What the radio sent doesn’t look like a UV-13 Pro’s memory, so it is left alone.');return d}
+// Everything goes in one piece and in order, as CHIRP and the maker's program send it: whether the radio would take single blocks isn't known
+async function put(d,f0,f1){for(let k=0;k<BLOCKS.length;k++){const a=BLOCKS[k];if(!(k&7))step('Writing…',f0+(f1-f0)*k/BLOCKS.length);const r=await xf([0x57,a>>8,a&255,BL,...mix(d.slice(k*BL,k*BL+BL))],1,4000,true);
+  if(r[0]!==6)throw new Err('The radio didn’t confirm a block, so its memory is incomplete now. Switch it off and on and choose Write radio again. The backup made just before is in the backups folder.')}}
+// Channels, settings, DTMF codes and start text come from the file; the VFOs, and what isn't known, stay as they are on the radio
+function plan(old){const want=old.slice();want.set(img.subarray(0,32*NCH));if(hasSet()){for(const[,R]of SETS)for(const r of R){const[a,l,n]=at(r),k=(1<<n)-1<<l;want[a]=old[a]&~k|img[a]&k}
+  if(!blank(0x8080,BL))want.set(img.subarray(0x8080,0x81e0),0x8080);for(const a of[TXT,TXT+32])if(!blank(a,12))want.set(img.subarray(a,a+12),a)}
+ const eq=(a,b)=>a.every((x,i)=>x===b[i]||i>=0x8000&&i<0x8040);	// the VFOs may move while it is written
+ return eq(want,old)?[]:[{name:'Channels and settings',size:SIZE,write:(a,b)=>put(want,a,b),good:now=>eq(want,now)}]}
+addRadio({id:'uv13pro',name:'Baofeng UV-13 Pro V2',short:'UV-13 Pro',nch:NCH,nameLen:12,ext:'.img',accept:'.img,.bin',setWord:'',modes:[['FM','FM']],tabs:{Settings:settings},
+ startText:'For the V2 with the firmware it came with. Opens the .img files CHIRP saves for it as UV-17R Plus, 5RM or UV-17Pro. Files saved here open in CHIRP too.',
+ startNote:'Switch the radio on normally and plug in the cable. No keys to hold.',fileHint:'A UV-13 Pro .img file starts at 33,664 bytes.',
+ how:'Switch the radio on normally, set the volume low and push the plug all the way in. No keys to hold.',after:'If the radio doesn’t start again by itself, switch it off and on.',
+ blank(){return new Uint8Array(SIZE).fill(255)},parse,build,summary:()=>`${all(NCH,hasCh).length} channels.`,
+ hasCh,getCh,setCh,delCh,swapCh,dupCh,sets:()=>[],names:()=>['',''],byName(){},dmrRows:()=>[],
+ side(c,up){return[el('fieldset',{},...field('Busy lock',el('input',{type:'checkbox',checked:!!c.busy,onchange(e){c.busy=e.target.checked;up()}})))]},
+ notes(c){const n=[],t=c.perm===1?0:c.tx;if(tout(c.rxt)===null||tout(c.txt)===null)n.push('This radio doesn’t have that DCS code.');if(!can(c.rx))n.push('Outside what this radio can receive.');if(c.mode==='AM')n.push('From 108 to 136 MHz the radio receives AM by itself.'+(t?' This channel still has a transmit frequency: set Allow to Receive only.':''));
+  if(c.mid)n.push('Medium power is known from this radio’s relatives. Check with a meter whether yours has it.');if(t&&!air(t)&&!(t>=13600000&&t<=17400000||t>=40000000&&t<=52000000))n.push('The label rates this radio for 136 to 174 and 400 to 520 MHz. Whether it transmits here isn’t known.');
+  if(t>46755000&&t<46772500&&t%2500===1250)n.push('GMRS 8 to 14 allows half a watt and narrow only. The maker’s firmware doesn’t see to that, and Low is about 1 W.');return n},
+ fit(c){if(!['FM','AM'].includes(c.mode))return c.mode+', which this radio can’t do';if(!can(c.rx))return'outside this radio’s range';if(c.mode==='AM'&&!air(c.rx))return'AM outside the air band, which this radio can’t do';if(tout(c.rxt)===null||tout(c.txt)===null)return'a tone this radio doesn’t have';return{...c,name:plain(c.name).slice(0,12).trimEnd()}},
+ picker:()=>({el:null,say:'Names are cut to 12 characters.',done(){}}),
+ problems:()=>[],askWrite:async()=>'all',who,hello,bye,readAll,plan,
+ memory:{size:SIZE,unit:BL,read:i=>rd(BLOCKS[i]),why:'Do this once, before you change anything.',say:'This reads channels, settings, DTMF codes and the start text. The calibration and the firmware aren’t in it.'},
+ noFw:'There is no KITSUNE firmware for this radio, and nothing here installs one. It keeps the firmware it came with. Don’t install firmware made for a UV-5RM or another UV-13: the chips inside may be different, and no copy of the maker’s firmware is known to go back to.',
+ help:[['Changing channels on a UV-13 Pro','Switch the radio on normally, then Read radio, edit, Write radio. The whole memory is sent each time, so don’t touch the cable until it is finished.','This is for the V2: hold 8 while switching on, and the screen says UV13SNRF. The program asks the radio for its name first and leaves any other alone.','The radio keeps its maker’s firmware, so the buttons and menus of MIKA and KITSUNE are not on it, and its buttons and FM stations can’t be changed here.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP as Baofeng UV-17R Plus.']],
 });
 })();
 // SPDX-License-Identifier: MIT

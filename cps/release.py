@@ -7,7 +7,7 @@ write a "## New in CPS x.y" section in README.md: its points are what the Update
 before goes to the top of CHANGELOG.md, with the new one above it. Take new pictures and set them in tools/page.json.
 New firmware for a radio alone doesn't need a new version: release_firmware.py. Firmware that is new here is put on its list as well,
 for this version of the program and later."""
-import glob, hashlib, os, re, subprocess, sys, zipfile
+import glob, hashlib, shutil, os, re, subprocess, sys, zipfile
 import release_firmware as RF
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda p: open(p, "rb").read()
@@ -20,6 +20,8 @@ sec = re.search(rf"## New in CPS {re.escape(V)}\n(.*?)(?=\n## |\Z)", readme, re.
 if not sec: sys.exit(f"README.md has no section New in CPS {V}")
 notes = [re.sub(r"[*`]", "", " ".join(x.split())) for x in re.split(r"^- ", sec[1].split("\n\nAll versions are in")[0], flags=re.M)[1:]]
 subprocess.run(["perl", "-c", "server.pl"], check=True)
+if shutil.which("node"):
+    for f in glob.glob("radios/*.js"): subprocess.run(["node", "--check", f], check=True)  # a broken one would be missing from the menu
 # the bundle: a line for each file (checksum, size, name), an empty line, then the files one after another
 files = ["index.html", "server.pl"] + sorted(glob.glob("radios/*") + glob.glob("firmware/*.bin")) + sorted(glob.glob("licenses/*"))
 head, body = [], b""

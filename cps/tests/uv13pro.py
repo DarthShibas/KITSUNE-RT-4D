@@ -36,7 +36,7 @@ with sync_playwright() as P:
     for k in ('good','restart'):
         cable('Write radio',k); r=fin(); ok('written and checked: '+k,'without a difference' in r,r); ok('the radio holds what was edited: '+k,rd(k+'.out')==w); l=open(k+'.log').read(); ok('in order: '+k,'out of order' not in l and 'unexpected' not in l and 'bad' not in l,l[:300])
         cable('Write radio',k); r=fin(); ok('a second time there is nothing to write','Nothing to write' in r,r)
-    cable('Write radio','other'); r=fin(); ok('another radio is left alone','calls itself “5RH' in r and not os.path.exists('other.out'),r)
+    cable('Write radio','other'); r=fin(); ok('another radio is left alone','calls itself “5RH' in r and '01 36 01 74' in r and not os.path.exists('other.out'),r)
     cable('Write radio','cut'); r=fin(); ok('a write that breaks off is said','incomplete' in r,r); time.sleep(.5)
     cable('Write radio','cut'); r=fin(); ok('and repeated','without a difference' in r and rd('cut.out')==w,r)
     cable('Read radio','dead'); r=fin(); ok('no answer','No answer' in r,r)

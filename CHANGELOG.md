@@ -2,6 +2,13 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.43
+
+- **UV-13 Pro V2:** Read radio stopped on the first real one and said that the radio calls itself something else. The program took the
+  list of its bands for its name. It looks for the name in the right place now. Reading and writing after that are still waiting for a real
+  radio
+- The firmware for the other radios is the same as in 2.42
+
 ## CPS 2.42
 
 - **New radio: Baofeng UV-13 Pro V2**, with the firmware it came with. Channels, settings, CSV files, a backup before every write, and

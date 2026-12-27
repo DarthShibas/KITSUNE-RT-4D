@@ -1,12 +1,12 @@
 # A UV-13 Pro V2 on a pseudo terminal, after what CHIRP's UV-17 Pro driver expects. radio_uv13pro.py memory.img namefile
-# ID: what it calls itself. RESTART=1: it starts again after the last block of a write. DEAF=n: doesn't answer the first n times.
+# What a real one answered to F are the bands; its name comes with M. ID: what it calls itself. RESTART=1: it starts again after the last block of a write. DEAF=n: doesn't answer the first n times.
 # CUT=n: stops answering at the nth block written, once
 import os,pty,sys,select,tty,time
 F,NAME=sys.argv[1:3]; img=bytearray(open(F,'rb').read()[:0x8380]); E=lambda k,d='0':os.environ.get(k,d)
 AREAS=[(0,0x8040),(0x9000,0x40),(0xa000,0x2c0),(0xd000,0x40)]; at={}; n=0
 for a,k in AREAS:
     for b in range(a,a+k,64): at[b]=n; n+=64
-ORDER=list(at); ID=E('ID','UV13S   +L00000').encode().ljust(16,b'\0'); HI=b'PROGRAMBFNORMALU'; GO=bytes.fromhex('53454e4421050d0101010411080' '50d0d01110f0912091004'+'00')
+ORDER=list(at); ID=E('ID','UV13S   +L00000').encode()[:15].ljust(15,b'\0'); BANDS=bytes.fromhex('01360174040005200200026003500390'); HI=b'PROGRAMBFNORMALU'; GO=bytes.fromhex('53454e4421050d0101010411080' '50d0d01110f0912091004'+'00')
 def mix(b): return bytes(x if k==32 or x in(0,255,k,k^255) else x^k for x,k in((x,b'CO 7'[i%4]) for i,x in enumerate(b)))
 m,s=pty.openpty(); tty.setraw(s); log=open(F+'.log','w'); buf=b''; on=0; deaf=int(E('DEAF')); cut=int(E('CUT')); seq=0; open(NAME,'w').write(os.ttyname(s))
 def say(t): log.write(t+'\n'); log.flush()
@@ -23,8 +23,8 @@ while True:
             buf=buf[i+16:]
             if deaf: deaf-=1; say('deaf'); continue
             on=1; seq=0; os.write(m,b'\x06')
-        elif on==1 and buf[:1]==b'F': buf=buf[1:]; on=2; os.write(m,ID)
-        elif on==2 and buf[:1]==b'M': buf=buf[1:]; on=3; os.write(m,bytes(15))
+        elif on==1 and buf[:1]==b'F': buf=buf[1:]; on=2; os.write(m,BANDS)
+        elif on==2 and buf[:1]==b'M': buf=buf[1:]; on=3; os.write(m,ID)
         elif on==3 and buf[:1]==b'S':
             if len(buf)<25: break
             assert buf[:25]==GO; buf=buf[25:]; on=4; os.write(m,b'\x06'); say('hello')
