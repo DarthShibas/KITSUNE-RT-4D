@@ -2,6 +2,14 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.42
+
+- **New radio: Baofeng UV-13 Pro V2**, with the firmware it came with. Channels, settings, CSV files, a backup before every write, and
+  copying channels from and to the other radios. It opens and saves CHIRP's .img files. There is no KITSUNE firmware for it, so its
+  buttons and FM stations can't be changed here. This was tried with a simulated radio only, not on a real one yet
+- **RT-752:** no longer takes a UV-13 Pro file for one of its own
+- The firmware for the other radios is the same as in 2.41
+
 ## CPS 2.41
 
 - **Check radio** on the Firmware page: the program asks the radio on the cable which one it is, and says so. Install does it first, and

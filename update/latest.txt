@@ -1,11 +1,10 @@
 KITSUNE-CPS-UPDATE 1
-version 2.41
-bundle KITSUNE-CPS-2.41.bundle 702257 118cb7ea8f7f1d2d7579560adbfc8dcc88c9a5130f05a93e5a9ec71fdfc5e2bd
+version 2.42
+bundle KITSUNE-CPS-2.42.bundle 717488 ccf38258e158dc8fa615d0c0836fb89db47b27b4a355714055566c6208e6f8ef
 fw rt4d KITSUNE v2.7
 fw rt752 MIKA v2.0
 fw rt890 MIKA v3.1
 fw uv60d KITSUNE v2.7
-note Check radio on the Firmware page: the program asks the radio on the cable which one it is, and says so. Install does it first, and stops when it is another radio
-note Check for newer firmware on the Firmware page: gets new firmware for that radio alone. From now on firmware comes that way, and this program only gets a new version when something in the program changes
-note Install another .bin: a file for another radio is named and refused. Before, the RT-4D's page took one for the RT-752
-note The firmware for every radio is the same as in 2.40
+note New radio: Baofeng UV-13 Pro V2, with the firmware it came with. Channels, settings, CSV files, a backup before every write, and copying channels from and to the other radios. It opens and saves CHIRP's .img files. There is no KITSUNE firmware for it, so its buttons and FM stations can't be changed here. This was tried with a simulated radio only, not on a real one yet
+note RT-752: no longer takes a UV-13 Pro file for one of its own
+note The firmware for the other radios is the same as in 2.41

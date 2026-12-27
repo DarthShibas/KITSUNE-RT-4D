@@ -91,6 +91,7 @@ const b64=a=>{let t='';for(const x of a)t+=String.fromCharCode(x);return btoa(t)
 function parse(d){if(d.length===0x440000){const s=parts(d,0x40000);return looks(s)?{img:mark9(s)}:null}
  if(d.length<BASE||d.length>BASE+65536)return null;const s=new Uint8Array(IMG).fill(255);s.set(d.subarray(0,BASE));if(!looks(s))return null;let ex=null;
  for(let i=BASE;i<=d.length-MAGIC.length;i++)if(MAGIC.every((m,k)=>d[i+k]===m)){try{ex=JSON.parse(atob(new TextDecoder().decode(d.slice(i+MAGIC.length))))}catch(e){}break}
+ if(ex&&ex.model&&!/752|M10/.test(ex.model)||!ex&&d.length===0x8380)return null;	// another radio's file, such as the UV-13 Pro's
  if(ex&&ex.model==='RT-752'){try{const x=un64(ex.mika_501_999||ex.mika_501_512);if(x.length<=SIZE-BASE&&x.length%32===0)s.set(x,BASE);
    const y=un64(ex.mika_settings),f=new Uint8Array(MLEN).fill(255);if(y.length&&y.length<=MLEN){f.set(y);if(mok(f))s.set(f,MS)}
    const z=un64(ex.mika_zones);if(z.length===ZLEN)s.set(z,ZN);const q=un64(ex.mika_fm);if(q.length===FLEN||q.length===360)s.set(q,FMA)}catch(e){}for(const k of['mika_501_999','mika_501_512','mika_settings','mika_zones','mika_fm'])delete ex[k]}else ex=null;

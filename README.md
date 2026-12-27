@@ -1,14 +1,15 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.41, and KITSUNE v2.7 for the Radtel RT-4D
+# KITSUNE CPS 2.42, and KITSUNE v2.7 for the Radtel RT-4D
 
 Two things, both free and open source:
 
 - **KITSUNE CPS**, a Mac program that edits channels and settings, backs up and installs firmware on the **RT-4D**, the **RT-890**, the
-  **RT-752** and the **KSUN UV60D**
+  **RT-752** and the **KSUN UV60D**. It also edits the channels and settings of the **Baofeng UV-13 Pro V2**, which keeps its maker's
+  firmware
 - **KITSUNE**, firmware for the **RT-4D**
 
-Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW.
+Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundry or REFW.
 
 > **The Mac program and its Update button have run on a real Mac. The firmware has been tested mostly in emulators.** Use at your own risk and make the full backup first.
 
@@ -16,9 +17,10 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 
 ## Highlights
 
-### KITSUNE CPS, for four radios
+### KITSUNE CPS, for five radios
 
-- **Every setting and every button of the radio**, with the same names, groups and order for all four
+- **Every setting and every button of the radio**, with the same names, groups and order for the four with our firmware
+- The **UV-13 Pro V2** too, with its maker's firmware: channels and settings, not its buttons and FM stations
 - Channels, zones, 40 FM stations with names, and for DMR the talkgroups and contacts
 - **CSV files** for channels, also from CHIRP, and for FM stations, to take a list from one radio to the others
 - **Full backup and firmware install**, with the steps for the radio you chose. Before it installs, it asks the radio which one it is, and
@@ -38,14 +40,13 @@ Independent and unofficial: not made or endorsed by Radtel, RadioFoundry or REFW
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.41
+## New in CPS 2.42
 
-- **Check radio** on the Firmware page: the program asks the radio on the cable which one it is, and says so. Install does it first, and
-  stops when it is another radio
-- **Check for newer firmware** on the Firmware page: gets new firmware for that radio alone. From now on firmware comes that way, and this
-  program only gets a new version when something in the program changes
-- Install another .bin: a file for another radio is named and refused. Before, the RT-4D's page took one for the RT-752
-- The firmware for every radio is the same as in 2.40
+- **New radio: Baofeng UV-13 Pro V2**, with the firmware it came with. Channels, settings, CSV files, a backup before every write, and
+  copying channels from and to the other radios. It opens and saves CHIRP's .img files. There is no KITSUNE firmware for it, so its
+  buttons and FM stations can't be changed here. This was tried with a simulated radio only, not on a real one yet
+- **RT-752:** no longer takes a UV-13 Pro file for one of its own
+- The firmware for the other radios is the same as in 2.41
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -53,8 +54,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.41.dmg](downloads/KITSUNE-CPS-2.41.dmg) | The Mac program. Contains the firmware files for all four radios |
-| [KITSUNE-CPS-2.41-mac.zip](downloads/KITSUNE-CPS-2.41-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.42.dmg](downloads/KITSUNE-CPS-2.42.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.42-mac.zip](downloads/KITSUNE-CPS-2.42-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.7_RT-4D.bin](firmware/KITSUNE_v2.7_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -89,6 +90,9 @@ Open the **Firmware** tab of your radio:
 | The first time, and after an update that broke off | The same | Hold both side keys while switching on | First time: just switch on. Broken off: hold PTT and both side keys while switching on | The same |
 | Lamp during the update | Up to the maker's loader | Flashes | Up to the maker's loader | On: the maker's loader |
 | Reading and writing channels | Switch on normally. KITSUNE v1.5 and older: hold DOWN while switching on | Switch on normally | Switch on normally | Switch on normally |
+
+The UV-13 Pro V2 isn't in the table: there is no firmware of ours for it, and the program installs none. For its channels, switch it on
+normally.
 
 PTT is the rule for new versions and new radios too, and so is the lamp: it flashes green while a computer reads, red while it writes, and
 during an update wherever our firmware does the update itself.
@@ -140,7 +144,8 @@ because its DMR module knows only these. GMRS channels 8 to 14 always get half a
 - GMRS channels 8 to 14 always narrow and with half a watt at most
 - 400 to 420 MHz is receive only: 70 cm is 420 to 480 MHz on every MIKA and KITSUNE radio
 - Channels with an encryption key are receive only
-- What the other radios allow is on their pages
+- What the other radios allow is on their pages. The UV-13 Pro V2 does what its maker's firmware does, so there GMRS 8 to 14 isn't limited to
+  half a watt
 
 Transmit only where you are licensed to.
 
@@ -171,6 +176,7 @@ On the RT-4D:
 | Radtel RT-890 | [MIKA-RT-890](https://github.com/DarthShibas/MIKA-RT-890) |
 | Radtel RT-4D, and the Mac program for all of them | [KITSUNE-RT-4D](https://github.com/DarthShibas/KITSUNE-RT-4D) |
 | KSUN UV60D (Quansheng UV-K5) | [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D) |
+| Baofeng UV-13 Pro V2 (board UV13S) | None, its maker's firmware stays. Channels and settings in KITSUNE CPS |
 | MIKA ATS25X1, a receiver | [MIKA-ATS25X1](https://github.com/DarthShibas/MIKA-ATS25X1) |
 
 ## License

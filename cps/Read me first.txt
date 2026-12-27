@@ -1,6 +1,7 @@
-KITSUNE CPS 2.41 for macOS
+KITSUNE CPS 2.42 for macOS
 Radtel RT-4D (KITSUNE, REFW), RT-890 (MIKA), RT-752 (MIKA)
-and KSUN UV60D (KITSUNE), the same radio as the Quansheng UV-K5
+KSUN UV60D (KITSUNE), the same radio as the Quansheng UV-K5, and
+Baofeng UV-13 Pro V2 (its own firmware: channels and settings only)
 
 1. Drag KITSUNE CPS onto Applications. If an older version is there, quit it
    first (Help > Quit KITSUNE CPS) and choose Replace.

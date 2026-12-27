@@ -13,6 +13,7 @@ gmrs.py: the GMRS channels and the transmit rule on every radio.
 allzone.py: the zone "All channels" on the RT-4D.
 users4d.py: the DMR user list, from a made-up user.csv (users_made.py <how many> <file>) into the emulated radio.
 uv60d_kitsune.py: the UV60D's Zones, Settings and Buttons pages against KITSUNE itself in its emulator.
+uv13pro.py: the UV-13 Pro against a simulated one (radio_uv13pro.py), with faults (uv13pro.py radio.img ...).
 same.py: what every radio must have the same, against each firmware in its emulator: standard buttons, 40 FM stations, names and
 order of the settings; then changes to the radio and back.
 ptt.py: the update mode with PTT on the RT-890 and RT-752, through the Install button. mcu752.py: program memory for the RT-752's emulator.
