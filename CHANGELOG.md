@@ -12,6 +12,11 @@ Newest first. What the current version does as a whole is on the [front page](RE
   once
 - The zones were tried in an emulator with 449 channels, not on a real radio yet.
 
+Firmware since then, on the Firmware page of the program:
+
+- **RT-4D, KITSUNE v2.17:** GMRS channels 8 to 14 transmit with half a watt. Nothing was measured there before; this setting measured 0.45 W on
+  one radio
+
 ## CPS 2.46
 
 - **RT-752, RT-890 and RT-4D:** the FM radio looks the same as on the UV60D. `#` goes from the frequency to the station list and back, the

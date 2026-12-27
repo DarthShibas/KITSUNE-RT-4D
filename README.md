@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.47, and KITSUNE v2.16 for the Radtel RT-4D
+# KITSUNE CPS 2.47, and KITSUNE v2.17 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -50,6 +50,11 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
   once
 - The zones were tried in an emulator with 449 channels, not on a real radio yet.
 
+Firmware since then, on the Firmware page of the program:
+
+- **RT-4D, KITSUNE v2.17:** GMRS channels 8 to 14 transmit with half a watt. Nothing was measured there before; this setting measured 0.45 W on
+  one radio
+
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
 ## Download
@@ -58,7 +63,7 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 |---|---|
 | [KITSUNE-CPS-2.47.dmg](downloads/KITSUNE-CPS-2.47.dmg) | The Mac program. Contains the firmware files for four radios |
 | [KITSUNE-CPS-2.47-mac.zip](downloads/KITSUNE-CPS-2.47-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v2.16_RT-4D.bin](firmware/KITSUNE_v2.16_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE_v2.17_RT-4D.bin](firmware/KITSUNE_v2.17_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
@@ -146,8 +151,8 @@ because its DMR module knows only these. GMRS channels 8 to 14 always get half a
 
 ## When it transmits
 
-- GMRS channels 8 to 14 always narrow and with half a watt at most. On the RT-4D nothing has been measured there yet, so they may not
-  be heard. Its Radio Test page can try more power there, for a watt meter with a dummy load only
+- GMRS channels 8 to 14 always narrow and with half a watt at most. On the RT-4D it measured 0.45 W on one radio.
+  Its Radio Test page can try more power there, for a watt meter with a dummy load only
 - 400 to 420 MHz is receive only: 70 cm is 420 to 480 MHz on every MIKA and KITSUNE radio
 - Channels with an encryption key are receive only
 - What the other radios allow is on their pages. The UV-13 Pro V2 does what its maker's firmware does, so there GMRS 8 to 14 isn't limited to
@@ -168,7 +173,7 @@ On the RT-4D:
 
 ## Build
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.16.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.17.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).

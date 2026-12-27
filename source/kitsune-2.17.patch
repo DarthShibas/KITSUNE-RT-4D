@@ -1,11 +1,11 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..0ed57ff62
+index 000000000..90c4e6abb
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,399 @@
+@@ -0,0 +1,405 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.16 for the Radtel RT-4D
++# KITSUNE v2.17 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -13,6 +13,12 @@ index 000000000..0ed57ff62
 +
 +**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 +transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
++
++## New in v2.17
++
++**GMRS 8 to 14 have their half watt.** Measured on one radio at 467.6125 MHz with the steps of Radio Test: 0.45 W at step 16 (bias 96, the
++chip's output at 3 of 7) and 1.8 W at step 17 (output 4). Step 16 is what these channels use now, 96 % of four times the factory's low at
++446 MHz. High, Medium and Low are the same there.
 +
 +## New in v2.16
 +
@@ -398,7 +404,7 @@ index 000000000..0ed57ff62
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.16 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.17 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -3458,10 +3464,10 @@ index 3757ff69f..91d45adf2 100644
 +MCU_DEFS += -DCONFIG_HOME_CLASSIC=1
 diff --git a/boards/rt4d/cal_rt4d.c b/boards/rt4d/cal_rt4d.c
 new file mode 100644
-index 000000000..583c78352
+index 000000000..86f85e8bf
 --- /dev/null
 +++ b/boards/rt4d/cal_rt4d.c
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,116 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +// The radio's factory transmit levels and squelch lines. Every radio leaves the factory with a table in its data flash: 4 KB at 0, first
@@ -3567,12 +3573,14 @@ index 000000000..583c78352
 +//   2 m    85 0.05   99 0.28   147 3.01   220 5.7	 the root of the watts goes straight up: 1 W at 118, 54 % of the high
 +//   70 cm  25 0.00   64 1.48   80 1.25   96 1.43   154 2.25   173 2.87   220 3.55	 and later 47 0.00, 59 1.55: flat, and
 +// then nothing at all, so the bias alone can't make less than about 1.3 W there. With the chip's own output at 3 of 7 (radio_rt4d.c) it can:
-+// 64 0.00 at 467 MHz, 96 1.08 at 446 MHz. The half watt is reckoned between these two, and not measured
++// 64 0.00 at 467 MHz, 96 1.08 at 446 MHz. At 467.6125 MHz the same 96
++// makes 0.45 W, and one step more of the chip's output 1.8 W, so that is the half watt. It goes by the level at 446 MHz, as the
++// table's at 467 isn't known for the radio that was measured
 +uint8_t rt4d_cal_drive(uint32_t hz, uint8_t power, bool half_watt)
 +{
 +	static const uint8_t share[2][3] = { { 54u, 67u, 100u }, { 96u, 79u, 100u } };	// % of the factory's high; low on 70 cm: of its low
-+	uint32_t level = rt4d_cal_level(hz, !half_watt && (power != 0u || hz < 400000000u));
-+	uint32_t percent = half_watt ? 84u : share[hz >= 400000000u][power < 2u ? power : 2u];
++	uint32_t level = rt4d_cal_level(half_watt ? 446000000u : hz, !half_watt && (power != 0u || hz < 400000000u));
++	uint32_t percent = half_watt ? 96u : share[hz >= 400000000u][power < 2u ? power : 2u];
 +	uint8_t drive = (uint8_t)(level * 4u * percent / 100u);
 +	return drive != 0u ? drive : 32u;
 +}
@@ -20823,7 +20831,7 @@ index 34e724847..c6d94bd7f 100644
  #define SETTINGS_RPT_BEACON		0x01u	// our repeater roles key an idle beacon
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..9dd363d8e
+index 000000000..bd9e754f5
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -20834,7 +20842,7 @@ index 000000000..9dd363d8e
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.16"
++#define FIRMWARE_VERSION	"v2.17"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
