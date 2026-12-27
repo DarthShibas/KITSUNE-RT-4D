@@ -10,6 +10,5 @@ fw rt890 MIKA_v3.8_RT-890.bin 60416 48e12174140a68db3031115f6c09bccf1a1aceb3bca6
 note rt890 Low on 70 cm is even all over the band. With v3.7 it still gave 1.75 W just above 443 MHz
 note rt890 Everything else is as in v3.7
 fw uv60d KITSUNE_v2.15_UV60D.bin 60334 e1c49802265e3bc87db3b80d10f636b96e3c6aa9bff5418492d93ab16fce004e 2.44 KITSUNE v2.15
-note uv60d Low and Medium are stronger, by measurements on a real radio: Low about 1 W instead of 0.4 W, Medium about 2.5 W instead of 1.8 to 2 W. High stays at 4.85 W on 2 m and 4.2 W on 70 cm
-note uv60d GMRS channels 8 to 14 are a little stronger, still below half a watt by calculation
-note uv60d The new Low and Medium still have to be measured
+note uv60d Low and Medium are stronger. Measured on a real radio, on 2 m and 70 cm: Low 0.84 and 1.01 W, Medium 2.68 and 3.00 W, High 4.85 and 4.2 W as before
+note uv60d GMRS channels 8 to 14 are a little stronger, still below half a watt: channel 8 measured 0.26 W
