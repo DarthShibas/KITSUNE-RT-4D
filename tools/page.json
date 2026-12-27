@@ -1,0 +1,22 @@
+{
+ "version": [
+  "cps/index.html",
+  "id=\"ver\">Version ([\\d.]+)<"
+ ],
+ "firmware": "downloads/KITSUNE-CPS-{v}.dmg",
+ "changelog": "CPS {v}",
+ "headings": [
+  "Highlights",
+  "New in CPS {v}",
+  "Download",
+  "Install",
+  "Buttons and settings",
+  "Transmit power",
+  "When it transmits",
+  "What it can't do",
+  "Build",
+  "The other radios",
+  "License"
+ ],
+ "pictures": "2.34"
+}

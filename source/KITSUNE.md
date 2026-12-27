@@ -250,9 +250,9 @@ The first DMR channel after switching on takes about two seconds until the modul
 
 ## Not done
 
-DMR is unproven on air. FM has one transmit level, the port's low bench setting. No encrypted DMR: a channel with a key in
+DMR is unproven on air. FM's low and medium haven't been measured. No encrypted DMR: a channel with a key in
 the codeplug stays receive only, so it can't go out in the clear by mistake. No DMR texting, talker alias or roaming, no
-beeps, no VOX, no P25 or NXDN, no SSB, no broadcast FM.
+beeps, no VOX, no P25 or NXDN, no SSB.
 
 ## Keys at power on
 

@@ -3,7 +3,8 @@
 Update button in update/, and SHA256SUMS. Then commit and push; the button finds it a few minutes later.
 
 Before: put the new version in index.html ("Version x.y"), Info.plist, "Read me first.txt" and README.md, and
-write a "## New in CPS x.y" section in README.md: its points are what the Update button shows.
+write a "## New in CPS x.y" section in README.md: its points are what the Update button shows. The section of the version
+before goes to the top of CHANGELOG.md, with the new one above it. Take new pictures and set them in tools/page.json.
 Any new firmware file needs a new CPS version too, or nobody is offered it."""
 import glob, hashlib, os, re, subprocess, sys, zipfile
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -53,3 +54,4 @@ os.chdir("..")
 S = sorted(glob.glob("downloads/*") + glob.glob("firmware/*.bin") + glob.glob("cps/firmware/*.bin") + glob.glob("update/*.bundle"))
 open("SHA256SUMS", "w").write("".join(f"{sha(rd(p))}  {p}\n" for p in S))
 print(f"KITSUNE CPS {V}:", len(files), "files,", len(b), "bytes;", ", ".join(fw)); print("\n".join(notes))
+sys.exit(subprocess.run([sys.executable, "tools/check_page.py"]).returncode)  # the front page must belong to this version
