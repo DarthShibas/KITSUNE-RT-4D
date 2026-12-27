@@ -1,8 +1,8 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.8_RT-4D.bin 214808 1eb7823180cfc7e799dfe2fc6cbe14c9949169084ea9c96f25da1da13cf1eaa4 2.41 KITSUNE v2.8
-note rt4d The FM squelch no longer stays open on empty channels. It uses the radio's own factory squelch table now
-note rt4d Brightness works, and the light dims and goes off after the time in the settings. Before, it was always fully on
-note rt4d The Shiba Inu is the start picture
+fw rt4d KITSUNE_v2.9_RT-4D.bin 214992 4070feb31bd29ca016c59135293d8974be444c411a12ff712ed6d3855426fbda 2.41 KITSUNE v2.9
+note rt4d Transmits on 2 m. The radio's switch between the 2 m and the 70 cm amplifier was never set
+note rt4d The FM broadcast radio works. Its chip had no power, so the screen said FM chip: no answer
+note rt4d Low and Medium on 70 cm are set after a measurement, for about 1 and 2.5 W
 fw rt752 MIKA_v2.1_RT-752.bin 122880 b2b02b1fe907d282663f013751e0534e3305a43384cbbaeec60b8da2d90fc274 2.41 MIKA v2.1
 note rt752 The start picture is the Shiba Inu of the new icon, in place of the fox
 fw rt890 MIKA_v3.3_RT-890.bin 60416 205b769d8f862444df3b161528e59369c5f15367050d07c90161cc2eb1e64003 2.41 MIKA v3.3

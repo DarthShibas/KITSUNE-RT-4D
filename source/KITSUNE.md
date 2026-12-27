@@ -1,11 +1,28 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.8 for the Radtel RT-4D
+# KITSUNE v2.9 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 
-**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
+**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
+transmit on 70 cm with v2.8: 3.35 W on high.**
+
+## New in v2.9
+
+Two pins, both found on a real radio and then seen on an unmodified image of a firmware that does it right, in the emulator:
+
+**FM transmit on 2 m.** 70 cm worked, 2 m gave nothing. PA10, "UV APCOUT switch" in the hardware notes, takes the transceiver's power
+control to the VHF amplifier when it is high and to the UHF one when it is low. It was left open. `rt4d_tx_band()` sets it for a
+transmission, on DMR too, where the module works the transceiver but not this pin. On DMR that is an inference: the image was
+only seen transmitting FM.
+
+**FM broadcast radio.** "FM chip: no answer". PC15 low gives the BK1080 its supply, high gives it to the transmitter. It was high all the time.
+The driver now sets it low 20 ms before the first word to the chip, and high again, with 10 ms to settle, before anything can transmit.
+
+**The powers on 70 cm** after a measurement on one radio: v2.8 made 1.43 W on low, 2.25 W on medium and 3.35 W on high. Low is now 80 %
+of the factory's low instead of 96, medium 79 % of its high instead of 70, and the half watt of GMRS 8 to 14 60 % of its low instead
+of 78. That should make about 1 and 2.5 W; it hasn't been measured. High is all the factory's table gives. 2 m is unmeasured.
 
 ## New in v2.8
 
@@ -287,7 +304,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.8 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.9 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

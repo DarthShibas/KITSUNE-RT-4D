@@ -1,17 +1,34 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..6a9ca1d97
+index 000000000..78608078a
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,294 @@
+@@ -0,0 +1,311 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.8 for the Radtel RT-4D
++# KITSUNE v2.9 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
 +from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` and `CONTRIBUTORS` are RadioFoundry's.
 +
-+**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0.**
++**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
++transmit on 70 cm with v2.8: 3.35 W on high.**
++
++## New in v2.9
++
++Two pins, both found on a real radio and then seen on an unmodified image of a firmware that does it right, in the emulator:
++
++**FM transmit on 2 m.** 70 cm worked, 2 m gave nothing. PA10, "UV APCOUT switch" in the hardware notes, takes the transceiver's power
++control to the VHF amplifier when it is high and to the UHF one when it is low. It was left open. `rt4d_tx_band()` sets it for a
++transmission, on DMR too, where the module works the transceiver but not this pin. On DMR that is an inference: the image was
++only seen transmitting FM.
++
++**FM broadcast radio.** "FM chip: no answer". PC15 low gives the BK1080 its supply, high gives it to the transmitter. It was high all the time.
++The driver now sets it low 20 ms before the first word to the chip, and high again, with 10 ms to settle, before anything can transmit.
++
++**The powers on 70 cm** after a measurement on one radio: v2.8 made 1.43 W on low, 2.25 W on medium and 3.35 W on high. Low is now 80 %
++of the factory's low instead of 96, medium 79 % of its high instead of 70, and the half watt of GMRS 8 to 14 60 % of its low instead
++of 78. That should make about 1 and 2.5 W; it hasn't been measured. High is all the factory's table gives. 2 m is unmeasured.
 +
 +## New in v2.8
 +
@@ -293,7 +310,7 @@ index 000000000..6a9ca1d97
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.8 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.9 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -2644,10 +2661,10 @@ index 3ddd5f551..4e22ab169 100644
  uint16_t rt4d_baseband_sum(const uint8_t *frame, uint16_t len);
 diff --git a/boards/rt4d/bcast_rt4d.c b/boards/rt4d/bcast_rt4d.c
 new file mode 100644
-index 000000000..bcd4a0dc0
+index 000000000..2525ce545
 --- /dev/null
 +++ b/boards/rt4d/bcast_rt4d.c
-@@ -0,0 +1,203 @@
+@@ -0,0 +1,216 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +// The BK1080 broadcast receiver: two wires, clock PC13 and data PC14, address 0x80, then the register's number and a
@@ -2663,6 +2680,7 @@ index 000000000..bcd4a0dc0
 +#define SDA	AT32_PIN(14)
 +#define CHIP	0x80u
 +#define ID	0x1080u
++#define SUPPLY	AT32_PIN(15)	// PC15, low = this chip has power; high = the amplifier for transmitting has it
 +#define LO	87500u		// kHz, band 0, 100 kHz a channel
 +#define HI	108000u
 +
@@ -2762,6 +2780,8 @@ index 000000000..bcd4a0dc0
 +static bool begin(void)
 +{
 +	uint16_t id = 0;
++	at32_pin_out(GPIOC, SUPPLY, false, false);
++	hal_delay_ms(20);
 +	at32_pin_out(GPIOC, SCL, true, false);
 +	sda(true);
 +	for (uint8_t i = 0; i < 9u; i++) {	// one left in the middle of a byte by a restart lets go
@@ -2786,18 +2806,28 @@ index 000000000..bcd4a0dc0
 +	return ok;
 +}
 +
++static void off(void)
++{
++	on = false;
++	at32_pin_out(GPIOC, SCL | SDA, false, false);	// as the board leaves them
++	at32_pin_out(GPIOC, SUPPLY, true, false);
++	hal_delay_ms(10);				// the transmitter may be next
++}
++
 +static bool power(bool want)
 +{
 +	if (want) {
 +		muted = true;
 +		on = begin();
++		if (!on) {
++			off();
++		}
 +		return on;
 +	}
 +	if (on) {
 +		(void)wr(2, 0x0241u);		// enable and disable both: asleep
 +	}
-+	on = false;
-+	at32_pin_out(GPIOC, SCL | SDA, false, false);	// as the board leaves them
++	off();
 +	return true;
 +}
 +
@@ -2869,7 +2899,7 @@ index 000000000..5e59f650d
 +
 +#endif
 diff --git a/boards/rt4d/board.c b/boards/rt4d/board.c
-index c94c3f05d..141cd795e 100644
+index c94c3f05d..11ce045c9 100644
 --- a/boards/rt4d/board.c
 +++ b/boards/rt4d/board.c
 @@ -1,16 +1,32 @@
@@ -3067,7 +3097,18 @@ index c94c3f05d..141cd795e 100644
  	.keymap = keymap,
  	.keymap_len = sizeof(keymap) / sizeof(keymap[0]),
  };
-@@ -90,41 +213,115 @@ void board_init(void)
+@@ -82,49 +205,123 @@ void board_init(void)
+ {
+ 	at32_pin_out(GPIOA, AT32_PIN(13), false, false);
+ 	at32_pin_out(GPIOA, AT32_PIN(14), false, false);
+-	// The FM section's power enable (PC15), as the stock's start-up sets it: PC13 and PC14 held low, then PC15 high.
+-	// Without it the receiver's audio amplifier and the PA stay cold: an RSSI bar with no sound, and a TX that keys
+-	// but radiates nothing.
++	// PC15 high, as the stock's start-up sets it, with PC13 and PC14 held low. Low, the broadcast receiver has power
++	// instead (bcast_rt4d.c), the receiver's audio amplifier and the PA stay cold: an RSSI bar with no sound, and a TX
++	// that keys but radiates nothing.
+ 	at32_pin_out(GPIOC, AT32_PIN(13) | AT32_PIN(14), false, false);
+ 	at32_pin_out(GPIOC, AT32_PIN(15), true, false);
  	// Power hardware: the battery pin as analogue and the ADC calibrated. The
  	// core never calls hal_power_t.init, so the board does it here.
  	rt4d_power.init();
@@ -3285,10 +3326,10 @@ index 3757ff69f..91d45adf2 100644
 +MCU_DEFS += -DCONFIG_HOME_CLASSIC=1
 diff --git a/boards/rt4d/cal_rt4d.c b/boards/rt4d/cal_rt4d.c
 new file mode 100644
-index 000000000..2d89afe25
+index 000000000..59f6b8ae1
 --- /dev/null
 +++ b/boards/rt4d/cal_rt4d.c
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,111 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +// The radio's factory transmit levels and squelch lines. Every radio leaves the factory with a table in its data flash: 4 KB at 0, first
@@ -3390,12 +3431,13 @@ index 000000000..2d89afe25
 +}
 +
 +// The same three on every MIKA and KITSUNE radio: low 1 W, medium about half of high, high all the factory gives it.
-+// The shares are those that made these watts on the RT-752, which has the same transceiver; not yet measured on an RT-4D
++// 70 cm: measured on one RT-4D, 96 % of the factory's low made 1.43 W, 70 % of its high 2.25 W and all of it 3.35 W, so low
++// and medium were moved by that. 2 m: the shares that made these watts on the RT-752, not measured here yet
 +uint8_t rt4d_cal_drive(uint32_t hz, uint8_t power, bool half_watt)
 +{
-+	static const uint8_t share[2][3] = { { 85u, 67u, 100u }, { 96u, 70u, 100u } };	// % of the factory's low, high, high
++	static const uint8_t share[2][3] = { { 85u, 67u, 100u }, { 80u, 79u, 100u } };	// % of the factory's low, high, high
 +	uint32_t level = rt4d_cal_level(hz, !half_watt && power != 0u);
-+	uint32_t percent = half_watt ? 78u : share[hz >= 400000000u][power < 2u ? power : 2u];
++	uint32_t percent = half_watt ? 60u : share[hz >= 400000000u][power < 2u ? power : 2u];
 +	uint8_t drive = (uint8_t)(level * 4u * percent / 100u);
 +	return drive != 0u ? drive : 32u;
 +}
@@ -3785,10 +3827,10 @@ index e424e141d..000000000
 -#endif
 diff --git a/boards/rt4d/dmr_module_rt4d.c b/boards/rt4d/dmr_module_rt4d.c
 new file mode 100644
-index 000000000..e289e80c0
+index 000000000..37d1346f0
 --- /dev/null
 +++ b/boards/rt4d/dmr_module_rt4d.c
-@@ -0,0 +1,607 @@
+@@ -0,0 +1,611 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +// Copyright (c) 2026 The RadioFoundry Authors, KC1WSO (the start-up order and its timing)
@@ -3958,6 +4000,7 @@ index 000000000..e289e80c0
 +	uint32_t frames, bad;		// received from it: whole, and not
 +	hal_dmr_module_event_t ev[EVENTS];
 +	uint8_t ev_n;
++	uint32_t tx_hz;			// where it transmits
 +	bool carrier, keyed, hear_all, high;
 +	bool start_owed;		// a start whose answer hasn't come yet
 +	bool off_air;			// the end of a transmission was reported since the last look
@@ -4295,6 +4338,7 @@ index 000000000..e289e80c0
 +	m.dbm = DBM_NONE;
 +	m.hear_all = ch->hear_all;
 +	m.high = ch->high_power;
++	m.tx_hz = ch->tx_hz;
 +	if (ch->own_id != 0u) {
 +		(void)send(0x2Au, 1u, p, rt4d_module_id_payload(p, ch->own_id), REPLY_MS);
 +	}
@@ -4321,6 +4365,7 @@ index 000000000..e289e80c0
 +	(void)send1(0x17u, m.high ? 0x01u : 0xFFu, REPLY_MS);
 +	m.group = group;
 +	m.dst = dst;
++	rt4d_tx_band(m.tx_hz);		// the module works the transceiver, but not this switch
 +	m.keyed = true;			// before the answer: a stop has to follow even one that got lost
 +	m.start_owed = false;
 +	if (send(0x06u, 1u, p, rt4d_module_call_payload(p, group, dst), START_MS)) {
@@ -4352,6 +4397,7 @@ index 000000000..e289e80c0
 +		stopped = send(0x06u, 0xFFu, p, n, STOP_MS) || m.off_air;
 +	}
 +	m.start_owed = false;
++	rt4d_tx_band(0u);
 +	if (!stopped && !send1(0x25u, 1u, REPLY_MS)) {
 +		cut();
 +		m.silent = 3;		// started again at the next look
@@ -10160,7 +10206,7 @@ index 1efb93282..a7843fdd4 100644
  	.battery_pct = battery_pct,
  	.volume = volume,
 diff --git a/boards/rt4d/radio_rt4d.c b/boards/rt4d/radio_rt4d.c
-index f427690c7..eaaee81e7 100644
+index f427690c7..7b9f58b89 100644
 --- a/boards/rt4d/radio_rt4d.c
 +++ b/boards/rt4d/radio_rt4d.c
 @@ -1,10 +1,10 @@
@@ -10278,7 +10324,7 @@ index f427690c7..eaaee81e7 100644
  // The RT-4D's analog front end, as the stock's analog-mode entry writes it. The generic BK4819 power-on table
  // carries the filter set and some of these, but not the VCO/PA bias words this board uses (0x1E, 0x1F, 0x26) and
  // not its front-end switch word (0x33). Without them the receiver is deaf and the PA stays cold.
-@@ -75,583 +109,189 @@ static void analog_setup(void)
+@@ -75,583 +109,191 @@ static void analog_setup(void)
  	bk4819_write(&dev, 0x26, 0x13A0);
  }
  
@@ -10329,6 +10375,7 @@ index f427690c7..eaaee81e7 100644
  {
 -	return rt4d_baseband_audio_pop(ulaw);
 +	uint16_t path = FRONT_NONE | (hz < FRONT_BORDER ? FRONT_TX_VHF : FRONT_TX_UHF);
++	rt4d_tx_band(hz);
 +	bk4819_write(&dev, 0x33, path);
 +	bk4819_write(&dev, 0x33, path | FRONT_AMP);
 +	bk4819_write(&dev, 0x36, (uint16_t)((uint16_t)rt4d_cal_drive(hz, power, half_watt(hz)) << 8 | 0x00FFu));
@@ -10360,6 +10407,7 @@ index f427690c7..eaaee81e7 100644
 +	bk4819_write(&dev, 0x36, 0u);
 +	bk4819_write(&dev, 0x33, FRONT_NONE | FRONT_AMP);
 +	bk4819_write(&dev, 0x33, FRONT_NONE);
++	rt4d_tx_band(0u);
  }
  
 -static const rt4d_audio_hal_ops_t audio_hal_ops = {
@@ -10979,7 +11027,7 @@ index f427690c7..eaaee81e7 100644
  		bk4819_set_rx_tone(&dev, BK4819_TONE_NONE, 0);
  	}
  	bk4819_set_bandwidth(&dev, bw == RADIO_BW_25K ? BK4819_BW_25K : BK4819_BW_12K5);
-@@ -661,10 +301,15 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
+@@ -661,10 +303,15 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
  	// The chip drops the AF word across the RX transition on the first entry;
  	// writing it again after the state change is what a second tune was doing.
  	hal_delay_ms(5);
@@ -10997,7 +11045,7 @@ index f427690c7..eaaee81e7 100644
  	return true;
  }
  
-@@ -673,91 +318,173 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
+@@ -673,91 +320,173 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
  	if (!ready || !in_band(hz)) {
  		return false;
  	}
@@ -11215,7 +11263,7 @@ index f427690c7..eaaee81e7 100644
  }
  
  static bool tx_dtmf(char digit)
-@@ -774,241 +501,90 @@ static bool tx_tail(bool on)
+@@ -774,241 +503,90 @@ static bool tx_tail(bool on)
  
  static void audio(bool on)
  {
@@ -11522,7 +11570,7 @@ index f427690c7..eaaee81e7 100644
  const hal_radio_t rt4d_radio = {
  	.init = init,
  	.set_mode = set_mode,
-@@ -1017,18 +593,14 @@ const hal_radio_t rt4d_radio = {
+@@ -1017,18 +595,14 @@ const hal_radio_t rt4d_radio = {
  	.tx_off = tx_off,
  	.audio = audio,
  	.volume = volume,
@@ -11547,10 +11595,10 @@ index f427690c7..eaaee81e7 100644
 +	.listen = listen,
  };
 diff --git a/boards/rt4d/rf_rt4d.c b/boards/rt4d/rf_rt4d.c
-index 512dc0d7c..3de762871 100644
+index 512dc0d7c..410eef41b 100644
 --- a/boards/rt4d/rf_rt4d.c
 +++ b/boards/rt4d/rf_rt4d.c
-@@ -64,36 +64,75 @@ static const rfbus_3w_pins_t pins = {
+@@ -64,36 +64,84 @@ static const rfbus_3w_pins_t pins = {
  
  static rfbus_3w_t bus;
  
@@ -11570,12 +11618,27 @@ index 512dc0d7c..3de762871 100644
  {
 -	return &bus.bus;
 +	at32_pin_in(GPIOB, CLK | CS | DAT, AT32_PULL_NONE);
+ }
+ 
+-// U504 selects the AF source (2NO0 = BK4819 AF, 2NO1 = DIG-AFIN) with PB10.
+-// U505 then selects what reaches the speaker amplifier with PF8: low = the AF
+-// from U504, high = the microphone. Receive therefore needs PF8 LOW; leaving it
+-// high feeds the amp the microphone, which is heard as hiss with no voice.
+-void rt4d_audio_set(bool digital)
++// PA10 takes the transceiver's power control to the VHF amplifier (high) or the UHF one (low). Up to v2.8 it was left open,
++// and on 2 m nothing went out. High only while transmitting, as in the radio image this was seen on
++void rt4d_tx_band(uint32_t hz)
+ {
+-	at32_pin_write(GPIOF, AT32_PIN(8), !digital);
+-	at32_pin_write(GPIOB, AT32_PIN(10), digital);
++	at32_pin_out(GPIOA, AT32_PIN(10), hz != 0u && hz < 240000000u, false);
 +}
 +
 +void rt4d_rf_init(void)
 +{
 +	rt4d_rf_claim();
 +	at32_pin_out(GPIOA, AT32_PIN(2), false, false);		// muted
++	rt4d_tx_band(0u);
 +	at32_pin_out(GPIOB, AT32_PIN(10), false, false);
 +	at32_pin_out(GPIOF, AT32_PIN(8), false, false);
 +}
@@ -11585,17 +11648,10 @@ index 512dc0d7c..3de762871 100644
 +	for (uint32_t i = 0; i < 60u; i++) {	// over 1 us at 144 MHz, longer at the clock after a reset
 +		__asm volatile("nop\n nop\n nop");
 +	}
- }
- 
--// U504 selects the AF source (2NO0 = BK4819 AF, 2NO1 = DIG-AFIN) with PB10.
--// U505 then selects what reaches the speaker amplifier with PF8: low = the AF
--// from U504, high = the microphone. Receive therefore needs PF8 LOW; leaving it
--// high feeds the amp the microphone, which is heard as hiss with no voice.
--void rt4d_audio_set(bool digital)
++}
++
 +static void raw_write(uint8_t reg, uint16_t val)
- {
--	at32_pin_write(GPIOF, AT32_PIN(8), !digital);
--	at32_pin_write(GPIOB, AT32_PIN(10), digital);
++{
 +	uint32_t v = (uint32_t)reg << 16 | val;
 +	at32_pin_write(GPIOB, CS, false);
 +	raw_pause();
@@ -11619,6 +11675,7 @@ index 512dc0d7c..3de762871 100644
 +	raw_pause();
 +	raw_write(0x36u, 0x0000u);	// the amplifier's level
 +	raw_write(0x33u, 0x0100u);	// and the amplifier
++	at32_pin_out(GPIOA, AT32_PIN(10), false, false);
 +	raw_write(0x30u, 0x0000u);	// every stage off, the transmitter's first
 +	raw_write(0x00u, 0x8000u);	// then the chip reset
 +	crit_exit(s);
@@ -11644,10 +11701,10 @@ index 512dc0d7c..3de762871 100644
  
  // PA2 high unmutes (the radio drives it high when audio should play), so mute is the low level. Confirm by listening
 diff --git a/boards/rt4d/rf_rt4d.h b/boards/rt4d/rf_rt4d.h
-index 5b6677b0e..7f0b75a7e 100644
+index 5b6677b0e..d34827c98 100644
 --- a/boards/rt4d/rf_rt4d.h
 +++ b/boards/rt4d/rf_rt4d.h
-@@ -10,9 +10,17 @@
+@@ -10,9 +10,19 @@
  void rt4d_rf_init(void);
  // The BK4819's register bus, for drivers/rf/bk4819
  rfbus_t *rt4d_bk4819_bus(void);
@@ -11660,6 +11717,8 @@ index 5b6677b0e..7f0b75a7e 100644
 +// The speaker's source: the BK4819, or the DMR module and whether its voice plays (PB10, PF8)
 +void rt4d_audio_path(bool module, bool voice);
  void rt4d_af_mute(bool on);
++// The amplifier for a transmission on hz, or 0 after it
++void rt4d_tx_band(uint32_t hz);
 +// The BK4819 off the air whatever it was doing: plain pin writes, no clock, lock or RTOS needed, so a fault handler can
 +// call it. The bus has to be ours, or the module without power. The chip needs a full set-up afterwards
 +void rt4d_rf_quiet(void);
@@ -19863,7 +19922,7 @@ index 34e724847..c6d94bd7f 100644
  #define SETTINGS_RPT_BEACON		0x01u	// our repeater roles key an idle beacon
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..3209cb904
+index 000000000..65cab8d22
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -19874,7 +19933,7 @@ index 000000000..3209cb904
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.8"
++#define FIRMWARE_VERSION	"v2.9"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
@@ -23542,6 +23601,28 @@ index 000000000..b9226cda9
 +	ui_push(SCR_WEATHER, 0);
 +}
 +#endif
+diff --git a/docs/spec/hardware-rt4d.md b/docs/spec/hardware-rt4d.md
+index 31b4b34a1..69b583119 100644
+--- a/docs/spec/hardware-rt4d.md
++++ b/docs/spec/hardware-rt4d.md
+@@ -51,7 +51,7 @@ GPIO index used by RadioFoundry: `0–31` A, `32–63` B, `64–95` C, `96–127
+ | BK4819 CLK | PB9 | 41 | bit-banged SPI |
+ | BK4819 DAT | PB7 | 39 | bidirectional |
+ | BK4819 CS | PB8 | 40 | active low |
+-| FM power enable | PC15 | 79 | |
++| FM power enable | PC15 | 79 | low: the BK1080 has power; high: the transmitter |
+ | AF mute | PA2 | 2 | |
+ | Tone audio | PA4 | 4 | |
+ | TX_DTFM | PA5 | 5 | |
+@@ -61,7 +61,7 @@ GPIO index used by RadioFoundry: `0–31` A, `32–63` B, `64–95` C, `96–127
+ | Low battery detect | PB2 | 34 | ADC, 300 k / 47 k divider (7.383 : 1) |
+ | DIG analog switch | PB10 | 42 | |
+ | DIG analog AF switch | PF8 | 168 | confirmed: GPIOF CLR bit 8 |
+-| UV APCOUT switch | PA10 | 10 | |
++| UV APCOUT switch | PA10 | 10 | high: VHF amplifier, low: UHF, while transmitting |
+ | DCS detect | PB6 | 38 | |
+ | USART6 TX | PA11 | 11 | programming / host link |
+ | USART6 RX | PA12 | 12 | shared with PTT |
 diff --git a/hal/board.h b/hal/board.h
 index 16543a4af..a6b809656 100644
 --- a/hal/board.h

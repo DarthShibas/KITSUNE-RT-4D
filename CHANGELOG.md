@@ -11,6 +11,9 @@ Newest first. What the current version does as a whole is on the [front page](RE
 
 Firmware since then, 27 December 2026:
 
+- **RT-4D, KITSUNE v2.9:** transmits on 2 m. The radio's switch between the 2 m and the 70 cm amplifier was never set
+- **RT-4D:** the FM broadcast radio works. Its chip had no power, so the screen said "FM chip: no answer"
+- **RT-4D:** Low and Medium on 70 cm are set after a measurement, for about 1 and 2.5 W
 - **RT-4D, KITSUNE v2.8:** the FM squelch no longer stays open on empty channels. It uses the radio's own factory squelch table now
 - **RT-4D:** Brightness works, and the light dims and goes off after the time in the settings. Before, it was always fully on
 - **RT-4D:** the Shiba Inu is the start picture
