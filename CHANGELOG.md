@@ -14,6 +14,8 @@ Newest first. What the current version does as a whole is on the [front page](RE
 
 Firmware since then, on the Firmware page of the program:
 
+- **RT-4D, KITSUNE v2.15:** Radio Test can try the power steps on GMRS channels 8 to 14 too, to find their half watt with a watt meter and a
+  dummy load. Nothing has been measured there so far. The page shows the step while PTT is held
 - **RT-4D, KITSUNE v2.14:** Low on 70 cm is 1 W. It was 1.55 W; the new setting measured 1.08 W on one radio
 - **RT-4D:** GMRS channels 8 to 14 are stronger, for a little under half a watt. With v2.13 nothing was measured there. The new setting
   isn't measured yet

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.14 for the Radtel RT-4D
+# KITSUNE v2.15 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -7,6 +7,14 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
+
+## New in v2.15
+
+**Radio Test's power steps work on GMRS 8 to 14 too.** v2.14 measured 1.05 W at 446.000 MHz on Low, and still nothing at 467.6125 with bias
+84 and the chip's output at 3: the amplifier starts somewhere else there, and only a meter on that frequency can tell where. While
+transmitting the page says the step and what it sends, "Step 0  84.3  Up/Dn": bias, and the chip's output. Steps 1 to 16 are as
+in v2.14, 17 to 20 take the output from 4 to 7 at bias 96. These can be over half a watt on GMRS 8 to 14: only into a dummy load.
+Letting go of PTT brings the ordinary power back, and outside Radio Test nothing has changed there.
 
 ## New in v2.14
 
@@ -373,7 +381,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.14 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.15 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

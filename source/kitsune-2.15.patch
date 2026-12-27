@@ -1,11 +1,11 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..cb8f556b1
+index 000000000..34dea73f4
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,380 @@
+@@ -0,0 +1,388 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.14 for the Radtel RT-4D
++# KITSUNE v2.15 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -13,6 +13,14 @@ index 000000000..cb8f556b1
 +
 +**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 +transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
++
++## New in v2.15
++
++**Radio Test's power steps work on GMRS 8 to 14 too.** v2.14 measured 1.05 W at 446.000 MHz on Low, and still nothing at 467.6125 with bias
++84 and the chip's output at 3: the amplifier starts somewhere else there, and only a meter on that frequency can tell where. While
++transmitting the page says the step and what it sends, "Step 0  84.3  Up/Dn": bias, and the chip's output. Steps 1 to 16 are as
++in v2.14, 17 to 20 take the output from 4 to 7 at bias 96. These can be over half a watt on GMRS 8 to 14: only into a dummy load.
++Letting go of PTT brings the ordinary power back, and outside Radio Test nothing has changed there.
 +
 +## New in v2.14
 +
@@ -379,7 +387,7 @@ index 000000000..cb8f556b1
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.14 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.15 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -2968,7 +2976,7 @@ index 000000000..5e59f650d
 +
 +#endif
 diff --git a/boards/rt4d/board.c b/boards/rt4d/board.c
-index c94c3f05d..be768b768 100644
+index c94c3f05d..d303da5e8 100644
 --- a/boards/rt4d/board.c
 +++ b/boards/rt4d/board.c
 @@ -1,16 +1,32 @@
@@ -3009,7 +3017,7 @@ index c94c3f05d..be768b768 100644
  #include "platform.h"
  
  
-@@ -29,26 +45,139 @@ static const keymap_entry_t keymap[] = {
+@@ -29,26 +45,145 @@ static const keymap_entry_t keymap[] = {
  	{ KEY_9, ACT_DIGIT_9, ACT_DIGIT_9, false, false, '9' },
  	{ KEY_0, ACT_DIGIT_0, ACT_DIGIT_0, false, false, '0' },
  	{ KEY_STAR, ACT_QUICK, ACT_QUICK, false, false, '*' },
@@ -3065,6 +3073,7 @@ index c94c3f05d..be768b768 100644
 +	sb_init(&b, buf, len);
 +	uint8_t ver[4];
 +	uint32_t frames, bad;
++	uint8_t bias, output;
 +	bool module_has_it;
 +	static bool chip_seen;	// dual standby hands the chip back and forth: it answered once, so it works
 +	switch (i) {
@@ -3088,9 +3097,14 @@ index c94c3f05d..be768b768 100644
 +			sb_str(&b, " !");		// damaged messages from it
 +		return true;
 +	case 2:		// the factory's levels, low / high at 146 and at 446 MHz
-+		if (rt4d_power_trial(0) != 0u) {
-+			sb_str(&b, "FM power step ");
++		if (rt4d_power_now(&bias, &output)) {	// "Step 0  84.3  Up/Dn"
++			sb_str(&b, "Step ");
 +			sb_u32(&b, rt4d_power_trial(0), 1);
++			sb_str(&b, "  ");
++			sb_u32(&b, bias, 1);
++			sb_chr(&b, '.');
++			sb_u32(&b, output, 1);
++			sb_str(&b, "  Up/Dn");
 +			return true;
 +		}
 +		sb_str(&b, "FM power ");
@@ -3156,7 +3170,7 @@ index c94c3f05d..be768b768 100644
  	.default_brightness = 10,	// the panel is already bright at 10 %
  	.bands = bands,
  	.band_count = sizeof(bands) / sizeof(bands[0]),
-@@ -57,11 +186,16 @@ const board_t board = {
+@@ -57,11 +192,16 @@ const board_t board = {
  	.flash = &rt4d_flash,
  	.power = &rt4d_power,
  	.radio = &rt4d_radio,
@@ -3177,7 +3191,7 @@ index c94c3f05d..be768b768 100644
  	.keymap = keymap,
  	.keymap_len = sizeof(keymap) / sizeof(keymap[0]),
  };
-@@ -82,49 +216,150 @@ void board_init(void)
+@@ -82,49 +222,150 @@ void board_init(void)
  {
  	at32_pin_out(GPIOA, AT32_PIN(13), false, false);
  	at32_pin_out(GPIOA, AT32_PIN(14), false, false);
@@ -3553,10 +3567,10 @@ index 000000000..583c78352
 +}
 diff --git a/boards/rt4d/cal_rt4d.h b/boards/rt4d/cal_rt4d.h
 new file mode 100644
-index 000000000..f5d79f10a
+index 000000000..7e56fa16a
 --- /dev/null
 +++ b/boards/rt4d/cal_rt4d.h
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,22 @@
 +// SPDX-License-Identifier: MIT
 +// Copyright (c) 2026 The KITSUNE Project
 +#ifndef CAL_RT4D_H
@@ -3573,6 +3587,8 @@ index 000000000..f5d79f10a
 +// Radio Test, in radio_rt4d.c: one step up (1), down (-1) or none (0) through weaker settings on the air. The step in use; 0
 +// is the ordinary power
 +uint8_t rt4d_power_trial(int8_t dir);
++// What the transmitter is set to: the amplifier's bias and the chip's own output, 0 to 7. False: not transmitting on FM
++bool rt4d_power_now(uint8_t *bias, uint8_t *output);
 +// The readings a squelch level (1 to 9) opens at: at most this noise and at least this signal. False: no factory tables
 +bool rt4d_cal_squelch(uint32_t hz, bool wide, uint8_t level, uint8_t *noise, uint8_t *signal);
 +
@@ -10328,7 +10344,7 @@ index 1efb93282..a7843fdd4 100644
  	.battery_pct = battery_pct,
  	.volume = volume,
 diff --git a/boards/rt4d/radio_rt4d.c b/boards/rt4d/radio_rt4d.c
-index f427690c7..ed5e4dbc0 100644
+index f427690c7..dbbfa8441 100644
 --- a/boards/rt4d/radio_rt4d.c
 +++ b/boards/rt4d/radio_rt4d.c
 @@ -1,10 +1,10 @@
@@ -10446,7 +10462,7 @@ index f427690c7..ed5e4dbc0 100644
  // The RT-4D's analog front end, as the stock's analog-mode entry writes it. The generic BK4819 power-on table
  // carries the filter set and some of these, but not the VCO/PA bias words this board uses (0x1E, 0x1F, 0x26) and
  // not its front-end switch word (0x33). Without them the receiver is deaf and the PA stays cold.
-@@ -75,583 +109,243 @@ static void analog_setup(void)
+@@ -75,583 +109,262 @@ static void analog_setup(void)
  	bk4819_write(&dev, 0x26, 0x13A0);
  }
  
@@ -10467,9 +10483,10 @@ index f427690c7..ed5e4dbc0 100644
  
 -static bool bb_ready;
 +// Radio Test: while transmitting, Up and Down try weaker settings, to find with a watt meter what low should be. The chip's
-+// own output is at 3 of 7, and the bias goes from 66 in step 1 to 96 in step 16. 0 is the ordinary power, and letting go of
-+// PTT brings it back. The half watt channels don't take part
-+#define TRIAL_STEPS	16u
++// own output is at 3 of 7, and the bias goes from 66 in step 1 to 96 in step 16; 17 to 20 keep that bias and take the output to
++// full. 0 is the ordinary power, and letting go of PTT brings it back. The half watt channels too: at 467 MHz the amplifier starts
++// somewhere else than at 446, and only a meter there tells
++#define TRIAL_STEPS	20u
 +static volatile uint8_t trial;
 +static uint8_t trial_on_air;
 +static uint32_t air_hz;
@@ -10482,7 +10499,7 @@ index f427690c7..ed5e4dbc0 100644
 -		rt4d_baseband_init();	// lazy: after the UI is up, so a baseband stall cannot block boot
 -		bb_ready = true;
 +	uint8_t t = trial;
-+	if (!on_air || half_watt(air_hz)) {
++	if (!on_air) {
 +		return 0u;
  	}
 -#if defined(RT4D_BB_TRACE)
@@ -10566,44 +10583,43 @@ index f427690c7..ed5e4dbc0 100644
 -// SRAM has no room for the IMBE state beside the rest of the radio. Storage jobs and writes that need the buffer
 -// wait (storage_buffer_busy) until P25 ends and releases it.
 -static void *p25_voice_acquire(size_t *len)
-+// In the radio's own task, as everything that talks to the chip
-+static void trial_poll(void)
++// What a step sends, 0 being the ordinary power
++static uint16_t air_word(uint8_t t)
  {
 -	uint8_t *mem = storage_buffer_acquire();
 -
 -	if (mem != NULL && len != NULL) {
 -		*len = STORAGE_SECTOR;
-+	uint8_t t = trial;
-+	if (t == trial_on_air) {
-+		return;
++	if (t == 0u) {
++		return level_word(air_hz, air_power);
  	}
 -	return mem;
-+	trial_on_air = t;
-+	bk4819_write(&dev, 0x36, t == 0u ? level_word(air_hz, air_power) : (uint16_t)((64u + 2u * t) << 8 | chip_output(WEAK_OUTPUT)));
++	return t <= 16u ? (uint16_t)((64u + 2u * t) << 8 | chip_output(WEAK_OUTPUT))
++			: (uint16_t)(96u << 8 | chip_output((uint8_t)(WEAK_OUTPUT + t - 16u)));
  }
  
 -static void p25_voice_release(void)
-+static void amp_off(void)
++bool rt4d_power_now(uint8_t *bias, uint8_t *output)
  {
 -	storage_buffer_release();
-+	bk4819_write(&dev, 0x36, 0u);
-+	bk4819_write(&dev, 0x33, FRONT_NONE | FRONT_AMP);
-+	bk4819_write(&dev, 0x33, FRONT_NONE);
-+	rt4d_tx_band(0u);
++	uint16_t w = air_word(trial);
++	*bias = (uint8_t)(w >> 8);
++	*output = (uint8_t)(w & 7u);
++	return on_air;
  }
  
 -static void init(void)
-+// The BK4819 from nothing: at start-up, and whenever the module gives it back
-+static void chip_setup(void)
++// In the radio's own task, as everything that talks to the chip
++static void trial_poll(void)
  {
 -	rt4d_audio_hal_bind(&audio_hal_ops);
 -#if CONFIG_AIR && (CONFIG_P25 || CONFIG_NXDN)
 -	rt4d_air_set_rx_tap(vfo_air_tap, NULL);
 -#endif
 -	rt4d_rf_init();
- 	bk4819_attach(&dev, rt4d_bk4819_bus());
- 	bk4819_init_main(&dev);
- 	analog_setup();
+-	bk4819_attach(&dev, rt4d_bk4819_bus());
+-	bk4819_init_main(&dev);
+-	analog_setup();
 -	// Bench default: PA level 3 of 15 (~0x8C). Was 0xBF (maximum). Not per-transmission.
 -	bk4819_write(&dev, 0x36, 0x008Cu);
 -	rt4d_audio_set(false);	// analog path
@@ -10669,9 +10685,8 @@ index f427690c7..ed5e4dbc0 100644
 -		vfo_notice_mode = code;
 -		vfo_notice_ms = now != 0u ? now : 1u;
 -	}
-+	bk4819_write(&dev, 0x36, 0u);		// no transmit level until PTT: amp_on()
- }
- 
+-}
+-
 -static void vfo_notice_clear(void)
 -{
 -	vfo_notice_mode = RADIO_VFO_DETECT_NONE;
@@ -10692,10 +10707,14 @@ index f427690c7..ed5e4dbc0 100644
 -
 -	(void)ctx;
 -	if (!vfo_air_auto || !vfo_auto_started) {
--		return;
--	}
++	uint8_t t = trial;
++	if (t == trial_on_air) {
+ 		return;
+ 	}
 -	(void)rt4d_vfo_auto_feed(&vfo_auto, frame, nsyms, hal_millis(), &ev);
--}
++	trial_on_air = t;
++	bk4819_write(&dev, 0x36, air_word(t));
+ }
 -#endif
 -#endif
 -#if defined(RT4D_DIAG)
@@ -10707,24 +10726,35 @@ index f427690c7..ed5e4dbc0 100644
 -static volatile bool diag_sim_req;
 -static volatile uint8_t diag_sim_mode, diag_sim_flags;
 -static volatile uint32_t diag_sim_hz;
--
+ 
 -// K1 bench hook: queue a VFO auto-detect start/stop for the radio task (status()).
 -void rt4d_diag_vfo_test(bool on, uint32_t hz)
--{
++static void amp_off(void)
+ {
 -	diag_vfo_hz = hz;
 -	diag_vfo_on = on;
 -	diag_vfo_req = true;
--}
--
++	bk4819_write(&dev, 0x36, 0u);
++	bk4819_write(&dev, 0x33, FRONT_NONE | FRONT_AMP);
++	bk4819_write(&dev, 0x33, FRONT_NONE);
++	rt4d_tx_band(0u);
+ }
+ 
 -// K1 bench hook: queue an on-chip receive-simulation start/stop for the radio task.
 -void rt4d_diag_sim(uint8_t mode, uint8_t flags, uint32_t hz)
--{
++// The BK4819 from nothing: at start-up, and whenever the module gives it back
++static void chip_setup(void)
+ {
 -	diag_sim_mode = mode;
 -	diag_sim_flags = flags;
 -	diag_sim_hz = hz;
 -	diag_sim_req = true;
--}
--
++	bk4819_attach(&dev, rt4d_bk4819_bus());
++	bk4819_init_main(&dev);
++	analog_setup();
++	bk4819_write(&dev, 0x36, 0u);		// no transmit level until PTT: amp_on()
+ }
+ 
 -static uint8_t sim_out[128];
 -
 -static void diag_sim_apply(uint8_t mode, uint8_t flags, uint32_t hz)
@@ -10825,13 +10855,13 @@ index f427690c7..ed5e4dbc0 100644
 -	uint16_t tg = hint != NULL && hint->talkgroup != 0u ? hint->talkgroup : vfo_dmr_hint.talkgroup;
 -	if (cc > 15u) {
 -		cc = 15u;
--	}
--	if (!rt4d_dmr_enter(0u, 0u)) {
--		return false;
 +		rt4d_rf_claim();
 +		rt4d_audio_path(false, false);
 +		chip_setup();
  	}
+-	if (!rt4d_dmr_enter(0u, 0u)) {
+-		return false;
+-	}
 -	rt4d_dmr_channel_t ch = {
 -		.power = 0u,
 -		.cc = cc,
@@ -10954,12 +10984,12 @@ index f427690c7..ed5e4dbc0 100644
 +	// The physical VR500 knob remains the main loudness control.
 +	if (percent > 100) {
 +		percent = 100;
- 	}
++	}
 +	unsigned step = rt4d_volume_step(percent);
 +	if (step == 0) {
 +		bk4819_write(&dev, BK4819_REG_AF, BK4819_AF_MUTE);
 +		return;
-+	}
+ 	}
 +	int db = rt4d_volume_db((int)step);
 +	bk4819_write(&dev, BK4819_REG_AF, af_word);
 +	bk4819_set_af_level_db(&dev, 15, db);
@@ -11060,10 +11090,8 @@ index f427690c7..ed5e4dbc0 100644
 -	}
 -#endif
 -	if (!vfo_auto_ensure_init()) {
-+	if (dmr_on || !rx_on) {
-+		sb_str(b, "Squelch: on FM only");
- 		return;
- 	}
+-		return;
+-	}
 -#if CONFIG_AIR
 -	if (from_air) {
 -		vfo_notice_clear();
@@ -11083,8 +11111,10 @@ index f427690c7..ed5e4dbc0 100644
 -		} else {
 -			rt4d_audio_set(true);
 -		}
--		return;
--	}
++	if (dmr_on || !rx_on) {
++		sb_str(b, "Squelch: on FM only");
+ 		return;
+ 	}
 -	vfo_notice_clear();
 -	rt4d_vfo_auto_tune(&vfo_auto, hz, now, &ev);
 -	vfo_auto_started = true;
@@ -11186,7 +11216,7 @@ index f427690c7..ed5e4dbc0 100644
  		bk4819_set_rx_tone(&dev, BK4819_TONE_NONE, 0);
  	}
  	bk4819_set_bandwidth(&dev, bw == RADIO_BW_25K ? BK4819_BW_25K : BK4819_BW_12K5);
-@@ -661,10 +355,15 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
+@@ -661,10 +374,15 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
  	// The chip drops the AF word across the RX transition on the first entry;
  	// writing it again after the state change is what a second tune was doing.
  	hal_delay_ms(5);
@@ -11204,7 +11234,7 @@ index f427690c7..ed5e4dbc0 100644
  	return true;
  }
  
-@@ -673,91 +372,175 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
+@@ -673,91 +391,175 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
  	if (!ready || !in_band(hz)) {
  		return false;
  	}
@@ -11424,7 +11454,7 @@ index f427690c7..ed5e4dbc0 100644
  }
  
  static bool tx_dtmf(char digit)
-@@ -774,241 +557,93 @@ static bool tx_tail(bool on)
+@@ -774,241 +576,93 @@ static bool tx_tail(bool on)
  
  static void audio(bool on)
  {
@@ -11452,8 +11482,10 @@ index f427690c7..ed5e4dbc0 100644
 -	int db = rt4d_volume_db((int)step);
 -	bk4819_write(&dev, BK4819_REG_AF, 0x6140u);
 -	bk4819_set_af_level_db(&dev, 15, db);
--}
--
++	spk_on = on;
++	speaker_apply();
+ }
+ 
 -#if defined(RT4D_DIAG)
 -static uint16_t battery_mv_diag(void);
 -#endif
@@ -11463,11 +11495,9 @@ index f427690c7..ed5e4dbc0 100644
 -{
 -	uint32_t c = at32_adc_read(20);
 -	return (uint16_t)(c * 3300u / 4095u * 347u / 47u);
-+	spk_on = on;
-+	speaker_apply();
- }
+-}
 -#endif
- 
+-
 -static void vfo_auto_service(void)
 +static void status(radio_status_t *st)
  {
@@ -11734,7 +11764,7 @@ index f427690c7..ed5e4dbc0 100644
  const hal_radio_t rt4d_radio = {
  	.init = init,
  	.set_mode = set_mode,
-@@ -1017,18 +652,14 @@ const hal_radio_t rt4d_radio = {
+@@ -1017,18 +671,14 @@ const hal_radio_t rt4d_radio = {
  	.tx_off = tx_off,
  	.audio = audio,
  	.volume = volume,
@@ -20094,7 +20124,7 @@ index 34e724847..c6d94bd7f 100644
  #define SETTINGS_RPT_BEACON		0x01u	// our repeater roles key an idle beacon
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..6f0f09b5b
+index 000000000..dc96fb614
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -20105,7 +20135,7 @@ index 000000000..6f0f09b5b
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.14"
++#define FIRMWARE_VERSION	"v2.15"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
