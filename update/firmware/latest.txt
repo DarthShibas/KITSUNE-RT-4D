@@ -8,7 +8,7 @@ note rt752 Allow, number 15 in the menu: each channel is set to Receive only or 
 note rt752 Channels outside the US amateur bands and GMRS only receive until you choose otherwise, also those nobody has chosen for. Before, these transmitted
 note rt752 What you have chosen before stays as it is
 note rt752 The menu numbers from Zone on are one higher
-note rt752 Tried in an emulator, not on a real radio yet
+note rt752 Tested in an emulator, and running on one real radio without problems so far
 fw rt890 MIKA_v3.12_RT-890.bin 60416 7b4e1746968746e0b2909f35efda023e1874ebb76c9fc86678f95d074eacc415 2.41 MIKA v3.12
 note rt890 Medium on 70 cm is half of High, as on all MIKA and KITSUNE radios: about 1.8 W instead of 2.8 W, by calculation
 note rt890 Everything else is as in v3.11
