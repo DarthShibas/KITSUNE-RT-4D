@@ -1,6 +1,6 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..76f29b9ec
+index 000000000..4920b072f
 --- /dev/null
 +++ b/KITSUNE.md
 @@ -0,0 +1,143 @@
@@ -18,7 +18,7 @@ index 000000000..76f29b9ec
 +
 +| On real radios (two RT-4D, DMR module 1.2.0.32) | In the emulator only |
 +|---|---|
-+| FM on the air and DMR through a hotspot, both ways and with clear audio; caller names from the packed user list; FM broadcast; squelch on FM and AM; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater; the way of scanning since v2.25 |
++| FM on the air and DMR through a hotspot, both ways and with clear audio; caller names from the packed user list; FM broadcast; squelch on FM and AM; scanning; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater |
 +
 +## Where things are
 +
