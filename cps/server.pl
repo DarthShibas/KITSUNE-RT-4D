@@ -107,7 +107,7 @@ my $lnum = qr/\d+(?:\.\d+)?/;
 my %lline = (
 	rules => qr/item (?:rule|exam|idea) \w+ \d{4}-\d\d-\d\d (?:\d{4}-\d\d-\d\d|none) [TGEM]+|(?:title|text|do) [^\n]+|link [^\n|]+\|$lfrom/,
 	bands => qr/band (?:shortwave|vhf) $lnum $lnum [^\n]+|(?:use|also) [^\n]+|seg [TGE]+ $lnum $lnum (?:cw|data|voice|all)|power [TGE]+ [^\n]+|spot (?:cw|data|voice|all|listen|dial) $lnum(?:-$lnum)? [^\n]+|chan [MN] [^\n|]+\|$lnum(?: $lnum)*\|[^\n|]+\|[^\n|]+|about [TGEMN]+ [^\n]+|link [^\n|]+\|$lfrom/,
-	channels => qr/set (?:both|listen) [^\n]+|text [^\n]+|link [^\n|]+\|$lfrom|ch \d+\.\d{4} \d+\.\d{4} (?:N?FM|AM|USB) (?:-|\d+\.\d) [\w .\/-]{2,12}/);
+	channels => qr/set (?:both|listen) [^\n]+|part [^\n]+|dates \d{4}-\d\d-\d\d \d{4}-\d\d-\d\d|text [^\n]+|link [^\n|]+\|$lfrom|ch \d+\.\d{4} \d+\.\d{4} (?:N?FM|AM|USB) (?:-|\d+\.\d) [\w .\/-]{2,12}(?:\|[^\n|]+)?/);
 sub list {
 	my ($n, $new) = @_; my $have = slurp("$dir/$n.txt") // '';
 	return "program\n$have" unless $new;

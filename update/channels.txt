@@ -1,6 +1,237 @@
 KITSUNE-CHANNELS 1
 checked 2026-12-28
+set both SHTF 200: when things go wrong
+dates 2026-12-28 2026-12-28
+text 200 channels for a disaster, the most important first: GMRS, MURS and ham to talk; weather, Coast Guard, aircraft, rescue, fire, police, ambulances and federal teams to listen. Each is from an official list, or from two others that agree.
+text National channels are quiet until something big happens. The police, fire and ambulances of your own county are on local channels: add those from RadioReference before you need them.
+text In danger call 911 first. Ham rules allow any way of using a radio when a life is in immediate danger and nothing else works (97.403). Otherwise the listening channels are for listening.
+link CISA, field guide (PDF)|https://www.cisa.gov/sites/default/files/2023-02/NIFOG%202.01%20508%20FINAL.pdf
+link Coast Guard|https://www.navcen.uscg.gov/us-vhf-channel-information
+link FAA|https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_1.html
+link NIFC, wildfire (PDF)|https://gacc.nifc.gov/rmcc/dispatch_centers/r2cdc/dispatch/Aviation_folder/National%20Interagency%20Aviation%20Frequency%20Guide.pdf
+link Ham rules, 97.403|https://www.ecfr.gov/current/title-47/section-97.403
+link FCC rules, 90.20|https://www.ecfr.gov/current/title-47/section-90.20
+link NTIA, federal channels (PDF)|https://www.ntia.gov/files/ntia/publications/redbook/2012-05/4d_12.pdf
+link New York State, channel guide (PDF)|https://www.dhses.ny.gov/system/files/documents/2021/10/guideline-for-minimum-channel-programming-public-safety-16-02.pdf
+part Ham: call here first
+ch 146.5200 146.5200 FM - 2M CALL|Ham: the first place to call
+ch 446.0000 446.0000 FM - 70CM CALL|Ham: calling on 70 cm
+part GMRS and FRS, radio to radio
+ch 462.5625 462.5625 FM - GMRS 1|GMRS and FRS, radio to radio
+ch 462.5875 462.5875 FM - GMRS 2|GMRS and FRS, radio to radio
+ch 462.6125 462.6125 FM - GMRS 3|GMRS and FRS, radio to radio
+ch 462.6375 462.6375 FM - GMRS 4|GMRS and FRS, radio to radio
+ch 462.6625 462.6625 FM - GMRS 5|GMRS and FRS, radio to radio
+ch 462.6875 462.6875 FM - GMRS 6|GMRS and FRS, radio to radio
+ch 462.7125 462.7125 FM - GMRS 7|GMRS and FRS, radio to radio
+ch 467.5625 467.5625 FM - GMRS 8|GMRS and FRS, half a watt, very near
+ch 467.5875 467.5875 FM - GMRS 9|GMRS and FRS, half a watt, very near
+ch 467.6125 467.6125 FM - GMRS 10|GMRS and FRS, half a watt, very near
+ch 467.6375 467.6375 FM - GMRS 11|GMRS and FRS, half a watt, very near
+ch 467.6625 467.6625 FM - GMRS 12|GMRS and FRS, half a watt, very near
+ch 467.6875 467.6875 FM - GMRS 13|GMRS and FRS, half a watt, very near
+ch 467.7125 467.7125 FM - GMRS 14|GMRS and FRS, half a watt, very near
+ch 462.5500 462.5500 FM - GMRS 15|GMRS and FRS, most power; also repeaters
+ch 462.5750 462.5750 FM - GMRS 16|GMRS and FRS, most power; also repeaters
+ch 462.6000 462.6000 FM - GMRS 17|GMRS and FRS, most power; also repeaters
+ch 462.6250 462.6250 FM - GMRS 18|GMRS and FRS, most power; also repeaters
+ch 462.6500 462.6500 FM - GMRS 19|GMRS and FRS, most power; also repeaters
+ch 462.6750 462.6750 FM - GMRS 20|GMRS and FRS, most power; also repeaters
+ch 462.7000 462.7000 FM - GMRS 21|GMRS and FRS, most power; also repeaters
+ch 462.7250 462.7250 FM - GMRS 22|GMRS and FRS, most power; also repeaters
+part MURS
+ch 151.8200 151.8200 NFM - MURS 1|No license needed, 2 watts
+ch 151.8800 151.8800 NFM - MURS 2|No license needed, 2 watts
+ch 151.9400 151.9400 NFM - MURS 3|No license needed, 2 watts
+ch 154.5700 154.5700 FM - MURS 4|No license needed, 2 watts
+ch 154.6000 154.6000 FM - MURS 5|No license needed, 2 watts
+part Weather and warnings
+ch 162.5500 0.0000 FM - NOAA WX1|Weather and official warnings, day and night
+ch 162.4000 0.0000 FM - NOAA WX2|Weather and official warnings, day and night
+ch 162.4750 0.0000 FM - NOAA WX3|Weather and official warnings, day and night
+ch 162.4250 0.0000 FM - NOAA WX4|Weather and official warnings, day and night
+ch 162.4500 0.0000 FM - NOAA WX5|Weather and official warnings, day and night
+ch 162.5000 0.0000 FM - NOAA WX6|Weather and official warnings, day and night
+ch 162.5250 0.0000 FM - NOAA WX7|Weather and official warnings, day and night
+part Distress
+ch 156.8000 0.0000 FM - MAR 16|Boats: distress and calling
+ch 121.5000 0.0000 AM - AIR EMERG|Aircraft: distress
+ch 243.0000 0.0000 AM - MIL EMERG|Military aircraft: distress
+part Emergency services together
+ch 155.7525 0.0000 NFM - VCALL10|Emergency services: national calling, VHF
+ch 151.1375 0.0000 NFM - VTAC11|Emergency services together, VHF
+ch 154.4525 0.0000 NFM - VTAC12|Emergency services together, VHF
+ch 158.7375 0.0000 NFM - VTAC13|Emergency services together, VHF
+ch 159.4725 0.0000 NFM - VTAC14|Emergency services together, VHF
+ch 161.8500 0.0000 NFM - VTAC17|Emergency services together, some inland counties
+ch 453.2125 0.0000 NFM - UCALL40|Emergency services: national calling, UHF
+ch 453.4625 0.0000 NFM - UTAC41|Emergency services together, UHF
+ch 453.7125 0.0000 NFM - UTAC42|Emergency services together, UHF
+ch 453.8625 0.0000 NFM - UTAC43|Emergency services together, UHF
+part Fire, ambulances, police and rescue
+ch 154.2800 0.0000 NFM - VFIRE21|Fire departments helping each other
+ch 154.2650 0.0000 NFM - VFIRE22|Fire departments helping each other
+ch 154.2950 0.0000 NFM - VFIRE23|Fire departments helping each other
+ch 154.2725 0.0000 NFM - VFIRE24|Fire departments helping each other
+ch 154.2875 0.0000 NFM - VFIRE25|Fire departments helping each other
+ch 154.3025 0.0000 NFM - VFIRE26|Fire departments helping each other
+ch 155.3400 0.0000 NFM - VMED28|Ambulances helping each other, and to hospitals
+ch 155.3475 0.0000 NFM - VMED29|Ambulances helping each other
+ch 155.4750 0.0000 NFM - VLAW31|Police helping each other
+ch 155.4825 0.0000 NFM - VLAW32|Police helping each other
+ch 155.1600 0.0000 NFM - VSAR16|Search and rescue: the main one on land
+ch 155.1750 0.0000 NFM - SAR 175|Search and rescue on land
+ch 155.2050 0.0000 NFM - SAR 205|Search and rescue on land
+ch 155.2200 0.0000 NFM - SAR 220|Search and rescue on land
+ch 155.2350 0.0000 NFM - SAR 235|Search and rescue on land
+ch 155.2650 0.0000 NFM - SAR 265|Search and rescue on land
+ch 155.2800 0.0000 NFM - SAR 280|Search and rescue on land
+ch 155.2950 0.0000 NFM - SAR 295|Search and rescue on land
+part Rescue aircraft
+ch 123.1000 0.0000 AM - AIR SAR|Rescue aircraft: the main one
+ch 122.9000 0.0000 AM - MULTICOM|Rescue aircraft, and airports without a radio station
+ch 122.8500 0.0000 AM - A122.850|Rescue: aircraft to aircraft
+ch 122.9250 0.0000 AM - A122.925|Forest, fire and wildlife aircraft
+ch 345.0000 0.0000 AM - CG JOINT|Coast Guard and military rescue: first contact
+ch 282.8000 0.0000 AM - CG WORK|Coast Guard and military rescue: working
+part Coast Guard and safety on the water
+ch 157.1000 0.0000 FM - MAR 22A|Coast Guard: talks to boats, safety broadcasts
+ch 157.0500 0.0000 FM - MAR 21A|Coast Guard only
+ch 157.1500 0.0000 FM - MAR 23A|Coast Guard only
+ch 157.1750 0.0000 FM - MAR 83A|Coast Guard: ground to aircraft in a rescue
+ch 157.0750 0.0000 FM - MAR 81A|Government: oil and chemical spills
+ch 157.1250 0.0000 FM - MAR 82A|Government only
+ch 156.3000 0.0000 FM - MAR 06|Boat to boat: safety, rescue
+ch 156.4500 0.0000 FM - MAR 09|Boats: calling
+ch 156.6500 0.0000 FM - MAR 13|Ships: bridge to bridge
+ch 156.8500 0.0000 FM - MAR 17|State and local government on the water
+part Ambulances and hospitals
+ch 155.3250 0.0000 NFM - EMS 325|Ambulances and hospitals, VHF
+ch 155.3550 0.0000 NFM - EMS 355|Ambulances and hospitals, VHF
+ch 155.3850 0.0000 NFM - EMS 385|Ambulances and hospitals, VHF
+ch 155.4000 0.0000 NFM - EMS 400|Ambulances and hospitals, VHF
+ch 463.0000 0.0000 NFM - MED 1|Ambulance to hospital, UHF
+ch 463.0250 0.0000 NFM - MED 2|Ambulance to hospital, UHF
+ch 463.0500 0.0000 NFM - MED 3|Ambulance to hospital, UHF
+ch 463.0750 0.0000 NFM - MED 4|Ambulance to hospital, UHF
+ch 463.1000 0.0000 NFM - MED 5|Ambulance to hospital, UHF
+ch 463.1250 0.0000 NFM - MED 6|Ambulance to hospital, UHF
+ch 463.1500 0.0000 NFM - MED 7|Ambulance to hospital, UHF
+ch 463.1750 0.0000 NFM - MED 8|Ambulance to hospital, UHF
+ch 462.9500 0.0000 NFM - MED 9|Ambulances: dispatch, sharing help
+ch 462.9625 0.0000 NFM - MED 92|Ambulances: dispatch, sharing help
+ch 462.9750 0.0000 NFM - MED 10|Ambulances: dispatch, sharing help
+ch 462.9875 0.0000 NFM - MED 102|Ambulances: dispatch, sharing help
+part Federal disaster teams
+ch 169.5375 0.0000 NFM - FED CALL|Federal disaster teams: calling, VHF (NC1)
+ch 170.0125 0.0000 NFM - FED IR1|Federal disaster teams: command
+ch 170.4125 0.0000 NFM - FED IR2|Federal disaster teams: medical evacuation
+ch 170.6875 0.0000 NFM - FED IR3|Federal disaster teams: supplies
+ch 173.0375 0.0000 NFM - FED IR4|Federal disaster teams: convoys
+ch 410.2375 0.0000 NFM - FED CALU|Federal disaster teams: calling, UHF (NC2)
+ch 410.4375 0.0000 NFM - FED IR10|Federal disaster teams
+ch 410.6375 0.0000 NFM - FED IR11|Federal disaster teams
+ch 410.8375 0.0000 NFM - FED IR12|Federal search and rescue command
+ch 413.1875 0.0000 NFM - FED IR13|Federal disaster teams, radio to radio
+ch 413.2125 0.0000 NFM - FED IR14|Federal convoys, radio to radio
+ch 412.8250 0.0000 NFM - FED SH1|Shared by federal teams; can be digital
+ch 412.8375 0.0000 NFM - FED SH2|Shared by federal teams; can be digital
+ch 412.8500 0.0000 NFM - FED SH3|Shared by federal teams; can be digital
+ch 412.8625 0.0000 NFM - FED SH4|Shared by federal teams; can be digital
+ch 167.0875 0.0000 NFM - FED LE A|Federal police: calling, VHF
+ch 414.0375 0.0000 NFM - FED LE B|Federal police: calling, UHF
+ch 409.9875 0.0000 NFM - FED LE10|Federal police together, UHF
+part Wildfire
+ch 168.6250 0.0000 NFM - AIR GUARD|Wildfire aircraft: emergency
+ch 168.6500 0.0000 NFM - FLIGHT F|Wildfire aircraft: national flight following
+ch 166.6125 0.0000 NFM - FIRE AT1|Wildfire aircraft: tactics
+ch 167.9500 0.0000 NFM - FIRE AT2|Wildfire aircraft: tactics
+ch 168.4000 0.0000 NFM - FIRE AT3|Wildfire aircraft: tactics
+ch 169.1500 0.0000 NFM - FIRE AT4|Wildfire aircraft: tactics
+ch 169.2000 0.0000 NFM - FIRE AT5|Wildfire aircraft: tactics
+ch 168.0500 0.0000 NFM - FIRE T1|Wildfire crews on the ground
+ch 168.2000 0.0000 NFM - FIRE T2|Wildfire crews on the ground
+ch 168.6000 0.0000 NFM - FIRE T3|Wildfire crews on the ground
+ch 166.7250 0.0000 NFM - FIRE T4|Wildfire crews on the ground
+ch 166.7750 0.0000 NFM - FIRE T5|Wildfire crews on the ground
+ch 168.2500 0.0000 NFM - FIRE T6|Wildfire crews on the ground
+ch 168.7000 0.0000 NFM - FIRE C1|Wildfire command
+ch 168.1000 0.0000 NFM - FIRE C2|Wildfire command
+ch 168.0750 0.0000 NFM - FIRE C3|Wildfire command
+ch 167.1000 0.0000 NFM - FIRE C5|Wildfire command
+ch 168.4750 0.0000 NFM - FIRE C6|Wildfire command
+ch 168.5500 0.0000 NFM - SMOKEJMP|Smokejumpers and helicopter crews, air to ground
+ch 168.3500 0.0000 NFM - GOV WID1|All of the government: common use
+ch 163.1000 0.0000 NFM - GOV WID2|All of the government: common use
+part More ham radio, and the space station
+ch 223.5000 223.5000 FM - 1.25M CAL|Ham: calling on 1.25 m
+ch 52.5250 52.5250 FM - 6M CALL|Ham: calling on 6 m
+ch 927.5000 927.5000 FM - 33CM CAL|Ham: calling on 33 cm, some regions
+ch 146.4900 146.4900 FM - H146.490|Ham: radio to radio
+ch 146.5500 146.5500 FM - H146.550|Ham: radio to radio
+ch 146.5800 146.5800 FM - H146.580|Ham: radio to radio
+ch 147.4200 147.4200 FM - H147.420|Ham: radio to radio
+ch 147.4500 147.4500 FM - H147.450|Ham: radio to radio
+ch 147.4800 147.4800 FM - H147.480|Ham: radio to radio
+ch 147.5100 147.5100 FM - H147.510|Ham: radio to radio
+ch 147.5400 147.5400 FM - H147.540|Ham: radio to radio
+ch 147.5700 147.5700 FM - H147.570|Ham: radio to radio
+ch 437.8000 145.9900 FM 67.0 ISS RPT|Space station: a repeater in orbit
+ch 145.8000 0.0000 FM - ISS VOICE|Space station: crew and pictures
+ch 144.3900 0.0000 FM - APRS|Ham: positions and short messages, as data
+part Small aircraft
+ch 122.7500 0.0000 AM - AIR TO AIR|Small aircraft to each other
+ch 123.0250 0.0000 AM - HELI AIR|Helicopters to each other
+ch 122.6750 0.0000 AM - TANKER B|Bases of fire tankers
+ch 122.7000 0.0000 AM - U122.700|Small airports
+ch 122.7250 0.0000 AM - U122.725|Small airports
+ch 122.8000 0.0000 AM - U122.800|Small airports
+ch 122.9500 0.0000 AM - U122.950|Small airports
+ch 122.9750 0.0000 AM - U122.975|Small airports
+ch 123.0000 0.0000 AM - U123.000|Small airports
+ch 123.0500 0.0000 AM - U123.050|Small airports
+ch 123.0750 0.0000 AM - U123.075|Small airports
+part Boats and harbors
+ch 156.4250 0.0000 FM - MAR 68|Boats, private
+ch 156.4750 0.0000 FM - MAR 69|Boats, private
+ch 156.5750 0.0000 FM - MAR 71|Boats, private
+ch 156.6250 0.0000 FM - MAR 72|Boats, private, boat to boat
+ch 156.9250 0.0000 FM - MAR 78A|Boats, private
+ch 156.5500 0.0000 FM - MAR 11|Harbors and ship traffic
+ch 156.6000 0.0000 FM - MAR 12|Harbors and ship traffic
+ch 156.7000 0.0000 FM - MAR 14|Harbors and ship traffic
+ch 156.3750 0.0000 FM - MAR 67|Ships: bridge to bridge, lower Mississippi
+part Relief groups, work crews and railroad police
+ch 161.2050 0.0000 NFM - RAIL POL|Railroad police together (rail channel 73)
+ch 151.5050 0.0000 NFM - ITIN 1505|Relief groups, crews, businesses
+ch 151.6250 0.0000 NFM - RED DOT|Relief groups, crews, businesses (red dot)
+ch 151.9550 0.0000 NFM - PURPLE D|Relief groups, crews, businesses (purple dot)
+ch 152.8700 0.0000 NFM - ITIN 1528|Relief groups, crews, businesses
+ch 158.4000 0.0000 NFM - ITIN 1584|Relief groups, crews, businesses
+ch 451.8000 0.0000 NFM - ITIN 4518|Relief groups, crews, businesses
+ch 456.8000 0.0000 NFM - ITIN 4568|Relief groups, crews, businesses
+ch 464.5000 0.0000 NFM - BROWN D|Relief groups, crews, businesses (brown dot)
+ch 464.5500 0.0000 NFM - YELLOW D|Relief groups, crews, businesses (yellow dot)
+ch 469.5000 0.0000 NFM - ITIN 4695|Relief groups, crews, businesses
+ch 469.5500 0.0000 NFM - ITN 46955|Relief groups, crews, businesses
+ch 467.7625 0.0000 NFM - J DOT|Store and site handhelds
+ch 467.8125 0.0000 NFM - K DOT|Store and site handhelds
+ch 467.8500 0.0000 NFM - SILVER S|Store and site handhelds (silver star)
+ch 467.8750 0.0000 NFM - GOLD S|Store and site handhelds (gold star)
+ch 467.9000 0.0000 NFM - RED STAR|Store and site handhelds
+ch 467.9250 0.0000 NFM - BLUE STA|Store and site handhelds (blue star)
+part 800 MHz and low band, for radios that have them
+ch 851.0125 0.0000 FM - 8CALL90|Emergency services: national calling, 800 MHz
+ch 851.5125 0.0000 FM - 8TAC91|Emergency services together, 800 MHz
+ch 852.0125 0.0000 FM - 8TAC92|Emergency services together, 800 MHz
+ch 852.5125 0.0000 FM - 8TAC93|Emergency services together, 800 MHz
+ch 853.0125 0.0000 FM - 8TAC94|Emergency services together, 800 MHz
+ch 39.4600 0.0000 FM - LLAW1|Police helping each other, low band
+ch 45.8600 0.0000 FM - LLAW3|Police helping each other, low band
+ch 45.8800 0.0000 FM - LFIRE4|Fire departments, low band
+ch 47.4200 0.0000 FM - RED CROSS|Red Cross relief work, low band
 set both Ham: calling and well-known
+dates 2026-12-28 2026-12-28
 text FM calling on each band, and APRS.
 link ARRL band plan|https://www.arrl.org/band-plan
 ch 52.5250 52.5250 FM - 6M CALL
@@ -11,6 +242,7 @@ ch 927.5000 927.5000 FM - 33CM CALL
 ch 1294.5000 1294.5000 FM - 23CM CALL
 ch 144.3900 144.3900 FM - APRS
 set both MURS
+dates 2026-12-28 2026-12-28
 text Five channels that need no license, with 2 watts at most and a radio that is approved for MURS.
 link FCC, about MURS|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/multi-use-radio-service-murs
 ch 151.8200 151.8200 NFM - MURS 1
@@ -19,6 +251,7 @@ ch 151.9400 151.9400 NFM - MURS 3
 ch 154.5700 154.5700 FM - MURS 4
 ch 154.6000 154.6000 FM - MURS 5
 set both Space station ISS
+dates 2026-12-28 2026-12-28
 text The crew talks and sends pictures on 145.800. The repeater is five channels, because the frequency shifts as the station flies by: 1 when it comes up, 3 overhead, 5 when it goes down. It needs a ham license.
 text The packet and picture channels are for listening. Radios up there are switched off now and then, such as for space walks and dockings.
 link ARISS, frequencies|https://www.ariss.org/contact-the-iss.html
@@ -33,6 +266,7 @@ ch 437.8250 0.0000 FM - ISS APRS
 ch 145.8250 0.0000 FM - ISS PACK
 ch 437.5500 0.0000 FM - ISS PICT
 set both Satellites with FM
+dates 2026-12-28 2026-12-28
 text Repeaters in orbit, for ham licenses. A pass lasts about ten minutes; an app or AMSAT tells you when. Each has five channels against the shift: 1 when it comes up, 3 overhead, 5 when it goes down.
 text SO-50 and AO-123 are heard the most. AO-91 only in daylight up there: its battery is worn out. IO-86 stays near the equator, so only the far south hears it. SO50 ON wakes SO-50: hold PTT for two seconds.
 link AMSAT, frequencies|https://www.amsat.org/fm-satellite-frequency-summary/
@@ -64,6 +298,7 @@ ch 435.8800 145.8800 FM 88.5 IO86 3
 ch 435.8750 145.8800 FM 88.5 IO86 4
 ch 435.8700 145.8800 FM 88.5 IO86 5
 set listen Satellites with SSB
+dates 2026-12-28 2026-12-28
 text To listen, on a radio with USB: Morse beacons (B) and the middle of where people talk. Turn the knob to follow the voices. RS-44 is the easiest one.
 link AMSAT, frequencies|https://www.amsat.org/linear-satellite-frequency-summary/
 link AMSAT, what people heard|https://status.amsat.org/
@@ -75,6 +310,7 @@ ch 435.7950 435.7950 USB - FO29 B
 ch 435.8500 435.8500 USB - FO29
 ch 145.9600 145.9600 USB - AO73
 set listen Weather
+dates 2026-12-28 2026-12-28
 text The seven NOAA weather channels.
 link NOAA Weather Radio|https://www.weather.gov/nwr/
 ch 162.5500 162.5500 FM - NOAA WX1
@@ -85,6 +321,7 @@ ch 162.4500 162.4500 FM - NOAA WX5
 ch 162.5000 162.5000 FM - NOAA WX6
 ch 162.5250 162.5250 FM - NOAA WX7
 set listen Marine
+dates 2026-12-28 2026-12-28
 text The US voice channels, as a boat hears them. 16 is distress and calling. The digital ones (70 and AIS) are left out.
 link Coast Guard, channel list|https://www.navcen.uscg.gov/us-vhf-channel-information
 ch 156.0500 156.0500 FM - MAR 01A
@@ -135,6 +372,7 @@ ch 161.9250 157.3250 FM - MAR 86
 ch 157.3750 157.3750 FM - MAR 87
 ch 157.4250 157.4250 FM - MAR 88
 set listen Air
+dates 2026-12-28 2026-12-28
 text What is the same all over the country: small airports without a tower (U and the frequency), talk between aircraft, search and rescue, emergency. Towers and approach are different at every airport: RadioReference has them.
 link FAA, airport radio|https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_1.html
 ch 121.5000 121.5000 AM - AIR EMERG
@@ -153,6 +391,7 @@ ch 123.0750 123.0750 AM - U123.075
 ch 123.1000 123.1000 AM - AIR SAR
 ch 243.0000 243.0000 AM - MIL EMERG
 set listen Railroad
+dates 2026-12-28 2026-12-28
 text The 96 voice channels of the railroads, with their own numbers. Which ones are used near you: RadioReference, or let the radio scan them.
 link NTIA report with the railroad band (PDF)|https://its.ntia.gov/publications/download/99-370.pdf
 ch 159.8100 159.8100 NFM - RAIL 02
@@ -252,18 +491,32 @@ ch 161.5350 161.5350 NFM - RAIL 95
 ch 161.5500 161.5500 NFM - RAIL 96
 ch 161.5650 161.5650 NFM - RAIL 97
 set listen Emergency services, nationwide
-text The channels on which police, fire and rescue from different places talk to each other. Quiet unless something big is going on.
+dates 2026-12-28 2026-12-28
+text The channels on which police, fire, ambulances and rescue from different places talk to each other. Quiet unless something big is going on.
 link CISA, field guide (PDF)|https://www.cisa.gov/sites/default/files/2023-02/NIFOG%202.01%20508%20FINAL.pdf
-ch 155.7525 155.7525 NFM - VCALL10
-ch 151.1375 151.1375 NFM - VTAC11
-ch 154.4525 154.4525 NFM - VTAC12
-ch 158.7375 158.7375 NFM - VTAC13
-ch 159.4725 159.4725 NFM - VTAC14
-ch 453.2125 453.2125 NFM - UCALL40
-ch 453.4625 453.4625 NFM - UTAC41
-ch 453.7125 453.7125 NFM - UTAC42
-ch 453.8625 453.8625 NFM - UTAC43
+ch 155.7525 155.7525 NFM - VCALL10|Emergency services: national calling, VHF
+ch 151.1375 151.1375 NFM - VTAC11|Emergency services together, VHF
+ch 154.4525 154.4525 NFM - VTAC12|Emergency services together, VHF
+ch 158.7375 158.7375 NFM - VTAC13|Emergency services together, VHF
+ch 159.4725 159.4725 NFM - VTAC14|Emergency services together, VHF
+ch 161.8500 161.8500 NFM - VTAC17|Emergency services together, some inland counties
+ch 453.2125 453.2125 NFM - UCALL40|Emergency services: national calling, UHF
+ch 453.4625 453.4625 NFM - UTAC41|Emergency services together, UHF
+ch 453.7125 453.7125 NFM - UTAC42|Emergency services together, UHF
+ch 453.8625 453.8625 NFM - UTAC43|Emergency services together, UHF
+ch 154.2800 154.2800 NFM - VFIRE21|Fire departments helping each other
+ch 154.2650 154.2650 NFM - VFIRE22|Fire departments helping each other
+ch 154.2950 154.2950 NFM - VFIRE23|Fire departments helping each other
+ch 154.2725 154.2725 NFM - VFIRE24|Fire departments helping each other
+ch 154.2875 154.2875 NFM - VFIRE25|Fire departments helping each other
+ch 154.3025 154.3025 NFM - VFIRE26|Fire departments helping each other
+ch 155.3400 155.3400 NFM - VMED28|Ambulances helping each other, and to hospitals
+ch 155.3475 155.3475 NFM - VMED29|Ambulances helping each other
+ch 155.4750 155.4750 NFM - VLAW31|Police helping each other
+ch 155.4825 155.4825 NFM - VLAW32|Police helping each other
+ch 155.1600 155.1600 NFM - VSAR16|Search and rescue: the main one on land
 set listen MARS
+dates 2026-12-28 2026-12-28
 text The military doesn’t publish the frequencies of MARS. These three are from what listeners reported years ago, so they may be wrong by now.
 text Only MARS members may transmit there. Members get the real list from their MARS director.
 link U.S. Army, MARS|https://www.netcom.army.mil/Public/Resource-Types/Information/MARS/

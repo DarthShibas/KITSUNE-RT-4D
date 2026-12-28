@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.65, and KITSUNE v2.25 for the Radtel RT-4D
+# KITSUNE CPS 2.66, and KITSUNE v2.25 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -31,7 +31,7 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - The **QRZ-1** with its maker's firmware: its 200 channels, settings, 24 FM stations and VFO, and files from RT Systems
 - The **FT5DR** through its SD card: channels, banks, home channels, scan limits, APRS, WIRES-X and most settings
 - Channels, zones, 40 FM stations with names, and for DMR the talkgroups and contacts
-- **Add channels:** ready-made lists from GMRS to satellites, and repeaters and services near you from RepeaterBook and RadioReference
+- **Add channels:** ready-made lists from GMRS to satellites, SHTF 200 for a disaster (also as a PDF to print), and repeaters and services near you from RepeaterBook and RadioReference
 - **CSV files** for channels, also from CHIRP, and for FM stations, to take a list from one radio to the others
 - **Backups… at the top:** every write saves what was on the radio first, and one click brings it back
 - **Full backup and firmware install**, with the steps for the radio you chose. Before it installs, it asks the radio which one it is, and
@@ -52,18 +52,19 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.65
+## New in CPS 2.66
 
-- **New page Add channels**, for every radio. Tick what you want in a list, and add it. What isn't for ham radio or GMRS is added as receive only
-- **Ready-made lists:** ham calling, GMRS, MURS, the space station ISS, satellites, weather, marine, air, railroads, emergency services and MARS
-- **Satellites and the ISS** have five channels each against the frequency shift of a pass, with the tone they need. The lists can change without
-  a new version of the program, because satellites come and go
-- **RepeaterBook and RadioReference from a file:** the CSV files of both sites go in as they are, also through Import CSV
-- **Repeaters near you:** by ZIP code, GPS coordinates or grid square, within the miles you choose, by modulation, band, open or private, and on the
-  air or not. ZIP codes are looked up on your Mac
-- **RepeaterBook and RadioReference online** are built in, but each site has to approve this program first. RadioReference also needs a Premium
-  account. The password isn't kept, and goes only to RadioReference
-- The online part was tried with stand-ins for both sites, not with the real ones yet. Nothing of this was tried on a real radio
+- **New ready-made list SHTF 200**, on the page Add channels: 200 channels for a disaster, the most important first. GMRS, MURS and ham to talk;
+  weather, Coast Guard, aircraft, rescue, fire, police, ambulances, wildfire crews and federal teams to listen
+- **SHTF 200** comes from official lists: the federal field guide NIFOG 2.01, the Coast Guard, the FAA, the FCC, the wildfire center and New York
+  State. Where those have no number, two other lists agree. Every channel was typed in twice from the sources and compared
+- **Save as PDF** on every ready-made list, and on what you found with a search: a clean page to print, with groups, one line for each channel,
+  and the date of the last update at the bottom
+- **Every ready-made list says when it was last updated** and last compared with its sources
+- Digital and trunked channels aren't in it, because these radios can't hear them. A radio that can't tune some of them gets the rest
+- The lists on Add channels can say what each channel is for
+- **Emergency services, nationwide** has 21 channels instead of 9: the ones where fire departments, ambulances, police and rescue help each other
+- Tried in the program with all twelve radios, not on a real one
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) describes the RT-4D firmware.
 
@@ -71,8 +72,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.65.dmg](downloads/KITSUNE-CPS-2.65.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.65-mac.zip](downloads/KITSUNE-CPS-2.65-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.66.dmg](downloads/KITSUNE-CPS-2.66.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.66-mac.zip](downloads/KITSUNE-CPS-2.66-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.25_RT-4D.bin](firmware/KITSUNE_v2.25_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.

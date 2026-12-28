@@ -46,11 +46,11 @@ with sync_playwright() as P:
     def page(r, u=u): g = b.new_page(viewport={'width': 1240, 'height': 950}); g.on('pageerror', lambda e: errs.append(str(e))); g.goto(u); g.wait_for_timeout(300); g.select_option('#radio', r); g.evaluate('empty()'); g.click('nav >> text=Add channels'); g.wait_for_timeout(900); return g
     p = page('rt4d'); dlg = lambda: (p.wait_for_selector('#db button.go'), p.inner_text('#dlg'))[1]; shut = lambda: p.click('#db button >> nth=-1'); rows = lambda: [r.split('\t') for r in p.locator('tbody tr').all_inner_texts()]
     ch = lambda: p.evaluate("all(R.nch,hasCh).map(i=>{const c=getCh(i);return[c.name,c.rx/1e5,(c.tx||0)/1e5,c.mode,c.narrow,c.txt,c.rxt,rxOnly(c),c.cc,c.ts]})"); T3 = p.locator('.two .card h3').all_inner_texts()
-    ok('the ready-made lists are there', len(T3) == 12 and all(any(x in t for t in T3) for x in ('GMRS', 'MURS', 'MARS', 'Air', 'Railroad', 'Marine', 'ISS', 'Satellites')), T3); p.screenshot(path='/tmp/add1.png', full_page=False)
+    ok('the ready-made lists are there', len(T3) == 13 and all(any(x in t for t in T3) for x in ('GMRS', 'MURS', 'MARS', 'Air', 'Railroad', 'Marine', 'ISS', 'Satellites', 'SHTF 200')), T3); p.screenshot(path='/tmp/add1.png', full_page=False)
     ids = p.evaluate('RADIOS.map(r=>r.id)'); sums = {}
     for r in ids:
         p.select_option('#radio', r); p.evaluate('empty()'); n0 = {}; allbad = []
-        for i in range(12):
+        for i in range(13):
             p.evaluate("tab='Add channels';FIND.rows=null;draw()"); p.wait_for_timeout(60); name = p.locator('.two .card h3').nth(i).evaluate('e=>e.firstChild.textContent'); p.locator('.two .card >> text=Look and add…').nth(i).click(); before = len(ch()); m = re.search(r'Add (\d+)', p.inner_text('.bar button.go')); want = int(m[1]); room = p.evaluate('R.nch-all(R.nch,hasCh).length')
             if want: p.click('.bar button.go'); dlg(); p.click('#db button.go'); p.wait_for_timeout(60)
             c = ch()[before:]; n0[name] = len(c)
@@ -59,6 +59,17 @@ with sync_playwright() as P:
                 if not x[7] and not (p.evaluate('f=>ham(Math.round(f*1e5))', x[2])) and not p.evaluate('!!R.fixed'): allbad.append(('transmits', x))
         ok(f'{r}: every list goes in, and only ham and GMRS can transmit', not allbad and sum(n0.values()) > 20, (allbad, n0)); sums[r] = n0
     print('     ', {r: sum(v.values()) for r, v in sums.items()}); ok('SSB satellites only on radios with SSB', bool(sums['rt890']['Satellites with SSB']) and not sums['rt752']['Satellites with SSB'], sums['rt890'])
+    # on paper
+    p.select_option('#radio', 'qrz1'); p.evaluate("empty();tab='Add channels';FIND.rows=null;draw()"); src = open(ROOT + '/update/channels.txt', encoding='utf-8').read().split('\nset ')
+    for k, (name, part) in enumerate((x.split('\n')[0].split(' ', 1)[1], x) for x in src[1:]):
+        if k == 7: p.close(); p = page('qrz1')   # Chrome stops a page after ten downloads in a row
+        with p.expect_download() as d: p.locator('.two .card').filter(has=p.locator('h3', has_text=name)).locator('text=Save as PDF…').click()
+        f = T + '/' + d.value.suggested_filename; d.value.save_as(f); t = subprocess.run(['pdftotext', '-layout', f, '-'], capture_output=True, text=True); L = [re.split(r'[ |]', l, maxsplit=5) for l in part.split('\n') if l.startswith('ch ')]; names = [l[5].split('|')[0] for l in (x.split(' ', 5) for x in part.split('\n') if x.startswith('ch '))]
+        miss = [(n, l[1]) for n, l in zip(names, L) if not re.search(rf'^ *\d+ *{re.escape(n)} +{re.escape(l[1])} ', t.stdout, re.M)]; ok(f'PDF of {name}: every channel, whatever the radio can do', not t.stderr and not miss and re.search(rf'^ *{len(names)} *{re.escape(names[-1])} ', t.stdout, re.M), (t.stderr, miss[:5]))
+    c = p.locator('.two .card:has-text("SHTF")').inner_text(); D = re.search(r'^dates (\S+) (\S+)', src[1], re.M); say = lambda x: p.evaluate('x=>long(x)', x); f = subprocess.run(['pdftotext', '-layout', T + '/SHTF 200.pdf', '-'], capture_output=True, text=True).stdout.split('\f'); ok('SHTF 200: the date of the last change on the page, and at the bottom of every page of the PDF', 'Last updated' in c and say(D[1]) in c and len(f) == 6 and all('Last updated' in x and say(D[1]) in x for x in f[:5]), (c, len(f)))
+    p.locator('.two .card:has-text("SHTF") >> text=Look and add…').click(); p.locator('.bar select').nth(2).select_option('Weather and warnings'); ok('a group of the list as a filter', len(rows()) == 7, rows())
+    with p.expect_download() as d: p.click('.bar >> text=Save as PDF…')
+    d.value.save_as(T + '/w.pdf'); t = subprocess.run(['pdftotext', '-layout', T + '/w.pdf', '-'], capture_output=True, text=True).stdout; ok('   and only that on paper', 'NOAA WX7' in t and 'GMRS' not in t.split('No.')[1], t); p.click('.bar >> text="Back"')
     p.select_option('#radio', 'rt4d'); p.evaluate("empty();tab='Add channels';FIND.rows=null;draw()"); p.locator('.two .card:has-text("Space station") >> text=Look and add…').click(); p.click('.bar button.go'); dlg(); p.click('#db button.go'); p.wait_for_timeout(100); c = ch()
     ok('ISS repeater: five steps down, one up, with its tone', [x for x in c if x[0] == 'ISS 1'][0][1:3] == [437.81, 145.99] and [x for x in c if x[0] == 'ISS 5'][0][1:3] == [437.79, 145.99] and all(x[5] == '67.0' and not x[7] for x in c if re.match(r'ISS \d', x[0])), c); ok('   pictures and packet only for listening', all(x[7] for x in c if x[0] in ('ISS PICT', 'ISS APRS', 'ISS PACK')), c)
     p.evaluate("tab='Add channels';draw()"); p.locator('.two .card:has-text("Space station") >> text=Look and add…').click(); ok('what the radio has already isn’t added again', 'Add 0' in p.inner_text('.bar button.go') and 'in the radio already' in p.inner_text('tbody'), rows()); p.click('.bar >> text="Back"')

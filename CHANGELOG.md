@@ -2,6 +2,20 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.66
+
+- **New ready-made list SHTF 200**, on the page Add channels: 200 channels for a disaster, the most important first. GMRS, MURS and ham to talk;
+  weather, Coast Guard, aircraft, rescue, fire, police, ambulances, wildfire crews and federal teams to listen
+- **SHTF 200** comes from official lists: the federal field guide NIFOG 2.01, the Coast Guard, the FAA, the FCC, the wildfire center and New York
+  State. Where those have no number, two other lists agree. Every channel was typed in twice from the sources and compared
+- **Save as PDF** on every ready-made list, and on what you found with a search: a clean page to print, with groups, one line for each channel,
+  and the date of the last update at the bottom
+- **Every ready-made list says when it was last updated** and last compared with its sources
+- Digital and trunked channels aren't in it, because these radios can't hear them. A radio that can't tune some of them gets the rest
+- The lists on Add channels can say what each channel is for
+- **Emergency services, nationwide** has 21 channels instead of 9: the ones where fire departments, ambulances, police and rescue help each other
+- Tried in the program with all twelve radios, not on a real one
+
 ## CPS 2.65
 
 - **New page Add channels**, for every radio. Tick what you want in a list, and add it. What isn't for ham radio or GMRS is added as receive only

@@ -22,7 +22,9 @@ bands.txt (MHz)
   about WHO TEXT, link NAME|ADDRESS            at the end of the page
 channels.txt (MHz)
   set both|listen TITLE, text, link            listen: receive only. both: the program still makes it receive only outside the ham bands and GMRS
-  ch RECEIVE TRANSMIT FM|NFM|AM|USB TONE|- NAME    TRANSMIT 0.0000: receive only. A name has 12 letters at most, and the first 8 have to tell them apart. GMRS isn't here: the program has it
+  dates CHANGED CHECKED                         right after set: when this list changed last, and when it was last compared with its sources
+  part TITLE                                   a heading for the channels after it, in the PDF and as a filter
+  ch RECEIVE TRANSMIT FM|NFM|AM|USB TONE|- NAME    TRANSMIT 0.0000: receive only. A name has 12 letters at most, and the first 8 have to tell them apart. |TEXT after it: what it is for GMRS isn't here: the program has it
 What counts comes from the Federal Register, the FCC, the ARRL or the NCVEC, with a link to it. Plain words, no opinion on what the FCC should do."""
 import datetime, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); UP = os.path.dirname(HERE) + "/update/"
@@ -30,7 +32,7 @@ D = r"\d{4}-\d\d-\d\d"; F = r"\d+(?:\.\d+)?"; LINK = r"link [^|]{2,80}\|https://
 LINE = {"rules": [rf"item (rule|exam|idea) (Decided|Released|Published|Asked) ({D}) ({D}|none) (?=\w)T?G?E?M?", r"title .{5,90}", r"text .{5,400}", r"do .{5,300}", LINK],
     "bands": [rf"band (shortwave|vhf) {F} {F} [\w. ]{{3,20}}", r"(use|also) .{5,200}", rf"seg (?=[TGE])T?G?E? {F} {F} (cw|data|voice|all)", r"power (?=[TGE])T?G?E? .{3,150}",
         rf"spot (cw|data|voice|all|listen|dial) {F}(-{F})? .{{2,80}}", rf"chan [MN] [\w ]{{3,30}}\|{F}( {F})*\|[^|]{{3,30}}\|[^|]{{5,150}}", r"about (?=\w)T?G?E?M?N? .{5,300}", LINK],
-    "channels": [r"set (both|listen) .{3,40}", r"text .{5,300}", LINK, r"ch \d+\.\d{4} \d+\.\d{4} (N?FM|AM|USB) (-|\d+\.\d) [\w ./-]{2,12}"]}
+    "channels": [r"set (both|listen) .{3,40}", r"part .{3,50}", rf"dates {D} {D}", r"text .{5,300}", LINK, r"ch \d+\.\d{4} \d+\.\d{4} (N?FM|AM|USB) (-|\d+\.\d) [\w ./-]{2,12}(\|[^|]{3,70})?"]}
 def check(name, t):
     L = t.split("\n"); bad = []
     if L[0] != f"KITSUNE-{name.upper()} 1" or not re.fullmatch("checked " + D, L[1]) or L[-1] != "": bad.append("the first two lines, or the end of the last one")
@@ -48,7 +50,10 @@ def check(name, t):
             if not band[0] <= r[0] <= r[-1] <= band[1] or w[0] == "seg" and r[0] == r[1]: bad.append(f"line {i}: not inside the band")
     if name == "channels":
         for b in t.split("\nset ")[1:]:
-            n = [l.split(" ", 5)[5][:8] for l in b.split("\n") if l.startswith("ch ")]
+            d = b.split("\n")[1].split(" ")
+            if d[0] != "dates" or not d[1] <= d[2] <= L[1].split(" ")[1]: bad.append("the dates of: " + b.split("\n")[0])
+            else: [datetime.date.fromisoformat(x) for x in d[1:]]
+            n = [l.split(" ", 5)[5].split("|")[0][:8].rstrip() for l in b.split("\n") if l.startswith("ch ")]
             if not n or len(set(n)) < len(n): bad.append("the same name twice, or none: " + b.split("\n")[0])
     if name == "rules":
         for b in t.split("\nitem ")[1:]:
