@@ -16,7 +16,7 @@ v2.8 are described only there. The Mac program has its own list, in
 - **Contrast** is a setting now, 1 to 15: Menu, Screen, Contrast. The screen changes while you press UP and DOWN; the menu button keeps it, EXIT leaves it as it was. 8 is the standard,
   14 is how it was before. If gray dots still show, go lower; if the letters are pale, go higher
 - KITSUNE CPS 2.80 has Contrast too: Settings, Screen
-- Tried in an emulator only. How it looks on a real screen is still to be seen
+- The setting works on a real radio. There 8 still showed some gray dots, so v2.28 starts at 4
 
 ## v2.26
 
@@ -32,7 +32,7 @@ v2.8 are described only there. The Mac program has its own list, in
 ## v2.24
 
 - Three fixed powers with nothing to set: Low 1 W, Medium half of High, High all the radio has. Medium on 70 cm is 1.8 W now instead
-  of 2.9 W, not measured yet. GMRS channels 8 to 14 send next to nothing, because the amplifier can't make half a watt reliably
+  of 2.9 W; measured afterwards, it is 1.88 W. GMRS channels 8 to 14 send next to nothing, because the amplifier can't make half a watt reliably
 
 ## v2.23
 

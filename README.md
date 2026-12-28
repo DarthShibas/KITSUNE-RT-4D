@@ -5,7 +5,7 @@
 Free, open-source firmware for the Radtel RT-4D, based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry). Independent and unofficial: not made or
 endorsed by Radtel, RadioFoundry or REFW.
 
-**This is a personal project.** Anyone is welcome to use it, at their own risk.
+**This is a personal project.** Anyone is welcome to use it, at their own risk. It is finished for now (December 28, 2026): everything on this page is in v2.28.
 
 > **Looking for the Mac program?** KITSUNE CPS has its own page now: [KITSUNE-Amateur-Radio-CPS](https://github.com/DarthShibas/KITSUNE-Amateur-Radio-CPS).
 > A copy you have already gets there by itself with its next update.
@@ -20,7 +20,9 @@ endorsed by Radtel, RadioFoundry or REFW.
 
 - **DMR** through repeaters and simplex, with caller names, talkgroups, private and all calls, a digital monitor, and DMR in the VFO
 - **Large, clear screens** in a typeface drawn for this panel, with adjustable brightness and contrast
-- **1024 channels.** All Channels is always the first zone, so no channel needs one. Your own zones come after it
+- **1024 channels.** All Channels is always the first zone, so no channel needs one. Your own zones come after it,
+  with up to 200 channels each, and KITSUNE CPS can choose the one the radio starts in
+- **Scanning** keeps A and B on the screen, and Up and Down choose the direction
 - **Spectrum**, a **weather radio** for the seven NOAA channels, and **FM broadcast** with 40 stations with names
 - **All DMR users** from RadioID.net fit into the radio, so a call shows who it is
 - **The same buttons, settings and powers** as every MIKA and KITSUNE radio. The buttons can be changed
@@ -70,7 +72,7 @@ These are the standard ones. The Buttons page of KITSUNE CPS and Buttons in the 
 
 Held while switching on: PTT is the update mode, UP copies the original channels again.
 
-As it comes: transmit time limit 3 minutes, light 30 seconds, dual watch, quiet tail and battery saver on, automatic key lock off. A scan goes on when the signal ends, and the
+As it comes: transmit time limit 3 minutes, light 30 seconds, dual watch, quiet tail and battery saver on, automatic key lock off, contrast 4 of 15. A scan goes on when the signal ends, and the
 lamp flashes meanwhile. The radio makes no beeps or voice prompts yet, and KITSUNE CPS says so. All settings are in the radio's menu and in KITSUNE CPS, with the same names.
 
 ## Transmit power
