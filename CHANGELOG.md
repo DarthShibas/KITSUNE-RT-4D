@@ -7,7 +7,7 @@ v2.8 are described only there. The Mac program has its own list, in
 ## v2.26
 
 - **KITSUNE CPS can choose the zone the radio starts in:** Settings, Receiving, Zone. After Write radio it is on the first channel of that zone
-- Tried in an emulator with the 200 channels of SHTF 200. On a real radio reading, writing and the list as a zone work; starting in it is still to be confirmed there
+- It works on a real radio, tried with the 200 channels of SHTF 200 as a zone
 
 ## v2.25
 
