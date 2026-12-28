@@ -107,7 +107,7 @@ my $lnum = qr/\d+(?:\.\d+)?/;
 my %lline = (
 	rules => qr/item (?:rule|exam|idea) \w+ \d{4}-\d\d-\d\d (?:\d{4}-\d\d-\d\d|none) [TGEM]+|(?:title|text|do) [^\n]+|link [^\n|]+\|$lfrom/,
 	bands => qr/band (?:shortwave|vhf) $lnum $lnum [^\n]+|(?:use|also) [^\n]+|seg [TGE]+ $lnum $lnum (?:cw|data|voice|all)|power [TGE]+ [^\n]+|spot (?:cw|data|voice|all|listen|dial) $lnum(?:-$lnum)? [^\n]+|chan [MN] [^\n|]+\|$lnum(?: $lnum)*\|[^\n|]+\|[^\n|]+|about [TGEMN]+ [^\n]+|link [^\n|]+\|$lfrom/,
-	channels => qr/set (?:both|listen) [^\n]+|part [^\n]+|dates \d{4}-\d\d-\d\d \d{4}-\d\d-\d\d|text [^\n]+|link [^\n|]+\|$lfrom|ch \d+\.\d{4} \d+\.\d{4} (?:N?FM|AM|USB) (?:-|\d+\.\d) [\w .\/-]{2,12}(?:\|[^\n|]+)?/);
+	channels => qr/set (?:both|listen) [^\n]+|part [^\n]+|dates \d{4}-\d\d-\d\d \d{4}-\d\d-\d\d|text [^\n]+|link [^\n|]+\|$lfrom|ch \d+\.\d{4} \d+\.\d{4} (?:N?FM|AM|USB) (?:-|\d+\.\d) [\w .\/-]{2,12}(?:\|[^\n|]+(?:\|\d{1,3})?)?/);
 sub list {
 	my ($n, $new) = @_; my $have = slurp("$dir/$n.txt") // '';
 	return "program\n$have" unless $new;
@@ -371,7 +371,7 @@ sub handle {
 	if ($path eq '/fwhave') { return reply($c, '200 OK', 'text/plain; charset=utf-8', fwhave()) }
 	if ($path eq '/fwget') { my $e = fwget(arg($q, 'id')); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/list') { my $n = arg($q, 'f'); return exists $lline{$n} ? reply($c, '200 OK', 'text/plain; charset=utf-8', list($n, arg($q, 'new'))) : fail($c, 'No such list.') }
-	if ($path eq '/zips') { return reply($c, '200 OK', 'text/plain; charset=utf-8', slurp("$dir/zips.txt") // '') }
+	if ($path =~ m{^/(zips|weather)$}) { return reply($c, '200 OK', 'text/plain; charset=utf-8', slurp("$dir/$1.txt") // '') }
 	if ($path eq '/rb') { repeaterbook($c, $q, $body); $last = time; return }
 	if ($path eq '/rr') { radioreference($c, $q, $body); $last = time; return }
 	if ($path eq '/logins') { return reply($c, '200 OK', 'text/plain; charset=utf-8', logins($body)) }

@@ -6,10 +6,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 def ok(t, c, x=''): global bad; bad += not c; print('ok  ' if c else 'BAD ', t, '' if c else repr(x)[:900], flush=True)
 rd = lambda p: open(p, encoding='utf-8').read()
 os.makedirs(T + '/up'); W = T + '/up/'
-for n in ('rules', 'bands'): shutil.copy(f'{ROOT}/update/{n}.txt', W); ok(f'{n}.txt: the program has the same as GitHub', rd(f'{ROOT}/update/{n}.txt') == rd(f'{ROOT}/cps/{n}.txt'))
+for n in ('rules', 'bands', 'channels'): shutil.copy(f'{ROOT}/update/{n}.txt', W); ok(f'{n}.txt: the program has the same as GitHub', rd(f'{ROOT}/update/{n}.txt') == rd(f'{ROOT}/cps/{n}.txt'))
 sys.path.insert(0, ROOT + '/cps'); sys.dont_write_bytecode = True; import lists
-for n in ('rules', 'bands'): ok(f'   {n}.txt is written right', not lists.check(n, rd(W + n + '.txt')))
-for n, a, b in (('rules', '2027-01-27 TGEM', '2025-01-27 TGEM'), ('rules', 'www.arrl.org', 'www.example.com'), ('bands', 'seg GE 1.8 2 all', 'seg GE 1.8 3 all'), ('bands', 'spot data 14.074', 'spot data 15.074')): ok(f'   the script refuses {b}', lists.check(n, rd(W + n + '.txt').replace(a, b)))
+for n in ('rules', 'bands', 'channels'): ok(f'   {n}.txt is written right', not lists.check(n, rd(W + n + '.txt')))
+for n, a, b in (('rules', '2027-01-27 TGEM', '2025-01-27 TGEM'), ('rules', 'www.arrl.org', 'www.example.com'), ('bands', 'seg GE 1.8 2 all', 'seg GE 1.8 3 all'), ('bands', 'spot data 14.074', 'spot data 15.074'), ('channels', 'the first place to call|1', 'the first place to call|2'), ('channels', 'the first place to call|1', 'the first place to call'), ('channels', '- NOAA 2|', '- NOAA 1|')): ok(f'   the script refuses {b}', lists.check(n, rd(W + n + '.txt').replace(a, b)))
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s, *a): pass
 w = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=W)); threading.Thread(target=w.serve_forever, daemon=True).start()
@@ -51,5 +51,6 @@ with sync_playwright() as P:
     for what, x in (('a link to somewhere else', good.replace('www.arrl.org', 'www.example.com', 1)), ('a line of another kind', good + 'script x\n'), ('an older list', good.replace('checked 2026-12-28', 'checked 2026-01-01').replace('$45', '$99')), ('not a list', '<html>')):
         open(W + 'rules.txt', 'w').write(x); p = show(); t = p.inner_text('.page'); ok(f'{what}: the program uses its own', 'to $45' in t and 'example.com' not in p.content() and p.evaluate("LISTS.rules.from") == 'program', t[:300]); p.close()
     open(W + 'rules.txt', 'w').write(good.replace('checked 2026-12-28', 'checked 2027-02-01').replace('The license fee goes', '<b>The fee</b> goes')); p = show(); t = p.inner_text('.page'); ok('a newer list shows without a new version', '<b>The fee</b> goes' in t and 'February 1, 2027' in t, t[:300]); p.close(); s.kill(); s.wait()
+    s, u = launch(w.server_port); chans = lambda: (lambda g: (g.evaluate('empty()'), g.click('nav >> text=Add channels'), g.wait_for_timeout(900), g)[-1])(page(u, 'Help')); p = chans(); ok('channels with their ranks come from GitHub', p.evaluate('LISTS.channels.from') == 'github'); p.close(); open(W + 'channels.txt', 'a').write('ch 146.5200 146.5200 FM - X|what|1|2\n'); p = chans(); ok('   with a line that is wrong the program uses its own', p.evaluate('LISTS.channels.from') == 'program'); p.close(); s.kill(); s.wait()
     s, u = launch(1); p = page(u, 'FCC rules'); t = p.inner_text('.page'); ok('without internet: the list is there and says so', 'to $45' in t and 'couldn’t be reached' in t, t[:400]); p.click('nav >> text=Band plan'); p.wait_for_timeout(500); ok('   the band plan too', '146.520' in p.content() and 'couldn’t be reached' in p.inner_text('.page')); p.close(); s.kill(); s.wait(); ok('no errors on the page', not errs, errs)
 print('all ok' if not bad else f'{bad} BAD'); sys.exit(bad > 0)

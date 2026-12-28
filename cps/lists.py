@@ -24,7 +24,10 @@ channels.txt (MHz)
   set both|listen TITLE, text, link            listen: receive only. both: the program still makes it receive only outside the ham bands and GMRS
   dates CHANGED CHECKED                         right after set: when this list changed last, and when it was last compared with its sources
   part TITLE                                   a heading for the channels after it, in the PDF and as a filter
-  ch RECEIVE TRANSMIT FM|NFM|AM|USB TONE|- NAME    TRANSMIT 0.0000: receive only. A name has 12 letters at most, and the first 8 have to tell them apart. |TEXT after it: what it is for GMRS isn't here: the program has it
+  ch RECEIVE TRANSMIT FM|NFM|AM|USB TONE|- NAME    TRANSMIT 0.0000: receive only. A name has 12 letters at most, and the first 7 have to tell them apart, which is all some radios show. |TEXT after it: what it is for.
+                                               |NUMBER after that: how important it is, 1 first, each number once. If one channel of a list has it, all
+                                               need it. The page then offers a short list, with the best this radio can hear. The weather channels swap
+                                               their numbers among themselves, by who is near. The list GMRS isn't here: the program has it
 What counts comes from the Federal Register, the FCC, the ARRL or the NCVEC, with a link to it. Plain words, no opinion on what the FCC should do."""
 import datetime, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); UP = os.path.dirname(HERE) + "/update/"
@@ -32,7 +35,7 @@ D = r"\d{4}-\d\d-\d\d"; F = r"\d+(?:\.\d+)?"; LINK = r"link [^|]{2,80}\|https://
 LINE = {"rules": [rf"item (rule|exam|idea) (Decided|Released|Published|Asked) ({D}) ({D}|none) (?=\w)T?G?E?M?", r"title .{5,90}", r"text .{5,400}", r"do .{5,300}", LINK],
     "bands": [rf"band (shortwave|vhf) {F} {F} [\w. ]{{3,20}}", r"(use|also) .{5,200}", rf"seg (?=[TGE])T?G?E? {F} {F} (cw|data|voice|all)", r"power (?=[TGE])T?G?E? .{3,150}",
         rf"spot (cw|data|voice|all|listen|dial) {F}(-{F})? .{{2,80}}", rf"chan [MN] [\w ]{{3,30}}\|{F}( {F})*\|[^|]{{3,30}}\|[^|]{{5,150}}", r"about (?=\w)T?G?E?M?N? .{5,300}", LINK],
-    "channels": [r"set (both|listen) .{3,40}", r"part .{3,50}", rf"dates {D} {D}", r"text .{5,300}", LINK, r"ch \d+\.\d{4} \d+\.\d{4} (N?FM|AM|USB) (-|\d+\.\d) [\w ./-]{2,12}(\|[^|]{3,70})?"]}
+    "channels": [r"set (both|listen) .{3,40}", r"part .{3,50}", rf"dates {D} {D}", r"text .{5,300}", LINK, r"ch \d+\.\d{4} \d+\.\d{4} (N?FM|AM|USB) (-|\d+\.\d) [\w ./-]{2,12}(\|[^|]{3,70}(\|\d{1,3})?)?"]}
 def check(name, t):
     L = t.split("\n"); bad = []
     if L[0] != f"KITSUNE-{name.upper()} 1" or not re.fullmatch("checked " + D, L[1]) or L[-1] != "": bad.append("the first two lines, or the end of the last one")
@@ -53,8 +56,10 @@ def check(name, t):
             d = b.split("\n")[1].split(" ")
             if d[0] != "dates" or not d[1] <= d[2] <= L[1].split(" ")[1]: bad.append("the dates of: " + b.split("\n")[0])
             else: [datetime.date.fromisoformat(x) for x in d[1:]]
-            n = [l.split(" ", 5)[5].split("|")[0][:8].rstrip() for l in b.split("\n") if l.startswith("ch ")]
+            n = [l.split(" ", 5)[5].split("|")[0][:7].rstrip() for l in b.split("\n") if l.startswith("ch ")]
             if not n or len(set(n)) < len(n): bad.append("the same name twice, or none: " + b.split("\n")[0])
+            r = [int(l.split("|")[2]) for l in b.split("\n") if l.startswith("ch ") and l.count("|") == 2]
+            if r and sorted(r) != list(range(1, len(n) + 1)): bad.append(f"the ranks aren't 1 to {len(n)}, each once: " + b.split("\n")[0])
     if name == "rules":
         for b in t.split("\nitem ")[1:]:
             k = [x.split(" ")[0] for x in b.strip().split("\n")[1:]]

@@ -1,12 +1,14 @@
 KITSUNE-CPS-UPDATE 1
-version 2.68
-bundle KITSUNE-CPS-2.68.bundle 1275811 5043b350e409ed331aa79be84858d674d49fdc09eba247f0483b0115b1bfdec7
+version 2.69
+bundle KITSUNE-CPS-2.69.bundle 1316771 3d6b7729e98452fee040d325ef3874fe9b94b4d9bd88b9a5bacd560eb9116353
 fw rt4d KITSUNE v2.26
 fw rt752 MIKA v2.7
 fw rt890 MIKA v3.13
 fw uv60d KITSUNE v2.21
-note RT-752, MIKA v2.7: a channel can be in two zones, such as Local and SHTF. It is on the Zones page and beside each channel. Before, putting a channel in a zone took it out of the other one
-note RT-4D, KITSUNE v2.26: choose the zone the radio starts in, under Receiving on the Settings page. The RT-752 has the same line
-note Both radios start on a channel of the chosen zone after Write radio, also when the channels in it have changed. On the RT-752 the main screen shows the zone's name instead of its number
-note RT-4D: deleting or adding a zone doesn't change which one the radio starts in. If that one is deleted, it is All Channels
-note Tried with all 200 channels of SHTF 200, with the real firmware in emulators, not on real radios yet
+note Choose how many channels of SHTF 200 you want: the top 10, 20, 30, 40, 50, 75, 100, 125 or 150, or all 200. The program takes the most important ones that your radio can receive. Made for small radios such as the UV-5RX3 with its 128 channels
+note Each of the 200 has a rank: first what you talk on, weather warnings and distress, then what is in use every day all over the country, then what comes alive only in a big disaster. Nobody counts how much each frequency is used, so the order is our judgment
+note Your weather channel comes first: enter your ZIP code, GPS or grid, and the program finds the transmitter of the National Weather Service that should come in best, and names it. Compared with the Weather Service's own list, the first choice was right for 94 of 100 counties, and one of the first two for 99
+note The PDF has the short list too: the top 20 fit on one page
+note If all 200 don't fit into the free slots, the most important ones go in, not the first ones
+note Shorter names, such as NOAA 1 and FIREAT1, so that all 200 differ on radios that show only 7 letters. Adding the list again renames the channels you have
+note Tried in the program with all twelve radios, not on a real one

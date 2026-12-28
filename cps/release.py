@@ -24,7 +24,7 @@ subprocess.run(["perl", "-c", "server.pl"], check=True)
 if shutil.which("node"):
     for f in glob.glob("radios/*.js"): subprocess.run(["node", "--check", f], check=True)  # a broken one would be missing from the menu
 # the bundle: a line for each file (checksum, size, name), an empty line, then the files one after another
-files = ["index.html", "server.pl", "rules.txt", "bands.txt", "channels.txt", "zips.txt"] + sorted(glob.glob("radios/*") + glob.glob("firmware/*.bin") + ["firmware/published.txt"]) + sorted(glob.glob("licenses/*"))
+files = ["index.html", "server.pl", "rules.txt", "bands.txt", "channels.txt", "zips.txt", "weather.txt"] + sorted(glob.glob("radios/*") + glob.glob("firmware/*.bin") + ["firmware/published.txt"]) + sorted(glob.glob("licenses/*"))
 head, body = [], b""
 for f in files:
     n = f.replace("licenses/", ""); d = rd(f)

@@ -1,0 +1,1036 @@
+KITSUNE-WEATHER 1: the transmitters of NOAA Weather Radio, from the National Weather Service's county coverage list (public domain, November 2026), by way of the table in github.com/branden-thompson/watchpost. Latitude, longitude, channel (550 is 162.550 MHz), watts, place
+58.09 -136.41 425 5 Althorp Peak, AK
+61.16 -149.99 550 300 Anchorage, AK
+59.31 -151.94 450 5 Bede Mountain, AK
+60.79 -161.84 550 1000 Bethel, AK
+57.20 -133.47 425 5 Cape Fanshaw, AK
+58.20 -154.21 500 5 Cape Gull, AK
+60.28 -146.64 525 5 Cape Hinchinbrook, AK
+55.25 -162.76 425 5 Cold Bay, AK
+60.55 -145.75 400 1000 Cordova, AK
+55.47 -133.14 475 300 Craig, AK
+59.04 -158.46 500 5 Dillingham, AK
+57.52 -135.46 525 5 Duffield Peninsula, AK
+54.88 -131.36 450 5 Duke Island, AK
+60.65 -147.35 500 5 East Point, AK
+64.88 -148.06 550 700 Fairbanks, AK
+62.10 -146.17 550 1000 Glennallen, AK
+55.37 -131.80 525 5 Gravina Island, AK
+59.25 -135.44 400 300 Haines, AK
+59.68 -151.62 400 800 Homer, AK
+58.30 -134.42 550 300 Juneau, AK
+55.46 -131.81 550 500 Ketchikan, AK
+57.73 -152.50 550 1000 Kodiak, AK
+66.89 -162.61 550 1000 Kotzebue, AK
+57.11 -134.82 500 5 Manleyville, AK
+58.24 -151.82 500 5 Marmot Island, AK
+57.37 -154.63 525 5 Middle Cape, AK
+56.07 -134.19 525 5 Mt. McArthur, AK
+58.23 -134.84 450 5 Mt. Robert Barron, AK
+64.58 -149.08 400 300 Nenana, AK
+60.04 -151.68 550 300 Ninilchik, AK
+64.49 -165.30 550 1000 Nome, AK
+57.79 -152.44 525 5 Pillar Mtn., AK
+60.82 -148.38 450 5 Point Pigot, AK
+61.06 -146.70 425 5 Potato Point, AK
+58.07 -153.38 425 5 Raspberry Island, AK
+59.86 -149.39 425 5 Rugged Island, AK
+57.12 -170.28 525 5 Saint Paul Island, AK
+55.35 -160.47 550 300 Sand Point, AK
+60.09 -149.35 550 300 Seward, AK
+57.05 -135.37 550 500 Sitka, AK
+56.56 -154.18 450 5 Sitkinak Dome, AK
+60.49 -151.07 475 300 Soldotna, AK
+55.11 -132.76 425 5 Sukkwan Island, AK
+58.86 -159.47 425 5 Tuklung Mtn., AK
+53.89 -166.53 550 300 Unalaska, AK
+71.29 -156.76 550 300 Utqiagvik, AK
+61.13 -146.35 550 300 Valdez, AK
+61.60 -149.36 400 300 Wasilla, AK
+60.78 -148.69 475 100 Whittier, AK
+56.47 -132.39 400 1000 Wrangell, AK
+59.51 -139.67 400 500 Yakutat, AK
+56.35 -132.86 450 5 Zarembo Island, AK
+33.49 -85.81 475 299 Anniston, AL
+34.34 -86.44 525 300 Arab, AL
+32.62 -85.50 525 1000 Auburn, AL
+33.49 -86.80 550 1020 Birmingham, AL
+31.26 -87.13 475 1000 Brewton, AL
+32.47 -85.06 400 1000 Columbus, AL
+34.17 -86.84 450 300 Cullman, AL
+32.36 -87.88 475 1440 Demopolis, AL
+31.55 -86.39 550 1000 Dozier, AL
+34.58 -87.79 475 1000 Florence, AL
+31.88 -86.73 425 300 Greenville, AL
+34.61 -85.68 500 1000 Henagar, AL
+34.74 -86.53 400 1000 Huntsville, AL
+31.59 -87.85 500 1000 Jackson, AL
+31.72 -85.43 475 1000 Louisville, AL
+30.66 -87.89 550 1000 Mobile, AL
+32.38 -86.29 400 911 Montgomery, AL
+33.99 -86.46 425 315 Oneonta, AL
+32.53 -86.98 450 1000 Selma, AL
+33.21 -87.49 400 1000 Tuscaloosa, AL
+33.94 -87.88 525 850 Winfield, AL
+36.26 -91.69 475 313 Cherokee Village, AR
+33.13 -92.47 525 1050 El Dorado, AR
+35.81 -94.03 475 1000 Fayetteville, AR
+35.29 -94.31 550 750 Fort Smith, AR
+33.39 -91.85 475 1000 Fountain Hill, AR
+33.91 -93.11 475 1000 Gurdon, AR
+36.17 -93.25 525 1000 Harrison, AR
+34.47 -93.61 425 300 High Peak, AR
+35.90 -90.77 550 900 Jonesboro, AR
+34.80 -92.50 550 1000 Little Rock, AR
+34.62 -90.98 525 1070 Marvell, AR
+34.45 -94.14 400 307 Mena, AR
+35.17 -92.71 475 387 Morrilton, AR
+35.81 -92.29 450 1000 Mountain View, AR
+35.38 -91.52 400 1200 Russell, AR
+35.22 -93.26 525 311 Russellville, AR
+36.18 -94.09 400 300 Springdale, AR
+33.95 -91.88 400 900 Star City, AR
+36.20 -92.56 500 850 Yellville, AR
+-14.32 -170.76 550 300 Mt. Olotele, AS
+-14.33 -170.71 400 300 Pago Pago, AS
+35.24 -111.60 400 100 Flagstaff, AZ
+33.29 -110.84 500 70 Globe, AZ
+36.07 -112.15 475 100 Grand Canyon, AZ
+34.11 -109.57 525 300 Greer, AZ
+35.09 -113.91 425 100 Kingman, AZ
+34.62 -114.27 400 100 Lake Havasu, AZ
+31.34 -110.95 500 104 Nogales, AZ
+33.91 -111.41 425 150 Payson Gila County N., AZ
+33.33 -112.07 550 347 Phoenix, AZ
+34.70 -112.12 525 100 Prescott, AZ
+32.65 -109.85 475 80 Safford, AZ
+32.44 -110.79 400 146 Tucson, AZ
+35.76 -109.17 550 100 Window Rock, AZ
+33.34 -118.32 525 146 Avalon, CA
+35.71 -118.56 550 100 Bakersfield, CA
+38.06 -122.61 500 75 Big Rock Ridge, CA
+37.37 -118.37 425 100 Bishop, CA
+33.65 -115.99 400 104 Coachella, CA
+33.65 -115.99 525 96 Coachella / Spanish, CA
+37.88 -121.92 425 100 Contra Costa County, CA
+38.09 -119.18 525 300 Conway Summit, CA
+35.48 -117.70 425 300 El Paso Mtns., CA
+40.42 -124.12 400 300 Eureka, CA
+36.75 -119.28 400 300 Fresno, CA
+39.13 -121.10 400 100 Grass Valley, CA
+34.27 -118.24 550 340 Los Angeles, CA
+34.01 -118.81 425 300 Malibu Marine, CA
+37.16 -121.90 550 300 Monterey, CA
+37.16 -121.90 450 100 Monterey Marine, CA
+39.02 -123.52 550 300 Point Arena, CA
+40.65 -122.52 550 100 Redding, CA
+38.58 -120.61 550 300 Sacramento, CA
+33.01 -116.97 400 102 San Diego, CA
+32.84 -117.25 425 60 San Diego Marine, CA
+37.45 -122.34 400 300 San Francisco, CA
+35.36 -120.66 550 365 San Luis Obispo, CA
+35.69 -121.17 525 128 San Simeon, CA
+34.74 -118.72 425 65 Sandberg, CA
+33.82 -117.64 450 100 Santa Ana, CA
+34.52 -119.96 400 369 Santa Barbara, CA
+34.53 -119.96 475 80 Santa Barbara Marine, CA
+38.35 -122.58 475 100 Sonoma County, CA
+40.45 -120.36 500 100 Susanville, CA
+39.33 -123.27 525 300 Ukiah, CA
+34.23 -117.23 500 76 Victorville, CA
+40.87 -123.73 450 150 Willow Creek, CA
+37.71 -119.70 450 85 Yosemite, CA
+33.05 -114.83 550 100 Yuma, CA
+37.73 -106.59 475 300 Alamosa, CO
+39.70 -103.25 425 300 Anton, CO
+39.27 -102.40 525 100 Bethune, CO
+39.10 -103.24 450 100 Boyero, CO
+38.52 -105.31 500 300 Canon City, CO
+38.74 -104.86 475 100 Colorado Springs, CO
+39.59 -103.99 500 100 Deer Trail, CO
+39.69 -104.94 550 330 Denver, CO
+39.62 -106.11 400 300 Dillon, CO
+37.36 -107.78 425 300 Durango, CO
+39.77 -106.85 450 100 Eagle, CO
+40.57 -105.08 450 300 Fort Collins/Ault, CO
+40.24 -103.90 525 300 Fort Morgan, CO
+38.18 -104.02 425 100 Fowler, CO
+39.37 -104.68 450 300 Franktown, CO
+39.43 -107.38 500 100 Glenwood Springs, CO
+39.08 -108.22 550 300 Grand Junction, CO
+40.49 -104.35 400 300 Greeley, CO
+37.91 -103.44 500 100 La Junta, CO
+38.04 -102.43 525 1000 Lamar, CO
+40.24 -105.06 475 100 Mead/Longmont, CO
+38.34 -107.64 450 300 Montrose, CO
+40.06 -105.99 500 300 North Cottonwood, CO
+38.28 -104.60 400 300 Pueblo, CO
+37.41 -102.63 400 1000 Springfield, CO
+40.35 -106.70 525 300 Steamboat Springs, CO
+40.62 -103.03 400 300 Sterling, CO
+37.64 -104.77 450 300 Walsenburg, CO
+40.05 -102.23 475 100 Wray, CO
+41.82 -73.30 500 500 Cornwall, CT
+41.96 -72.41 475 300 Hartford, CT
+41.56 -72.84 400 500 Meriden, CT
+41.44 -72.14 550 500 New London, CT
+38.63 -75.23 550 500 Lewes, DE
+38.50 -75.64 475 1000 Salisbury, DE
+26.66 -80.64 400 344 Belle Glade, FL
+29.17 -81.16 400 1000 Daytona Beach, FL
+29.73 -84.89 500 250 East Point, FL
+26.63 -81.81 475 1000 Fort Myers, FL
+27.45 -80.41 425 875 Fort Pierce, FL
+29.71 -82.39 475 1000 Gainesville, FL
+25.84 -80.29 500 300 Hialeah Spanish, FL
+28.84 -82.48 400 300 Inverness, FL
+30.28 -81.56 550 1000 Jacksonville, FL
+24.66 -81.54 400 300 Key West, FL
+30.19 -82.63 400 300 Lake City, FL
+27.85 -82.76 450 1000 Largo, FL
+28.23 -80.76 550 1000 Melbourne, FL
+25.97 -80.21 550 1100 Miami, FL
+29.28 -82.66 550 1000 Morriston, FL
+26.18 -81.57 525 1110 Naples, FL
+29.18 -82.16 525 250 Ocala, FL
+28.59 -81.42 475 1000 Orlando, FL
+29.74 -81.67 425 300 Palatka, FL
+30.15 -85.71 550 1000 Panama City, FL
+30.59 -87.07 400 1000 Pensacola, FL
+25.54 -80.40 425 376 Princeton, FL
+29.91 -83.44 425 1000 Salem, FL
+27.56 -81.49 500 1000 Sebring, FL
+30.64 -84.98 425 1000 Sneads, FL
+28.76 -82.06 500 1000 Sumterville, FL
+30.57 -84.04 400 1000 Tallahassee, FL
+27.84 -82.26 550 1000 Tampa Bay, FL
+24.90 -80.66 450 300 Tea Table Key, FL
+27.13 -82.39 400 1000 Venice, FL
+26.75 -80.07 475 1000 West Palm Beach, FL
+30.83 -85.93 450 1000 Westville, FL
+32.06 -84.21 425 1000 Americus, GA
+31.64 -83.75 450 300 Ashburn, GA
+34.08 -83.32 400 500 Athens, GA
+33.81 -84.14 550 569 Atlanta, GA
+33.26 -82.29 550 1000 Augusta, GA
+31.93 -82.34 525 300 Baxley, GA
+31.40 -84.96 525 1000 Blakely, GA
+34.87 -84.33 475 300 Blue Ridge, GA
+34.87 -83.81 500 100 Brasstown Bald, GA
+31.19 -81.49 425 300 Brunswick, GA
+33.78 -85.16 425 1030 Buchanan, GA
+34.75 -84.72 400 200 Chatsworth, GA
+34.85 -83.50 450 300 Clayton, GA
+34.51 -83.81 525 299 Cleveland, GA
+32.22 -83.22 400 1050 Eastman, GA
+33.31 -83.39 525 1000 Eatonton, GA
+31.67 -81.89 450 300 Jesup, GA
+33.02 -85.00 450 324 La Grange, GA
+32.81 -83.54 475 1000 Macon, GA
+32.39 -82.04 425 1000 Metter, GA
+31.14 -84.10 550 1000 Pelham, GA
+32.98 -82.81 450 1020 Sandersville, GA
+34.47 -85.30 450 302 Summerville, GA
+32.99 -84.37 500 1040 Thomaston, GA
+34.53 -83.38 425 100 Toccoa, GA
+30.97 -83.29 500 1000 Valdosta, GA
+33.72 -82.72 500 319 Washington, GA
+31.22 -82.57 475 500 Waycross, GA
+13.43 144.71 400 300 Guam, GU
+21.32 -157.68 450 300 Hawaii Kai, HI
+22.12 -159.67 400 1000 Kauai, HI
+19.55 -155.31 550 1000 Kulani Cone, HI
+21.99 -159.34 450 150 Lihue, HI
+20.71 -156.26 400 300 Maui, HI
+20.13 -155.78 500 300 North Kohala, HI
+21.51 -158.15 550 1000 Oahu, HI
+19.00 -155.67 550 300 South Point, HI
+40.83 -91.21 525 300 Burlington, IA
+42.05 -94.88 425 1250 Carroll, IA
+41.91 -91.65 475 1000 Cedar Rapids, IA
+43.29 -91.88 525 300 Decorah, IA
+42.48 -91.35 450 300 Delaware, IA
+42.05 -95.32 550 300 Denison, IA
+41.81 -93.62 550 1020 Des Moines, IA
+40.81 -95.25 550 303 Essex, IA
+41.09 -91.97 400 300 Fairfield, IA
+43.26 -93.64 500 302 Forest City, IA
+42.46 -94.22 400 260 Fort Dodge, IA
+41.34 -95.26 525 750 Hancock/Pottawattam, IA
+42.51 -93.26 525 301 Iowa Falls, IA
+40.82 -92.90 425 301 Lake Rathbun, IA
+40.84 -94.63 450 302 Lenox, IA
+42.09 -90.73 425 300 Maquoketa, IA
+42.05 -92.86 500 300 Marshalltown, IA
+43.34 -95.21 550 300 Milford, IA
+41.61 -92.56 450 299 Montezuma, IA
+41.02 -92.48 500 302 Ottumwa, IA
+43.34 -94.46 475 301 Ringsted, IA
+43.18 -95.64 525 302 Sanborn, IA
+42.48 -96.26 475 1090 Sioux City, IA
+43.37 -92.83 450 1000 St. Ansgar, IA
+42.65 -95.21 450 301 Storm Lake, IA
+40.87 -93.80 475 309 Van Wert, IA
+42.77 -92.38 550 900 Waterloo, IA
+43.75 -116.09 550 297 Boise, ID
+48.61 -116.26 500 100 Bonners Ferry, ID
+42.36 -113.46 475 100 Burley, ID
+43.71 -111.34 450 100 Driggs, ID
+45.86 -116.12 450 25 Grangeville, ID
+46.33 -116.63 550 100 Lewiston, ID
+45.01 -116.13 475 100 McCall, ID
+46.51 -116.22 500 100 Orofino, ID
+43.95 -116.93 400 100 Payette, ID
+43.50 -112.66 550 100 Pocatello, ID
+45.15 -114.01 500 100 Salmon, ID
+42.52 -111.92 425 100 Sedgwick Peak, ID
+43.66 -114.40 450 150 Sun Valley, ID
+42.73 -114.41 400 102 Twin Falls, ID
+40.48 -89.03 525 300 Bloomington, IL
+40.11 -88.45 550 1000 Champaign, IL
+37.95 -89.88 450 315 Chester, IL
+41.88 -87.64 550 300 Chicago, IL
+40.72 -87.86 500 300 Crescent City, IL
+42.26 -88.36 500 300 Crystal Lake, IL
+41.94 -88.76 550 100 DeKalb, IL
+41.90 -89.61 525 300 Dixon, IL
+42.33 -89.72 450 300 Freeport, IL
+40.99 -90.32 400 300 Galesburg, IL
+39.17 -89.51 425 312 Hillsboro, IL
+39.67 -90.34 525 300 Jacksonville, IL
+39.10 -90.26 450 311 Jerseyville, IL
+41.08 -87.76 525 300 Kankakee, IL
+41.60 -87.98 425 1000 Lockport, IL
+40.43 -90.68 500 1000 Macomb, IL
+37.56 -89.02 425 1000 Marion, IL
+38.11 -88.55 400 300 McLeansboro, IL
+38.96 -88.22 450 1000 Newton, IL
+40.99 -88.60 450 1000 Odell, IL
+39.55 -87.70 525 300 Paris, IL
+40.63 -89.57 475 1000 Peoria, IL
+41.61 -88.45 400 300 Plano, IL
+41.29 -89.60 425 300 Princeton, IL
+41.51 -90.57 550 1000 Quad Cities, IL
+42.37 -89.09 475 1000 Rockford, IL
+38.54 -88.92 475 1070 Salem, IL
+39.31 -88.94 500 300 Shelbyville, IL
+39.78 -89.45 400 1000 Springfield, IL
+41.69 -84.98 425 1000 Angola, IN
+39.16 -86.52 450 300 Bloomington, IN
+38.84 -87.27 425 1000 Edwardsport, IN
+38.18 -87.49 550 1000 Evansville, IN
+41.10 -85.19 550 1000 Fort Wayne, IN
+38.73 -86.58 500 1000 Georgia, IN
+41.35 -87.19 450 300 Hebron, IN
+39.77 -86.00 550 1000 Indianapolis, IN
+40.60 -85.66 450 100 Marion, IN
+41.66 -86.75 500 1000 Michigan City, IN
+40.67 -86.70 475 1000 Monticello/Lafayette, IN
+40.09 -85.39 425 1000 Muncie, IN
+38.37 -85.83 475 1000 New Albany, IN
+39.85 -87.41 425 300 Newport, IN
+41.36 -85.70 500 300 North Webster, IN
+39.57 -86.89 400 1000 Putnamville, IN
+39.83 -84.90 500 300 Richmond, IN
+38.96 -85.88 525 1000 Seymour, IN
+41.62 -86.19 400 1000 South Bend, IN
+38.80 -97.22 525 1000 Abilene, KS
+37.59 -96.54 500 314 Beaumont, KS
+37.53 -99.05 525 1040 Belvidere, KS
+39.71 -96.56 425 1080 Blue Rapids, KS
+37.57 -95.22 400 1000 Chanute, KS
+39.44 -97.71 550 1000 Concordia, KS
+38.43 -100.46 525 1060 Dighton, KS
+37.64 -100.34 475 1000 Dodge City, KS
+38.81 -98.17 400 1000 Ellsworth, KS
+39.48 -100.91 400 700 Gem, KS
+38.45 -98.77 500 1060 Great Bend, KS
+38.34 -95.67 425 1110 Halls Summit, KS
+39.02 -99.47 450 1070 Hays, KS
+39.60 -99.12 500 1070 Kirwin, KS
+39.57 -99.99 425 323 Lenora, KS
+37.29 -100.40 425 1080 Meade, KS
+38.30 -94.96 525 683 Parker, KS
+39.71 -95.04 400 1000 Saint Joseph, KS
+37.37 -98.40 400 1060 Sharon, KS
+39.01 -96.05 475 1000 Topeka, KS
+38.46 -101.64 550 307 Tribune, KS
+37.51 -101.47 450 1000 Ulysses, KS
+37.75 -97.30 550 1050 Wichita, KS
+38.46 -82.62 550 1090 Ashland, KY
+37.63 -83.77 500 300 Beattyville, KY
+37.09 -86.63 400 1000 Bowling Green, KY
+36.79 -85.24 475 300 Burkesville, KY
+37.42 -85.27 525 300 Campbellsville, KY
+39.03 -84.51 550 1000 Covington, KY
+37.77 -84.32 525 100 East Madison County, KY
+37.01 -85.60 450 300 Edmonton, KY
+37.90 -86.17 450 300 Ekron, KY
+37.68 -85.84 550 300 Elizabethtown, KY
+38.21 -84.84 500 300 Frankfort, KY
+37.94 -83.61 475 300 Frenchburg, KY
+36.79 -83.29 450 300 Harlan, KY
+37.19 -83.19 475 1000 Hazard, KY
+36.88 -87.50 450 300 Hopkinsville, KY
+37.18 -85.92 500 1000 Horse Cave, KY
+37.73 -83.94 475 500 Irvine, KY
+37.59 -83.31 425 300 Jackson, KY
+37.88 -84.33 400 1000 Lexington, KY
+37.15 -84.11 475 300 London, KY
+37.62 -84.26 525 100 Madison County, KY
+37.19 -87.51 525 1000 Madisonville, KY
+37.15 -83.69 400 300 Manchester, KY
+36.69 -88.54 475 1000 Mayfield, KY
+38.64 -83.81 425 300 Maysville, KY
+37.42 -84.01 450 300 McKee, KY
+37.74 -84.18 525 110 Moberly, KY
+36.84 -84.77 425 300 Monticello, KY
+38.18 -83.40 400 300 Morehead, KY
+37.34 -84.38 425 300 Mount Vernon, KY
+38.53 -84.81 450 300 Owenton, KY
+37.84 -82.67 525 100 Paintsville, KY
+37.50 -82.23 500 300 Phelps, KY
+37.29 -82.52 400 300 Pikeville, KY
+36.73 -83.77 525 300 Pineville, KY
+37.17 -84.82 550 1000 Somerset, KY
+37.91 -83.93 550 300 Stanton, KY
+37.94 -83.22 450 300 West Liberty, KY
+37.78 -84.44 525 100 West Madison County, KY
+37.69 -86.85 475 300 Whitesville, KY
+36.67 -84.22 500 300 Williamsburg, KY
+31.64 -92.21 475 1000 Alexandria, LA
+30.44 -91.18 400 1000 Baton Rouge, LA
+30.89 -90.05 525 1000 Bogalusa, LA
+29.36 -89.52 475 1000 Buras, LA
+30.05 -92.00 550 1000 Lafayette, LA
+30.22 -93.31 400 1000 Lake Charles, LA
+32.53 -92.10 550 800 Monroe, LA
+29.75 -91.17 475 1000 Morgan City, LA
+31.79 -93.20 500 1030 Natchitoches, LA
+29.95 -90.07 550 1000 New Orleans, LA
+32.58 -93.87 400 1120 Shreveport, LA
+42.21 -71.11 475 1000 Boston, MA
+41.71 -70.56 550 1000 Bourne/Hyannis, MA
+42.63 -70.65 425 100 Gloucester Marine, MA
+42.70 -72.61 425 300 Leyden, MA
+42.64 -73.17 525 125 Mt. Greylock, MA
+42.30 -71.90 550 500 Worcester, MA
+39.39 -76.73 400 1000 Baltimore, MD
+39.58 -78.90 425 300 Frostburg, MD
+39.65 -77.97 475 1000 Hagerstown, MD
+39.18 -75.92 500 1100 Sudlersville, MD
+38.99 -77.03 450 300 Washington DC, MD
+46.55 -67.81 525 100 Caribou, ME
+44.12 -69.68 475 300 Dresden, ME
+44.55 -68.51 400 1000 Ellsworth, ME
+43.76 -70.33 550 500 Falmouth, ME
+47.29 -68.31 475 300 Frenchville, ME
+45.46 -69.55 425 300 Greenville, ME
+44.64 -67.63 450 1000 Jonesboro Marine, ME
+45.03 -67.32 425 300 Meddybemps, ME
+45.25 -69.01 550 1000 Milo, ME
+45.34 -68.09 500 1000 Springfield, ME
+45.03 -70.31 450 100 Sugarloaf Mtn, ME
+41.90 -83.99 450 300 Adrian / Petersburg, MI
+45.06 -83.72 550 800 Alpena, MI
+43.79 -83.00 525 100 Bad Axe, MI
+43.01 -85.48 550 1000 Cannonsburg, MI
+47.47 -87.87 500 300 Copper Harbor, MI
+46.10 -88.54 475 1000 Crystal Falls, MI
+42.48 -83.21 550 1000 Detroit, MI
+45.78 -87.14 500 1000 Escanaba, MI
+43.22 -83.72 475 1000 Flint, MI
+44.91 -84.72 500 100 Gaylord, MI
+46.55 -86.04 425 100 Grand Marais, MI
+43.55 -86.04 475 300 Hesperia, MI
+47.04 -88.70 400 1000 Houghton, MI
+46.11 -86.24 525 300 Manistique, MI
+46.38 -89.71 550 300 Marenisco, MI
+46.51 -87.48 550 1000 Marquette, MI
+43.58 -84.77 525 1000 Mount Pleasant, MI
+46.42 -86.67 475 100 Munising, MI
+46.32 -85.54 450 300 Newberry, MI
+42.44 -84.57 400 1000 Onondaga, MI
+45.57 -85.04 475 300 Petoskey, MI
+42.42 -85.53 475 300 Plainwell, MI
+43.41 -82.81 450 300 Sandusky, MI
+46.38 -84.43 550 1000 Sault Ste Marie, MI
+44.76 -85.68 400 300 Traverse City, MI
+44.28 -84.31 450 1000 West Branch, MI
+42.94 -86.08 425 300 West Olive, MI
+43.98 -85.84 425 1000 Wolf Lake, MI
+46.47 -93.53 450 1000 Aitkin, MN
+45.17 -96.00 550 1000 Appleton, MN
+47.56 -94.80 425 1000 Bemidji, MN
+45.35 -93.91 500 1000 Clearwater, MN
+47.29 -93.48 400 1000 Coleraine, MN
+46.82 -95.86 400 100 Detroit Lakes, MN
+46.79 -92.11 550 1000 Duluth, MN
+48.18 -92.75 450 300 Elephant Lake, MN
+47.89 -91.86 500 300 Ely, MN
+46.26 -95.98 500 1010 Fergus Falls, MN
+47.46 -91.23 425 300 Finland, MN
+43.88 -95.61 425 311 Fulda, MN
+47.87 -90.14 450 300 Grand Marais, MN
+48.08 -90.76 525 300 Gunflint Lake, MN
+48.39 -93.55 550 1000 International Falls, MN
+44.06 -95.20 450 1040 Jeffers, MN
+45.83 -95.72 400 314 Kensington, MN
+43.80 -91.37 550 1000 LaCrescent, MN
+48.72 -96.61 525 344 Lake Bronson, MN
+46.55 -94.52 550 1000 Leader, MN
+46.00 -94.90 525 1020 Long Prairie, MN
+44.09 -93.70 400 1000 Mankato, MN
+44.97 -93.21 550 1020 Minneapolis/St. Paul, MN
+44.28 -94.44 525 1010 New Ulm, MN
+44.79 -93.91 425 326 Norwood, MN
+44.78 -94.98 400 300 Olivia, MN
+46.98 -95.11 475 1000 Park Rapids, MN
+45.84 -92.98 425 1000 Pine City, MN
+44.52 -92.58 450 359 Red Wing, MN
+44.06 -92.35 475 1000 Rochester, MN
+48.79 -95.05 450 300 Roosevelt, MN
+44.31 -95.96 500 1060 Russell, MN
+45.58 -94.20 400 300 St. Cloud, MN
+48.12 -96.21 550 1000 Thief River Falls, MN
+47.49 -92.52 475 300 Virginia, MN
+47.18 -95.78 450 302 Waubun, MN
+45.34 -95.01 475 600 Willmar, MN
+36.70 -91.41 500 300 Alton, MO
+37.16 -94.01 425 1000 Avilla, MO
+36.90 -89.89 400 1000 Bloomfield, MO
+38.17 -91.22 525 1050 Bourbon, MO
+36.72 -93.37 550 1050 Branson, MO
+39.75 -94.25 475 302 Cameron, MO
+37.36 -89.52 550 300 Cape Girardeau, MO
+39.37 -93.40 450 1120 Carrollton, MO
+36.67 -93.90 500 1000 Cassville, MO
+38.50 -93.76 500 980 Clinton, MO
+38.88 -91.98 400 1000 Columbia, MO
+37.95 -92.03 500 1000 Crocker, MO
+36.66 -90.79 450 300 Doniphan, MO
+37.87 -94.03 475 1000 El Dorado Springs, MO
+38.28 -92.59 550 1000 Eldon, MO
+37.22 -92.95 400 1000 Fordland, MO
+37.45 -90.38 500 1270 Fredericktown, MO
+36.66 -92.52 425 1000 Gainesville, MO
+39.73 -91.41 475 1000 Hannibal, MO
+38.98 -91.13 425 1000 Hawk Point, MO
+37.91 -93.32 450 1000 Hermitage, MO
+38.75 -92.56 425 1020 Jamestown, MO
+37.09 -94.51 550 300 Joplin, MO
+39.09 -94.47 550 1000 Kansas City, MO
+39.96 -92.49 525 303 La Plata, MO
+40.50 -92.53 550 300 Lancaster, MO
+40.29 -94.79 425 1330 Maryville, MO
+40.44 -91.81 450 300 Medill, MO
+36.88 -94.43 450 981 Neosho, MO
+37.09 -90.84 425 1000 Piedmont, MO
+38.58 -90.33 550 1010 St. Louis, MO
+37.18 -91.67 475 971 Summersville, MO
+40.15 -93.42 500 1000 Trenton, MO
+36.36 -89.86 525 1080 Wardell, MO
+36.69 -91.88 525 291 West Plains, MO
+15.19 145.74 550 300 Saipan, MP
+33.84 -88.57 450 300 Aberdeen, MS
+33.35 -89.15 475 1000 Ackerman, MS
+34.71 -88.84 400 1060 Booneville, MS
+31.37 -90.75 550 1000 Bude, MS
+32.72 -89.55 500 1230 Carthage, MS
+30.38 -89.10 400 1000 Gulfport, MS
+31.44 -89.64 475 1180 Hattiesburg, MS
+33.38 -90.54 425 1045 Inverness, MS
+32.19 -90.41 400 1000 Jackson, MS
+31.18 -88.60 425 1000 Leakesville, MS
+31.87 -89.73 525 300 Magee, MS
+32.14 -89.09 550 1000 Meridian, MS
+34.29 -89.71 550 900 Oxford, MS
+46.24 -104.33 550 300 Baker, MT
+48.33 -112.04 500 100 Belgian Hill, MT
+45.81 -108.35 550 300 Billings, MT
+45.68 -111.04 500 100 Bozeman, MT
+45.48 -105.50 425 300 Broadus, MT
+48.60 -113.02 525 300 Browning, MT
+46.01 -112.44 550 100 Butte, MT
+47.28 -105.39 550 300 Circle, MT
+44.94 -112.73 475 140 Dillon, MT
+45.51 -104.48 475 100 Ekalaka, MT
+46.33 -106.71 525 100 Forsyth, MT
+48.03 -106.32 400 300 Glasgow, MT
+47.05 -104.67 475 80 Glendive, MT
+48.79 -106.25 525 60 Glentana, MT
+47.61 -111.32 550 300 Great Falls, MT
+45.74 -107.53 450 100 Hardin, MT
+48.49 -109.71 400 300 Havre, MT
+46.83 -111.71 400 1000 Helena, MT
+47.31 -106.91 500 300 Jordan, MT
+48.01 -114.36 550 100 Kalispell, MT
+47.18 -109.54 500 100 Lewistown, MT
+45.67 -110.57 525 100 Livingston, MT
+48.35 -107.83 475 75 Malta, MT
+46.40 -105.66 400 300 Miles City, MT
+47.04 -113.99 400 100 Missoula, MT
+48.69 -104.60 475 50 Plentywood, MT
+48.29 -105.25 425 300 Poplar, MT
+46.28 -109.16 450 300 Ryegate, MT
+48.80 -105.35 450 25 Scobey, MT
+46.99 -104.27 500 300 Wibaux, MT
+46.99 -108.33 400 300 Winnett, MT
+35.43 -82.76 400 300 Asheville, NC
+35.41 -80.00 500 1000 Buck Mountain, NC
+35.25 -75.53 475 1000 Cape Hatteras, NC
+35.87 -79.17 550 1000 Chapel Hill, NC
+35.30 -81.11 475 1000 Charlotte, NC
+35.12 -79.71 400 300 Ellerbe, NC
+35.67 -78.53 450 1000 Garner, NC
+36.31 -78.50 500 300 Henderson, NC
+36.06 -81.84 450 300 Linville, NC
+36.14 -75.82 425 300 Mamie, NC
+36.51 -77.33 450 300 Margarettsville, NC
+36.40 -81.46 500 300 Mount Jefferson, NC
+35.13 -77.06 400 1000 New Bern, NC
+35.26 -83.80 525 300 Robbinsville, NC
+35.90 -77.78 475 1000 Rocky Mount, NC
+34.80 -79.04 475 1000 Saint Pauls, NC
+35.73 -80.89 525 1000 Statesville, NC
+34.93 -78.06 425 300 Warsaw, NC
+36.06 -76.97 525 300 Windsor, NC
+34.13 -78.19 550 1000 Winnabow, NC
+36.38 -80.36 400 1000 Winston-Salem, NC
+46.59 -100.81 475 1000 Bismarck, ND
+48.73 -97.75 450 297 Cavalier, ND
+46.73 -102.92 400 800 Dickinson, ND
+47.01 -97.20 475 1020 Fargo, ND
+46.52 -97.96 525 1000 Fort Ransom, ND
+47.92 -97.10 475 338 Grand Forks, ND
+46.78 -98.52 550 1000 Jamestown, ND
+48.75 -98.36 500 301 Langdon, ND
+48.05 -101.39 400 1000 Minot, ND
+48.07 -102.44 525 300 New Town, ND
+48.14 -97.99 400 991 Petersburg, ND
+48.85 -99.66 475 300 Rolla, ND
+46.18 -103.05 525 1000 Scranton, ND
+47.78 -99.15 525 1000 Sheyenne, ND
+46.67 -99.76 400 300 Steele, ND
+48.19 -98.90 425 300 Webster, ND
+48.14 -103.89 550 1000 Williston, ND
+48.60 -100.30 450 300 Willow City, ND
+41.62 -98.12 500 297 Albion, NE
+42.34 -99.49 475 1000 Bassett, NE
+40.22 -96.92 450 1000 Beatrice, NE
+40.18 -100.10 525 347 Cambridge, NE
+42.63 -103.10 525 1000 Chadron, NE
+41.45 -97.25 450 1020 Columbus, NE
+40.77 -98.09 400 750 Grand Island, NE
+40.38 -99.46 475 1000 Holdrege, NE
+40.70 -99.82 425 405 Lexington, NE
+40.82 -96.66 475 991 Lincoln, NE
+41.39 -99.82 500 1000 Merna, NE
+42.68 -101.71 400 800 Merriman, NE
+41.99 -101.04 425 1000 Mullen, NE
+42.24 -97.28 550 1060 Norfolk, NE
+41.02 -101.15 550 1000 North Platte, NE
+41.26 -96.01 400 991 Omaha, NE
+41.71 -98.87 525 230 Ord, NE
+41.34 -102.40 525 1000 Oshkosh, NE
+41.84 -103.06 475 1000 Scottsbluff, NE
+40.22 -95.67 500 1000 Shubert, NE
+41.18 -103.19 500 1000 Sidney, NE
+40.13 -98.07 525 1000 Superior, NE
+40.24 -101.04 500 379 Trenton, NE
+42.89 -100.55 450 1000 Valentine, NE
+42.84 -97.48 500 1000 Yankton, NE
+45.02 -71.42 400 100 Clarksville, NH
+43.22 -71.44 400 300 Concord, NH
+43.18 -71.21 450 300 Deerfield, NH
+43.71 -72.15 525 300 Hanover, NH
+43.76 -71.65 550 300 Holderness, NH
+44.27 -71.30 500 100 Mt. Washington, NH
+42.86 -71.88 525 300 Pack Monadnock, NH
+39.38 -74.45 400 1000 Atlantic City, NJ
+41.14 -74.54 500 1000 Hardyston, NJ
+40.14 -74.22 450 300 Southard, NJ
+35.07 -106.79 400 100 Albuquerque, NM
+32.80 -104.20 425 100 Artesia, NM
+32.44 -104.28 475 100 Carlsbad, NM
+36.71 -103.88 550 100 Des Moines, NM
+36.70 -108.22 475 300 Farmington, NM
+32.70 -103.57 400 80 Hobbs, NM
+32.29 -106.70 400 100 Las Cruces, NM
+34.25 -103.24 475 100 Portales, NM
+33.36 -104.64 450 100 Roswell, NM
+33.40 -105.78 550 300 Ruidoso, NM
+35.79 -105.78 550 100 Santa Fe, NM
+32.58 -108.43 425 110 Silver City, NM
+40.40 -116.87 425 150 Battle Mtn., NV
+35.25 -114.74 500 200 Bullhead City, NV
+40.92 -115.82 550 100 Elko, NV
+39.16 -114.61 400 100 Ely, NV
+39.45 -116.00 550 100 Eureka, NV
+39.75 -119.46 450 150 Fernley, NV
+38.46 -118.76 475 100 Hawthorne, NV
+41.78 -114.84 500 100 Jackpot, NV
+36.00 -114.86 550 100 Las Vegas, NV
+41.95 -116.10 450 80 Owyhee, NV
+35.97 -115.50 400 100 Pahrump, NV
+39.31 -119.88 550 300 Reno, NV
+38.05 -117.23 400 150 Tonopah, NV
+41.01 -117.77 400 100 Winnemucca, NV
+42.64 -74.00 550 1000 Albany, NY
+42.06 -75.95 475 1000 Binghamton, NY
+42.64 -78.77 550 330 Buffalo, NY
+42.21 -77.69 425 300 Call Hill, NY
+42.26 -78.69 425 125 Cattaraugus, NY
+42.68 -74.90 450 100 Cooperstown, NY
+42.11 -76.87 400 1000 Elmira, NY
+42.05 -79.09 525 175 Frewsburg, NY
+43.67 -74.05 450 300 Gore Mtn., NY
+41.72 -74.00 475 1000 Highland, NY
+42.42 -76.49 500 1000 Ithaca, NY
+43.07 -77.04 475 250 Lyons, NY
+43.10 -74.94 425 300 Middleville, NY
+42.36 -77.27 450 300 Mt. Washington, NY
+40.75 -73.99 550 1000 New York City, NY
+42.51 -75.47 525 300 Norwich, NY
+40.88 -72.72 475 500 Riverhead, NY
+43.04 -77.42 400 500 Rochester, NY
+43.14 -77.85 525 175 Spencerport, NY
+42.40 -74.59 400 300 Stamford, NY
+42.97 -76.20 550 1000 Syracuse, NY
+42.11 -75.10 425 300 Walton, NY
+43.96 -75.81 475 100 Watertown, NY
+44.60 -74.78 525 300 White Hill, NY
+41.06 -81.58 400 500 Akron, OH
+39.31 -82.12 425 1030 Athens, OH
+40.06 -80.76 525 1100 Bridgeport, OH
+40.93 -83.38 525 308 Carey, OH
+39.33 -82.80 500 300 Chillicothe, OH
+41.52 -81.33 550 750 Cleveland, OH
+39.96 -83.00 550 1000 Columbus, OH
+39.66 -84.32 475 1000 Dayton, OH
+41.27 -82.02 500 300 Grafton, OH
+39.84 -81.77 475 1000 High Hill, OH
+40.63 -84.21 400 1000 Lima, OH
+40.58 -82.47 450 300 Mansfield, OH
+39.44 -81.45 400 308 Marietta, OH
+40.44 -81.51 425 304 New Philadelphia, OH
+38.89 -83.25 525 1000 Otway, OH
+41.24 -82.84 400 1000 Sandusky, OH
+41.63 -83.71 500 300 Toledo, OH
+41.06 -80.65 500 300 Youngstown, OH
+34.51 -99.33 425 316 Altus, OK
+34.22 -95.63 400 323 Antlers, OK
+34.42 -97.15 525 340 Ardmore, OK
+34.38 -96.11 500 316 Atoka, OK
+36.76 -95.85 425 1000 Bartlesville, OK
+34.25 -94.78 450 1030 Broken Bow, OK
+35.05 -97.78 450 345 Chickasha, OK
+35.58 -98.99 525 1000 Clinton, OK
+36.29 -98.04 475 1050 Enid, OK
+36.45 -94.78 525 300 Grove, OK
+36.76 -101.21 500 1070 Guymon, OK
+34.59 -98.55 550 1000 Lawton, OK
+34.98 -95.72 475 950 McAlester, OK
+35.57 -97.49 400 1080 Oklahoma City, OK
+35.60 -95.50 525 346 Oktaha, OK
+36.69 -97.17 450 312 Ponca City, OK
+36.12 -97.00 500 1070 Stillwater, OK
+36.02 -95.66 550 600 Tulsa, OK
+35.10 -96.55 550 1030 Wewoka, OK
+36.39 -99.34 500 1030 Woodward, OK
+44.20 -120.98 500 100 Bend/Redmond, OR
+42.13 -124.23 550 500 Brookings, OR
+43.57 -119.13 475 130 Burns Butte, OR
+42.74 -124.51 425 150 Cape Blanco, OR
+45.28 -118.95 475 100 Carney Butte, OR
+43.39 -124.13 400 300 Coos Bay, OR
+45.43 -117.30 425 100 Enterprise, OR
+44.00 -123.12 400 114 Eugene, OR
+44.12 -124.01 500 116 Florence, OR
+44.96 -119.95 550 270 Fossil, OR
+45.35 -119.51 425 100 Heppner, OR
+44.29 -119.04 500 300 John Day, OR
+42.24 -121.70 550 100 Klamath Falls, OR
+42.43 -123.00 400 500 Medford, OR
+45.21 -123.76 525 110 Mt Hebo, OR
+42.08 -122.72 475 100 Mt. Ashland, OR
+45.74 -123.94 425 100 Neahkahnie, OR
+44.76 -124.05 550 500 Newport, OR
+45.13 -122.29 550 330 Portland, OR
+43.66 -124.19 525 100 Reedsport, OR
+43.12 -123.24 550 100 Roseburg, OR
+44.85 -123.11 475 100 Salem, OR
+45.75 -118.04 400 300 Spout Springs, OR
+45.71 -121.12 400 291 The Dalles, OR
+45.47 -123.92 475 100 Tillamook, OR
+40.56 -75.44 400 1010 Allentown, PA
+40.57 -78.44 425 300 Altoona, PA
+41.12 -78.44 550 500 Clearfield, PA
+41.76 -77.88 500 500 Coudersport, PA
+42.06 -80.01 400 750 Erie, PA
+40.35 -76.87 550 1000 Harrisburg, PA
+40.02 -75.81 425 790 Hibernia Park, PA
+41.57 -75.19 450 300 Honesdale, PA
+40.29 -77.97 525 1000 Huntingdon, PA
+40.37 -78.98 400 250 Johnstown, PA
+41.65 -80.13 475 300 Meadville, PA
+41.14 -79.75 425 1000 Parker, PA
+39.95 -75.16 475 1000 Philadelphia, PA
+40.45 -79.96 550 1010 Pittsburgh, PA
+41.07 -78.94 500 300 Reynoldsville, PA
+40.75 -77.75 475 100 State College, PA
+41.81 -76.72 525 500 Towanda, PA
+41.75 -79.26 450 1000 Warren, PA
+41.74 -77.36 475 1000 Wellsboro, PA
+41.18 -75.87 550 500 Wilkes-Barre, PA
+41.19 -76.98 400 1000 Williamsport, PA
+18.15 -66.98 550 1000 Maricao, PR
+18.27 -66.08 400 1000 San Juan, PR
+41.80 -71.47 400 500 Providence, RI
+33.57 -81.70 450 300 Aiken, SC
+33.95 -79.11 400 1000 Aynor, SC
+33.19 -81.40 500 1000 Barnwell, SC
+32.71 -80.68 450 500 Beaufort, SC
+32.92 -79.70 550 1000 Charleston, SC
+34.65 -79.95 450 300 Cheraw, SC
+34.12 -80.94 400 1000 Columbia, SC
+33.37 -80.12 475 100 Cross, SC
+34.28 -79.74 550 1000 Florence, SC
+33.44 -79.30 500 300 Georgetown, SC
+34.94 -82.41 550 1000 Greenville, SC
+34.00 -82.05 425 1000 Kirksey, SC
+33.54 -80.82 525 300 Orangeburg, SC
+34.84 -81.02 425 1000 Rock Hill, SC
+32.33 -80.94 400 1000 Savannah, SC
+33.88 -80.27 425 300 Sumter, SC
+45.47 -98.34 475 1000 Aberdeen, SD
+44.36 -97.12 525 1060 Arlington, SD
+45.05 -102.26 475 1000 Faith, SD
+45.42 -101.29 425 1000 Firesteel, SD
+43.46 -103.45 425 300 Hot Springs, SD
+44.33 -103.83 525 300 Lead, SD
+45.40 -99.94 500 1000 Lowry, SD
+43.70 -98.04 450 1010 Mitchell, SD
+43.98 -101.64 450 1000 Philip, SD
+43.06 -98.49 425 302 Pickstown, SD
+44.42 -100.35 400 700 Pierre, SD
+43.18 -102.32 500 1000 Porcupine, SD
+44.11 -103.24 550 1000 Rapid City, SD
+43.97 -99.60 525 1000 Reliance, SD
+43.52 -96.53 400 900 Sioux Falls, SD
+45.18 -97.02 425 1000 South Shore, SD
+44.40 -98.80 550 1010 Wessington, SD
+43.58 -100.74 550 1000 White River, SD
+36.44 -82.12 550 500 Bristol, TN
+35.74 -87.37 450 308 Centerville, TN
+35.21 -85.29 550 1000 Chattanooga, TN
+36.52 -87.34 500 300 Clarksville, TN
+35.27 -87.93 500 1020 Clifton, TN
+36.17 -85.23 400 1000 Cookeville, TN
+36.06 -89.44 500 1230 Dyersburg, TN
+36.14 -85.91 500 991 Hickman, TN
+35.53 -88.78 550 850 Jackson, TN
+36.00 -83.95 475 1000 Knoxville, TN
+36.20 -84.23 450 250 La Follette, TN
+36.43 -85.88 525 1000 Lafayette, TN
+35.46 -87.13 425 1000 Lawrenceburg, TN
+35.77 -87.83 525 1020 Lobelville, TN
+35.18 -89.83 475 1125 Memphis, TN
+36.16 -86.78 550 1020 Nashville, TN
+35.70 -86.20 475 1000 Shelbyville, TN
+35.75 -85.47 450 1050 Spencer, TN
+36.14 -88.26 450 1000 Vale, TN
+36.11 -87.67 400 1000 Waverly, TN
+35.09 -86.11 525 1000 Winchester, TN
+32.28 -99.59 400 1000 Abilene, TX
+30.32 -103.62 550 1000 Alpine, TX
+35.37 -101.88 550 950 Amarillo, TX
+30.32 -97.80 400 1010 Austin, TX
+28.98 -96.00 425 1000 Bay City, TX
+30.13 -94.12 475 1000 Beaumont, TX
+32.28 -101.49 475 950 Big Spring, TX
+25.91 -97.53 550 317 Brownsville, TX
+30.64 -96.33 550 1000 Bryan, TX
+31.17 -93.57 425 1000 Burkeville, TX
+28.53 -99.88 550 500 Carrizo Springs, TX
+31.73 -94.26 525 300 Center, TX
+34.44 -100.22 525 1060 Childress, TX
+32.35 -99.02 500 1090 Cisco, TX
+32.03 -99.42 475 300 Coleman, TX
+32.08 -96.49 525 1040 Corsicana, TX
+33.14 -95.81 500 1060 Cumby, TX
+29.32 -99.33 525 300 D'Hanis, TX
+36.27 -102.85 425 1000 Dalhart, TX
+32.90 -96.69 400 1040 Dallas, TX
+29.47 -101.01 400 1000 Del Rio, TX
+33.65 -100.85 500 309 Dickens, TX
+28.68 -99.19 500 294 Dilley, TX
+31.80 -106.48 475 300 El Paso, TX
+31.77 -106.48 550 125 El Paso Spanish, TX
+32.54 -97.41 550 1050 Fort Worth, TX
+29.29 -94.83 550 1000 Galveston, TX
+32.73 -94.92 425 1060 Gilmer, TX
+29.55 -97.41 525 1000 Gonzales, TX
+31.89 -104.81 525 325 Guadalupe Mt Nat'l. Park, TX
+30.48 -99.75 475 1000 Junction, TX
+30.01 -99.26 450 1000 Kerrville, TX
+29.95 -96.77 500 800 La Grange, TX
+27.52 -99.52 475 500 Laredo, TX
+30.60 -98.62 425 1000 Llano, TX
+33.74 -101.75 400 1000 Lubbock, TX
+31.30 -94.71 550 1000 Lufkin, TX
+33.20 -94.47 525 300 Marietta, TX
+35.63 -100.55 450 1000 Miami, TX
+31.85 -102.47 400 700 Midland/Odessa, TX
+30.73 -96.81 525 300 Milano, TX
+32.85 -98.09 525 300 Mineral Wells, TX
+33.65 -97.34 425 300 Muenster, TX
+29.31 -96.33 450 1000 New Taiton, TX
+30.85 -95.11 500 1000 Onalaska, TX
+30.74 -101.27 500 304 Ozona, TX
+31.72 -95.65 450 1010 Palestine, TX
+33.62 -95.55 550 1000 Paris, TX
+31.20 -103.35 450 1030 Pecos, TX
+36.42 -100.80 475 320 Perryton, TX
+26.21 -98.19 400 1000 Pharr, TX
+26.19 -98.19 475 300 Pharr Spanish, TX
+34.22 -101.72 450 1000 Plainview, TX
+28.44 -96.45 475 100 Port O'Connor, TX
+31.25 -99.00 525 1000 Richland Springs, TX
+29.58 -95.76 475 100 Richmond, TX
+26.41 -98.78 425 600 Rio Grande City, TX
+27.29 -97.81 525 1030 Riviera, TX
+28.01 -97.10 550 1250 Rockport, TX
+31.62 -100.44 550 1000 San Angelo, TX
+29.69 -98.45 550 1000 San Antonio, TX
+26.08 -97.83 450 300 Santa Maria Spanish, TX
+29.65 -97.82 475 1010 Seguin, TX
+32.71 -102.62 425 1000 Seminole, TX
+33.70 -96.57 475 1030 Sherman, TX
+32.13 -98.30 450 1090 Stephenville, TX
+35.84 -101.45 400 300 Stinnett, TX
+36.34 -102.07 525 1000 Stratford, TX
+34.74 -102.51 500 1000 Summerfield, TX
+32.35 -100.35 425 335 Sweetwater, TX
+33.45 -94.07 550 500 Texarkana, TX
+28.34 -98.17 450 1000 Three Rivers, TX
+33.16 -99.17 425 1000 Throckmorton, TX
+30.10 -95.66 400 1000 Tomball, TX
+32.49 -95.48 475 1000 Tyler, TX
+29.25 -99.80 425 1010 Uvalde, TX
+28.84 -97.12 400 1000 Victoria, TX
+31.31 -97.33 475 1040 Waco, TX
+33.88 -98.60 475 1000 Wichita Falls, TX
+41.88 -111.27 500 50 Bear Lake, UT
+39.21 -111.14 500 100 Castle Dale, UT
+40.85 -111.48 475 100 Coalville/ Park City, UT
+37.76 -111.87 425 75 Escalante, UT
+37.03 -110.87 550 100 Lake Powell, UT
+41.71 -111.72 400 100 Logan, UT
+39.32 -111.77 425 150 Manti, UT
+38.52 -113.29 400 100 Milford/Cedar City, UT
+38.53 -109.32 475 300 Moab, UT
+37.84 -109.46 450 300 Monticello, UT
+40.63 -112.06 550 300 Salt Lake City, UT
+37.16 -113.88 475 100 St. George, UT
+40.36 -110.80 550 300 Tabiona, UT
+40.46 -112.41 450 100 Tooele (South Mountain), UT
+40.13 -112.38 525 120 Tooele (Vernon Hills), UT
+40.41 -109.59 400 300 Vernal, UT
+40.75 -114.02 475 100 Wendover, UT
+37.84 -75.57 525 1000 Accomack, VA
+37.88 -78.69 450 980 Covesville, VA
+38.31 -77.48 425 300 Fredericksburg, VA
+37.91 -76.49 400 1000 Heathsville, VA
+37.44 -79.12 550 1000 Lynchburg, VA
+38.63 -77.44 550 1010 Manassas, VA
+36.82 -76.47 550 1000 Norfolk, VA
+37.49 -77.06 500 1000 Providence Forge, VA
+37.07 -81.77 425 300 Richlands, VA
+37.50 -77.54 475 1000 Richmond, VA
+37.20 -80.15 475 1000 Roanoke, VA
+36.91 -81.07 450 300 Sand Mtn, VA
+36.73 -78.93 525 1000 South Boston, VA
+18.33 -64.86 450 300 St. Thomas, VI
+44.53 -72.82 400 500 Burlington, VT
+43.66 -73.11 500 300 Castleton, VT
+44.57 -71.89 425 300 St. Johnsbury, VT
+43.44 -72.45 475 400 Windsor, VT
+46.42 -123.80 400 297 Astoria, WA
+46.98 -123.14 475 284 Capitol Peak, WA
+47.14 -120.87 400 40 Cle Elum, WA
+45.99 -122.60 525 85 Davis Peak, WA
+46.35 -117.72 525 300 Dayton, WA
+47.75 -124.18 425 330 Forks, WA
+49.00 -122.65 525 124 H Street - Blaine Area, WA
+48.37 -124.67 550 303 Neah Bay, WA
+48.55 -119.24 525 50 Okanogan, WA
+45.98 -119.30 425 100 Plymouth, WA
+48.02 -122.93 425 90 Puget Sound Marine, WA
+46.54 -121.77 425 114 Randle, WA
+46.40 -119.60 450 300 Richland, WA
+47.54 -122.11 550 102 Seattle, WA
+47.92 -117.11 400 100 Spokane, WA
+47.55 -120.37 475 100 Wenatchee, WA
+46.64 -120.40 550 300 Yakima, WA
+46.61 -90.84 525 1000 Ashland, WI
+43.43 -89.65 450 300 Baraboo, WI
+44.38 -90.84 500 300 Black River Falls, WI
+44.02 -89.56 400 1000 Coloma, WI
+45.57 -88.88 450 750 Crandon, WI
+42.53 -90.61 400 1000 Dubuque, WI
+43.82 -88.32 500 1000 Fond Du Lac, WI
+44.41 -88.00 550 1000 Green Bay, WI
+44.82 -88.82 500 300 Gresham, WI
+42.77 -89.01 425 300 Janesville, WI
+45.56 -90.97 550 1020 Ladysmith, WI
+43.06 -89.53 550 1000 Madison, WI
+45.05 -91.86 400 1000 Menomonie, WI
+43.03 -88.39 400 1000 Milwaukee, WI
+44.42 -88.92 525 1000 New London, WI
+45.95 -90.27 500 1000 Park Falls, WI
+42.90 -90.95 500 1000 Prairie Du Chien, WI
+42.67 -87.85 450 300 Racine, WI
+45.73 -89.42 400 1000 Rhinelander, WI
+43.50 -90.54 475 200 Richland Center, WI
+43.77 -87.77 525 200 Sheboygan, WI
+45.24 -87.09 425 1000 Sister Bay, WI
+45.99 -91.79 475 1000 Spooner, WI
+43.90 -90.58 525 300 Tomah, WI
+44.92 -89.69 475 1000 Wausau, WI
+45.43 -87.98 400 1000 Wausaukee, WI
+44.07 -91.58 425 300 Winona, WI
+44.91 -90.66 425 1000 Withee, WI
+39.15 -79.58 450 145 Backbone Mountain, WV
+37.59 -81.11 550 1000 Beckley, WV
+38.36 -81.61 400 1000 Charleston, WV
+39.30 -80.29 550 1000 Clarksburg, WV
+38.98 -81.53 500 1000 Garfield, WV
+37.64 -81.99 475 500 Gilbert, WV
+39.51 -79.53 500 329 Greggs Knob, WV
+37.77 -80.71 425 1000 Hinton, WV
+38.57 -80.15 525 300 Monterville, WV
+38.98 -78.91 400 500 Moorefield, WV
+39.61 -79.99 475 340 Morgantown, WV
+38.71 -80.68 450 1030 Sutton, WV
+42.85 -110.98 475 300 Afton, WY
+42.73 -106.33 400 1000 Casper, WY
+41.29 -105.44 550 1000 Cheyenne, WY
+44.59 -108.85 400 300 Cody, WY
+43.50 -109.69 450 300 Dubois, WY
+44.99 -110.72 425 300 Elk Plaza, WY
+41.35 -110.91 450 300 Evanston, WY
+44.24 -105.54 500 1000 Gillette, WY
+42.35 -105.04 450 1000 Glendo, WY
+44.38 -110.55 450 300 Grant Village, WY
+43.46 -110.76 525 300 Jackson, WY
+43.72 -106.65 550 300 Kaycee, WY
+41.84 -110.50 525 300 Kemmerer, WY
+42.82 -108.73 475 300 Lander, WY
+43.83 -104.22 475 300 Newcastle, WY
+42.84 -109.92 500 300 Pinedale, WY
+41.68 -107.24 425 300 Rawlins, WY
+41.43 -109.12 550 300 Rock Springs, WY
+44.60 -106.93 475 500 Sheridan, WY
+43.44 -108.00 500 300 Thermopolis, WY
+44.20 -107.51 525 300 Worland, WY

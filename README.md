@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.68, and KITSUNE v2.26 for the Radtel RT-4D
+# KITSUNE CPS 2.69, and KITSUNE v2.26 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -31,7 +31,7 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - The **QRZ-1** with its maker's firmware: its 200 channels, settings, 24 FM stations and VFO, and files from RT Systems
 - The **FT5DR** through its SD card: channels, banks, home channels, scan limits, APRS, WIRES-X and most settings
 - Channels, zones, the zone the radio starts in, 40 FM stations with names, and for DMR the talkgroups and contacts
-- **Add channels:** ready-made lists from GMRS to satellites, SHTF 200 for a disaster (also as a PDF to print), and repeaters and services near you from RepeaterBook and RadioReference
+- **Add channels:** ready-made lists from GMRS to satellites, SHTF 200 for a disaster (all of it or the top 20, also as a PDF to print), and repeaters and services near you from RepeaterBook and RadioReference
 - **CSV files** for channels, also from CHIRP, and for FM stations, to take a list from one radio to the others
 - **Backups… at the top:** every write saves what was on the radio first, and one click brings it back
 - **Full backup and firmware install**, with the steps for the radio you chose. Before it installs, it asks the radio which one it is, and
@@ -52,15 +52,18 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.68
+## New in CPS 2.69
 
-- **RT-752, MIKA v2.7: a channel can be in two zones**, such as Local and SHTF. It is on the Zones page and beside each channel. Before, putting
-  a channel in a zone took it out of the other one
-- **RT-4D, KITSUNE v2.26: choose the zone the radio starts in**, under Receiving on the Settings page. The RT-752 has the same line
-- Both radios start on a channel of the chosen zone after Write radio, also when the channels in it have changed. On the RT-752 the main screen
-  shows the zone's name instead of its number
-- **RT-4D:** deleting or adding a zone doesn't change which one the radio starts in. If that one is deleted, it is All Channels
-- Tried with all 200 channels of SHTF 200, with the real firmware in emulators, not on real radios yet
+- **Choose how many channels of SHTF 200 you want:** the top 10, 20, 30, 40, 50, 75, 100, 125 or 150, or all 200. The program takes the most important ones that
+  your radio can receive. Made for small radios such as the UV-5RX3 with its 128 channels
+- Each of the 200 has a rank: first what you talk on, weather warnings and distress, then what is in use every day all over the country, then what comes alive only in a big disaster.
+  Nobody counts how much each frequency is used, so the order is our judgment
+- **Your weather channel comes first:** enter your ZIP code, GPS or grid, and the program finds the transmitter of the National Weather Service that should come in best, and names it.
+  Compared with the Weather Service's own list, the first choice was right for 94 of 100 counties, and one of the first two for 99
+- **The PDF has the short list too:** the top 20 fit on one page
+- If all 200 don't fit into the free slots, the most important ones go in, not the first ones
+- **Shorter names,** such as NOAA 1 and FIREAT1, so that all 200 differ on radios that show only 7 letters. Adding the list again renames the channels you have
+- Tried in the program with all twelve radios, not on a real one
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) describes the RT-4D firmware.
 
@@ -68,8 +71,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.68.dmg](downloads/KITSUNE-CPS-2.68.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.68-mac.zip](downloads/KITSUNE-CPS-2.68-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.69.dmg](downloads/KITSUNE-CPS-2.69.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.69-mac.zip](downloads/KITSUNE-CPS-2.69-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.26_RT-4D.bin](firmware/KITSUNE_v2.26_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -229,4 +232,5 @@ On the RT-4D:
 
 MIT. The firmware is based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry): `LICENSE`, `AUTHORS` and
 `CONTRIBUTORS` are theirs. The RT-4D port and the DMR module's start-up order are KC1WSO's work there. The MIKA firmware and the UV60D's KITSUNE inside the Mac program are under the Apache License 2.0; their license and notices
-are in `cps/licenses/`. The places of the ZIP codes are from the U.S. Census Bureau.
+are in `cps/licenses/`. The places of the ZIP codes are from the U.S. Census Bureau. The weather transmitters are from the National Weather
+Service, by way of the table in [watchpost](https://github.com/branden-thompson/watchpost).

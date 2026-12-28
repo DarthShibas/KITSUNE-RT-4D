@@ -14,7 +14,9 @@
   `checked` date, run `cps/lists.py` and push. Facts only from the Federal Register, the FCC, the ARRL, the NCVEC, AMSAT, ARISS
   or the agency itself, and open every link before
 - SHTF 200 has 200 channels, each from an official table or two others that agree: change `cps/tests/shtf.py` from the source too, never from the list. Its line `dates` says
-  when it changed last and when it was last compared; both show in the program and on the PDF. RX of digital-only channels doesn't belong in it
+  when it changed last and when it was last compared; both show in the program and on the PDF. RX of digital-only channels doesn't belong in it.
+  The number at the end of a channel is its rank for the short lists, 1 to 200, each once: what people use every day and what counts in the first hours comes first. A new channel gets the rank it
+  deserves, and the others move. The first 7 letters of a name must differ. `cps/weather.txt` has the weather transmitters (one row each from the Weather Service's CCL.js)
 - Data of RepeaterBook and RadioReference never goes into the repository, and neither does an app key or a token: their terms don't allow it
 - `update/firmware/published.txt` has the checksum of every firmware version ever published. `release_firmware.py` adds to it; never remove a line
 - After a change in the program run `cps/tests/page.py` and `same.py`. They need no private files

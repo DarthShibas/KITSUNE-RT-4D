@@ -2,6 +2,19 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.69
+
+- **Choose how many channels of SHTF 200 you want:** the top 10, 20, 30, 40, 50, 75, 100, 125 or 150, or all 200. The program takes the most important ones that
+  your radio can receive. Made for small radios such as the UV-5RX3 with its 128 channels
+- Each of the 200 has a rank: first what you talk on, weather warnings and distress, then what is in use every day all over the country, then what comes alive only in a big disaster.
+  Nobody counts how much each frequency is used, so the order is our judgment
+- **Your weather channel comes first:** enter your ZIP code, GPS or grid, and the program finds the transmitter of the National Weather Service that should come in best, and names it.
+  Compared with the Weather Service's own list, the first choice was right for 94 of 100 counties, and one of the first two for 99
+- **The PDF has the short list too:** the top 20 fit on one page
+- If all 200 don't fit into the free slots, the most important ones go in, not the first ones
+- **Shorter names,** such as NOAA 1 and FIREAT1, so that all 200 differ on radios that show only 7 letters. Adding the list again renames the channels you have
+- Tried in the program with all twelve radios, not on a real one
+
 ## CPS 2.68
 
 - **RT-752, MIKA v2.7: a channel can be in two zones**, such as Local and SHTF. It is on the Zones page and beside each channel. Before, putting
