@@ -3,10 +3,10 @@
 import random,csv,sys
 random.seed(3)
 F="John Michael Robert Maria Željko Jürgen José Anna Christopher-James Paul Luc Kim Hiroshi Bjørn".split()
-P=[("Albany","New York","United States"),("Halfmoon","New York","United States"),("Toronto","Ontario","Canada"),("Zagreb","","Croatia"),("MÜNCHEN","Bayern","Germany"),("Seoul","","Korea, Republic of"),("Rancho Santa Margarita","California","United States"),("Kaohsiung","","Taiwan"),("London","England","United Kingdom"),("Winston-Salem","North Carolina","United States"),("Prague","","Czech Republic")]
+P=[("Denver","Colorado","United States"),("Fairview","Ohio","United States"),("Toronto","Ontario","Canada"),("Zagreb","","Croatia"),("MÜNCHEN","Bayern","Germany"),("Seoul","","Korea, Republic of"),("Rancho Santa Margarita","California","United States"),("Kaohsiung","","Taiwan"),("London","England","United Kingdom"),("Winston-Salem","North Carolina","United States"),("Prague","","Czech Republic")]
 C=[f"{a}{b}" for a in "ABCDEFGHIJKLMNOPRSTVZ" for b in ("orton","rucken","stadt","ville","burg"," Springs","ham","ston"," City","mouth")]
 R="United States,Canada,Germany,Italy,Spain,Brazil,Japan,France,Poland,Netherlands".split(',')
-U=[(3100002,"W2ABC","Christopher","Smith","Halfmoon","New York","United States"),(2190001,"9A1AAA","ŽELJKO","X","Zagreb","","Croatia"),(9999999,"LONGCALL9","Zed","","Seoul","","Korea, Republic of"),(1023001,"VE3AA","Lee, Jr","","Toronto","Ontario","Canada")]
+U=[(3100002,"W2ABC","Christopher","Smith","Fairview","Ohio","United States"),(2190001,"9A1AAA","ŽELJKO","X","Zagreb","","Croatia"),(9999999,"LONGCALL9","Zed","","Seoul","","Korea, Republic of"),(1023001,"VE3AA","Lee, Jr","","Toronto","Ontario","Canada")]
 seen={u[0] for u in U}
 fn=F+[f"{a}{b}{c}" for a in "BCDFGHJKLMNPRST" for b in "aeiou" for c in ("n","ra","mir","lio","tte","sha","bert","dan")]
 while len(U)<int(sys.argv[1]):

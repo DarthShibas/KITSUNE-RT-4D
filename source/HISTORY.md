@@ -270,7 +270,7 @@ settings block is 0 low, 1 high, 2 medium.
 ## v2.4
 
 **All DMR users.** KITSUNE CPS gets RadioID.net's list, packs it and writes it to the radio; a call then shows the call sign, the
-first name and the city with its state and country ("Halfmoon, NY US"). The factory's address book is text and holds about 268,000
+first name and the city with its state and country ("Fairview, OH US"). The factory's address book is text and holds about 268,000
 lines in 12 MB. The packed list takes about 9 bytes a user, so 320,000 need under 3 MB: IDs as differences, call signs as numbers in
 base 37, first names and places from tables with the most frequent first. `boards/rt4d/addressbook_rt4d.c` describes it.
 
