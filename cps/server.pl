@@ -13,6 +13,7 @@ use POSIX ();
 use Fcntl qw(O_RDWR O_NOCTTY O_NONBLOCK);
 use File::Basename qw(dirname);
 use File::Path qw(make_path remove_tree);
+use IPC::Open2 qw(open2);
 use Time::HiRes qw(time sleep);
 use Digest::SHA ();
 
@@ -100,12 +101,13 @@ sub fwhave {	# what was fetched, if it is still whole
 	return join '', grep { /^$fwline$/m && Digest::SHA::sha256_hex(slurp("$fwdir/$2") // '') eq $4 } @t;
 }
 
-# The lists behind FCC rules and Band plan: the one on GitHub, or the one that came with the program if that can't be had, isn't right or is older
-my $lfrom = qr{https://(?:[\w-]+\.)*(?:gov|arrl\.org|ncvec\.org)/[^\s|<>"]*};
+# The lists behind FCC rules, Band plan and Add channels: the one on GitHub, or the one that came with the program if that can't be had, isn't right or is older
+my $lfrom = qr{https://(?:[\w-]+\.)*(?:gov|army\.mil|amsat\.org|ariss\.org|arrl\.org|ncvec\.org)/[^\s|<>"]*};
 my $lnum = qr/\d+(?:\.\d+)?/;
 my %lline = (
 	rules => qr/item (?:rule|exam|idea) \w+ \d{4}-\d\d-\d\d (?:\d{4}-\d\d-\d\d|none) [TGEM]+|(?:title|text|do) [^\n]+|link [^\n|]+\|$lfrom/,
-	bands => qr/band (?:shortwave|vhf) $lnum $lnum [^\n]+|(?:use|also) [^\n]+|seg [TGE]+ $lnum $lnum (?:cw|data|voice|all)|power [TGE]+ [^\n]+|spot (?:cw|data|voice|all|listen|dial) $lnum(?:-$lnum)? [^\n]+|chan [MN] [^\n|]+\|$lnum(?: $lnum)*\|[^\n|]+\|[^\n|]+|about [TGEMN]+ [^\n]+|link [^\n|]+\|$lfrom/);
+	bands => qr/band (?:shortwave|vhf) $lnum $lnum [^\n]+|(?:use|also) [^\n]+|seg [TGE]+ $lnum $lnum (?:cw|data|voice|all)|power [TGE]+ [^\n]+|spot (?:cw|data|voice|all|listen|dial) $lnum(?:-$lnum)? [^\n]+|chan [MN] [^\n|]+\|$lnum(?: $lnum)*\|[^\n|]+\|[^\n|]+|about [TGEMN]+ [^\n]+|link [^\n|]+\|$lfrom/,
+	channels => qr/set (?:both|listen) [^\n]+|text [^\n]+|link [^\n|]+\|$lfrom|ch \d+\.\d{4} \d+\.\d{4} (?:N?FM|AM|USB) (?:-|\d+\.\d) [\w .\/-]{2,12}/);
 sub list {
 	my ($n, $new) = @_; my $have = slurp("$dir/$n.txt") // '';
 	return "program\n$have" unless $new;
@@ -114,6 +116,71 @@ sub list {
 	return "program\n$have" unless $t =~ /\A$head\nchecked (\d{4}-\d\d-\d\d)\n(?:$lline{$n}\n)+\z/;
 	my $at = $1; my ($mine) = $have =~ /^checked (\S+)/m;
 	return $at lt ($mine // '') ? "program\n$have" : "github\n$t";
+}
+# RepeaterBook and RadioReference, only when the page asks, with the person's own login. What is secret goes to curl through a pipe: on its command
+# line other programs could see it. Never a redirect: it could take the login to another place. Nothing that comes back is kept
+my $rburl = !$mac && $ENV{KITSUNE_RB} || 'https://www.repeaterbook.com/api/export.php';	# tests
+my $rrurl = !$mac && $ENV{KITSUNE_RR} || 'https://api.radioreference.com/soap2/index.php';
+my $keys = "$support/logins.txt";
+sub site {	# gives back the status and the answer
+	my ($url, $post, @head) = @_;
+	my $q = sub { my $s = $_[0]; $s =~ s/([\\"])/\\$1/g; $s =~ s/\n/\\n/g; $s =~ s/[\x00-\x1f]//g; return qq("$s") };
+	my $cfg = 'url = ' . $q->($url) . "\n" . join('', map { 'header = ' . $q->($_) . "\n" } @head) . (defined $post ? 'data-raw = ' . $q->($post) . "\n" : '');
+	my ($in, $out);
+	my $pid = eval { open2($out, $in, $mac ? '/usr/bin/curl' : 'curl', '--disable', qw(--silent --connect-timeout 10 --max-time 60 --max-filesize 20000000),
+		'--proto', $url =~ /^https:/ ? '=https' : '=http', '--write-out', '\n%{http_code}', '--config', '-') } or return (0, '');
+	print {$in} $cfg;
+	close $in;
+	binmode $out;
+	$cfg = do { local $/; <$out> } // '';
+	close $out;
+	waitpid $pid, 0;
+	return (0, '') unless $cfg =~ s/\n(\d{3})\z//;
+	return ($1 + 0, $cfg);
+}
+sub repeaterbook {
+	my ($c, $q, $body) = @_;
+	my ($token, $agent) = split /\n/, $body;
+	my %a = map { $_ => arg($q, $_) } qw(lat lng dist);
+	return fail($c, 'A place and a distance are needed.') if grep { !/^-?\d{1,3}(?:\.\d{1,6})?$/ } values %a;
+	return fail($c, 'Enter the token and the name of the program as RepeaterBook has them.') unless ($token // '') =~ /^[\w.-]{8,200}$/ && ($agent // '') =~ /^[\x20-\x7e]{8,200}$/;
+	my ($s, $d) = site("$rburl?" . (arg($q, 'gmrs') ? 'stype=gmrs&' : '') . "qtype=prox&lat=$a{lat}&lng=$a{lng}&dist=$a{dist}&dunit=m", undef, "X-RB-App-Token: $token", "User-Agent: $agent", 'Accept: application/json');
+	return reply($c, '200 OK', 'application/json', $d) if $s == 200 && $d =~ /^\s*[\{\[]/;
+	my ($e) = $d =~ /"error_code"\s*:\s*"(\w+)"/;
+	$e //= '';
+	return fail($c, $s == 0 ? "Couldn't reach RepeaterBook. Check the internet connection and try again."
+		: $e eq 'ua_mismatch' ? 'RepeaterBook knows this token, but not with this name of the program. It must be exactly the one they approved.'
+		: $e eq 'response_outside_agreement' || $s == 422 ? 'That is more than RepeaterBook gives this program at once. Try a shorter distance.'
+		: $e eq 'rate_limited' || $s == 429 ? 'RepeaterBook asks to wait. Try again in some minutes.'
+		: $s == 401 || $s == 403 ? 'RepeaterBook doesn\'t accept this token' . ($e ? " ($e)" : '') . '. Look at your API Apps page there.'
+		: "RepeaterBook didn't give a list (" . ($e || $s) . '). Try again later.');
+}
+my %rrcall = (getUserData => '', getMode => 'mode', getZipcodeInfo => 'zipcode', getCountyInfo => 'ctid', getStateInfo => 'stid', getAgencyInfo => 'aid', getSubcatFreqs => 'scid');
+sub radioreference {
+	my ($c, $q, $body) = @_;
+	my ($m, $n) = (arg($q, 'm'), arg($q, 'n'));
+	return fail($c, 'No such question.') unless exists $rrcall{$m} && $n =~ /^\d{0,9}$/ && (length $n || !$rrcall{$m});
+	my ($user, $pass, $app) = map { my $s = $_; $s =~ s/&/&amp;/g; $s =~ s/</&lt;/g; $s =~ s/>/&gt;/g; $s } split /\n/, $body;
+	return fail($c, 'Enter your user name, your password and the app key.') unless length($user // '') && length($pass // '') && ($app // '') =~ /^[\w-]{4,80}$/;
+	my $type = $m eq 'getMode' ? 'string' : 'int';
+	my ($s, $d) = site($rrurl, '<?xml version="1.0" encoding="utf-8"?><SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:tns="http://api.radioreference.com/soap2" SOAP-ENV:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><SOAP-ENV:Body>'
+		. "<tns:$m>" . ($rrcall{$m} ? qq(<$rrcall{$m} xsi:type="xsd:$type">$n</$rrcall{$m}>) : '')
+		. qq(<authInfo xsi:type="tns:authInfo"><username xsi:type="xsd:string">$user</username><password xsi:type="xsd:string">$pass</password><appKey xsi:type="xsd:string">$app</appKey><version xsi:type="xsd:string">18</version><style xsi:type="xsd:string">doc</style></authInfo></tns:$m></SOAP-ENV:Body></SOAP-ENV:Envelope>),
+		'Content-Type: text/xml; charset=utf-8', qq(SOAPAction: "http://api.radioreference.com/soap2#$m"), "User-Agent: KITSUNE-CPS/$mine (+https://github.com/DarthShibas/KITSUNE-RT-4D)", 'Expect:');
+	return fail($c, "Couldn't reach RadioReference. Check the internet connection and try again.") if $s == 0;
+	return fail($c, "RadioReference didn't answer as expected ($s). Try again later.") unless $d =~ /<(?:[\w-]+:)?Envelope\b/;
+	return reply($c, '200 OK', $d =~ /\A[^>]*encoding="ISO-8859-1"/i ? 'text/xml; charset=iso-8859-1' : 'text/xml; charset=utf-8', $d);
+}
+# What the page remembers for next time: the app key, the token, the names. Not the password. Only this user of the Mac can read the file
+sub logins {
+	return slurp($keys) // '' unless length $_[0];
+	return '' unless length $_[0] < 2000 && $_[0] !~ /[^\x20-\x7e\n]/;
+	eval { make_path($support); 1 };
+	my $old = umask 077;
+	unlink $keys;
+	spew($keys, $_[0]);
+	umask $old;
+	return '';
 }
 # Is a firmware file one that was published? By its checksum, in the list that came with the program, then in the newest one on GitHub.
 # Gives back its name, nothing, or ? when it isn't in the first and the second couldn't be had
@@ -304,6 +371,10 @@ sub handle {
 	if ($path eq '/fwhave') { return reply($c, '200 OK', 'text/plain; charset=utf-8', fwhave()) }
 	if ($path eq '/fwget') { my $e = fwget(arg($q, 'id')); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/list') { my $n = arg($q, 'f'); return exists $lline{$n} ? reply($c, '200 OK', 'text/plain; charset=utf-8', list($n, arg($q, 'new'))) : fail($c, 'No such list.') }
+	if ($path eq '/zips') { return reply($c, '200 OK', 'text/plain; charset=utf-8', slurp("$dir/zips.txt") // '') }
+	if ($path eq '/rb') { repeaterbook($c, $q, $body); $last = time; return }
+	if ($path eq '/rr') { radioreference($c, $q, $body); $last = time; return }
+	if ($path eq '/logins') { return reply($c, '200 OK', 'text/plain; charset=utf-8', logins($body)) }
 	if ($path eq '/published') { my $n = published($body); $last = time; return reply($c, '200 OK', 'text/plain', $n) }
 	if ($path eq '/restart') {
 		return fail($c, 'The cable is in use.') if defined $fd;

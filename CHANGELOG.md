@@ -2,6 +2,19 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.65
+
+- **New page Add channels**, for every radio. Tick what you want in a list, and add it. What isn't for ham radio or GMRS is added as receive only
+- **Ready-made lists:** ham calling, GMRS, MURS, the space station ISS, satellites, weather, marine, air, railroads, emergency services and MARS
+- **Satellites and the ISS** have five channels each against the frequency shift of a pass, with the tone they need. The lists can change without
+  a new version of the program, because satellites come and go
+- **RepeaterBook and RadioReference from a file:** the CSV files of both sites go in as they are, also through Import CSV
+- **Repeaters near you:** by ZIP code, GPS coordinates or grid square, within the miles you choose, by modulation, band, open or private, and on the
+  air or not. ZIP codes are looked up on your Mac
+- **RepeaterBook and RadioReference online** are built in, but each site has to approve this program first. RadioReference also needs a Premium
+  account. The password isn't kept, and goes only to RadioReference
+- The online part was tried with stand-ins for both sites, not with the real ones yet. Nothing of this was tried on a real radio
+
 ## CPS 2.64
 
 - **New radio: Baofeng UV-5RX3**, the UV-5R with 1.25 m from Radioddity, with the firmware it came with: its 128 channels, all its settings, both VFOs,
