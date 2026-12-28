@@ -12,7 +12,7 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 | On real radios (two RT-4D, DMR module 1.2.0.32) | In the emulator only |
 |---|---|
-| FM and DMR on the air both ways, with clear audio, DMR through a hotspot; caller names from the packed user list; FM broadcast; squelch on FM and AM; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater; Medium on 70 cm; the way of scanning since v2.25 |
+| FM on the air and DMR through a hotspot, both ways and with clear audio; caller names from the packed user list; FM broadcast; squelch on FM and AM; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater; Medium on 70 cm; the way of scanning since v2.25 |
 
 ## Where things are
 

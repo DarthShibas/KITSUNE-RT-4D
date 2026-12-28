@@ -168,7 +168,7 @@ On the RT-4D:
 - No encrypted DMR and no DMR text messages
 - DMR has Low and High only: its DMR module knows only these
 - No VOX: the microphone doesn't reach the processor. No RDS: the FM chip has none
-- FM and DMR have clear audio on the air on a real radio, DMR through a hotspot too. DMR through a repeater isn't confirmed yet
+- DMR was tried through a hotspot, with clear audio, but not through a repeater: there was none to try it on. If you have one, please tell how it went
 
 [source/KITSUNE.md](source/KITSUNE.md) describes how the firmware works, and [source/HISTORY.md](source/HISTORY.md) how it got there.
 
