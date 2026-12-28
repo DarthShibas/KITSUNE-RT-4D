@@ -13,6 +13,9 @@ Newest first. What the current version does as a whole is on the [front page](RE
 
 Firmware since then, on the Firmware page of the program:
 
+- **RT-4D, KITSUNE v2.25:** the screen keeps A and B while it scans, and dual watch goes on afterwards
+- **RT-4D:** Up and Down while scanning go on in that direction instead of stopping the scan
+- **RT-4D:** the squelch works on AM. Before, noise in the air band opened it and held the scan
 - **RT-4D, KITSUNE v2.24:** three fixed powers with nothing to set: Low 1 W, Medium half of High, High all the radio has. Medium on 70 cm is 1.8 W now instead
   of 2.9 W, not measured yet. GMRS channels 8 to 14 send next to nothing, because the amplifier can't make half a watt reliably
 - **RT-4D, KITSUNE v2.23:** more ranges for setting Low on Radio Test: D goes on to its end, E and F are new

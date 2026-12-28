@@ -1,11 +1,11 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..e4efb8591
+index 000000000..eb0c85c62
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,468 @@
+@@ -0,0 +1,480 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.24 for the Radtel RT-4D
++# KITSUNE v2.25 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -13,6 +13,18 @@ index 000000000..e4efb8591
 +
 +**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 +transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
++
++## New in v2.25
++
++**Scanning keeps the A and B halves.** A scan ended dual watch, so Home went to one large channel. Now the scan runs in the selected half
++(`ui_dual_scan()`, `core/ui/ui_dual.c`), and dual watch goes on when it stops, with the channel it stopped on. If that is the other half's channel, the other
++half is selected.
++
++**Up and Down while scanning** go on scanning, in that direction, also from a channel with a signal. They used to stop the scan.
++
++**AM squelch.** On AM only the signal's strength counted, and the noise of the air band was over that line, so AM channels were open and held a scan. The
++chip's own verdict decides now, with noise and glitches, as on FM; a carrier quiets the noise it measures. Deep modulation may lift the noise for up to half
++a second without closing it. Tried in the emulator with made-up noise, not on the air yet.
 +
 +## New in v2.24
 +
@@ -467,7 +479,7 @@ index 000000000..e4efb8591
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.24 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.25 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -10554,7 +10566,7 @@ index 1efb93282..a7843fdd4 100644
  	.battery_pct = battery_pct,
  	.volume = volume,
 diff --git a/boards/rt4d/radio_rt4d.c b/boards/rt4d/radio_rt4d.c
-index f427690c7..063f1b7d5 100644
+index f427690c7..473dc7813 100644
 --- a/boards/rt4d/radio_rt4d.c
 +++ b/boards/rt4d/radio_rt4d.c
 @@ -1,10 +1,10 @@
@@ -10672,7 +10684,7 @@ index f427690c7..063f1b7d5 100644
  // The RT-4D's analog front end, as the stock's analog-mode entry writes it. The generic BK4819 power-on table
  // carries the filter set and some of these, but not the VCO/PA bias words this board uses (0x1E, 0x1F, 0x26) and
  // not its front-end switch word (0x33). Without them the receiver is deaf and the PA stays cold.
-@@ -75,583 +109,290 @@ static void analog_setup(void)
+@@ -75,583 +109,293 @@ static void analog_setup(void)
  	bk4819_write(&dev, 0x26, 0x13A0);
  }
  
@@ -10897,7 +10909,7 @@ index f427690c7..063f1b7d5 100644
 +	now->step = 0u;
 +	if (!on_air || half_watt(air_hz)) {
 +		return false;
-+	}
+ 	}
 +	if (dir != 0 && t == 0u && low_step[g] != 0u) {
 +		t = low_step[g];
 +	} else if (dir != 0 && t == 0u) {	// from what low is now
@@ -10908,7 +10920,7 @@ index f427690c7..063f1b7d5 100644
 +		t++;
 +	} else if (dir < 0 && t > 1u) {
 +		t--;
- 	}
++	}
 +	trial = t;
 +	now->step = t;
 +	return true;
@@ -11087,7 +11099,10 @@ index f427690c7..063f1b7d5 100644
 -	}
 -	if (!rt4d_dmr_enter(0u, 0u)) {
 -		return false;
--	}
++		rt4d_rf_claim();
++		rt4d_audio_path(false, false);
++		chip_setup();
+ 	}
 -	rt4d_dmr_channel_t ch = {
 -		.power = 0u,
 -		.cc = cc,
@@ -11103,10 +11118,7 @@ index f427690c7..063f1b7d5 100644
 -	if (!rt4d_dmr_apply_channel(&ch)) {
 -		(void)rt4d_dmr_leave();
 -		return false;
-+		rt4d_rf_claim();
-+		rt4d_audio_path(false, false);
-+		chip_setup();
- 	}
+-	}
 -	dmr_on = true;
 -	rt4d_audio_set(true);
 -	return true;
@@ -11242,6 +11254,8 @@ index f427690c7..063f1b7d5 100644
 +static uint8_t sql_level = 3, sql_signal;
 +static uint8_t sql_r, sql_n, sql_g;	// the last readings, for Radio Test
 +static bool sql_heard;
++static uint32_t am_quiet_ms;	// when the chip last found the noise low enough, on AM
++#define AM_HANG_MS	500u
  
 -static bool vfo_auto_ensure_init(void)
 +static void squelch_lines(void)
@@ -11328,8 +11342,10 @@ index f427690c7..063f1b7d5 100644
 -		vfo_auto_started = true;
 -		vfo_auto_paused = false;
 -		vfo_auto_hz = hz;
--		return;
--	}
++	if (dmr_on || !rx_on) {
++		sb_str(b, "Squelch: on FM only");
+ 		return;
+ 	}
 -#endif
 -	if (vfo_auto_started && vfo_auto_hz == hz) {
 -		// tune() ran rx() (analog AF) again; restore the route the current auto state needs.
@@ -11340,10 +11356,8 @@ index f427690c7..063f1b7d5 100644
 -		} else {
 -			rt4d_audio_set(true);
 -		}
-+	if (dmr_on || !rx_on) {
-+		sb_str(b, "Squelch: on FM only");
- 		return;
- 	}
+-		return;
+-	}
 -	vfo_notice_clear();
 -	rt4d_vfo_auto_tune(&vfo_auto, hz, now, &ev);
 -	vfo_auto_started = true;
@@ -11431,6 +11445,7 @@ index f427690c7..063f1b7d5 100644
 +	rt4d_audio_path(false, false);
  	bk4819_analog_mode(&dev);
 +	set_am(false);
++	sql_heard = false;	// not the last channel's
  	bk4819_set_freq(&dev, hz);
 +	front_rx(hz);
  	// The stock's receive power word and its two-step state entry
@@ -11445,7 +11460,7 @@ index f427690c7..063f1b7d5 100644
  		bk4819_set_rx_tone(&dev, BK4819_TONE_NONE, 0);
  	}
  	bk4819_set_bandwidth(&dev, bw == RADIO_BW_25K ? BK4819_BW_25K : BK4819_BW_12K5);
-@@ -661,10 +402,15 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
+@@ -661,10 +405,15 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
  	// The chip drops the AF word across the RX transition on the first entry;
  	// writing it again after the state change is what a second tune was doing.
  	hal_delay_ms(5);
@@ -11463,7 +11478,7 @@ index f427690c7..063f1b7d5 100644
  	return true;
  }
  
-@@ -673,91 +419,175 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
+@@ -673,91 +422,175 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
  	if (!ready || !in_band(hz)) {
  		return false;
  	}
@@ -11595,7 +11610,9 @@ index f427690c7..063f1b7d5 100644
 -static bool rx_am(uint32_t hz, radio_bw_t bw)
 +// The spectrum: only the synthesizer moves, the speaker stays shut. The chip's reading follows within a few milliseconds
 +static bool level_at(uint32_t hz, int16_t *dbm)
-+{
+ {
+-	(void)hz; (void)bw;
+-	return false;	// AM receive is not wired
 +	static bool away;
 +	if (hz == 0u) {
 +		if (away && !dmr_on && rx_hz != 0u) {
@@ -11633,9 +11650,7 @@ index f427690c7..063f1b7d5 100644
 +// The broadcast receiver has the speaker: this chip stays on, the other one lives on its clock, and makes
 +// no sound; the DMR module sleeps
 +static void aside(bool on)
- {
--	(void)hz; (void)bw;
--	return false;	// AM receive is not wired
++{
 +	if (on) {
 +		rt4d_af_mute(true);
 +		if (dmr_on) {
@@ -11683,7 +11698,7 @@ index f427690c7..063f1b7d5 100644
  }
  
  static bool tx_dtmf(char digit)
-@@ -774,241 +604,93 @@ static bool tx_tail(bool on)
+@@ -774,241 +607,101 @@ static bool tx_tail(bool on)
  
  static void audio(bool on)
  {
@@ -11767,7 +11782,24 @@ index f427690c7..063f1b7d5 100644
 -#if defined(RT4D_DIAG)
 -		if ((dmask & RT4D_VFO_AUTO_EV_LOCK_DMR) != 0u) {
 -			diag_dmr_locks++;
--		}
++	if (on_air) {
++		trial_poll();
++	}
++	uint16_t r = bk4819_read(&dev, BK4819_REG_RSSI);
++	st->rssi_dbm = bk4819_rssi_dbm(r);
++	r &= 0x1FFu;
++	sql_r = (uint8_t)(r > 255u ? 255u : r);
++	sql_n = (uint8_t)(bk4819_read(&dev, 0x65) & 0x7Fu);
++	sql_g = (uint8_t)bk4819_read(&dev, 0x63);
++	// The chip's verdict, on AM too: a carrier quiets the noise it measures. Up to v2.24 the signal alone decided there, and the
++	// noise of the air band is over its line, so every AM channel was open. Deep modulation lets the noise up for a moment: it
++	// stays open that long while the signal is there
++	bool link = (bk4819_read(&dev, 0x0C) & BK4819_CSS_SQ_LINK) != 0u;
++	if (af_word == AF_AM) {
++		uint32_t now = hal_millis();
++		if (link) {
++			am_quiet_ms = now;
+ 		}
 -#else
 -		(void)dmask;
 -#endif
@@ -11781,19 +11813,9 @@ index f427690c7..063f1b7d5 100644
 -#if defined(RT4D_DIAG)
 -	if ((tmask & RT4D_VFO_AUTO_EV_FM_FALLBACK) != 0u) {
 -		diag_fm_fallbacks++;
-+	if (on_air) {
-+		trial_poll();
-+	}
-+	uint16_t r = bk4819_read(&dev, BK4819_REG_RSSI);
-+	st->rssi_dbm = bk4819_rssi_dbm(r);
-+	r &= 0x1FFu;
-+	sql_r = (uint8_t)(r > 255u ? 255u : r);
-+	sql_n = (uint8_t)(bk4819_read(&dev, 0x65) & 0x7Fu);
-+	sql_g = (uint8_t)bk4819_read(&dev, 0x63);
-+	if (af_word == AF_AM) {		// AM has no use for a noise reading: the signal alone
-+		sql_heard = sql_r >= (sql_heard ? sql_signal - SQL_ROOM : sql_signal);
++		sql_heard = link || (sql_heard && now - am_quiet_ms < AM_HANG_MS && sql_r >= sql_signal - SQL_ROOM);
 +	} else {
-+		sql_heard = (bk4819_read(&dev, 0x0C) & BK4819_CSS_SQ_LINK) != 0u;
++		sql_heard = link;
  	}
 -#else
 -	(void)tmask;
@@ -11993,7 +12015,7 @@ index f427690c7..063f1b7d5 100644
  const hal_radio_t rt4d_radio = {
  	.init = init,
  	.set_mode = set_mode,
-@@ -1017,18 +699,14 @@ const hal_radio_t rt4d_radio = {
+@@ -1017,18 +710,14 @@ const hal_radio_t rt4d_radio = {
  	.tx_off = tx_off,
  	.audio = audio,
  	.volume = volume,
@@ -20160,7 +20182,7 @@ index 7c43c2af1..982138a92 100644
 +
  #endif
 diff --git a/core/radio/radio_sm.c b/core/radio/radio_sm.c
-index 965cec218..b146aba94 100644
+index 965cec218..e2573c0d8 100644
 --- a/core/radio/radio_sm.c
 +++ b/core/radio/radio_sm.c
 @@ -10,6 +10,7 @@
@@ -20591,7 +20613,24 @@ index 965cec218..b146aba94 100644
  #endif
  	changed(sm);
  }
-@@ -10431,7 +10465,11 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
+@@ -9785,6 +9819,16 @@ void radio_sm_request(radio_sm_t *sm, const radio_req_t *req, uint32_t now_ms)
+ 		const radio_dual_ref_t *o = &sm->dual[!sm->dual_sel];
+ 		vfo_pick = o->vfo && o->pos == sm->vfo_idx ? !sm->vfo_idx : sm->vfo_idx;
+ 	}
++#endif
++#if CONFIG_SCAN
++	// Up or Down while a zone or a band is scanned, also while it stays on a signal: on from here, that way
++	if ((req->type == RREQ_CH_STEP || req->type == RREQ_VFO_STEP) && scan_on(&sm->scan) && !dual_running(sm)) {
++		if (!busy && !sm->ptt && req->arg != 0) {
++			sm->scan.dir = req->arg > 0 ? 1 : -1;
++			scan_step(sm, now_ms);
++		}
++		return;
++	}
+ #endif
+ 	if ((flags & RQ_RETUNES) != 0) {
+ 		scan_stop(sm, dual_running(sm), now_ms);	// dual watch: the change starts from the selected one
+@@ -10431,7 +10475,11 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
  		bcast_status(sm, &st);
  	else
  #endif
@@ -20943,10 +20982,18 @@ index 79bd13b4f..690327e1d 100644
  		if (woken || (int32_t)(now - next_tick) >= 0) {
  			radio_sm_tick(&sm, hal_millis());
 diff --git a/core/radio/scan.c b/core/radio/scan.c
-index 28a27f9a5..b7b24da84 100644
+index 28a27f9a5..14db61a97 100644
 --- a/core/radio/scan.c
 +++ b/core/radio/scan.c
-@@ -175,12 +175,12 @@ scan_act_t scan_poll(scan_t *s, uint32_t now_ms, bool active, bool carrier, bool
+@@ -27,6 +27,7 @@ void scan_begin(scan_t *s, uint8_t kind, const scan_cfg_t *cfg, uint32_t now_ms)
+ 	s->hi_hz = hi;
+ 	s->sweep_pos = origin_pos;
+ 	s->kind = kind;
++	s->dir = 1;
+ 	s->cfg = *cfg;
+ 	s->tuned_ms = now_ms;
+ 	phase(s, SCAN_PH_LISTEN, now_ms);
+@@ -175,12 +176,12 @@ scan_act_t scan_poll(scan_t *s, uint32_t now_ms, bool active, bool carrier, bool
  
  bool scan_pos_skipped(const scan_t *s, uint16_t pos)
  {
@@ -20961,11 +21008,35 @@ index 28a27f9a5..b7b24da84 100644
  		return false;
  	}
  	s->skip[pos / 8] |= (uint8_t)(1u << (pos % 8));
+@@ -219,7 +220,7 @@ int scan_next_pos(scan_t *s, uint16_t count, scan_usable_fn usable, void *ctx)
+ 		return s->origin_pos;
+ 	}
+ 	for (uint16_t i = 1; i <= count; i++) {
+-		uint16_t p = (uint16_t)((s->sweep_pos + i) % count);
++		uint16_t p = (uint16_t)((s->dir < 0 ? s->sweep_pos % count + count - i : s->sweep_pos + i) % count);
+ 		if (s->cfg.priority && p == s->origin_pos && count > 1) {
+ 			continue;	// visited by the priority revisits
+ 		}
+@@ -256,7 +257,9 @@ uint32_t scan_next_hz(const scan_t *s, uint32_t hz, uint32_t step)
+ 	}
+ 	uint32_t n = (s->hi_hz - s->lo_hz) / step + 1;
+ 	for (uint32_t i = 0; i < n; i++) {
+-		if (hz < s->lo_hz || hz > s->hi_hz || s->hi_hz - hz < step) {
++		if (s->dir < 0) {
++			hz = hz < s->lo_hz || hz > s->hi_hz || hz - s->lo_hz < step ? s->lo_hz + (n - 1u) * step : hz - step;
++		} else if (hz < s->lo_hz || hz > s->hi_hz || s->hi_hz - hz < step) {
+ 			hz = s->lo_hz;
+ 		} else {
+ 			hz += step;
 diff --git a/core/radio/scan.h b/core/radio/scan.h
-index 9766347db..7d99f4b03 100644
+index 9766347db..b265f706f 100644
 --- a/core/radio/scan.h
 +++ b/core/radio/scan.h
-@@ -56,7 +56,7 @@ typedef struct {
+@@ -53,10 +53,11 @@ typedef struct {
+ 	uint16_t origin_pos;
+ 	uint32_t origin_hz;
+ 	bool origin_vfo;
++	int8_t dir;		// 1 or -1: Up and Down change it while the scan runs
  	uint16_t sweep_pos;	// the zone sweep's last position (priority revisits don't move it)
  	uint8_t since_priority;	// stops since the start channel
  	// Nuisance delete: zone positions, or VFO frequencies, left out until the scan stops
@@ -21042,7 +21113,7 @@ index 34e724847..3356a4ebe 100644
  #define SETTINGS_RPT_BEACON		0x01u	// our repeater roles key an idle beacon
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..b5396b041
+index 000000000..373714deb
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -21053,7 +21124,7 @@ index 000000000..b5396b041
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.24"
++#define FIRMWARE_VERSION	"v2.25"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
@@ -21481,7 +21552,7 @@ index 521231f45..f9b4d81d3 100644
  const char *ui_screen_name(void);
  // What is on screen (screen, depth, focus, banner, lock, Find query), as of the UI task's last pass (any task)
 diff --git a/core/ui/ui_app.c b/core/ui/ui_app.c
-index 17e94769d..0d3eb95df 100644
+index 17e94769d..07da4abdd 100644
 --- a/core/ui/ui_app.c
 +++ b/core/ui/ui_app.c
 @@ -18,6 +18,7 @@
@@ -21566,7 +21637,36 @@ index 17e94769d..0d3eb95df 100644
  		return;
  	}
  	uint32_t feat = ui_svc_features();
-@@ -1222,13 +1238,13 @@ bool ui_home_key(const input_event_t *ev)
+@@ -1119,7 +1135,7 @@ void ui_scan_toggle(void)
+ {
+ #if CONFIG_DUAL_WATCH
+ 	if (ui_st.dual.on)	// dual watch is a kind of scan to the radio: a zone scan takes its place
+-		ui_dual_stop();
++		ui_dual_scan();
+ #endif
+ 	bool on = !ui_st.scanning;
+ 	if (!ui_svc_scan(on)) {
+@@ -1127,6 +1143,10 @@ void ui_scan_toggle(void)
+ 		return;
+ 	}
+ 	ui_st.scanning = on;
++#if CONFIG_DUAL_WATCH
++	if (on && ui_st.dual.scan)
++		return;		// the bar says SCAN, and a toast would cover the other channel
++#endif
+ 	ui_toast(!on ? TR(SCAN_TOAST_STOPPED, "Scan stopped") : view->vfo ?
+ 		TR(SCAN_TOAST_SCANNING_BAND, "Scanning the band") : TR(SCAN_TOAST_SCANNING_ZONE, "Scanning this zone"));
+ }
+@@ -1205,7 +1225,7 @@ bool ui_home_key(const input_event_t *ev)
+ 			entry_cancel();
+ 		// Settings > Keys > Up/Down on Home: the channel (default), the zone, or the talk target (DMR channels). The
+ 		// arrow keys only: the channel knob always steps the channel, so the two can do different jobs (#25)
+-		bool arrows = ev->action != ACT_ENC_STEP;
++		bool arrows = ev->action != ACT_ENC_STEP && !ui_st.scanning;	// while scanning: the direction it goes on in
+ 		if (arrows && !view->vfo && ui_st.updown == 1) {
+ 			zone_step(nav_dir(ev));
+ 			return true;
+@@ -1222,13 +1242,13 @@ bool ui_home_key(const input_event_t *ev)
  		}
  		return true;
  	}
@@ -21582,7 +21682,7 @@ index 17e94769d..0d3eb95df 100644
  		ui_toast(msg);
  		return true;
  	}
-@@ -1291,7 +1307,12 @@ bool ui_home_key(const input_event_t *ev)
+@@ -1291,7 +1311,12 @@ bool ui_home_key(const input_event_t *ev)
  			if (ui_st.privacy && ui_svc_privacy(false))
  				ui_st.privacy = false;
  			ui_toast(TR(HOME_TOAST_CHANGES_UNDONE, "Changes undone"));
@@ -21596,7 +21696,7 @@ index 17e94769d..0d3eb95df 100644
  		} else if (ui_st.dual.on) {
  			ui_dual_back();
  #endif
-@@ -1299,6 +1320,10 @@ bool ui_home_key(const input_event_t *ev)
+@@ -1299,6 +1324,10 @@ bool ui_home_key(const input_event_t *ev)
  		dirty = true;
  		return true;
  	case ACT_QUICK:
@@ -21607,7 +21707,7 @@ index 17e94769d..0d3eb95df 100644
  		ui_push(SCR_QUICK, 0);
  		return true;
  	case ACT_CONTEXT:
-@@ -1306,6 +1331,8 @@ bool ui_home_key(const input_event_t *ev)
+@@ -1306,6 +1335,8 @@ bool ui_home_key(const input_event_t *ev)
  			entry_commit();		// # tunes the typed frequency, like OK
  		else if (ui_st.scanning)
  			ui_push(SCR_SCAN, 0);	// skip / stay / always skip (task-flows.md 11)
@@ -21616,7 +21716,7 @@ index 17e94769d..0d3eb95df 100644
  		else
  			open_caller_actions();
  		return true;
-@@ -1471,10 +1498,6 @@ static void quick_unavailable(uint8_t kind)
+@@ -1471,10 +1502,6 @@ static void quick_unavailable(uint8_t kind)
  // squelch open (or closes it again), DMR turns digital monitor on or off. kind is QT_MONITOR or QT_HEAR_ALL
  static void quick_monitor(uint8_t kind)
  {
@@ -21627,7 +21727,7 @@ index 17e94769d..0d3eb95df 100644
  #if CONFIG_DMR
  	if (kind == QT_HEAR_ALL) {
  		if (ui_svc_hear_all(!ui_st.hear_all)) {
-@@ -1631,6 +1654,12 @@ static void quick_activate(int tile)
+@@ -1631,6 +1658,12 @@ static void quick_activate(int tile)
  		if (board.power_count >= 3u && (mid == 0 || mid >= hi))
  			mid = 1u;
  		uint8_t next = view->power < mid ? mid : view->power < hi ? hi : 0;
@@ -21640,7 +21740,7 @@ index 17e94769d..0d3eb95df 100644
  		for (int n = next - view->power; n != 0; n += n > 0 ? -1 : 1)
  			radio_req_power(n > 0 ? 1 : -1);
  		static char msg[16];
-@@ -1681,7 +1710,7 @@ bool ui_quick_key(const input_event_t *ev)
+@@ -1681,7 +1714,7 @@ bool ui_quick_key(const input_event_t *ev)
  			quick_close_editor();
  		} else if (d == 0) {
  			ui_st.quick_edit = false;
@@ -21649,7 +21749,7 @@ index 17e94769d..0d3eb95df 100644
  		} else {
  			ui_st.quick_edit = false;
  			quick_activate(d - 1);
-@@ -1700,6 +1729,11 @@ bool ui_quick_key(const input_event_t *ev)
+@@ -1700,6 +1733,11 @@ bool ui_quick_key(const input_event_t *ev)
  				TR(QUICK_TOAST_TONE_RX_AND_TX, "Tone for RX and TX") :
  				ui_st.tone_target == RADIO_TONE_TX ? TR(QUICK_TOAST_TONE_TX_ONLY, "Tone for TX only") :
  					TR(QUICK_TOAST_TONE_RX_ONLY, "Tone for RX only"));
@@ -21661,7 +21761,7 @@ index 17e94769d..0d3eb95df 100644
  		} else if (press) {
  			ui_toast(TR(TOAST_NO_ACTIONS_HERE, "No actions here"));
  		}
-@@ -1762,6 +1796,13 @@ bool ui_diag_key(const input_event_t *ev)
+@@ -1762,6 +1800,13 @@ bool ui_diag_key(const input_event_t *ev)
  		ui_st.diag_first = ui_diag_next_page(ui_st.diag_first);	// * pages through the board's lines
  		return true;
  	}
@@ -21675,7 +21775,7 @@ index 17e94769d..0d3eb95df 100644
  	if (ev->action == ACT_BACK || ev->action == ACT_SELECT)
  		return false;
  	if (ev->action >= ACT_DIGIT_0 && ev->action <= ACT_DIGIT_9 && !view->vfo)
-@@ -2012,6 +2053,13 @@ static void list_draw(const ui_scr_def_t *d)
+@@ -2012,6 +2057,13 @@ static void list_draw(const ui_scr_def_t *d)
  		sb_chr(&b, '_');
  		l.header = header;
  	}
@@ -21689,7 +21789,7 @@ index 17e94769d..0d3eb95df 100644
  	ui_draw_list(view, &ui_st, &l);
  }
  
-@@ -2052,7 +2100,7 @@ void ui_app_init(void)
+@@ -2052,7 +2104,7 @@ void ui_app_init(void)
  	stack[0].scr = SCR_HOME;
  	for (uint8_t id = 0; id < UI_SET_COUNT; id++)
  		ui_svc_apply(id, ui_svc_setting_get(id));
@@ -21698,7 +21798,7 @@ index 17e94769d..0d3eb95df 100644
  					  UI_SET_ALIAS_SHOW, UI_SET_PTT_LOCKED, UI_SET_HEAR_ALL_DEFAULT, UI_SET_MESSAGE_TONE,
  					  UI_SET_UPDOWN_HOME, UI_SET_LABEL_FIRST, UI_SET_LOW_BATTERY, UI_SET_AUTO_OFF_MIN, UI_SET_THEME, UI_SET_ACCENT,
  					  UI_SET_STRIP, UI_SET_VIBRATE, UI_SET_VOLUME, UI_SET_LANGUAGE,
-@@ -2128,6 +2176,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
+@@ -2128,6 +2180,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
  		break;
  	case UI_SET_HINTS: ui_st.hints = v != 0; break;
  	case UI_SET_LARGE_TEXT: ui_st.large_text = v != 0; break;
@@ -21706,7 +21806,7 @@ index 17e94769d..0d3eb95df 100644
  	case UI_SET_AUTO_LOCK_S: ui_st.auto_lock_s = clamp_u16(v); break;
  	case UI_SET_ALIAS_SHOW: ui_st.alias_show = v != 0; break;
  	case UI_SET_HEAR_ALL_DEFAULT:
-@@ -2152,7 +2201,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
+@@ -2152,7 +2205,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
  	case UI_SET_AUTO_OFF_MIN: ui_st.auto_off_min = clamp_u16(v); off_warned = false; break;
  	case UI_SET_PTT_LOCKED:
  		ui_st.ptt_locked = v != 0;
@@ -21715,7 +21815,7 @@ index 17e94769d..0d3eb95df 100644
  		break;
  	case UI_SET_THEME:
  		ui_theme_set((uint8_t)v);
-@@ -2179,6 +2228,11 @@ void ui_apply_setting(uint8_t id, int32_t v)
+@@ -2179,6 +2232,11 @@ void ui_apply_setting(uint8_t id, int32_t v)
  bool ui_app_key_while_dark(const input_event_t *ev)
  {
  	// PTT and Monitor are live keys; Emergency sends only its long press, so a dark screen must not eat it
@@ -21727,7 +21827,7 @@ index 17e94769d..0d3eb95df 100644
  	return ev->action == ACT_PTT || ev->action == ACT_MONITOR || ev->action == ACT_EMERGENCY;
  }
  
-@@ -2242,10 +2296,52 @@ void ui_app_key(const input_event_t *ev)
+@@ -2242,10 +2300,52 @@ void ui_app_key(const input_event_t *ev)
  			return;
  		ev = &home_ev;
  	}
@@ -21780,7 +21880,7 @@ index 17e94769d..0d3eb95df 100644
  	if (ev->action == ACT_PTT && ev->gesture == GESTURE_DOWN && ui_st.locked && !ui_st.ptt_locked) {
  		// The input layer kept this press from the radio (Settings > Key lock > PTT when locked)
  		ui_svc_beep(UI_BEEP_ERROR);
-@@ -2351,7 +2447,14 @@ void ui_app_key(const input_event_t *ev)
+@@ -2351,7 +2451,14 @@ void ui_app_key(const input_event_t *ev)
  		ui_go_home();
  		return;
  	}
@@ -21796,7 +21896,7 @@ index 17e94769d..0d3eb95df 100644
  		if (!CONFIG_DMR || view->ch.mode != RADIO_MODE_DMR)
  			ui_toast(TR(TALK_WHY_DMR_CHANNELS_ONLY, "Talk target: DMR channels only"));
  		else if (stack[sp].scr != SCR_PICKER)
-@@ -2387,12 +2490,31 @@ void ui_app_key(const input_event_t *ev)
+@@ -2387,12 +2494,31 @@ void ui_app_key(const input_event_t *ev)
  		case ACT_SPLIT:
  			ui_split_key();
  			return;
@@ -21829,7 +21929,7 @@ index 17e94769d..0d3eb95df 100644
  			if (ab)
  				ui_svc_beep(UI_BEEP_KEY);
  			return;
-@@ -2433,12 +2555,14 @@ void ui_app_key(const input_event_t *ev)
+@@ -2433,12 +2559,14 @@ void ui_app_key(const input_event_t *ev)
  		}
  	}
  	// Lower side key quick press: cycle FM / DMR / P25 / NXDN while in the VFO
@@ -21845,7 +21945,7 @@ index 17e94769d..0d3eb95df 100644
  		vfo_key();
  		return;
  	}
-@@ -2480,7 +2604,7 @@ void ui_app_key(const input_event_t *ev)
+@@ -2480,7 +2608,7 @@ void ui_app_key(const input_event_t *ev)
  	}
  	// QUICK opens quick settings from any screen; BACK returns to where the user was
  	const ui_scr_def_t *d = ui_scr[stack[sp].scr];
@@ -21854,7 +21954,7 @@ index 17e94769d..0d3eb95df 100644
  			stack[sp].scr != SCR_DIAG && stack[sp].scr != SCR_HOME && !typing &&
  			!ON_BL_TEST()) {	// * steps the rate in the backlight tests
  		ui_push(SCR_QUICK, 0);
-@@ -2811,6 +2935,9 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
+@@ -2811,6 +2939,9 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
  #endif
  	if (ui_st.entry && (now - entry_last >= ENTRY_TIMEOUT_MS || !view->vfo))
  		entry_cancel();
@@ -21864,7 +21964,7 @@ index 17e94769d..0d3eb95df 100644
  	uint16_t unread = ui_svc_msg_unread();
  	unread += aprs_unread();
  	if (unread != ui_st.unread) {
-@@ -2904,6 +3031,11 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
+@@ -2904,6 +3035,11 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
  		serial_seen = serial;
  		dirty = true;
  	}
@@ -21876,7 +21976,7 @@ index 17e94769d..0d3eb95df 100644
  	bool has_batt = board_has_battery();
  	uint8_t bat = has_batt && board.power != NULL && board.power->battery_pct != NULL ? board.power->battery_pct() : 0;
  	ui_st.no_battery = !has_batt;
-@@ -2914,7 +3046,11 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
+@@ -2914,7 +3050,11 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
  	ui_st.battery_pct = bat;
  	battery_tick(v);
  	// A banner's countdown ticks; one that waits for the user has none
@@ -22200,7 +22300,7 @@ index 000000000..0381da826
 +}
 +#endif
 diff --git a/core/ui/ui_dual.c b/core/ui/ui_dual.c
-index 4a22e9b07..37d3ccfa8 100644
+index 4a22e9b07..12245d395 100644
 --- a/core/ui/ui_dual.c
 +++ b/core/ui/ui_dual.c
 @@ -107,11 +107,10 @@ static bool find_code(int32_t code, uint16_t first, ui_dual_ref_t *r)
@@ -22316,7 +22416,21 @@ index 4a22e9b07..37d3ccfa8 100644
  		// Home commits typed VFO digits with #; the actions open only with no entry in progress.
  		ui_push(SCR_DUAL, 0);
  		return true;
-@@ -1018,9 +1024,12 @@ static bool resume_poll(ui_dual_t *d, const radio_view_t *v)
+@@ -820,7 +826,12 @@ bool ui_dual_zone_home(void)
+ void ui_dual_key(void)
+ {
+ 	ui_go_home();
+-	if (dual()->on) {
++	if (dual()->scan) {
++		ui_toast(TR(DUAL_TOAST_OFF_SCANNING, "Dual watch off: scanning"));
++		dual()->scan = false;		// the scan goes on alone
++		b_known = true;
++		state_save();
++	} else if (dual()->on) {
+ 		ui_dual_stop();
+ 	} else if (b_last()) {
+ 		ui_dual_start(&ref[1]);
+@@ -1018,9 +1029,12 @@ static bool resume_poll(ui_dual_t *d, const radio_view_t *v)
  		return false;
  	uint8_t sel = (code & UI_DUAL_B_SEL) ? 1 : 0;
  	ui_dual_ref_t other;
@@ -22331,7 +22445,81 @@ index 4a22e9b07..37d3ccfa8 100644
  	ref[!sel] = other;
  	if (ref_same(&ref[0], &ref[1]) || !ui_svc_dual(ref, sel))
  		return false;
-@@ -1315,9 +1324,9 @@ static bool pick_raw_label(uint16_t raw, char *buf, uint8_t len)
+@@ -1074,6 +1088,64 @@ bool ui_dual_vfo_key(void)
+ 	return true;
+ }
+ 
++// Up to v2.24 a scan ended the watch, and with it the two halves of Home. Now the selected half shows the scan, the other one stays, and
++// when the scan ends the watch goes on with the channel it ended on
++static ui_dual_ref_t scan_from;		// the selected channel before the scan
++static uint32_t scan_ms;
++static bool scan_seen;			// the radio's view has shown it
++#define SCAN_GRACE_MS	800u
++
++void ui_dual_scan(void)
++{
++	ui_dual_t *d = dual();
++	if (!d->on)
++		return;
++	ui_svc_dual(NULL, 0);		// the radio goes to the selected channel
++	off_ms = scan_ms = ui_st.now_ms;
++	d->on = false;			// not saved: a radio switched off now comes back with the watch
++	d->scan = true;
++	d->back_to = d->rx = UI_DUAL_NONE;
++	scan_seen = false;
++	scan_from = ref[d->sel];
++	snap[d->sel].valid = false;
++}
++
++static bool scan_tick(ui_dual_t *d, const radio_view_t *v)
++{
++	ui_dual_ref_t here;
++	ui_dual_pane_t *p = &d->pane[d->sel];
++	bool runs = v->scan != 0 && v->scan != 3 /* SCAN_DUAL */, dirty = false;
++	scan_seen = scan_seen || runs;
++	ref_here(v, &here);
++	if (!ref_same(&here, &ref[d->sel]) || (here.vfo && p->rx_hz != v->ch.rx_hz)) {
++		ref[d->sel] = here;
++		pane_fill(d->sel);
++		if (here.vfo)
++			p->rx_hz = v->ch.rx_hz;
++		dirty = true;
++	}
++	bool rx = v->state == RS_RX;
++	if (p->rx != rx) {
++		p->rx = rx;
++		dirty = true;
++	}
++	if (d->pane[!d->sel].rx) {
++		d->pane[!d->sel].rx = false;
++		dirty = true;
++	}
++	if (runs || (!scan_seen && ui_st.now_ms - scan_ms < SCAN_GRACE_MS) || v->state == RS_TX || v->state == RS_TX_DENIED || v->hotspot)
++		return dirty;
++	d->scan = false;
++	uint8_t sel = d->sel;
++	if (ref_same(&ref[0], &ref[1])) {	// it ended on the other half's channel: that one is selected
++		ref[sel] = scan_from;
++		sel = !sel;
++	}
++	if (apply(sel))
++		watch_on(d);
++	return true;
++}
++
+ // Every UI tick: which panes hear a call (both at once on a radio with two receivers), the last calls and their
+ // panes, the watch going on after a transmission. True: redraw
+ // Not inlined: its frame would add to ui_task's, which is on the UI's deepest drawing path (stack-check.md)
+@@ -1091,6 +1163,8 @@ __attribute__((noinline)) bool ui_dual_tick(const radio_view_t *v, uint32_t now)
+ 		return false;	// a zone write under way: the codeplug and the zone indexes are read once it is done
+ 	follow_zones(d);
+ #endif
++	if (d->scan)
++		return scan_tick(d, v);
+ 	if (!d->on)
+ 		return resume_poll(d, v) || adopt_poll(d, v);
+ 	if (v->hotspot)
+@@ -1315,9 +1389,9 @@ static bool pick_raw_label(uint16_t raw, char *buf, uint8_t len)
  		sb_str(&b, TR(WORD_ZONE, "Zone"));
  		return true;
  	}
@@ -22343,7 +22531,7 @@ index 4a22e9b07..37d3ccfa8 100644
  	sb_chr(&b, ' ');
  	sb_str(&b, name);
  	return true;
-@@ -1354,7 +1363,7 @@ static void pick_item(uint16_t i, ui_item_t *it)
+@@ -1354,7 +1428,7 @@ static void pick_item(uint16_t i, ui_item_t *it)
  		}
  		return;
  	}
@@ -23501,7 +23689,7 @@ index 99a280107..f2f89a028 100644
  #if DATA_IDS
  	[SCR_DATA_SERVICES] = &ds_screen,
 diff --git a/core/ui/ui_nav.h b/core/ui/ui_nav.h
-index 01f548ce7..fbd2a72c9 100644
+index 01f548ce7..a8f90644d 100644
 --- a/core/ui/ui_nav.h
 +++ b/core/ui/ui_nav.h
 @@ -47,6 +47,13 @@ typedef enum {
@@ -23531,8 +23719,16 @@ index 01f548ce7..fbd2a72c9 100644
  extern ui_state_t ui_st;
  extern ui_target_t ui_target;		// the target of SCR_ACTIONS / SCR_COMPOSE
  // The screens' one zone record for reading a zone and being done with it (a zone is too big for the UI task's stack,
+@@ -177,6 +190,7 @@ void item_num_set(ui_item_t *it, uint16_t n);
+ // Dual watch (ui_dual.c, docs/ux/dual-watch.md)
+ void ui_dual_reset(void);			// at ui_app_init
+ bool ui_dual_start(const ui_dual_ref_t *b);	// A = the channel on view, B = b; false with a toast when it can't
++void ui_dual_scan(void);			// a scan takes the selected channel's place; the watch goes on when it ends
+ void ui_dual_stop(void);			// off, staying on the selected channel
+ void ui_dual_select(uint8_t pane);		// PTT and the keys on pane 0 (A) or 1 (B)
+ void ui_dual_ab_key(void);			// the A/B key: the other channel (a toast when the watch is off)
 diff --git a/core/ui/ui_screens.c b/core/ui/ui_screens.c
-index 33f6f9c52..1a241b34b 100644
+index 33f6f9c52..42e4de8d9 100644
 --- a/core/ui/ui_screens.c
 +++ b/core/ui/ui_screens.c
 @@ -1,8 +1,14 @@
@@ -24099,7 +24295,7 @@ index 33f6f9c52..1a241b34b 100644
 +		sb_init(&b, c, sizeof c);
 +		home_tone(&b, &v->ch.tx_tone, &v->ch.rx_tone);
 +		str_copy(d, sizeof d, v->am ? "AM" : v->ch.bw == RADIO_BW_25K ? "FM" : "NFM");
-+		if (!s->dual.on) {
++		if (!s->dual.on && !s->dual.scan) {
 +			sb_init(&b, sq, sizeof sq);
 +			sb_str(&b, "SQ");
 +			sb_u32(&b, v->squelch, 1);
@@ -24261,7 +24457,7 @@ index 33f6f9c52..1a241b34b 100644
 +{
 +	gfx_clear(ui_col.bg);
 +	home_bar(v, s);
-+	if (s->dual.on) {
++	if (s->dual.on || s->dual.scan) {
 +		home_pane(v, s, 0);
 +		home_pane(v, s, 1);
 +		if (!s->dual.pane[0].rx && !s->dual.pane[1].rx)
@@ -24664,7 +24860,7 @@ index 33f6f9c52..1a241b34b 100644
  	gfx_clear(ui_col.bg);
  	gfx_text(f, 0, y, TR(TITLE_DIAGNOSTICS, "Diagnostics"), ui_col.warn);
 diff --git a/core/ui/ui_screens.h b/core/ui/ui_screens.h
-index a2e7b5f98..add8a5e0a 100644
+index a2e7b5f98..efc548d15 100644
 --- a/core/ui/ui_screens.h
 +++ b/core/ui/ui_screens.h
 @@ -18,7 +18,12 @@
@@ -24680,7 +24876,15 @@ index a2e7b5f98..add8a5e0a 100644
  #define UI_TALL_PX	200	// displays at least this high keep the whole status strip above a screen's title row
  #define UI_BANNER_TEXT	64	// two lines at the widest display class
  
-@@ -113,6 +118,7 @@ typedef struct {
+@@ -88,6 +93,7 @@ typedef struct {
+ 	bool talk_back;		// the setting: after a call on the other channel, PTT talks there a while
+ 	uint8_t back_to;	// talk back running: the pane selected before it, UI_DUAL_NONE when none runs
+ 	uint32_t back_ms;	// ... when it goes back (moved on by a call or a transmission there)
++	bool scan;		// a scan runs in pane sel; the watch goes on after it (ui_dual_scan)
+ } ui_dual_t;
+ #endif
+ 
+@@ -113,6 +119,7 @@ typedef struct {
  	uint8_t usb_net;	// UI_USB_NET_*: the status strip's USB network word and link arrows
  	uint8_t gps;		// UI_GPS_*: the status strip's GPS icon
  	bool hints;		// the hint row is shown (Settings > Display)
@@ -24688,7 +24892,7 @@ index a2e7b5f98..add8a5e0a 100644
  	bool large_text;	// Home shows only the channel and the talk target (Settings > Display)
  	bool privacy;		// the next DMR transmission is encrypted
  	bool hear_all;		// hear all latched (quick tile 5 on DMR); follows the radio view where the radio has it
-@@ -258,6 +264,8 @@ int ui_list_rows(const ui_list_t *l);
+@@ -258,6 +265,8 @@ int ui_list_rows(const ui_list_t *l);
  bool ui_list_body_fits(const ui_state_t *s, const ui_list_t *l);
  
  // The boot screen: the mark, the name, the owner's two boot text lines (empty: left out), board and version

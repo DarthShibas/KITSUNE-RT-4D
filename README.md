@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.51, and KITSUNE v2.24 for the Radtel RT-4D
+# KITSUNE CPS 2.51, and KITSUNE v2.25 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -52,6 +52,9 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 
 Firmware since then, on the Firmware page of the program:
 
+- **RT-4D, KITSUNE v2.25:** the screen keeps A and B while it scans, and dual watch goes on afterwards
+- **RT-4D:** Up and Down while scanning go on in that direction instead of stopping the scan
+- **RT-4D:** the squelch works on AM. Before, noise in the air band opened it and held the scan
 - **RT-4D, KITSUNE v2.24:** three fixed powers with nothing to set: Low 1 W, Medium half of High, High all the radio has. Medium on 70 cm is 1.8 W now instead
   of 2.9 W, not measured yet. GMRS channels 8 to 14 send next to nothing, because the amplifier can't make half a watt reliably
 - **RT-4D, KITSUNE v2.23:** more ranges for setting Low on Radio Test: D goes on to its end, E and F are new
@@ -65,7 +68,7 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 |---|---|
 | [KITSUNE-CPS-2.51.dmg](downloads/KITSUNE-CPS-2.51.dmg) | The Mac program. Contains the firmware files for four radios |
 | [KITSUNE-CPS-2.51-mac.zip](downloads/KITSUNE-CPS-2.51-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v2.24_RT-4D.bin](firmware/KITSUNE_v2.24_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE_v2.25_RT-4D.bin](firmware/KITSUNE_v2.25_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
@@ -182,7 +185,7 @@ On the RT-4D:
 
 ## Build
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.24.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.25.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).

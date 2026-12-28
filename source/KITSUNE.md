@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.24 for the Radtel RT-4D
+# KITSUNE v2.25 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -7,6 +7,18 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
+
+## New in v2.25
+
+**Scanning keeps the A and B halves.** A scan ended dual watch, so Home went to one large channel. Now the scan runs in the selected half
+(`ui_dual_scan()`, `core/ui/ui_dual.c`), and dual watch goes on when it stops, with the channel it stopped on. If that is the other half's channel, the other
+half is selected.
+
+**Up and Down while scanning** go on scanning, in that direction, also from a channel with a signal. They used to stop the scan.
+
+**AM squelch.** On AM only the signal's strength counted, and the noise of the air band was over that line, so AM channels were open and held a scan. The
+chip's own verdict decides now, with noise and glitches, as on FM; a carrier quiets the noise it measures. Deep modulation may lift the noise for up to half
+a second without closing it. Tried in the emulator with made-up noise, not on the air yet.
 
 ## New in v2.24
 
@@ -461,7 +473,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.24 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.25 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

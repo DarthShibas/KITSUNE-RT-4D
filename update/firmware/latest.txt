@@ -1,7 +1,8 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.24_RT-4D.bin 218640 f2703b5f3f6741693e7bc4a46b390bf5e1ad49fd10b46e25b3db5217c95c9722 2.47 KITSUNE v2.24
-note rt4d Three fixed powers with nothing to set: Low 1 W, Medium half of High, High all the radio has. Medium on 70 cm is 1.8 W now instead of 2.9 W, not measured yet
-note rt4d GMRS channels 8 to 14 send next to nothing, because the amplifier can't make half a watt reliably
+fw rt4d KITSUNE_v2.25_RT-4D.bin 219448 0e367f1a34a7fb51af4389a2eb62b4fd99f5b2249984a287b86edc5e919dc4a2 2.47 KITSUNE v2.25
+note rt4d The screen keeps A and B while it scans, and dual watch goes on afterwards
+note rt4d Up and Down while scanning go on in that direction instead of stopping the scan
+note rt4d The squelch works on AM. Before, noise in the air band opened it and held the scan. Tried in an emulator, not on the air yet
 fw rt752 MIKA_v2.4_RT-752.bin 122880 81552120bd050ed060b7a38d5a0f3ad36a52ebdcfb2351636833d1c06ae2ca89 2.45 MIKA v2.4
 note rt752 Medium is half of High: 5.75 W on 2 m, 4.25 W on 70 cm. Low 1 W and High as before
 note rt752 Monitor opens the side that is chosen, and with dual watch off the radio goes back to that side
