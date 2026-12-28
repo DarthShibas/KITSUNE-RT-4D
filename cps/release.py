@@ -8,8 +8,9 @@ before goes to the top of CHANGELOG.md, with the new one above it. Take new pict
 New firmware for a radio alone doesn't need a new version: release_firmware.py. Firmware that is new here is put on its list as well,
 for this version of the program and later."""
 import glob, hashlib, shutil, os, re, subprocess, sys, zipfile
-import release_firmware as RF
+import release_firmware as RF, lists
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+lists.copy()
 rd = lambda p: open(p, "rb").read()
 sha = lambda b: hashlib.sha256(b).hexdigest()
 V = re.search(r'id="ver">Version ([\d.]+)<', rd("index.html").decode())[1]
@@ -23,7 +24,7 @@ subprocess.run(["perl", "-c", "server.pl"], check=True)
 if shutil.which("node"):
     for f in glob.glob("radios/*.js"): subprocess.run(["node", "--check", f], check=True)  # a broken one would be missing from the menu
 # the bundle: a line for each file (checksum, size, name), an empty line, then the files one after another
-files = ["index.html", "server.pl"] + sorted(glob.glob("radios/*") + glob.glob("firmware/*.bin") + ["firmware/published.txt"]) + sorted(glob.glob("licenses/*"))
+files = ["index.html", "server.pl", "rules.txt", "bands.txt"] + sorted(glob.glob("radios/*") + glob.glob("firmware/*.bin") + ["firmware/published.txt"]) + sorted(glob.glob("licenses/*"))
 head, body = [], b""
 for f in files:
     n = f.replace("licenses/", ""); d = rd(f)

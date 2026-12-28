@@ -100,6 +100,21 @@ sub fwhave {	# what was fetched, if it is still whole
 	return join '', grep { /^$fwline$/m && Digest::SHA::sha256_hex(slurp("$fwdir/$2") // '') eq $4 } @t;
 }
 
+# The lists behind FCC rules and Band plan: the one on GitHub, or the one that came with the program if that can't be had, isn't right or is older
+my $lfrom = qr{https://(?:[\w-]+\.)*(?:gov|arrl\.org|ncvec\.org)/[^\s|<>"]*};
+my $lnum = qr/\d+(?:\.\d+)?/;
+my %lline = (
+	rules => qr/item (?:rule|exam|idea) \w+ \d{4}-\d\d-\d\d (?:\d{4}-\d\d-\d\d|none) [TGEM]+|(?:title|text|do) [^\n]+|link [^\n|]+\|$lfrom/,
+	bands => qr/band (?:shortwave|vhf) $lnum $lnum [^\n]+|(?:use|also) [^\n]+|seg [TGE]+ $lnum $lnum (?:cw|data|voice|all)|power [TGE]+ [^\n]+|spot (?:cw|data|voice|all|listen|dial) $lnum(?:-$lnum)? [^\n]+|chan [MN] [^\n|]+\|$lnum(?: $lnum)*\|[^\n|]+\|[^\n|]+|about [TGEMN]+ [^\n]+|link [^\n|]+\|$lfrom/);
+sub list {
+	my ($n, $new) = @_; my $have = slurp("$dir/$n.txt") // '';
+	return "program\n$have" unless $new;
+	my $t = fetch("$n.txt", 100_000, 8) // return "offline\n$have";
+	my $head = 'KITSUNE-' . uc($n) . ' 1';
+	return "program\n$have" unless $t =~ /\A$head\nchecked (\d{4}-\d\d-\d\d)\n(?:$lline{$n}\n)+\z/;
+	my $at = $1; my ($mine) = $have =~ /^checked (\S+)/m;
+	return $at lt ($mine // '') ? "program\n$have" : "github\n$t";
+}
 # Is a firmware file one that was published? By its checksum, in the list that came with the program, then in the newest one on GitHub.
 # Gives back its name, nothing, or ? when it isn't in the first and the second couldn't be had
 sub published {
@@ -288,6 +303,7 @@ sub handle {
 	if ($path eq '/fwnews') { my $t = fwnews(8); return defined $t ? reply($c, '200 OK', 'text/plain; charset=utf-8', $t) : fail($c, "Couldn't reach GitHub. Check the internet connection and try again.") }
 	if ($path eq '/fwhave') { return reply($c, '200 OK', 'text/plain; charset=utf-8', fwhave()) }
 	if ($path eq '/fwget') { my $e = fwget(arg($q, 'id')); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
+	if ($path eq '/list') { my $n = arg($q, 'f'); return exists $lline{$n} ? reply($c, '200 OK', 'text/plain; charset=utf-8', list($n, arg($q, 'new'))) : fail($c, 'No such list.') }
 	if ($path eq '/published') { my $n = published($body); $last = time; return reply($c, '200 OK', 'text/plain', $n) }
 	if ($path eq '/restart') {
 		return fail($c, 'The cable is in use.') if defined $fd;

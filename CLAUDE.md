@@ -10,6 +10,8 @@
   program first, then the firmware with `--cps`
 - `release_firmware.py` writes what is new into the radio's file in `cps/radios/`. The other texts there ("about") say what the firmware is now, without
   a history. What several radios need is in `cps/index.html`, once
+- The pages FCC rules and Band plan come from `update/rules.txt` and `update/bands.txt`, without a new CPS version: change the list there, set its
+  `checked` date, run `cps/lists.py` and push. Facts only from the Federal Register, the FCC, the ARRL or the NCVEC, and open every link before
 - `update/firmware/published.txt` has the checksum of every firmware version ever published. `release_firmware.py` adds to it; never remove a line
 - After a change in the program run `cps/tests/page.py` and `same.py`. They need no private files
 - A new radio needs `who(port)` in its file: it tells whether this radio is on the cable, without changing anything. One that works through its

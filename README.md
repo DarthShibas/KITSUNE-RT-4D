@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.62, and KITSUNE v2.25 for the Radtel RT-4D
+# KITSUNE CPS 2.63, and KITSUNE v2.25 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -35,6 +35,7 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - **Full backup and firmware install**, with the steps for the radio you chose. Before it installs, it asks the radio which one it is, and
   stops when it is another one. A firmware file from elsewhere is compared with every version we published
 - **Newer firmware for each radio** with one button on its Firmware page, and an Update button for the program itself
+- **FCC rules and Band plan:** what changed for hams and GMRS and when it starts, and where your license lets you transmit
 - All DMR users from RadioID.net, packed so that every one fits into the RT-4D
 - Everything stays on your Mac
 
@@ -49,17 +50,16 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.62
+## New in CPS 2.63
 
-- **New radio: Explorer QRZ-1**, with the firmware it came with: its 200 channels, its settings, CSV files, a backup before every write, and copying
-  from and to the other radios
-- **QRZ-1:** opens CHIRP's .img files and the .QRZ1 files of RT Systems. In those it takes the channels and settings you edited, and not the older
-  copy of the radio that is in the same file
-- **QRZ-1, FM broadcast:** its 24 stations, also from and to CSV files. The radio keeps no names for them
-- **QRZ-1:** a page for the VFO of each side and band, and one that shows what its buttons do. They are fixed in its maker's firmware
-- **QRZ-1:** the area with the transmit limits and the calibration is never written. A radio that was unlocked for MARS and CAP stays unlocked
-- **QRZ-1:** a TYT TH-UV88, its relative, is left alone
-- Tried with a simulated QRZ-1, files of a real one, and compared with CHIRP. Not on a real one through the cable yet
+- **New page FCC rules:** the newest changes for Technician, General, Extra and GMRS in plain words, each with the date it was made and the date it
+  starts. What is coming is on top, and what is only proposed is kept apart. The license fee goes to $45 on January 27, 2027
+- **New page Band plan:** choose your license and see your part of every ham band as a picture, with the usual places for calling, repeaters and FT8.
+  Also the channels of GMRS, FRS and MURS
+- **May I transmit on …?** Type a frequency on the Band plan page, and it says who may use it and for what
+- Both pages come from lists on GitHub, so they change without a new version of the program. Without internet they show the lists that came with it
+- They are summaries, with links to the FCC, the Federal Register and the ARRL. What counts is the text there
+- Tried in a browser on a computer, not yet on a Mac
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) describes the RT-4D firmware.
 
@@ -67,8 +67,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.62.dmg](downloads/KITSUNE-CPS-2.62.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.62-mac.zip](downloads/KITSUNE-CPS-2.62-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.63.dmg](downloads/KITSUNE-CPS-2.63.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.63-mac.zip](downloads/KITSUNE-CPS-2.63-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.25_RT-4D.bin](firmware/KITSUNE_v2.25_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.

@@ -1,0 +1,164 @@
+KITSUNE-BANDS 1
+checked 2026-12-28
+band shortwave 1.8 2 160 meters
+use At night, a few hundred miles and more. Needs a very long antenna.
+seg GE 1.8 2 all
+spot data 1.84 FT8
+spot voice 1.843-2 voice, on LSB
+band shortwave 3.5 4 80 meters
+use Evenings and nights, around your state and the ones next to it. Voice is on LSB.
+seg T 3.525 3.6 cw
+seg G 3.525 3.6 data
+seg G 3.8 4 voice
+seg E 3.5 3.6 data
+seg E 3.6 4 voice
+power T 200 watts
+spot data 3.573 FT8
+spot voice 3.845 pictures (SSTV)
+spot voice 3.885 AM calling
+band shortwave 5.33 5.407 60 meters
+use Between 80 and 40 meters in every way. Four single channels and one small piece of band.
+seg GE 5.3306 5.3334 all
+seg GE 5.3466 5.3494 all
+seg GE 5.3515 5.3665 all
+seg GE 5.3716 5.3744 all
+seg GE 5.4036 5.4064 all
+power GE 9.15 watts ERP from 5.3515 to 5.3665, and 100 watts ERP on the four channels. ERP counts the antenna too
+spot dial 5.3305 first channel, on USB
+spot dial 5.3465 second channel, on USB
+spot data 5.357 FT8
+spot dial 5.3715 third channel, on USB
+spot dial 5.4035 fourth channel, on USB
+also Others come first here. If they need the frequency, stop.
+band shortwave 7 7.3 40 meters
+use The best all-round band: a few hundred miles by day, much farther at night. Voice is on LSB.
+seg T 7.025 7.125 cw
+seg G 7.025 7.125 data
+seg G 7.175 7.3 voice
+seg E 7 7.125 data
+seg E 7.125 7.3 voice
+power T 200 watts
+spot data 7.074 FT8
+spot voice 7.171 pictures (SSTV)
+spot voice 7.29 AM calling
+band shortwave 10.1 10.15 30 meters
+use Far away, by day and by night. No voice here for anybody.
+seg GE 10.1 10.15 data
+power GE 200 watts
+spot data 10.136 FT8
+band shortwave 14 14.35 20 meters
+use The band for the whole world, mostly by day. Voice is on USB.
+seg G 14.025 14.15 data
+seg G 14.225 14.35 voice
+seg E 14 14.15 data
+seg E 14.15 14.35 voice
+spot data 14.074 FT8
+spot listen 14.1 beacons from all over the world. Only listen here
+spot voice 14.23 pictures (SSTV)
+spot voice 14.286 AM calling
+band shortwave 18.068 18.168 17 meters
+use Like 20 meters, but quieter. Voice is on USB.
+seg GE 18.068 18.11 data
+seg GE 18.11 18.168 voice
+spot data 18.1 FT8
+band shortwave 21 21.45 15 meters
+use Far away by day, when the sun is active. Voice is on USB.
+seg T 21.025 21.2 cw
+seg G 21.025 21.2 data
+seg G 21.275 21.45 voice
+seg E 21 21.2 data
+seg E 21.2 21.45 voice
+power T 200 watts
+spot data 21.074 FT8
+spot voice 21.34 pictures (SSTV)
+band shortwave 24.89 24.99 12 meters
+use Like 15 and 10 meters: far away by day, when the sun is active. Voice is on USB.
+seg GE 24.89 24.93 data
+seg GE 24.93 24.99 voice
+spot data 24.915 FT8
+band shortwave 28 29.7 10 meters
+use Around town at any time, and around the world when the sun is active. The one shortwave band where Technicians have voice.
+seg T 28 28.3 data
+seg T 28.3 28.5 voice
+seg GE 28 28.3 data
+seg GE 28.3 29.7 voice
+power T 200 watts
+spot data 28.074 FT8
+spot listen 28.2-28.3 beacons. Only listen here
+spot voice 28.4 calling, on USB
+spot voice 29-29.2 AM
+spot voice 29.52-29.59 what you send to a repeater
+spot voice 29.6 FM, radio to radio
+spot voice 29.61-29.7 repeaters, what you hear
+also For Technicians voice means SSB. No FM, no AM and no pictures.
+band vhf 50 54 6 meters
+use Around town, and suddenly a thousand miles, mostly in early summer.
+seg TGE 50 50.1 cw
+seg TGE 50.1 54 all
+spot voice 50.125 SSB calling
+spot data 50.313 FT8
+spot voice 52.525 FM, radio to radio
+band vhf 144 148 2 meters
+use The most used band for handhelds: FM, repeaters, around town and farther over a repeater.
+seg TGE 144 144.1 cw
+seg TGE 144.1 148 all
+spot data 144.174 FT8
+spot voice 144.2 SSB calling
+spot all 144.6-144.9 what you send to a repeater
+spot all 145.2-145.5 repeaters, what you hear
+spot listen 145.8-146 satellites. No FM chats here
+spot all 146.01-146.37 what you send to a repeater
+spot voice 146.52 FM calling, radio to radio. The one to know
+spot all 146.61-147.39 repeaters, what you hear
+spot voice 147.42-147.57 FM, radio to radio
+spot all 147.6-147.99 what you send to a repeater
+band vhf 222 225 1.25 meters
+use Like 2 meters, with fewer people. Most radios don’t have it.
+seg TGE 222 225 all
+spot voice 222.1 SSB and Morse calling
+spot all 222.25-223.38 what you send to a repeater
+spot voice 223.4-223.52 FM, radio to radio
+spot all 223.85-224.98 repeaters, what you hear
+band vhf 420 450 70 cm
+use The other band every handheld has: FM, DMR, repeaters. Good inside buildings and in the city.
+seg TGE 420 450 all
+spot voice 432.1 SSB and Morse calling
+spot listen 435-438 satellites only
+spot all 442-445 repeaters
+spot voice 446 FM calling, radio to radio. The one to know
+spot all 447-450 repeaters
+also Close to Canada, north of “Line A”, nobody may transmit from 420 to 430 MHz.
+also Around some military areas the limit is 50 watts.
+band vhf 902 928 33 cm
+use Short distances. Shared with a lot of household electronics.
+seg TGE 902 928 all
+spot voice 927.5 FM calling in some regions
+also There are extra limits in parts of Texas, New Mexico, Colorado and Wyoming.
+band vhf 1240 1300 23 cm
+use Short distances, television and experiments. Needs a radio made for it.
+seg TGE 1240 1300 all
+spot voice 1294.5 FM calling
+spot voice 1296.1 SSB and Morse calling
+chan M 1 to 7|462.5625 462.5875 462.6125 462.6375 462.6625 462.6875 462.7125|5 watts ERP|Radio to radio. FRS radios are here too
+chan M 8 to 14|467.5625 467.5875 467.6125 467.6375 467.6625 467.6875 467.7125|0.5 watts ERP|Radio to radio, only with a handheld. FRS radios are here too
+chan M 15 to 22|462.55 462.575 462.6 462.625 462.65 462.675 462.7 462.725|50 watts|Radio to radio, and what you hear from a repeater. FRS radios are here too
+chan M Repeater 15 to 22|467.55 467.575 467.6 467.625 467.65 467.675 467.7 467.725|50 watts|Only what you send to a repeater: 5 MHz higher than what you hear
+chan N FRS 1 to 7|462.5625 462.5875 462.6125 462.6375 462.6625 462.6875 462.7125|2 watts ERP|Radio to radio, together with GMRS
+chan N FRS 8 to 14|467.5625 467.5875 467.6125 467.6375 467.6625 467.6875 467.7125|0.5 watts ERP|Radio to radio, together with GMRS
+chan N FRS 15 to 22|462.55 462.575 462.6 462.625 462.65 462.675 462.7 462.725|2 watts ERP|Radio to radio, together with GMRS. No repeaters
+chan N MURS 1 to 3|151.82 151.88 151.94|2 watts|Radio to radio, narrow FM
+chan N MURS 4 and 5|154.57 154.6|2 watts|Radio to radio
+about TGE You may use 1500 watts where no other number is given, but only as much as you need. Morse is allowed everywhere in your part of a band.
+about TGE The colors are the FCC’s rules. “Usual places” are habits among hams, mostly from the ARRL band plan. Your area may do it differently, above all with repeaters.
+about GE There is more: 2200 and 630 meters (sign up with the power companies’ UTC first), and the bands above 2300 MHz.
+about T There is more: the bands above 2300 MHz.
+about M One license is for the whole family, needs no exam and is good for ten years.
+about M The FCC wants a radio that is approved for GMRS. A ham radio isn’t, even if it can send there.
+about N No license and no exam, but the FCC wants a radio that is approved for FRS or MURS. A ham radio isn’t, even if it can send there.
+link FCC rules: who may use what (97.301)|https://www.ecfr.gov/current/title-47/section-97.301
+link FCC rules: voice, data or Morse (97.305)|https://www.ecfr.gov/current/title-47/section-97.305
+link FCC rules: power (97.313)|https://www.ecfr.gov/current/title-47/section-97.313
+link ARRL band plan|https://www.arrl.org/band-plan
+link FCC, about GMRS|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/general-mobile-radio-service-gmrs
+link FCC, about FRS|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/family-radio-service-frs
+link FCC, about MURS|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/multi-use-radio-service-murs

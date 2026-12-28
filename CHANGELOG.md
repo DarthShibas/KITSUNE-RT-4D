@@ -2,6 +2,17 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.63
+
+- **New page FCC rules:** the newest changes for Technician, General, Extra and GMRS in plain words, each with the date it was made and the date it
+  starts. What is coming is on top, and what is only proposed is kept apart. The license fee goes to $45 on January 27, 2027
+- **New page Band plan:** choose your license and see your part of every ham band as a picture, with the usual places for calling, repeaters and FT8.
+  Also the channels of GMRS, FRS and MURS
+- **May I transmit on …?** Type a frequency on the Band plan page, and it says who may use it and for what
+- Both pages come from lists on GitHub, so they change without a new version of the program. Without internet they show the lists that came with it
+- They are summaries, with links to the FCC, the Federal Register and the ARRL. What counts is the text there
+- Tried in a browser on a computer, not yet on a Mac
+
 ## CPS 2.62
 
 - **New radio: Explorer QRZ-1**, with the firmware it came with: its 200 channels, its settings, CSV files, a backup before every write, and copying

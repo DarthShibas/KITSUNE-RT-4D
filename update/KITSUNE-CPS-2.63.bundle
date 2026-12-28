@@ -1,5 +1,7 @@
-02cee66a37054d9266ae301b4f2ed2bfde1765184ae81c9dbb3116d227c0a916 74306 index.html
-e4035806f65a5298974afbdf57e9398bf26735597fbd6bc15db827b84276d0c5 21908 server.pl
+e3361de58542ca3e7cd7e1df33622dbaa0167f5896902c8c3ff34633d0e495a3 86410 index.html
+a9a585607ffd01d7170f67558988d439425bf24a3b41246136371d571689dfc0 23229 server.pl
+a400719a70c4aea2fcea132f9a648c2683a33aa72971ddf2daee52ab5e6a33f3 7005 rules.txt
+1973d0ee1022461ea12182c0ca6ab6d84bcda4e7c4e99d7f19ddcb215072b8d5 7834 bands.txt
 9f20d3e8cf19adbdfa45a9376a044485fbcf6bd2aea9af33d04d101a63ab88de 60554 firmware/KITSUNE_v2.21_UV60D.bin
 0e367f1a34a7fb51af4389a2eb62b4fd99f5b2249984a287b86edc5e919dc4a2 219448 firmware/KITSUNE_v2.25_RT-4D.bin
 276a8b85a5eccb5bcfbcf8a5f4ffd3333932530cc5503a1468a9683ab405c8a7 122880 firmware/MIKA_v2.6_RT-752.bin
@@ -8,6 +10,7 @@ b09fadeed423cc83a11a768c185d43a9d6c5bf698171628ceba73f3d5901c448 9637 firmware/p
 2bad316ebe75609176553be72265539d265177e4b55310b38075eff5fd010a7b 3379 radios/README.txt
 dd4b3d6c35538973a07e6494df5390df030d20fb6a25765974b03f5933f55bb7 2968 radios/THEMES.txt
 378cf7110053e083a0103cfdff780fd3f0567163ab90beb5f16c7d7d9554e69b 37227 radios/ft5d.js
+e26ca53e4644991d91a148571f998eafb02d2cadf9bc89087d25ed7fd2906158 23806 radios/qrz1.js
 68decd186ca97c1c54c79644f21d04b1ae22c41b4049877f9ee2174662e25b9a 44685 radios/rt4d.js
 3285451bf618ae5ba44137420530b580b19246cda9446ab62913d6692f0e0f73 33990 radios/rt752.js
 add162eabba8feda1d95da9f692719879eb367ea6f406bc604c9f41d0561f60b 27325 radios/rt890.js
@@ -68,12 +71,19 @@ aside label{color:var(--ink2)}aside .note,.note{color:var(--ink2);font-size:13px
 .page{overflow:auto;flex:1;padding:22px}.page>div{max-width:70ch;margin:auto}.page h2{font-size:18px;margin:26px 0 6px}.page h2:first-child{margin-top:0}.page ol,.page ul{padding-left:22px}.page li{margin:5px 0}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(520px,92vw)}dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 8px;font-size:17px}progress{width:100%;height:10px;accent-color:var(--fox)}#dmsg{white-space:pre-line;min-height:3em}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+nav{flex-wrap:wrap}.who{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.who button[aria-pressed=true]{background:var(--fox);border-color:var(--fox);color:var(--card);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}.card h3{font-size:16px;margin:0 0 2px}.card h3 small{font-weight:400;color:var(--ink2);font-size:13px;margin-left:8px}.card p{margin:7px 0}
+.when{color:var(--ink2)}.when b{color:var(--ink)}.tag{display:inline-block;border:1px solid var(--line);border-radius:9px;padding:0 8px;margin-right:4px;font-size:12px;color:var(--ink2)}
+:root{--cw:#7a6a9e;--data:#2f6fae;--voice:#d9691f;--all:#3a8a5a}.band{position:relative;height:22px;border-radius:4px;overflow:hidden;margin:10px 0 3px;background:repeating-linear-gradient(135deg,var(--line) 0 4px,var(--paper) 4px 9px)}.band i{position:absolute;top:0;bottom:0;min-width:4px}
+.ends{display:flex;justify-content:space-between;color:var(--ink2);font-size:12px}.key{display:grid;grid-template-columns:14px max-content 1fr;gap:3px 9px;align-items:center;margin:8px 0}.key.one{display:flex;flex-wrap:wrap;gap:4px 8px}.key i{width:14px;height:14px;border-radius:3px}.key.one span{display:inline-flex;align-items:center;gap:7px;margin-right:12px}.page a{color:var(--fox)}
+i.cw{background:var(--cw)}i.data{background:var(--data)}i.voice{background:var(--voice)}i.all{background:var(--all)}i.no{background:repeating-linear-gradient(135deg,var(--line) 0 3px,var(--paper) 3px 6px)}
+summary{cursor:pointer;color:var(--fox)}.spots{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;margin:6px 0;font-variant-numeric:tabular-nums}.page td.w{white-space:normal}.page table td{vertical-align:top}
 p.yes{color:var(--ok);font-weight:600}#say{position:fixed;left:16px;bottom:16px;background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:7px;max-width:60ch;opacity:0;transition:opacity .2s;pointer-events:none}#say.on{opacity:1}
 @media(max-width:860px){main{flex-direction:column}aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:46%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d2422"/><g transform="translate(12 11) scale(.76)"><path fill="#fff" d="M50 26.5L57.1 26.9L63 28.4L63.5 28.6L67.8 22.5L71.9 17.5L76.4 13.1L80.9 9.6L83.9 9.4L85.7 11.4L87.4 22.6L88.5 33.5L89 41L93.3 49.8L95.4 55.1L96.5 59.7L96.8 62.5L96.7 65.6L96.2 68.6L95.2 71.5L93.9 74.2L92.3 76.9L90.4 79.4L88.1 81.7L85.6 83.9L81.4 86.9L76.8 89.5L70.7 92.1L63.9 94L57 95.1L50 95.5L43 95.1L36.1 94L29.3 92.1L24.8 90.3L20.1 87.8L15.7 85L13.1 82.9L10.7 80.6L8.6 78.1L6.8 75.6L5.4 72.9L4.3 70L3.5 67.1L3.2 64.1L3.5 59.7L4.6 55.1L7.1 48.9L11 41L11.8 29.8L13.5 15.7L14.3 11.4L16.4 9.3L19.1 9.6L23.6 13.1L28.1 17.5L32.9 23.3L36.5 28.6L42.3 27L50 26.5z"/><path fill="#1d2422" d="M70 28.6L75.7 21.1L80.6 16L82.1 30.7L82.4 36.5L77.8 32.6L72.4 29.6L70 28.6zM30 28.6L24.3 21.1L19.4 16L17.9 30.7L17.6 36.5L22.2 32.6L27.6 29.6L30 28.6zM50 67.5L55 68L57.5 69.6L57.6 72.1L55.8 74.7L52.6 76.7L49.2 77.1L45.7 75.8L43.2 73.6L42.2 71.2L43.1 68.9L46.6 67.7L50 67.5z"/><path fill="none" stroke="#1d2422" stroke-width="2.4" stroke-linecap="round" d="M95.6 54.5L91.4 59.1L88 62.1L84.5 64.5L80.9 66.1L77.3 66.9L73.6 66.9L70.4 65.8L67.2 63.6M4.4 54.5L8.6 59.1L12 62.1L15.5 64.5L19.1 66.1L22.7 66.9L26.4 66.9L29.6 65.8L32.8 63.6M50 79.5L51.7 82.1L54.1 83.4L56.7 83.5L59.3 82.6L61 81M50 79.5L48.3 82.1L45.9 83.4L43.3 83.5L40.7 82.6L39 81M50 76v3.5"/><circle cx="68" cy="52.5" r="4.1" fill="#1d2422"/><circle cx="32" cy="52.5" r="4.1" fill="#1d2422"/></g></svg>
-<h1>KITSUNE CPS</h1><span id="ver">Version 2.61</span><button id="bupd">Check for updates</button><select id="radio" aria-label="Radio"></select><span id="file"></span>
+<h1>KITSUNE CPS</h1><span id="ver">Version 2.63</span><button id="bupd">Check for updates</button><select id="radio" aria-label="Radio"></select><span id="file"></span>
 <div id="acts"><button id="bopen">Open‚Ä¶</button><button id="bback">Backups‚Ä¶</button><button id="bsave">Save</button><button id="bread">Read radio</button><button id="bwrite" class="go">Write radio</button></div></header>
 <nav role="tablist" id="tabs"></nav><main id="main"></main>
 <dialog id="dlg"><h2 id="dt"></h2><div id="dmsg"></div><div id="dx"></div><progress id="dp" max="1" value="0" hidden></progress><div class="row" id="db"></div></dialog>
@@ -122,9 +132,9 @@ function ask(title,msg,buttons,extra){return new Promise(r=>{$('#dt').textConten
 let stop=false;function busy(title,can){stop=false;$('#dt').textContent=title;$('#dx').replaceChildren();$('#dp').hidden=false;$('#dp').value=0;$('#dlg').oncancel=e=>e.preventDefault();$('#db').replaceChildren(...(can?[el('button',{textContent:'Cancel',onclick(){stop=true}})]:[]));if(!$('#dlg').open)$('#dlg').showModal()}
 const step=(t,f)=>{$('#dmsg').textContent=t;if(f!=null)$('#dp').value=f};
 /* ---------- tabs ---------- */
-const TABS=()=>['Channels',...Object.keys(R.tabs),'Firmware','Help'];let tab='Channels',sel=-1,find='';
+const TABS=()=>['Channels',...Object.keys(R.tabs),'Firmware','FCC rules','Band plan','Help'];let tab='Channels',sel=-1,find='';
 function tabs(){$('#tabs').replaceChildren(...TABS().map(t=>el('button',{role:'tab','aria-selected':String(t===tab),textContent:t,onclick(){tab=t;sel=-1;find='';draw()}})))}
-function draw(){fresh();tabs();head();const m=$('#main');if(tab==='Firmware')return firmware(m);if(tab==='Help')return help(m);if(!img&&!R.tabs[tab]?.free)return start(m);tab==='Channels'?channels(m):R.tabs[tab](m)}
+function draw(){fresh();tabs();head();const m=$('#main');if(tab==='Firmware')return firmware(m);if(tab==='Help')return help(m);if(tab==='FCC rules')return rules(m);if(tab==='Band plan')return bands(m);if(!img&&!R.tabs[tab]?.free)return start(m);tab==='Channels'?channels(m):R.tabs[tab](m)}
 function start(m){m.replaceChildren(el('div',{className:'empty'},el('h2',{textContent:'Open a codeplug, or read one from the '+R.short}),el('p',{textContent:R.startText}),el('div',{className:'lnk'},el('button',{className:'go',textContent:`Open a file (${R.ext})`,onclick:()=>$('#bopen').click()}),el('button',{textContent:radioWord('Read'),onclick:()=>$('#bread').click()}),el('button',{textContent:'Open a backup‚Ä¶',onclick:openBackup}),el('button',{textContent:'Start empty',onclick(){empty();draw()}}),...others().map(r=>btn(`Copy channels from the ${r.short}‚Ä¶`,()=>{empty();draw();copyFrom(r)}))),el('p',{className:'note',textContent:R.startNote})))}
 function empty(){img=R.blank();fname='';dirty=false;extra=null}
 function listview(m,cols,rows,rowf,bar,side){const q=find.toLowerCase(),body=el('tbody');for(const i of rows){const c=rowf(i);if(q&&!c.join(' ').toLowerCase().includes(q))continue;body.append(el('tr',{className:i===sel?'sel':'',tabIndex:0,onclick(){pick(i)},onkeydown(e){if(e.key==='Enter')pick(i)},'data-i':i},...c.map((x,k)=>el('td',{className:cols[k][1]||'',textContent:x}))))}
@@ -297,7 +307,7 @@ async function openBackup(){if(!await okLeave())return;const x=await pickBackup(
 async function openFile(){if(!await okLeave())return;const f=await choose(R.accept);if(!f)return;const d=new Uint8Array(await f.arrayBuffer()),n=R.parse(d);if(n)return opened(n,f.name);
  const o=RADIOS.find(r=>r!==R&&r.parse(d));if(!o)return ask('Can‚Äôt open this file',`It has ${d.length.toLocaleString()} bytes, and isn‚Äôt a file this program knows.\n${R.fileHint}`,[['OK',1,'go']]);
  if(await ask('Another radio‚Äôs file',`This file is for the ${o.name}.`,[['Cancel',0],[`Open it for the ${o.short}`,1,'go']])){dirty=false;use(o);if(await okLeave())opened(R.parse(d),f.name)}}
-function opened(n,name){img=n.img;extra=n.extra||null;fname=name;dirty=false;sel=-1;if(tab==='Firmware'||tab==='Help')tab='Channels';draw();say(R.summary())}
+function opened(n,name){img=n.img;extra=n.extra||null;fname=name;dirty=false;sel=-1;if(['Firmware','FCC rules','Band plan','Help'].includes(tab))tab='Channels';draw();say(R.summary())}
 function saveFile(){let n=(fname||`${R.short} codeplug`).replace(/\.\w+$/,'')+R.ext;save(new Blob(R.build(img)),n);fname=n;dirty=false;head()}
 /* ---------- radio ---------- */
 class Err extends Error{}
@@ -382,7 +392,48 @@ async function ready(){try{await fwHave();if(tab==='Firmware')draw()}catch(e){}c
  const was=t.slice(1).filter(Boolean),fw=was.length?RADIOS.filter(r=>r.fw&&!was.includes(r.id+' '+r.fw.name)).map(r=>`‚Ä¢  ${r.short}: ${r.fw.name}`):[];let notes=[];try{const n=await news();if(n.v===verNow())notes=n.notes}catch(e){}
  if($('#dlg').open)return;
  await ask('Updated to '+verNow(),['Everything is fresh. There is no need to close or reopen anything.',...(notes.length?['New:\n'+notes.map(x=>'‚Ä¢  '+x).join('\n')]:[]),...(fw.length?['New radio firmware, not on your radios yet:\n'+fw.join('\n')+'\nInstall it from the Firmware page when you want it.']:[])].join('\n\n'),[['OK',1,'go']])}
-function help(m){const H=(t,...p)=>[el('h2',{textContent:t}),...p.map(x=>el('p',{textContent:x}))];m.replaceChildren(el('div',{className:'page'},el('div',{},...R.help.flatMap(h=>H(...h)),...H('Updating this program','The button at the top gets the newest version of the program from its GitHub page. It is checked against its checksum first, and macOS doesn‚Äôt ask again. When the program opens it looks there for a new version; nothing about you or your radios is sent.','If a new version doesn‚Äôt start twice in a row, the program goes back to the one before by itself.'),...H('Radio firmware','Newer firmware for a radio comes on its own: the Firmware page looks for it on the same GitHub page, and gets it when you say so.','Before an install the program asks the radio on the cable which one it is, and stops if it is another one.'),...H('Several radios','The menu at the top chooses the radio. Each keeps its own open file, so you can switch back and forth. With files open for two radios, the Channels page offers to copy channels from one to the other.'),...H('CSV files','On the Channels page, Import CSV reads lists from CHIRP and from Export CSV.','On the FM memory page, Export CSV saves the FM stations and Import CSV puts them into any radio in this program.'),...H('Backups','Every write first saves what was on the radio. Backups‚Ä¶ at the top opens one of them, and Write radio puts it back. Don‚Äôt double-click the files in the Finder: macOS takes .img files for disks and says that they are damaged.'),btn('Show the folder',()=>api('/folder').catch(e=>say(e.message))),...H('About','KITSUNE CPS '+$('#ver').textContent.replace('Version ','')+', MIT license. An independent program, not made by the makers of these radios or by the authors of REFW. The MIKA firmware and the KITSUNE for the UV60D are under the Apache License 2.0.'),btn('Quit KITSUNE CPS',async()=>{if(!await leaveAll())return;img=null;dirty=false;for(const r of RADIOS)r.doc=null;try{await api('/quit')}catch(e){}document.body.replaceChildren(el('p',{className:'empty',textContent:'KITSUNE CPS has stopped. You can close this tab.'}))}))))}
+function help(m){const H=(t,...p)=>[el('h2',{textContent:t}),...p.map(x=>el('p',{textContent:x}))];m.replaceChildren(el('div',{className:'page'},el('div',{},...R.help.flatMap(h=>H(...h)),...H('Updating this program','The button at the top gets the newest version of the program from its GitHub page. It is checked against its checksum first, and macOS doesn‚Äôt ask again. When the program opens it looks there for a new version; nothing about you or your radios is sent.','If a new version doesn‚Äôt start twice in a row, the program goes back to the one before by itself.'),...H('Radio firmware','Newer firmware for a radio comes on its own: the Firmware page looks for it on the same GitHub page, and gets it when you say so.','Before an install the program asks the radio on the cable which one it is, and stops if it is another one.'),...H('Several radios','The menu at the top chooses the radio. Each keeps its own open file, so you can switch back and forth. With files open for two radios, the Channels page offers to copy channels from one to the other.'),...H('FCC rules and Band plan','Both pages come from lists on the same GitHub page, so they can change without a new version of the program. Without internet you see the lists that came with it.','They are summaries. What counts is the text of the FCC behind the links.'),...H('CSV files','On the Channels page, Import CSV reads lists from CHIRP and from Export CSV.','On the FM memory page, Export CSV saves the FM stations and Import CSV puts them into any radio in this program.'),...H('Backups','Every write first saves what was on the radio. Backups‚Ä¶ at the top opens one of them, and Write radio puts it back. Don‚Äôt double-click the files in the Finder: macOS takes .img files for disks and says that they are damaged.'),btn('Show the folder',()=>api('/folder').catch(e=>say(e.message))),...H('About','KITSUNE CPS '+$('#ver').textContent.replace('Version ','')+', MIT license. An independent program, not made by the makers of these radios or by the authors of REFW. The MIKA firmware and the KITSUNE for the UV60D are under the Apache License 2.0.'),btn('Quit KITSUNE CPS',async()=>{if(!await leaveAll())return;img=null;dirty=false;for(const r of RADIOS)r.doc=null;try{await api('/quit')}catch(e){}document.body.replaceChildren(el('p',{className:'empty',textContent:'KITSUNE CPS has stopped. You can close this tab.'}))}))))}
+/* ---------- FCC rules and Band plan: the lists in update/, described in lists.py ---------- */
+const LISTS={},WHO={T:'Technician',G:'General',E:'Extra',M:'GMRS',N:'No license'};let who='T';try{if(WHO[localStorage.who])who=localStorage.who}catch(e){}
+// first the list that came with the program, then the one on GitHub; that is asked again after ten minutes, or after half a minute if it couldn't be reached
+function list(n){const L=LISTS[n]??={t:'',from:'',at:0},name=tab;if(Date.now()-L.at>(L.from==='github'?6e5:3e4)){L.at=Date.now();const get=async q=>{const t=await(await api(`/list?f=${n}${q}`)).text(),i=t.indexOf('\n');if(t.length>i+20){L.from=t.slice(0,i);L.t=t.slice(i+1)}if(tab===name)draw()};(async()=>{try{if(!L.t)await get('');await get('&new=1')}catch(e){L.from='offline';if(tab===name)draw()}})()}return L}
+const lines=t=>t.split('\n').slice(2,-1).map(l=>{const i=l.indexOf(' ');return[l.slice(0,i),l.slice(i+1)]}),src=v=>{const[a,b]=v.split('|');return el('a',{href:b,target:'_blank',rel:'noopener noreferrer',textContent:a})},links=L=>el('p',{className:'note'},'Read it there: ',...L.flatMap((v,i)=>i?[' ¬∑ ',src(v)]:[src(v)]));
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},long=s=>day(s).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),away=s=>{const n=new Date();return Math.round((day(s)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)},days=n=>n===1?'tomorrow':`in ${n} days`;
+const pickWho=(all,now,f)=>el('div',{className:'who',role:'group','aria-label':'Your license'},...all.map(([k,t])=>el('button',{textContent:t,'aria-pressed':String(k===now),onclick(){f(k);draw()}})));
+const setWho=k=>{who=k;try{localStorage.who=k}catch(e){}};
+function checked(L){const d=/^checked (\S+)/m.exec(L.t)?.[1];return el('p',{className:'note',textContent:!d?'':`Last compared with the sources on ${long(d)}.`+(away(d)<-120?' That is a while ago: look at the links too.':'')+(L.from==='offline'?' GitHub couldn‚Äôt be reached, so there may be a newer list.':'')})}
+let ruleWho='';
+function rules(m){const L=list('rules'),I=[];for(const[k,v]of lines(L.t)){if(k==='item'){const[kind,word,made,starts,w]=v.split(' ');I.push({kind,word,made,starts,w,text:[],link:[]})}else if(k==='text'||k==='link')I.at(-1)[k].push(v);else I.at(-1)[k]=v}
+const S=I.filter(x=>!ruleWho||x.w.includes(ruleWho)),none=x=>x.starts==='none',idea=S.filter(x=>x.kind==='idea'),R0=S.filter(x=>x.kind!=='idea'),soon=R0.filter(x=>none(x)||away(x.starts)>0).sort((a,b)=>none(a)-none(b)||a.starts.localeCompare(b.starts)),now=R0.filter(x=>!none(x)&&away(x.starts)<=0).sort((a,b)=>b.starts.localeCompare(a.starts));
+const card=x=>{const n=none(x)?0:away(x.starts);return el('div',{className:'card'},el('h3',{textContent:x.title}),el('p',{},...[...x.w].map(c=>el('span',{className:'tag',textContent:WHO[c]}))),
+el('p',{className:'when'},`${x.word} `,el('b',{textContent:long(x.made)}),...(x.kind==='idea'?[' ¬∑ ',el('b',{textContent:'Not a rule'})]:none(x)?[' ¬∑ ',el('b',{textContent:'No starting date yet'})]:n>0?[' ¬∑ Starts ',el('b',{textContent:long(x.starts)}),` (${days(n)})`]:n===0?[' ¬∑ ',el('b',{textContent:'Starts today'})]:[' ¬∑ In effect since ',el('b',{textContent:long(x.starts)})])),
+...x.text.map(t=>el('p',{textContent:t})),x.do?el('p',{},el('b',{textContent:'For you: '}),x.do):null,links(x.link))};
+const part=(t,A,none)=>[el('h2',{textContent:t}),...(A.length?A.map(card):[el('p',{className:'note',textContent:none})])];
+page(m,el('h2',{textContent:'What changed for hams and GMRS'}),el('p',{textContent:'The newest changes to the license classes, in plain words: when they were made and when they start.'}),
+pickWho([['','All'],...['T','G','E','M'].map(k=>[k,WHO[k]])],ruleWho,k=>{ruleWho=k;if(k)setWho(k)}),checked(L),
+...(I.length?[...part('Coming up',soon,'Nothing with a date at the moment.'),...part('In effect',now,'Nothing on this list.'),...part('Only proposed',idea,'Nothing on this list.')]:[]),
+el('p',{className:'note',textContent:'This is a summary, not the law and not legal advice. What counts is the text behind the links.'}))}
+const KIND={cw:'Morse only',data:'Morse and data',voice:'Voice',all:'Everything: voice, data and Morse'},inMHz=x=>{const s=String(+x),n=(s.split('.')[1]||'').length;return n<3?(+x).toFixed(3):s};let asked='';
+function plan(t){const P={bands:[],chan:[],about:[],link:[]};let b;for(const[k,v]of lines(t)){const w=v.split(' ');if(k==='band')P.bands.push(b={vhf:w[0]==='vhf',lo:+w[1],hi:+w[2],name:w.slice(3).join(' '),seg:[],power:[],spot:[],also:[]});else if(k==='seg')b.seg.push({w:w[0],lo:+w[1],hi:+w[2],kind:w[3]});else if(k==='spot'){const[a,z]=w[1].split('-').map(Number);b.spot.push({kind:w[0],lo:a,hi:z??a,text:w.slice(2).join(' ')})}else if(k==='power')b.power.push({w:w[0],text:w.slice(1).join(' ')});else if(k==='use')b.use=v;else if(k==='also')b.also.push(v);else if(k==='chan'){const[a,f,p,x]=v.slice(2).split('|');P.chan.push({w:v[0],n:a,f:f.split(' ').map(Number),p,x})}else if(k==='about')P.about.push({w:w[0],text:w.slice(1).join(' ')});else P.link.push(v)}return P}
+const mine=(b,c)=>b.seg.filter(s=>s.w.includes(c)),at=(b,c,f)=>mine(b,c).find(s=>f>=s.lo-1e-7&&f<=s.hi+1e-7),fits=(b,c,s)=>{if(s.kind==='listen')return mine(b,c).length;const d=s.kind==='dial'?.0015:0,g=at(b,c,s.lo+d)||at(b,c,s.hi+d);return g&&(g.kind==='all'||['all','dial',g.kind].includes(s.kind))};
+// "May I transmit here?" for a frequency in MHz, or in kHz for shortwave
+function mayI(P,t){let f=parseFloat(t.replace(',','.'));if(!(f>0))return[];if(f>1300)f/=1000;const out=[],b=P.bands.find(b=>f>=b.lo-1e-7&&f<=b.hi+1e-7);
+if(b){const dial=b.spot.find(s=>s.kind==='dial'&&Math.abs(s.lo-f)<1e-6),g=dial?f+.0015:f,only=b.spot.find(s=>s.kind==='listen'&&f>=s.lo&&f<=s.hi);out.push(el('b',{textContent:`${inMHz(f)} MHz is in the ${b.name} band.`}));
+out.push(...['T','G','E'].map(c=>{const s=at(b,c,g);return`${WHO[c]}: ${s?KIND[s.kind].replace(/^Everything: /,'').replace('Voice','voice'):'no, not here'}`}));if(only)out.push(`But only listen here: ${only.text.split('.')[0]}.`);
+const edge=b.vhf?.01:.003;if(!dial&&['T','G','E'].some(c=>{const s=at(b,c,g);return s&&s.hi-s.lo>.003&&(g-s.lo<edge&&!at(b,c,s.lo-edge)||s.hi-g<edge&&!at(b,c,s.hi+edge))}))out.push('This is close to an edge. Your whole signal has to stay inside.');out.push(...b.also)}
+for(const c of P.chan){const i=c.f.findIndex(x=>Math.abs(x-f)<1e-6);if(i>=0)out.push(el('b',{textContent:`${inMHz(f)} MHz is ${c.w==='M'?'GMRS':c.n.split(' ')[0]} ${c.n.startsWith('Rep')?'repeater channel':'channel'} ${+/\d+/.exec(c.n)[0]+i}.`}),`${c.w==='M'?'With a GMRS license':'Without a license'}: ${c.p}. ${c.x}.`)}
+return out.length?out:[el('b',{textContent:`${inMHz(f)} MHz isn‚Äôt on this page.`}),'It is neither in one of these ham bands nor a GMRS, FRS or MURS channel. Listening is another matter, but don‚Äôt transmit.']}
+function bands(m){const L=list('bands'),P=plan(L.t),ham='TGE'.includes(who),box=el('div',{role:'status'}),show=()=>{const a=mayI(P,asked);box.className=a.length?'card':'';box.replaceChildren(...a.map(x=>el('p',{},x)))},inp=el('input',{type:'text',inputMode:'decimal',id:'ask',value:asked,placeholder:'for example 146.52',autocomplete:'off',oninput(){asked=this.value;show()}});inp.style.width='170px';show();
+const part=b=>{const S=mine(b,who),x=f=>(f-b.lo)/(b.hi-b.lo)*100,w=b.power.filter(p=>p.w.includes(who)),s=b.spot.filter(s=>fits(b,who,s)),nice=b.vhf||S.every(q=>q.kind!=='voice');return el('div',{className:'card'},el('h3',{},b.name,el('small',{textContent:`${b.lo} to ${b.hi} MHz`})),el('p',{textContent:b.use}),
+el('div',{className:'band',role:'img','aria-label':'Your part of the band. It is written below.'},...S.map(q=>{const i=el('i',{className:q.kind,title:`${inMHz(q.lo)} to ${inMHz(q.hi)}: ${KIND[q.kind]}`});i.style.left=x(q.lo)+'%';i.style.width=x(q.hi)-x(q.lo)+'%';return i})),el('div',{className:'ends'},el('span',{textContent:inMHz(b.lo)}),el('span',{textContent:inMHz(b.hi)})),
+el('div',{className:'key'},...S.flatMap(q=>[el('i',{className:q.kind}),el('b',{textContent:`${inMHz(q.lo)} to ${inMHz(q.hi)}`}),el('span',{textContent:KIND[q.kind]})])),
+...w.map(p=>el('p',{},el('b',{textContent:'Power: '}),`up to ${p.text}.`)),...b.also.map(t=>el('p',{textContent:t})),s.length?el('details',{open:!!open[b.name],ontoggle(){open[b.name]=this.open}},el('summary',{textContent:`Usual places (${s.length})`}),el('div',{className:'spots'},...s.flatMap(q=>[el('b',{textContent:inMHz(q.lo)+(q.hi>q.lo?` to ${inMHz(q.hi)}`:'')}),el('span',{textContent:q.text})]))):null)},open=bands.open??={};
+const group=(t,v)=>{const B=P.bands.filter(b=>b.vhf===v&&mine(b,who).length);return[el('h2',{textContent:t}),...B.map(part)]},no=P.bands.filter(b=>!mine(b,who).length),C=P.chan.filter(c=>c.w===who);
+page(m,el('h2',{textContent:'US band plan: where you may transmit'}),el('p',{textContent:'Choose your license. The page then shows only what is yours.'}),pickWho(Object.entries(WHO),who,k=>{setWho(k);if(k!=='N')ruleWho=ruleWho&&k}),
+el('p',{},el('label',{htmlFor:'ask',textContent:'May I transmit on '}),inp,' MHz?'),box,
+...(!P.bands.length?[]:ham?[el('div',{className:'key one'},...[...Object.entries(KIND),['no','Not for you']].map(([k,t])=>el('span',{},el('i',{className:k}),t))),...group('Handheld bands: VHF and UHF',true),...group('Shortwave',false),no.length?el('p',{},el('b',{textContent:`Not with a ${WHO[who]} license: `}),no.map(b=>b.name).join(', ')+'.'):null]
+:[el('h2',{textContent:who==='M'?'GMRS channels':'FRS and MURS channels'}),...C.map(c=>el('div',{className:'card'},el('h3',{},`${/^(FRS|MURS|Rep)/.test(c.n)?'':'Channels '}${c.n}`,el('small',{textContent:'up to '+c.p})),el('p',{textContent:c.x+'.'}),el('p',{className:'note',textContent:c.f.map(f=>f.toFixed(4)).join(' ¬∑ ')+' MHz'})))]),
+...(P.bands.length?[el('h2',{textContent:'Good to know'}),el('ul',{},...P.about.filter(a=>a.w.includes(who)).map(a=>el('li',{textContent:a.text}))),links(P.link)]:[]),checked(L))}
 const unsaved=()=>{keep();return RADIOS.filter(r=>r.doc&&r.doc.dirty)};
 const leaveAll=async()=>!unsaved().length||await ask('Changes not saved',`Not in a file yet: ${unsaved().map(r=>r.short).join(', ')}.`,[['Keep editing',false],['Discard them',true,'del']]);
 </script>
@@ -497,6 +548,21 @@ sub fwhave {	# what was fetched, if it is still whole
 	return join '', grep { /^$fwline$/m && Digest::SHA::sha256_hex(slurp("$fwdir/$2") // '') eq $4 } @t;
 }
 
+# The lists behind FCC rules and Band plan: the one on GitHub, or the one that came with the program if that can't be had, isn't right or is older
+my $lfrom = qr{https://(?:[\w-]+\.)*(?:gov|arrl\.org|ncvec\.org)/[^\s|<>"]*};
+my $lnum = qr/\d+(?:\.\d+)?/;
+my %lline = (
+	rules => qr/item (?:rule|exam|idea) \w+ \d{4}-\d\d-\d\d (?:\d{4}-\d\d-\d\d|none) [TGEM]+|(?:title|text|do) [^\n]+|link [^\n|]+\|$lfrom/,
+	bands => qr/band (?:shortwave|vhf) $lnum $lnum [^\n]+|(?:use|also) [^\n]+|seg [TGE]+ $lnum $lnum (?:cw|data|voice|all)|power [TGE]+ [^\n]+|spot (?:cw|data|voice|all|listen|dial) $lnum(?:-$lnum)? [^\n]+|chan [MN] [^\n|]+\|$lnum(?: $lnum)*\|[^\n|]+\|[^\n|]+|about [TGEMN]+ [^\n]+|link [^\n|]+\|$lfrom/);
+sub list {
+	my ($n, $new) = @_; my $have = slurp("$dir/$n.txt") // '';
+	return "program\n$have" unless $new;
+	my $t = fetch("$n.txt", 100_000, 8) // return "offline\n$have";
+	my $head = 'KITSUNE-' . uc($n) . ' 1';
+	return "program\n$have" unless $t =~ /\A$head\nchecked (\d{4}-\d\d-\d\d)\n(?:$lline{$n}\n)+\z/;
+	my $at = $1; my ($mine) = $have =~ /^checked (\S+)/m;
+	return $at lt ($mine // '') ? "program\n$have" : "github\n$t";
+}
 # Is a firmware file one that was published? By its checksum, in the list that came with the program, then in the newest one on GitHub.
 # Gives back its name, nothing, or ? when it isn't in the first and the second couldn't be had
 sub published {
@@ -685,6 +751,7 @@ sub handle {
 	if ($path eq '/fwnews') { my $t = fwnews(8); return defined $t ? reply($c, '200 OK', 'text/plain; charset=utf-8', $t) : fail($c, "Couldn't reach GitHub. Check the internet connection and try again.") }
 	if ($path eq '/fwhave') { return reply($c, '200 OK', 'text/plain; charset=utf-8', fwhave()) }
 	if ($path eq '/fwget') { my $e = fwget(arg($q, 'id')); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
+	if ($path eq '/list') { my $n = arg($q, 'f'); return exists $lline{$n} ? reply($c, '200 OK', 'text/plain; charset=utf-8', list($n, arg($q, 'new'))) : fail($c, 'No such list.') }
 	if ($path eq '/published') { my $n = published($body); $last = time; return reply($c, '200 OK', 'text/plain', $n) }
 	if ($path eq '/restart') {
 		return fail($c, 'The cable is in use.') if defined $fd;
@@ -764,6 +831,248 @@ while (1) {
 	$idle = 0 if $last > $seen; $seen = $last;
 	exit 0 if ($bye && time > $bye) || ++$idle > 900;	# the page was closed, or its tab is long gone (loops, not clock: a Mac may sleep)
 }
+KITSUNE-RULES 1
+checked 2026-12-28
+item rule Decided 2026-12-02 2027-01-27 TGEM
+title The license fee goes from $35 to $45
+text A new license, a renewal or a vanity call sign costs $45 instead of $35. It is the same for ham and GMRS, and it pays for ten years.
+text The FCC has to follow inflation here. Changing your name or address on a ham license stays free.
+do If your license can be renewed already, which is from 90 days before it runs out, applying before January 27 still costs $35.
+link Federal Register, December 28, 2026|https://www.federalregister.gov/documents/2026/12/28/2026-26317/schedule-of-application-fees
+link ARRL|https://www.arrl.org/news/fcc-increases-amateur-application-fees-for-inflation
+item exam Released 2026-12-24 2027-07-01 G
+title New questions for the General exam
+text General exams use a new list of questions from July 1, 2027 to June 30, 2031. Up to June 30, 2027 they use the one there is now.
+text The list is made by the volunteer examiners (NCVEC), not by the FCC.
+do Studying for General? Use a book for the list that is valid on the day of your exam. If you have the license already, you don‚Äôt need to do anything.
+link ARRL news|https://www.arrl.org/news
+link NCVEC, the question lists|https://ncvec.org/
+item rule Published 2026-11-17 none TGE
+title Stations on protected or historic land
+text The FCC rewrote its rules for checking harm to the environment. One paragraph is about hams: before you put a station on land that matters for nature or history, the FCC may ask for some steps first.
+text Most of the new rules started on December 17, 2026. The paragraph for hams didn‚Äôt: it waits, and the FCC will announce a date. Until then the old one counts.
+do Nothing for a normal home station.
+link Federal Register, November 17, 2026|https://www.federalregister.gov/documents/2026/11/17/2026-23385/modernizing-the-commissions-national-environmental-policy-act-rules
+item rule Decided 2026-01-29 2026-06-09 TGEM
+title Foreign control: hams and GMRS don‚Äôt have to report
+text Many license holders must tell the FCC whether a country like China or Russia controls them. Ham and GMRS licenses are on the list of those that don‚Äôt have to send in that statement.
+do Nothing.
+link Federal Register, April 10, 2026|https://www.govinfo.gov/content/pkg/FR-2026-04-10/html/2026-06992.htm
+item exam Released 2025-12-18 2026-07-01 T
+title New questions for the Technician exam
+text Technician exams use a new list of 409 questions, valid to June 30, 2030. The old one can‚Äôt be used any more.
+text The list is made by the volunteer examiners (NCVEC), not by the FCC.
+do Studying for Technician? Your book or app should say 2026 to 2030.
+link ARRL|https://www.arrl.org/news/new-technician-question-pool-takes-effect-july-1
+link NCVEC, the questions|https://ncvec.org/index.php/2026-2030-technician-question-pool
+item rule Released 2025-12-09 2026-02-13 GE
+title 60 meters: a real piece of band, with low power
+text General and Extra may use everything from 5351.5 to 5366.5 kHz, up to 9.15 watts ERP. That is the power times the gain of the antenna over a dipole.
+text The channels at 5332, 5348, 5373 and 5405 kHz stay, with up to 100 watts ERP. The one at 5358.5 kHz is gone: it is inside the new piece now, with its low power.
+text A signal may be 2.8 kHz wide at most. Others come first on 60 meters: don‚Äôt disturb them, and accept it if they disturb you.
+do Technicians have no 60 meters, as before.
+link Federal Register, January 14, 2026|https://www.federalregister.gov/documents/2026/01/14/2026-00587/implementation-of-the-final-acts-of-the-world-radiocommunication-conference-geneva-2015-wrc-15-other
+link ARRL|https://www.arrl.org/news/view/new-60-meter-frequencies-available-as-of-february-13
+item rule Published 2025-12-12 2026-02-10 TGE
+title Four old ham rules were deleted
+text They were about replacing paper licenses, about amplifiers from before April 28, 1978, about exam regions that no longer exist, and one repeated what the law says anyway.
+do Nothing changes in how you use your radio.
+link Federal Register, December 12, 2025|https://www.federalregister.gov/documents/2025/12/12/2025-22633/delete-delete-delete-removal-of-obsolete-regulations
+link ARRL|https://www.arrl.org/arrlletterissue?issue=2025-12-18
+item rule Published 2025-12-12 2026-02-10 M
+title Two old GMRS paragraphs were deleted
+text One of them was ‚ÄúGMRS antenna height limits‚Äù. It only pointed to another rule. The limits themselves are still there: masts over 200 feet, and antennas close to an airport, have rules of their own.
+do Nothing changes in how you use your radio.
+link Federal Register, December 12, 2025|https://www.federalregister.gov/documents/2025/12/12/2025-22633/delete-delete-delete-removal-of-obsolete-regulations
+item rule Decided 2023-11-13 2024-01-08 TGE
+title Faster data on shortwave
+text The old speed limit for data from 160 to 10 meters is gone. A data signal may be 2.8 kHz wide instead. 60 meters was left as it was.
+text It helps with things like email over radio. Technicians have data on 10 meters only.
+link Federal Register, December 7, 2023|https://www.govinfo.gov/content/pkg/FR-2023-12-07/pdf/2023-26770.pdf
+link ARRL|https://www.arrl.org/news/bandwidth-limits-replace-symbol-rates-on-the-hf-bands-other-bands-open-for-comment
+item rule Published 2021-09-28 2021-10-28 M
+title GMRS radios may send their position by themselves
+text A radio may send its GPS position on its own, not only when you press a button. Once in 30 seconds at most, and for one second at most.
+link Federal Register, September 28, 2021|https://www.govinfo.gov/content/pkg/FR-2021-09-28/pdf/2021-19399.pdf
+item rule Published 2017-08-29 2017-09-28 M
+title The last big change for GMRS
+text A license is good for ten years instead of five. Channels 8 to 14 were added, and short text messages and GPS positions are allowed.
+link Federal Register, August 29, 2017|https://www.govinfo.gov/content/pkg/FR-2017-08-29/pdf/2017-17395.pdf
+link FCC, about GMRS|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/general-mobile-radio-service-gmrs
+item idea Asked 2026-12-16 none TGE
+title Satellites next to hams at 2390 MHz
+text The FCC thinks about letting spacecraft use 2360 to 2395 MHz. The lowest part of the ham band at 2390 to 2400 MHz is in that. Some hams use it for data networks.
+text Anybody can write to the FCC about it until January 11, 2027.
+link ARRL, December 16, 2026|https://www.arrl.org/news/view/arrl-seeks-information-on-amateur-radio-use-of-2390-2400-mhz
+item idea Asked 2026-06-17 none M
+title Sending GPS positions more often on GMRS
+text Today a radio may send its position or a text once in 30 seconds. Garmin wants the rule itself to allow more. GME asked for an exception for two of its radios: once in 15 seconds.
+text Midland and Garmin have such exceptions for some of their radios. For everybody else the 30 seconds still count.
+link FCC, June 17, 2026 (PDF)|https://docs.fcc.gov/public/attachments/DA-26-606A1.pdf
+KITSUNE-BANDS 1
+checked 2026-12-28
+band shortwave 1.8 2 160 meters
+use At night, a few hundred miles and more. Needs a very long antenna.
+seg GE 1.8 2 all
+spot data 1.84 FT8
+spot voice 1.843-2 voice, on LSB
+band shortwave 3.5 4 80 meters
+use Evenings and nights, around your state and the ones next to it. Voice is on LSB.
+seg T 3.525 3.6 cw
+seg G 3.525 3.6 data
+seg G 3.8 4 voice
+seg E 3.5 3.6 data
+seg E 3.6 4 voice
+power T 200 watts
+spot data 3.573 FT8
+spot voice 3.845 pictures (SSTV)
+spot voice 3.885 AM calling
+band shortwave 5.33 5.407 60 meters
+use Between 80 and 40 meters in every way. Four single channels and one small piece of band.
+seg GE 5.3306 5.3334 all
+seg GE 5.3466 5.3494 all
+seg GE 5.3515 5.3665 all
+seg GE 5.3716 5.3744 all
+seg GE 5.4036 5.4064 all
+power GE 9.15 watts ERP from 5.3515 to 5.3665, and 100 watts ERP on the four channels. ERP counts the antenna too
+spot dial 5.3305 first channel, on USB
+spot dial 5.3465 second channel, on USB
+spot data 5.357 FT8
+spot dial 5.3715 third channel, on USB
+spot dial 5.4035 fourth channel, on USB
+also Others come first here. If they need the frequency, stop.
+band shortwave 7 7.3 40 meters
+use The best all-round band: a few hundred miles by day, much farther at night. Voice is on LSB.
+seg T 7.025 7.125 cw
+seg G 7.025 7.125 data
+seg G 7.175 7.3 voice
+seg E 7 7.125 data
+seg E 7.125 7.3 voice
+power T 200 watts
+spot data 7.074 FT8
+spot voice 7.171 pictures (SSTV)
+spot voice 7.29 AM calling
+band shortwave 10.1 10.15 30 meters
+use Far away, by day and by night. No voice here for anybody.
+seg GE 10.1 10.15 data
+power GE 200 watts
+spot data 10.136 FT8
+band shortwave 14 14.35 20 meters
+use The band for the whole world, mostly by day. Voice is on USB.
+seg G 14.025 14.15 data
+seg G 14.225 14.35 voice
+seg E 14 14.15 data
+seg E 14.15 14.35 voice
+spot data 14.074 FT8
+spot listen 14.1 beacons from all over the world. Only listen here
+spot voice 14.23 pictures (SSTV)
+spot voice 14.286 AM calling
+band shortwave 18.068 18.168 17 meters
+use Like 20 meters, but quieter. Voice is on USB.
+seg GE 18.068 18.11 data
+seg GE 18.11 18.168 voice
+spot data 18.1 FT8
+band shortwave 21 21.45 15 meters
+use Far away by day, when the sun is active. Voice is on USB.
+seg T 21.025 21.2 cw
+seg G 21.025 21.2 data
+seg G 21.275 21.45 voice
+seg E 21 21.2 data
+seg E 21.2 21.45 voice
+power T 200 watts
+spot data 21.074 FT8
+spot voice 21.34 pictures (SSTV)
+band shortwave 24.89 24.99 12 meters
+use Like 15 and 10 meters: far away by day, when the sun is active. Voice is on USB.
+seg GE 24.89 24.93 data
+seg GE 24.93 24.99 voice
+spot data 24.915 FT8
+band shortwave 28 29.7 10 meters
+use Around town at any time, and around the world when the sun is active. The one shortwave band where Technicians have voice.
+seg T 28 28.3 data
+seg T 28.3 28.5 voice
+seg GE 28 28.3 data
+seg GE 28.3 29.7 voice
+power T 200 watts
+spot data 28.074 FT8
+spot listen 28.2-28.3 beacons. Only listen here
+spot voice 28.4 calling, on USB
+spot voice 29-29.2 AM
+spot voice 29.52-29.59 what you send to a repeater
+spot voice 29.6 FM, radio to radio
+spot voice 29.61-29.7 repeaters, what you hear
+also For Technicians voice means SSB. No FM, no AM and no pictures.
+band vhf 50 54 6 meters
+use Around town, and suddenly a thousand miles, mostly in early summer.
+seg TGE 50 50.1 cw
+seg TGE 50.1 54 all
+spot voice 50.125 SSB calling
+spot data 50.313 FT8
+spot voice 52.525 FM, radio to radio
+band vhf 144 148 2 meters
+use The most used band for handhelds: FM, repeaters, around town and farther over a repeater.
+seg TGE 144 144.1 cw
+seg TGE 144.1 148 all
+spot data 144.174 FT8
+spot voice 144.2 SSB calling
+spot all 144.6-144.9 what you send to a repeater
+spot all 145.2-145.5 repeaters, what you hear
+spot listen 145.8-146 satellites. No FM chats here
+spot all 146.01-146.37 what you send to a repeater
+spot voice 146.52 FM calling, radio to radio. The one to know
+spot all 146.61-147.39 repeaters, what you hear
+spot voice 147.42-147.57 FM, radio to radio
+spot all 147.6-147.99 what you send to a repeater
+band vhf 222 225 1.25 meters
+use Like 2 meters, with fewer people. Most radios don‚Äôt have it.
+seg TGE 222 225 all
+spot voice 222.1 SSB and Morse calling
+spot all 222.25-223.38 what you send to a repeater
+spot voice 223.4-223.52 FM, radio to radio
+spot all 223.85-224.98 repeaters, what you hear
+band vhf 420 450 70 cm
+use The other band every handheld has: FM, DMR, repeaters. Good inside buildings and in the city.
+seg TGE 420 450 all
+spot voice 432.1 SSB and Morse calling
+spot listen 435-438 satellites only
+spot all 442-445 repeaters
+spot voice 446 FM calling, radio to radio. The one to know
+spot all 447-450 repeaters
+also Close to Canada, north of ‚ÄúLine A‚Äù, nobody may transmit from 420 to 430 MHz.
+also Around some military areas the limit is 50 watts.
+band vhf 902 928 33 cm
+use Short distances. Shared with a lot of household electronics.
+seg TGE 902 928 all
+spot voice 927.5 FM calling in some regions
+also There are extra limits in parts of Texas, New Mexico, Colorado and Wyoming.
+band vhf 1240 1300 23 cm
+use Short distances, television and experiments. Needs a radio made for it.
+seg TGE 1240 1300 all
+spot voice 1294.5 FM calling
+spot voice 1296.1 SSB and Morse calling
+chan M 1 to 7|462.5625 462.5875 462.6125 462.6375 462.6625 462.6875 462.7125|5 watts ERP|Radio to radio. FRS radios are here too
+chan M 8 to 14|467.5625 467.5875 467.6125 467.6375 467.6625 467.6875 467.7125|0.5 watts ERP|Radio to radio, only with a handheld. FRS radios are here too
+chan M 15 to 22|462.55 462.575 462.6 462.625 462.65 462.675 462.7 462.725|50 watts|Radio to radio, and what you hear from a repeater. FRS radios are here too
+chan M Repeater 15 to 22|467.55 467.575 467.6 467.625 467.65 467.675 467.7 467.725|50 watts|Only what you send to a repeater: 5 MHz higher than what you hear
+chan N FRS 1 to 7|462.5625 462.5875 462.6125 462.6375 462.6625 462.6875 462.7125|2 watts ERP|Radio to radio, together with GMRS
+chan N FRS 8 to 14|467.5625 467.5875 467.6125 467.6375 467.6625 467.6875 467.7125|0.5 watts ERP|Radio to radio, together with GMRS
+chan N FRS 15 to 22|462.55 462.575 462.6 462.625 462.65 462.675 462.7 462.725|2 watts ERP|Radio to radio, together with GMRS. No repeaters
+chan N MURS 1 to 3|151.82 151.88 151.94|2 watts|Radio to radio, narrow FM
+chan N MURS 4 and 5|154.57 154.6|2 watts|Radio to radio
+about TGE You may use 1500 watts where no other number is given, but only as much as you need. Morse is allowed everywhere in your part of a band.
+about TGE The colors are the FCC‚Äôs rules. ‚ÄúUsual places‚Äù are habits among hams, mostly from the ARRL band plan. Your area may do it differently, above all with repeaters.
+about GE There is more: 2200 and 630 meters (sign up with the power companies‚Äô UTC first), and the bands above 2300 MHz.
+about T There is more: the bands above 2300 MHz.
+about M One license is for the whole family, needs no exam and is good for ten years.
+about M The FCC wants a radio that is approved for GMRS. A ham radio isn‚Äôt, even if it can send there.
+about N No license and no exam, but the FCC wants a radio that is approved for FRS or MURS. A ham radio isn‚Äôt, even if it can send there.
+link FCC rules: who may use what (97.301)|https://www.ecfr.gov/current/title-47/section-97.301
+link FCC rules: voice, data or Morse (97.305)|https://www.ecfr.gov/current/title-47/section-97.305
+link FCC rules: power (97.313)|https://www.ecfr.gov/current/title-47/section-97.313
+link ARRL band plan|https://www.arrl.org/band-plan
+link FCC, about GMRS|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/general-mobile-radio-service-gmrs
+link FCC, about FRS|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/family-radio-service-frs
+link FCC, about MURS|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/multi-use-radio-service-murs
 ∑¿rVVHîp``€¨„L|ÿJ÷ã0Ï%‡LŸ ø„TÈ:ók∞n˚±‚…VGÈ∫ÒB∂g_ñ0…<Ñ_·NofÊmj∞ø	•p:kû'…S[qdî%÷Å˚˝Z(J€∫]π∆˛Ü\úPí÷L0Ù,í≤}ªÿ)(WÀ÷íã¨"¿R∞WHî^``€û„L|+J÷ã≈Ï%‡ªŸ F„T:ókMn˚N‚…¿WGÈπB∂b^ñ»<Ñ'·N≈àò^çNX∂‚é›Dˇ`¿‰¥•ñOs‡ˇ1Â‹§œo<D∫ö! a}{Æ˚ç‰Ô1Q◊
 ÀâUÉ\¡Œ÷∞‹1llπ≈>µ£∞∂sOádìÍ•LåU≤÷{O/Á!˛òO‹T%˘èóõÒñF°Ø‚9õÆWT™DBï˝F;ï¯–@:©+“f≈:(≤oÒ+&@ˇÓ`
 Ê[[∂D`ˆÆ@',6ÿ«˙Aë!˛¶ì!∞cæ˜ÌlΩ0wòÜjw7X"Ù◊ƒvíN]|≤E¡'pnm•_äV÷†À=%√óöÃg€õÄQ≤&óGIøF¡Ø‚‡◊ÜMØπ∑]íg–˜Â-P`:JH¶Èj∆ßwøpËã^eÅ[TÒî^ñ»lÂ"›[n·f
@@ -3857,6 +4166,156 @@ addRadio({id:'ft5d',name:'Yaesu FT5DR',short:'FT5D',nch:NCH,nameLen:16,accept:'.
  noFw:'This radio keeps its maker‚Äôs firmware. There is no MIKA firmware for it, and nothing here installs one. Yaesu‚Äôs updates come with their own program, which needs Windows and the radio‚Äôs USB cable. After an update, make a new backup on the SD card before you write.',
  help:[['Changing an FT5D with its SD card','1. On the radio, hold F MENU, touch SD CARD, choose 1 BACKUP and Write to SD. Switch it off and put the card into the Mac.','2. Read SD card, edit, Write SD card. The program keeps a copy of the file first, changes in it only what the pages show, and reads it back to compare.','3. '+LOAD,'Make a new backup on the radio before every change. Reading an old one puts everything on the radio back to that day, messages and logs too.','A card that the radio doesn‚Äôt know yet has to be formatted in the radio: SD CARD, 4 FORMAT. That erases it.'],
   ['What the radio decides','It transmits on 144 to 148 and 430 to 450 MHz only (the European one on less), whatever a channel says. Low is its L2, 1 W; Medium L3, 2.5 W; High 5 W.','A channel can‚Äôt be locked against transmitting.'],['Files','.dat files are the radio‚Äôs own BACKUP.dat. Those from RT Systems, CHIRP and ADMS-14 can be opened, but are saved as .dat. A list that was started empty is saved as .channels: it has no settings, so it isn‚Äôt a file for the radio.']],
+});
+})();
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The KITSUNE Project
+// Explorer QRZ-1 (made by TYT, a relative of the TH-UV88) with the firmware of its maker: 200 channels of 21 bytes, the names' last 10 letters
+// at 0x1960, settings, 24 FM stations. The file is the radio's memory as CHIRP's .img files have it.
+// Layout and cable commands as published for the TH-UV88 family. RT Systems' .QRZ1 files are read too: they hold a list of channels, the settings
+// and what was on the radio when it was read last. There is no KITSUNE firmware for this radio.
+(()=>{
+'use strict';
+const NCH=200,BL=32,SIZE=0x22a0,NX=0x1960,AV=0x1180,SK=0x11a0,FM=0x2180,NFM=24,FMAP=0x21e0,FMCUR=0x21e4,TXT=0x1940,LIM=0x1680,o=i=>21*i,x=i=>NX+10*i;
+const RX=[[13600000,17400000],[40000000,48000000]],can=f=>RX.some(([a,b])=>f>=a&&f<=b);
+// An unused place as the radio has them
+const EMPTY=[0x18,0x6c,0xdc,2,0x18,0x6c,0xdc,2,255,15,255,15,0,4,1,32,32,32,32,32,32];
+const bit=(m,i)=>img[m+(i>>3)]>>(i&7)&1,put1=(m,i,v)=>{const k=1<<(i&7),a=m+(i>>3);img[a]=v?img[a]|k:img[a]&~k};
+// A tone: tenths of Hz, or up to 511 a DCS code; 0xfff is none. Whether a code is inverted is in the second word: bit 15 receiving, 14 transmitting
+const tin=(v,inv)=>{v&=0xfff;return v===0||v>2600?'':v>511?tdec(0x1000|v):tdec((inv?0x3000:0x2000)|v)};
+const rxt=a=>tin(rd16(a+8),img[a+11]&128),txt=a=>tin(rd16(a+10),img[a+11]&64);
+function wtone(a,t,rx){const v=tenc(t||''),k=v>>12,w=a+(rx?8:10),inv=rx?128:64;wr16(w,rd16(w)&0xf000|(v?v&4095:0xfff));img[a+11]=k===3?img[a+11]|inv:img[a+11]&~inv}
+const full=i=>{const a=o(i),b=x(i);let s='';for(let k=0;k<16;k++){const c=img[k<6?a+15+k:b+k-6];s+=c>=32&&c<127?String.fromCharCode(c):' '}return s.trimEnd()};
+function wname(i,s){s=plain(s).slice(0,16).padEnd(16);for(let k=0;k<16;k++)img[k<6?o(i)+15+k:x(i)+k-6]=s.charCodeAt(k);img[o(i)+13]=s.trim()?img[o(i)+13]|4:img[o(i)+13]&~4}
+const hasCh=i=>!!bit(AV,i)&&can(rd32(o(i)));
+// Byte 12: power in bits 6 and 7 (0 High, 1 Medium, 2 Low), width in 4 and 5 (25, 20, 12.5 kHz), busy lock in 2 and 3, 1 no transmitting. Byte 14: step
+function getCh(i){const a=o(i),tx=rd32(a+4),f=img[a+12],t=can(tx)&&!(f&1)?tx:0,w=f>>4&3,p=f>>6;
+ return{name:full(i),rx:rd32(a),tx:t,perm:t?0:1,mode:'FM',narrow:w===2,w20:w===1,rxt:rxt(a),txt:txt(a),high:p===0||p===3,mid:p===1,scan:!!bit(SK,i),busy:f>>2&3,step:img[a+14]&15}}
+function setCh(i,c){const a=o(i),was=hasCh(i)?getCh(i):null;if(!was){img.set(EMPTY,a);img.fill(32,x(i),x(i)+10)}
+ wr32(a,c.rx);if(c.perm===1||!c.tx){if(!was||was.tx)wr32(a+4,0xffffffff)}else if(!was||was.tx!==c.tx){wr32(a+4,c.tx);img[a+12]&=~1}
+ if(!was||was.rxt!==c.rxt)wtone(a,c.rxt,true);if(!was||was.txt!==c.txt)wtone(a,c.txt,false);
+ let f=img[a+12];if(!was||was.high!==c.high||was.mid!==c.mid)f=f&0x3f|(c.high?0:c.mid?1:2)<<6;if(!was||was.narrow!==c.narrow||!was.w20!==!c.w20)f=f&0xcf|(c.narrow?2:c.w20?1:0)<<4;if(c.busy!==undefined)f=f&0xf3|(c.busy&3)<<2;img[a+12]=f;
+ if(c.step!==undefined)img[a+14]=img[a+14]&0xf0|c.step&15;put1(AV,i,1);put1(SK,i,c.scan);if(!was||c.name!==was.name)wname(i,c.name||'')}
+const delCh=i=>{img.set(EMPTY,o(i));img.fill(32,x(i),x(i)+10);put1(AV,i,0);put1(SK,i,1)};
+const dupCh=(i,j)=>{img.copyWithin(o(j),o(i),o(i)+21);img.copyWithin(x(j),x(i),x(i)+10);put1(AV,j,bit(AV,i));put1(SK,j,bit(SK,i))};
+const USE=[0x1141,0x1142];
+function swapCh(a,b){for(const[f,n]of[[o,21],[x,10]]){const t=img.slice(f(a),f(a)+n);img.copyWithin(f(a),f(b),f(b)+n);img.set(t,f(b))}for(const m of[AV,SK]){const t=bit(m,a);put1(m,a,bit(m,b));put1(m,b,t)}
+ if(hasSet())for(const w of USE)if(img[w]===a)img[w]=b;else if(img[w]===b)img[w]=a}	// the channels in use move along
+/* ---------- files ---------- */
+const u32=(d,a)=>(d[a]|d[a+1]<<8|d[a+2]<<16|d[a+3]<<24)>>>0,ascii=(d,a,n)=>String.fromCharCode(...d.slice(a,a+n));
+const looks=d=>{let bad=0;for(let i=0;i<NCH;i++)if(d[AV+(i>>3)]>>(i&7)&1&&!can(u32(d,21*i)))bad++;return bad<=2},limits=d=>u32(d,LIM)===13600000&&u32(d,LIM+4)===17400000;
+// RT Systems: a line of 295 bytes for each channel, the settings, FM stations, and at the end the memory as it was read. The lines and settings are newer
+const RT={head:'^Explorer QRZ-1\0',size:74856,ch:0x5e,line:0x127,set:0xf5e5-0x113a,text:0xe457,fm:0xdc5f},TONES=[670,693,719,744,770,797,825,854,885,915,948,974,1000,1035,1072,1109,1148,1188,1230,1273,1318,1365,1413,1462,1514,1567,1598,1622,1655,1679,1713,1738,1773,1799,1835,1862,1899,1928,1966,1995,2035,2065,2107,2181,2257,2291,2336,2418,2503,2541,625];
+const CODES=[...DCS,...[...Array(511).keys()].map(i=>i+1).filter(c=>!DCS.includes(c))],STEPS={18:0,0:1,1:2,3:3,4:4,7:5,9:6,10:7};
+function fromRT(d){const s=d.slice(d.length-0x2400,d.length-0x2400+SIZE),cp=(a,n,k)=>s.set(d.subarray(a+k,a+k+n),a);cp(0x116c,11,RT.set);cp(TXT,32,RT.text);cp(FM,NFM*4+8,RT.fm);
+ const keep=img;img=s;try{for(let i=0;i<NCH;i++){const r=RT.ch+RT.line*i,g=k=>d[r+k],w=k=>g(k)|g(k+1)<<8,rx=Math.round(u32(d,r+1)/10),tx=Math.round(u32(d,r+5)/10);if(!(g(0)&1)||!can(rx)){if(bit(AV,i))delCh(i);continue}
+   const a=o(i),same=bit(AV,i)&&rd32(a)===rx,b=img.slice(a,a+21);let n='';for(let k=0;k<15&&w(15+2*k);k++)n+=String.fromCharCode(w(15+2*k));if(g(0x48)&128)for(let k=0;k<11&&w(0x56+2*k);k++)n+=String.fromCharCode(w(0x56+2*k));
+   const h=w(0x31),m=g(0x2d)&31,no=(g(13)&127)===7||!can(tx),wd=g(14)&63,ct=k=>TONES[g(k)]?(TONES[g(k)]/10).toFixed(1):'',dc=(k,inv)=>CODES[k]?tdec((inv?0x3000:0x2000)|CODES[k]):'',tc=()=>dc(g(0x30)|(h&0x30)<<4,h&1),rc=()=>dc(g(0x4b)|(h&0xc0)<<2,h&2);
+   const T={0:['',''],1:[ct(0x2e),''],2:[ct(0x2e),ct(0x2f)],3:[tc(),rc()],9:[tc(),''],10:[ct(0x2e),rc()],11:[tc(),ct(0x2f)]}[m]||(same?[txt(a),rxt(a)]:['','']);
+   setCh(i,{name:n,rx,tx:no?0:tx,perm:no?1:0,narrow:wd===3,w20:wd===2||wd===0&&same&&(b[12]>>4&3)===1,txt:T[0],rxt:T[1],high:(g(0x35)&15)!==0&&(g(0x35)&15)!==1,mid:(g(0x35)&15)===1,scan:!g(0x34),busy:g(0x4c)&3,step:same?b[14]&15:STEPS[g(0x32)&127]??1})}
+  return img}finally{img=keep}}
+function parse(d){if(d.length===RT.size&&ascii(d,0,RT.head.length)===RT.head){const s=fromRT(d);return looks(s)?{img:s,extra:null}:null}
+ if(d.length<SIZE||d.length>SIZE+4096)return null;const s=d.slice(0,SIZE),ex=chirpNotes(d,SIZE,SIZE+64);if(d.length>SIZE&&!ex||!looks(s))return null;return ex?ex.model==='QRZ-1'?{img:s,extra:ex}:null:limits(s)?{img:s,extra:null}:null}
+// A deleted station has ffff in the upper half of its frequency: as the radio has an empty place, it is 88 MHz and not marked as used
+function fmFix(d){for(let i=0;i<NFM;i++)if(d[FM+4*i+2]===255&&d[FM+4*i+3]===255&&d[FMAP+(i>>3)]>>(i&7)&1){d.set([0,0x47,0x86,0],FM+4*i);d[FMAP+(i>>3)]&=~(1<<(i&7))}return d}
+const build=m=>chirpFile(fmFix(m.slice()),extra||{mem_extra:{},rclass:'QRZ1',vendor:'Explorer',model:'QRZ-1',variant:'',chirp_version:'next-20261120'});
+function blankImg(){const d=new Uint8Array(SIZE).fill(255);for(let i=0;i<NCH;i++){d.set(EMPTY,o(i));d.fill(32,x(i),x(i)+10)}d.fill(0,AV,AV+26);for(let i=0;i<NFM;i++)d.set([0,0x47,0x86,0],FM+4*i);d.fill(0,FMAP,FMAP+4);return d}
+/* ---------- settings ---------- */
+// heading, rows: name, address, choices (0: on or off; 'ch' a channel, 'fm' a frequency), the lowest bit, how many bits
+const L=(t,a=0)=>t.map((v,i)=>[i+a,v]),MODE=L(['Frequency','Channel']);
+const SETS=[['Receiving',[['Squelch',0x116c,L(['0 (open)',1,2,3,4,5,6,7,8,9]),0,4],['Dual watch',0x1174,0,4,1],['Side A shows',0x1140,MODE,4,1],['Side B shows',0x1140,MODE,5,1],['Channel in use, side A',0x1141,'ch',0,8],['Channel in use, side B',0x1142,'ch',0,8],['Scan resumes',0x1170,[[1,'After the signal'],[0,'After some seconds'],[2,'Never: stays on a signal']],2,2]]],
+ ['FM broadcast',[['A signal interrupts FM broadcast',0x1174,0,6,1],['Tuned to, MHz',FMCUR,'fm',0,8],['FM broadcast allowed *',0x116f,0,2,1]]],
+ ['Transmitting',[['Time limit',0x116e,L(['Off','30 s','1 min','1 min 30 s','2 min','2 min 30 s','3 min','3 min 30 s','4 min','4 min 30 s']),0,4],['PTT transmits on',0x116d,L(['The side that received last','The selected side']),0,1],['VOX',0x1175,0,7,1],['VOX level',0x1175,L(['1 of 7','2 of 7','3 of 7','4 of 7','5 of 7','6 of 7','7 of 7']),0,3],['VOX ends after',0x1175,L([...Array(10).keys()].map(i=>(i+1)/2+' s')),3,4],['Roger beep *',0x116f,0,6,1]]],
+ ['Sounds',[['Startup beep',null,'No switch: none is known in its maker‚Äôs firmware'],['Key beep',0x116d,0,7,1],['Voice prompts',null,'None: the memory has a switch for them, but it does nothing on this radio']]],
+ ['Screen',[['Light',0x1170,L(['Off','On','Automatic']),0,2],['Brightness',0x1174,L(['1 of 7','2 of 7','3 of 7','4 of 7','5 of 7','6 of 7','7 of 7']),0,3],['Channels show',0x1170,L(['Frequency','Channel number','Name']),4,2],['Start picture',0x116d,L(['None','Battery voltage','Your text']),3,2],['Text, line 1',TXT,'txt',0,8],['Text, line 2',TXT+16,'txt',0,8]]],
+ ['Radio',[['Battery saver',0x1176,L(['Off','1:1','1:2','1:4']),2,2],['Keys lock by themselves',0x1174,0,5,1],['The lock covers',0x1176,L(['Everything','PTT','The keys','The keys and side keys']),0,2]]]];
+const gbit=([,a,,l,n])=>img[a]>>l&(1<<n)-1,pbit=([,a,,l,n],v)=>{const k=(1<<n)-1<<l;img[a]=img[a]&~k|v<<l&k},done=()=>{touch();draw()};
+const hasSet=()=>!blank(0x116c,11),none=(m,h)=>page(m,el('h2',{textContent:h}),el('p',{textContent:'This file has no radio settings in it. Read the radio first.'}));
+const pickOf=(v,c,to)=>sl(v,c.some(([k])=>k===v)?c:[[v,`as on the radio (${v})`],...c],to);
+const region=()=>({0:'136 to 174 and 400 to 480 MHz',3:'144 to 146 and 430 to 440 MHz (Europe)',4:'144 to 148 and 420 to 450 MHz (USA)'})[img[0x191e]&15];
+const sends=t=>{const r=img[0x191e];return r===255||!([3,4].includes(r&15))||(r&15?(r&15)===4?[[14400000,14800000],[42000000,45000000]]:[[14400000,14600000],[43000000,44000000]]:RX).some(([a,b])=>t>=a&&t<=b)};
+function ctl(r){const[,a,k]=r;if(a===null)return noSound(k);
+ if(k==='ch')return inp(img[a]+1,v=>{if(!/^\d+$/.test(v.trim())||+v<1||+v>NCH){say(`Channels are 1 to ${NCH}.`);return false}img[a]=+v-1;done()},{inputMode:'numeric'});
+ if(k==='fm')return inp((rd32(a)/1e5).toFixed(1),v=>{const f=fmHz(v);if(f===null)return false;wr32(a,f*1e4);done()},{inputMode:'decimal'});
+ // The last of the 16 places doesn't show, and line 1 is in the memory twice
+ if(k==='txt')return inp(gname(a,16),v=>{v=plain(v).slice(0,15);pname(a,16,v,32);if(a===TXT)pname(0x1160,12,v,32);done()},{maxLength:15});
+ const v=gbit(r),to=v=>{pbit(r,+v);done()};return k?pickOf(v,k,to):el('input',{type:'checkbox',checked:v===1,onchange(e){to(e.target.checked?1:0)}})}
+function settings(m){if(!hasSet())return none(m,'Settings');
+ page(m,...SETS.flatMap(([h,R])=>[el('h2',{textContent:h}),el('fieldset',{},...R.flatMap(r=>field(r[0],ctl(r))))]),
+  el('p',{className:'note',textContent:`When this file was read, the radio transmitted on ${region()||'a range this program doesn‚Äôt know'}. That is set in the radio. This program never writes it, so an unlocked radio stays unlocked. GigaParts, who sell it, have their own way to unlock it for MARS and CAP.`}),
+  el('p',{className:'note',textContent:'* Not in the radio‚Äôs menu. RT Systems‚Äô program for this radio says that this place switches FM broadcast; CHIRP, going by a relative, says that it removes the tail noise. Roger beep is known from the relative. Leave them as they are if you don‚Äôt need them.'}),
+  el('p',{className:'note',textContent:'Whether side A or B is selected can‚Äôt be set: the radio always starts with B after it was programmed.'}),
+  el('p',{className:'note',textContent:'Power, width, tones and busy lock belong to a channel. Write radio sends the settings together with the channels.'}))}
+/* ---------- FM broadcast ---------- */
+const fmradio=m=>fmpage(m,{n:NFM,fa:i=>FM+4*i+2,na:()=>FM,nl:0,pad:32,get:i=>bit(FMAP,i)?Math.round(rd32(FM+4*i)/1e4):0,put:(i,f)=>{wr32(FM+4*i,f*1e4);put1(FMAP,i,1)},ok:()=>true,first(){},
+ how:'Hold # for FM broadcast, and hold it again to leave. There, # changes between this list and tuning by frequency, and Up and Down go to the next station or tune. The radio has 24 places and keeps no names for them.'});
+/* ---------- buttons ---------- */
+// All of them are fixed in its maker's firmware: a page to look them up
+function buttons(m){page(m,el('h2',{textContent:'Buttons'}),keygrid([['Upper side key','Flashlight','‚Äì'],['Lower side key, MONI','‚Äì','Monitor'],['A/B','Switches side A and B; in the menu, back','‚Äì'],['MENU','Menu; with 1 to 9 or 0 after it, menu 1 to 10','Saves the VFO in a channel'],['*','‚Äì','Locks the keys, 2 seconds'],['#','Channels or VFO; in FM, list or frequency','FM broadcast']],()=>null),
+ el('p',{className:'note',textContent:'As the radio‚Äôs manual gives them. None can be changed: neither the radio‚Äôs menu nor its memory has a place for that. Which keys the lock covers is on the Settings page.'}),
+ el('p',{className:'note',textContent:'Power, Weather and Spectrum, as on the side keys of MIKA and KITSUNE radios, aren‚Äôt possible with this firmware. Power is menu 9: press MENU, then 9.'}))}
+/* ---------- VFO ---------- */
+const VFO=[['Side A, 2 m',0x10bc,0],['Side A, 70 cm',0x10e6,1],['Side B, 2 m',0x10fb,0],['Side B, 70 cm',0x1125,1]],WIDTH=L(['25 kHz','20 kHz','12.5 kHz']),BUSY=L(['Off','On a signal with another tone','On any signal']),STEP=L([2.5,5,6.25,10,12.5,25,50,100].map(k=>k+' kHz'));
+function vfos(m){if(!hasSet())return none(m,'VFO');const dl=el('datalist',{id:'tones'},...CTC.map(t=>el('option',{value:t}))),bits=(a,l,n,c)=>pickOf(img[a]>>l&(1<<n)-1,c,v=>{const k=(1<<n)-1<<l;img[a]=img[a]&~k|+v<<l;done()});
+ const tone=(a,rx)=>inp(rx?rxt(a):txt(a),v=>{if(tenc(v)===null){say('A tone is 60.0 to 260.0 Hz, or a DCS code such as D023N.');return false}wtone(a,v,rx);done()},{list:'tones',placeholder:'none'});
+ page(m,...VFO.flatMap(([t,a,u])=>{const f=(n,e)=>{const r=field(n,e);e.setAttribute('aria-label',`${t}: ${n}`);return r},[lo,hi]=RX[u],d=rd32(a+4)-rd32(a),sh=[[0,'None'],...[60000,-60000,500000,-500000].map(s=>[s,(s>0?'+':'‚àí')+Math.abs(s)/1e5+' MHz'])];
+  const set=(rx,s)=>{wr32(a,rx);wr32(a+4,rx+s);wr32(a+15,Math.abs(s))};
+  return[el('h2',{textContent:t}),el('fieldset',{},...f('Frequency',inp(mhz(rd32(a)),v=>{const n=hz(v);if(n===null||n<lo||n>hi){say(`This VFO is for ${mhz(lo)} to ${mhz(hi)} MHz.`);return false}set(n,d);done()},{inputMode:'decimal'})),
+   ...f('Shift',sl(d,sh.some(([k])=>k===d)?sh:[[d,(d>0?'+':'‚àí')+Math.abs(d)/1e5+' MHz'],...sh],v=>{set(rd32(a),+v);done()})),...f('TX tone',tone(a,false)),...f('RX tone',tone(a,true)),...f('Power',bits(a+12,6,2,L(['High','Medium','Low']))),...f('Width',bits(a+12,4,2,WIDTH)),...f('Busy lock',bits(a+12,2,2,BUSY)),...f('Step',bits(a+14,0,4,STEP)))]}),
+  el('p',{className:'note',textContent:'What each side starts with in frequency mode, for each band. The radio changes these itself while you tune.'}),dl)}
+/* ---------- cable ---------- */
+// To the radio FE FE EE EF, a command, FD; from it FE FE EF EE. A block has its address in 4 bytes, its length in 2, and a sum
+const HEAD=[0xfe,0xfe,0xef,0xee],cmd=c=>[0xfe,0xfe,0xee,0xef,c,0x55,0x56,0x37,0x38,0xfd],same=(r,b)=>b.every((v,i)=>r[i]===v),OK=[...HEAD,0xe6,0,0xfd],where=a=>[0,0,a>>8,a&255,0,BL],chk=b=>-b.reduce((s,v)=>s+v,0)&255;
+const LOST='No answer from the radio. Switch it off, push the plug all the way in, switch it on, wait until it shows its frequencies, and try again.';
+let other='',mode=0;const text=b=>String.fromCharCode(...b).replace(/[^ -~]+/g,' ').trim();
+const leave=async()=>{try{await xf(cmd(0xe5),0,1)}catch(e){}mode=0;await nap(150)};
+async function enter(m,n=4){other='';for(let t=0;t<n;t++){if(stop)throw new Err('');const r=await xf(cmd(0xe0),36,900,true);
+  if(r.length>=9&&same(r,[...HEAD,0xe1])){const who=text(r.slice(5,9));if(who!=='UV78'){other=who||'?';await leave();throw new Err(`This radio calls itself ‚Äú${other}‚Äù, and not UV78 as the QRZ-1 does. It is left alone. Nothing was changed.`)}
+   const q=await xf(cmd(m),7,2000,true);if(q.length===7&&same(q,OK)){mode=m;return true}}
+  await leave();await nap(400)}return false}
+const open=p=>api('/open?baud=57600&port='+encodeURIComponent(p)),RD=0xe2,WR=0xe3;
+const bye=async()=>{await leave();try{await api('/close')}catch(e){}};
+async function hello(p){await open(p);mode=0;if(!await enter(RD,8))throw new Err(LOST)}
+async function who(p){await open(p);mode=0;try{if(!await enter(RD,3))return null;await bye();return{fw:''}}catch(e){if(other)return null;throw e}}
+// A block whose sum is wrong is read again until it comes twice the same
+async function rd(a){let last=null;for(let t=0;t<6;t++){if(mode!==RD&&!await enter(RD))break;const r=await xf([0xfe,0xfe,0xee,0xef,0xeb,...where(a),0xfd],BL+13,1200,true);
+  if(r.length===BL+13&&same(r,[...HEAD,0xe4])&&r[BL+12]===0xfd){const d=r.slice(11,11+BL);if(same(r.slice(5),where(a))&&chk(r.slice(5,11+BL))===r[11+BL]||last&&d.every((v,i)=>v===last[i]))return d;last=d}
+  else if(t){await leave();await nap(300)}}
+ throw new Err('The radio stopped answering. Switch it off and on, push the plug all the way in and try again.')}
+async function readAll(name,f0,f1){const d=new Uint8Array(SIZE);for(let a=0;a<SIZE;a+=BL){if(stop)throw new Err('');if(!(a&0xff))step(name,f0+(f1-f0)*a/SIZE);d.set(await rd(a),a)}
+ if(!looks(d)||d.every(v=>v===d[0]))throw new Err('What the radio sent doesn‚Äôt look like a QRZ-1‚Äôs memory, so it is left alone.');return d}
+// All blocks in order, as its maker's program does it. That one leaves out 0x1680 to 0x193f, the frequency limits and the calibration: so are they here, always
+const OUT=[...Array(SIZE/BL).keys()].map(k=>k*BL).filter(a=>a<LIM||a>=TXT);
+async function put(d,f0,f1){await leave();if(!await enter(WR,8))throw new Err('The radio didn‚Äôt take the write command. Nothing was changed. Switch it off and on and try again.');
+ for(let k=0;k<OUT.length;k++){const a=OUT[k],b=[...where(a),...d.slice(a,a+BL)];if(!(k&7))step('Writing‚Ä¶ Don‚Äôt touch the cable.',f0+(f1-f0)*k/OUT.length);
+  const r=await xf([0xfe,0xfe,0xee,0xef,0xe4,...b,chk(b),0xfd],7,2500,true);if(!(r.length===7&&same(r,OK))){mode=0;throw new Err('The radio didn‚Äôt confirm a block, so only a part is changed now. Switch it off and on and choose Write radio again. Backups‚Ä¶ at the top has the copy from just before.')}}
+ step('Asking the radio again‚Ä¶',f1);await leave();await nap(1000);if(!await enter(RD,12))throw new Err('Everything was sent, but the radio didn‚Äôt answer afterwards, so it couldn‚Äôt be checked. Switch it off and on, then choose Write radio once more: if all is well, it says that there is nothing to write.')}
+// Channels and what the pages show come from the file; everything else stays as it is on the radio
+const ROWS=SETS.flatMap(([,R])=>R).filter(r=>r[1]!==null&&typeof r[2]!=='string'),CHANS=[[0,21*NCH],[AV,25],[SK,25],[NX,10*NCH]],TEXTS=[[TXT,32],[0x1160,12]],LIVE=[...VFO.map(v=>[v[1],19]),[FMCUR,4],[0x1140,4]];
+function plan(old){const want=old.slice(),src=fmFix(img.slice()),take=[...CHANS];if(hasSet()){take.push(...TEXTS,...VFO.map(v=>[v[1],19]),[FMCUR,4],...USE.map(a=>[a,1]))}
+ if(hasSet()||src[FMAP]|src[FMAP+1]|src[FMAP+2])take.push([FM,4*NFM],[FMAP,3]);	// a new list without stations leaves those of the radio
+ for(const[a,n]of take)want.set(src.subarray(a,a+n),a);if(hasSet())for(const[,a,,l,n]of ROWS){const k=(1<<n)-1<<l;want[a]=want[a]&~k|src[a]&k}
+ // a side in channel mode has to have the channel it is on
+ const first=[...Array(NCH).keys()].find(hasCh);for(const a of USE)if(!(want[a]<NCH&&hasCh(want[a])))want[a]=first;
+ // the radio may change its VFOs and channels in use by itself: they are written, but not held against it afterwards
+ const eq=b=>want.every((v,i)=>v===b[i]),live=i=>LIVE.some(([a,n])=>i>=a&&i<a+n);return eq(old)?[]:[{name:'Channels and settings',size:OUT.length*BL,write:(a,b)=>put(want,a,b),good:b=>want.every((v,i)=>v===b[i]||live(i))}]}
+addRadio({id:'qrz1',name:'Explorer QRZ-1',short:'QRZ-1',nch:NCH,nameLen:10,ext:'.img',accept:'.img,.bin,.QRZ1,.qrz1',setWord:'',modes:[['FM','FM']],tabs:{'FM memory':fmradio,Settings:settings,Buttons:buttons,VFO:vfos},
+ startText:'For the Explorer QRZ-1 with the firmware it came with. Opens CHIRP‚Äôs .img files and the .QRZ1 files of RT Systems. Files saved here open in CHIRP too.',
+ startNote:'Switch the radio on normally and plug in the cable. No keys to hold.',fileHint:'A QRZ-1 .img file starts at 8,864 bytes, a .QRZ1 file has 74,856. The files of the TYT TH-UV88 can‚Äôt be opened.',
+ how:'Switch the radio on normally, set the volume low and push the plug all the way in. No keys to hold.',after:'If the radio doesn‚Äôt show the changes, switch it off and on.',
+ blank:blankImg,parse,build,summary:()=>`${all(NCH,hasCh).length} channels.`,
+ hasCh,getCh,setCh,delCh,swapCh,dupCh,sets:()=>[],names:()=>['',''],byName(){},dmrRows:()=>[],
+ side(c,up){return[el('fieldset',{},...(c.narrow?[]:field('20 kHz wide',el('input',{type:'checkbox',checked:!!c.w20,onchange(e){c.w20=e.target.checked;up()}}))),...field('Busy lock',pickOf(c.busy||0,BUSY,v=>{c.busy=+v;up()})),...field('Step in VFO',pickOf(c.step??1,STEP,v=>{c.step=+v;up()})))]},
+ notes(c){const n=[],t=c.perm===1?0:c.tx;if(!can(c.rx)||t&&!can(t))n.push('This radio does 136 to 174 and 400 to 480 MHz only.');else if(t&&!sends(t))n.push(`When this file was read, the radio transmitted on ${region()} only. If it was unlocked since then, read it again.`);
+  if(t>46755000&&t<46772500&&t%2500===1250)n.push('GMRS 8 to 14 allows half a watt and narrow only. The maker‚Äôs firmware doesn‚Äôt see to that: set Low and 12.5 kHz.');return n},
+ fit(c){if(c.mode!=='FM')return c.mode+', which this radio can‚Äôt do';if(!can(c.rx)||c.perm!==1&&c.tx&&!can(c.tx))return'outside 136 to 174 and 400 to 480 MHz';return{...c,name:plain(c.name).slice(0,10).trimEnd()}},
+ picker:()=>({el:null,say:'Names are cut to 10 characters.',done(){}}),
+ problems:()=>[],askWrite:async()=>'all',who,hello,bye,readAll,plan,
+ memory:{size:SIZE,unit:BL,read:i=>rd(i*BL),why:'Do this once, before you change anything. It holds what looks like the calibration, which is unique to your radio.',say:'This reads channels, all settings, the frequency limits and the tables that look like the calibration. The firmware isn‚Äôt in it.'},
+ noFw:'There is no KITSUNE firmware for this radio, and nothing here installs one. No firmware file of its maker for the QRZ-1 is known, and none that others have written. The files for its relative, the TYT TH-UV88, are for another radio, and that family was made with more than one processor. It keeps the firmware it came with. Menu 27 on the radio shows which version that is.',
+ help:[['Changing channels and settings on a QRZ-1','Switch the radio on normally, then Read radio, edit, Write radio. Everything is read back and compared afterwards.','The radio keeps its maker‚Äôs firmware, so the menus and buttons of MIKA and KITSUNE are not on it.','The frequency limits and the tables that look like the calibration are in the backup, but they are never written.'],
+  ['On the radio','Its powers are 5, 2 and 1 W, as its manual gives them.','Three widths: 25 kHz, 20 kHz and 12.5 kHz. The radio calls them Wide, Medium and Narrow, in menu 21.','A channel that is receive only has no transmit frequency.','Two settings sound alike. Dual watch here is menu 5, Dual RX: the radio listens on both sides. ‚ÄúA signal interrupts FM broadcast‚Äù is menu 25, which the radio calls Dual Watch.','It also has places for DTMF, 2-tone and 5-tone calls. Its menu has nothing for them, so they aren‚Äôt shown here. They stay as they are.'],
+  ['Files','.img files are CHIRP‚Äôs: open them here, and open files saved here in CHIRP as Explorer QRZ-1.','.QRZ1 files are RT Systems‚Äô: they can be opened, and are saved as .img. Such a file has the channels you edited and, besides, what was on the radio before. This program takes what you edited.']],
 });
 })();
 // SPDX-License-Identifier: MIT

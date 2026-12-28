@@ -17,6 +17,7 @@ The program alone, no radio:
   allzone.py       RT-4D: Write radio leaves the old "All channels" zones out
   shared_byte.py   settings that share a byte are all written: UV-13 Pro, RT-900 BT, TD-M8S, QRZ-1
   update.py        the Update button, with good and damaged updates
+  lists.py         the pages FCC rules and Band plan: their lists, dates, every license against the table of the FCC
   fwfeed.py        firmware without a new version of the program, and an install with the check before it
 With a radio:
   same.py          what every radio must have the same: buttons, 40 FM stations, names of the settings; then changes there and back

@@ -1,0 +1,78 @@
+KITSUNE-RULES 1
+checked 2026-12-28
+item rule Decided 2026-12-02 2027-01-27 TGEM
+title The license fee goes from $35 to $45
+text A new license, a renewal or a vanity call sign costs $45 instead of $35. It is the same for ham and GMRS, and it pays for ten years.
+text The FCC has to follow inflation here. Changing your name or address on a ham license stays free.
+do If your license can be renewed already, which is from 90 days before it runs out, applying before January 27 still costs $35.
+link Federal Register, December 28, 2026|https://www.federalregister.gov/documents/2026/12/28/2026-26317/schedule-of-application-fees
+link ARRL|https://www.arrl.org/news/fcc-increases-amateur-application-fees-for-inflation
+item exam Released 2026-12-24 2027-07-01 G
+title New questions for the General exam
+text General exams use a new list of questions from July 1, 2027 to June 30, 2031. Up to June 30, 2027 they use the one there is now.
+text The list is made by the volunteer examiners (NCVEC), not by the FCC.
+do Studying for General? Use a book for the list that is valid on the day of your exam. If you have the license already, you don’t need to do anything.
+link ARRL news|https://www.arrl.org/news
+link NCVEC, the question lists|https://ncvec.org/
+item rule Published 2026-11-17 none TGE
+title Stations on protected or historic land
+text The FCC rewrote its rules for checking harm to the environment. One paragraph is about hams: before you put a station on land that matters for nature or history, the FCC may ask for some steps first.
+text Most of the new rules started on December 17, 2026. The paragraph for hams didn’t: it waits, and the FCC will announce a date. Until then the old one counts.
+do Nothing for a normal home station.
+link Federal Register, November 17, 2026|https://www.federalregister.gov/documents/2026/11/17/2026-23385/modernizing-the-commissions-national-environmental-policy-act-rules
+item rule Decided 2026-01-29 2026-06-09 TGEM
+title Foreign control: hams and GMRS don’t have to report
+text Many license holders must tell the FCC whether a country like China or Russia controls them. Ham and GMRS licenses are on the list of those that don’t have to send in that statement.
+do Nothing.
+link Federal Register, April 10, 2026|https://www.govinfo.gov/content/pkg/FR-2026-04-10/html/2026-06992.htm
+item exam Released 2025-12-18 2026-07-01 T
+title New questions for the Technician exam
+text Technician exams use a new list of 409 questions, valid to June 30, 2030. The old one can’t be used any more.
+text The list is made by the volunteer examiners (NCVEC), not by the FCC.
+do Studying for Technician? Your book or app should say 2026 to 2030.
+link ARRL|https://www.arrl.org/news/new-technician-question-pool-takes-effect-july-1
+link NCVEC, the questions|https://ncvec.org/index.php/2026-2030-technician-question-pool
+item rule Released 2025-12-09 2026-02-13 GE
+title 60 meters: a real piece of band, with low power
+text General and Extra may use everything from 5351.5 to 5366.5 kHz, up to 9.15 watts ERP. That is the power times the gain of the antenna over a dipole.
+text The channels at 5332, 5348, 5373 and 5405 kHz stay, with up to 100 watts ERP. The one at 5358.5 kHz is gone: it is inside the new piece now, with its low power.
+text A signal may be 2.8 kHz wide at most. Others come first on 60 meters: don’t disturb them, and accept it if they disturb you.
+do Technicians have no 60 meters, as before.
+link Federal Register, January 14, 2026|https://www.federalregister.gov/documents/2026/01/14/2026-00587/implementation-of-the-final-acts-of-the-world-radiocommunication-conference-geneva-2015-wrc-15-other
+link ARRL|https://www.arrl.org/news/view/new-60-meter-frequencies-available-as-of-february-13
+item rule Published 2025-12-12 2026-02-10 TGE
+title Four old ham rules were deleted
+text They were about replacing paper licenses, about amplifiers from before April 28, 1978, about exam regions that no longer exist, and one repeated what the law says anyway.
+do Nothing changes in how you use your radio.
+link Federal Register, December 12, 2025|https://www.federalregister.gov/documents/2025/12/12/2025-22633/delete-delete-delete-removal-of-obsolete-regulations
+link ARRL|https://www.arrl.org/arrlletterissue?issue=2025-12-18
+item rule Published 2025-12-12 2026-02-10 M
+title Two old GMRS paragraphs were deleted
+text One of them was “GMRS antenna height limits”. It only pointed to another rule. The limits themselves are still there: masts over 200 feet, and antennas close to an airport, have rules of their own.
+do Nothing changes in how you use your radio.
+link Federal Register, December 12, 2025|https://www.federalregister.gov/documents/2025/12/12/2025-22633/delete-delete-delete-removal-of-obsolete-regulations
+item rule Decided 2023-11-13 2024-01-08 TGE
+title Faster data on shortwave
+text The old speed limit for data from 160 to 10 meters is gone. A data signal may be 2.8 kHz wide instead. 60 meters was left as it was.
+text It helps with things like email over radio. Technicians have data on 10 meters only.
+link Federal Register, December 7, 2023|https://www.govinfo.gov/content/pkg/FR-2023-12-07/pdf/2023-26770.pdf
+link ARRL|https://www.arrl.org/news/bandwidth-limits-replace-symbol-rates-on-the-hf-bands-other-bands-open-for-comment
+item rule Published 2021-09-28 2021-10-28 M
+title GMRS radios may send their position by themselves
+text A radio may send its GPS position on its own, not only when you press a button. Once in 30 seconds at most, and for one second at most.
+link Federal Register, September 28, 2021|https://www.govinfo.gov/content/pkg/FR-2021-09-28/pdf/2021-19399.pdf
+item rule Published 2017-08-29 2017-09-28 M
+title The last big change for GMRS
+text A license is good for ten years instead of five. Channels 8 to 14 were added, and short text messages and GPS positions are allowed.
+link Federal Register, August 29, 2017|https://www.govinfo.gov/content/pkg/FR-2017-08-29/pdf/2017-17395.pdf
+link FCC, about GMRS|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/general-mobile-radio-service-gmrs
+item idea Asked 2026-12-16 none TGE
+title Satellites next to hams at 2390 MHz
+text The FCC thinks about letting spacecraft use 2360 to 2395 MHz. The lowest part of the ham band at 2390 to 2400 MHz is in that. Some hams use it for data networks.
+text Anybody can write to the FCC about it until January 11, 2027.
+link ARRL, December 16, 2026|https://www.arrl.org/news/view/arrl-seeks-information-on-amateur-radio-use-of-2390-2400-mhz
+item idea Asked 2026-06-17 none M
+title Sending GPS positions more often on GMRS
+text Today a radio may send its position or a text once in 30 seconds. Garmin wants the rule itself to allow more. GME asked for an exception for two of its radios: once in 15 seconds.
+text Midland and Garmin have such exceptions for some of their radios. For everybody else the 30 seconds still count.
+link FCC, June 17, 2026 (PDF)|https://docs.fcc.gov/public/attachments/DA-26-606A1.pdf
