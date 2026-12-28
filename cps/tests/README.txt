@@ -10,6 +10,7 @@ sounds.py: startup beep, key beep and voice prompts on every radio's Settings pa
 radiocheck.py: Check radio, every radio with its real firmware against every radio's page. fwfeed.py: firmware without a new version
 of the program, and an install with the check before it.
 fm.py: the FM memory page on every radio. fmcsv.py: its Export CSV and Import CSV, from every radio into every other.
+allow.py: receive only or not for each channel of the RT-752, and the menu numbers.
 gmrs.py: the GMRS channels and the transmit rule on every radio.
 allzone.py: zones on the RT-4D: Write radio leaves the old "All channels" zones out.
 users4d.py: the DMR user list, from a made-up user.csv (users_made.py <how many> <file>) into the emulated radio.

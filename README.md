@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.51, and KITSUNE v2.25 for the Radtel RT-4D
+# KITSUNE CPS 2.52, and KITSUNE v2.25 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -30,7 +30,7 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - All DMR users from RadioID.net, packed so that every one fits into the RT-4D
 - Everything stays on your Mac
 
-![The Buttons page of KITSUNE CPS](images/cps.png)
+![The Channels page of KITSUNE CPS, with Allow on Receive only](images/cps.png)
 
 ### KITSUNE for the RT-4D
 
@@ -41,24 +41,13 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.51
+## New in CPS 2.52
 
-- **Backups… at the top** lists the copies this program made of the radio, the newest first, with the number of channels in each. Open one and
-  choose Write radio, and it is back on the radio. No Finder needed: a double click there says that the disk image is damaged, because macOS
-  takes .img files for disks
-- **Copy from another radio** has the same list, for the backups of the other radios
-- **An empty radio after a write that broke off:** Read radio leads straight to that list
-- Backups… brought the channels of a real RT-890 back. The rest was tried with emulated radios
-
-Firmware since then, on the Firmware page of the program:
-
-- **RT-4D, KITSUNE v2.25:** the screen keeps A and B while it scans, and dual watch goes on afterwards
-- **RT-4D:** Up and Down while scanning go on in that direction instead of stopping the scan
-- **RT-4D:** the squelch works on AM. Before, noise in the air band opened it and held the scan
-- **RT-4D, KITSUNE v2.24:** three fixed powers with nothing to set: Low 1 W, Medium half of High, High all the radio has. Medium on 70 cm is 1.8 W now instead
-  of 2.9 W, not measured yet. GMRS channels 8 to 14 send next to nothing, because the amplifier can't make half a watt reliably
-- **RT-4D, KITSUNE v2.23:** more ranges for setting Low on Radio Test: D goes on to its end, E and F are new
-- **RT-4D, KITSUNE v2.22:** two more ranges, C and D, for setting Low where the power jumps in the first two
+- **RT-752, MIKA v2.5:** "Allow" for each channel, Receive only or Receive and transmit, is in the radio's menu too, number 15
+- **RT-752:** a channel outside the US amateur bands and GMRS is receive only until you choose otherwise, also one nobody has chosen for.
+  The Channels page shows it that way, and the menu numbers on the Settings page fit
+- **Several channels at once:** next to Receive only there is Receive and transmit now, for every radio. AM channels are left out
+- Tried with emulated radios
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -66,8 +55,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.51.dmg](downloads/KITSUNE-CPS-2.51.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.51-mac.zip](downloads/KITSUNE-CPS-2.51-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.52.dmg](downloads/KITSUNE-CPS-2.52.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.52-mac.zip](downloads/KITSUNE-CPS-2.52-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.25_RT-4D.bin](firmware/KITSUNE_v2.25_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.

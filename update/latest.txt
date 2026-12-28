@@ -1,11 +1,11 @@
 KITSUNE-CPS-UPDATE 1
-version 2.51
-bundle KITSUNE-CPS-2.51.bundle 736732 cf37e7ef61176288170e5d6cfd7b8182c58d7b127374f5ac82fafe99f6de7f49
-fw rt4d KITSUNE v2.21
-fw rt752 MIKA v2.3
-fw rt890 MIKA v3.11
-fw uv60d KITSUNE v2.19
-note Backups… at the top lists the copies this program made of the radio, the newest first, with the number of channels in each. Open one and choose Write radio, and it is back on the radio. No Finder needed: a double click there says that the disk image is damaged, because macOS takes .img files for disks
-note Copy from another radio has the same list, for the backups of the other radios
-note An empty radio after a write that broke off: Read radio leads straight to that list
+version 2.52
+bundle KITSUNE-CPS-2.52.bundle 736928 971ed85b4931da24ac52e68a20baa7abcc9e2e4bae88e551bbd7029d305ff269
+fw rt4d KITSUNE v2.25
+fw rt752 MIKA v2.5
+fw rt890 MIKA v3.12
+fw uv60d KITSUNE v2.21
+note RT-752, MIKA v2.5: "Allow" for each channel, Receive only or Receive and transmit, is in the radio's menu too, number 15
+note RT-752: a channel outside the US amateur bands and GMRS is receive only until you choose otherwise, also one nobody has chosen for. The Channels page shows it that way, and the menu numbers on the Settings page fit
+note Several channels at once: next to Receive only there is Receive and transmit now, for every radio. AM channels are left out
 note Tried with emulated radios

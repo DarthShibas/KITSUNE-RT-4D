@@ -2,6 +2,14 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.52
+
+- **RT-752, MIKA v2.5:** "Allow" for each channel, Receive only or Receive and transmit, is in the radio's menu too, number 15
+- **RT-752:** a channel outside the US amateur bands and GMRS is receive only until you choose otherwise, also one nobody has chosen for.
+  The Channels page shows it that way, and the menu numbers on the Settings page fit
+- **Several channels at once:** next to Receive only there is Receive and transmit now, for every radio. AM channels are left out
+- Tried with emulated radios
+
 ## CPS 2.51
 
 - **Backups… at the top** lists the copies this program made of the radio, the newest first, with the number of channels in each. Open one and

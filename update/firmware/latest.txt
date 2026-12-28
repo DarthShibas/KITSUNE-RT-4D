@@ -3,13 +3,11 @@ fw rt4d KITSUNE_v2.25_RT-4D.bin 219448 0e367f1a34a7fb51af4389a2eb62b4fd99f5b2249
 note rt4d The screen keeps A and B while it scans, and dual watch goes on afterwards
 note rt4d Up and Down while scanning go on in that direction instead of stopping the scan
 note rt4d The squelch works on AM. Before, noise in the air band opened it and held the scan. Tried in an emulator, not on the air yet
-fw rt752 MIKA_v2.4_RT-752.bin 122880 81552120bd050ed060b7a38d5a0f3ad36a52ebdcfb2351636833d1c06ae2ca89 2.45 MIKA v2.4
-note rt752 Medium is half of High: 5.75 W on 2 m, 4.25 W on 70 cm. Low 1 W and High as before
-note rt752 Monitor opens the side that is chosen, and with dual watch off the radio goes back to that side
-note rt752 After deleting a channel, # goes to the next channel
-note rt752 Looking at a setting without changing it leaves it alone
-note rt752 1.25 m repeaters: the shift of 1.6 MHz, also automatic
-note rt752 A call being recorded when a computer connects is kept up to its end
+fw rt752 MIKA_v2.5_RT-752.bin 122880 4281bcf850409439c82f2422a77ac4a114aec0d62bf18d2860fd3eff36906367 2.52 MIKA v2.5
+note rt752 Allow, number 15 in the menu: each channel is set to Receive only or Receive + transmit, as on the Channels page
+note rt752 Channels outside the US amateur bands and GMRS only receive until you choose otherwise, also those nobody has chosen for. Before, these transmitted
+note rt752 What you have chosen before stays as it is
+note rt752 The menu numbers from Zone on are one higher
 note rt752 Tried in an emulator, not on a real radio yet
 fw rt890 MIKA_v3.12_RT-890.bin 60416 7b4e1746968746e0b2909f35efda023e1874ebb76c9fc86678f95d074eacc415 2.41 MIKA v3.12
 note rt890 Medium on 70 cm is half of High, as on all MIKA and KITSUNE radios: about 1.8 W instead of 2.8 W, by calculation
