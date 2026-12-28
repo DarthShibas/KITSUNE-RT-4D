@@ -1,13 +1,12 @@
 KITSUNE-CPS-UPDATE 1
-version 2.56
-bundle KITSUNE-CPS-2.56.bundle 767169 7209fcbe69c79d6fe7427fb02a67fd16c87f7c7725e4064e383ba8933adac858
+version 2.57
+bundle KITSUNE-CPS-2.57.bundle 781525 e832ab2dc477304649a545c5d1557d75fef17fabcb62f303de3bad3e78329f51
 fw rt4d KITSUNE v2.25
 fw rt752 MIKA v2.5
 fw rt890 MIKA v3.13
 fw uv60d KITSUNE v2.21
-note New radio: Wouxun KG-UV9PX+, with the firmware it came with: its 999 channels, all its settings, CSV files, a backup before every write, and copying from and to the other radios
-note KG-UV9PX+, side keys: the Buttons page changes PF1 pressed, PF2 held and PF3 held. The other three presses are fixed in its maker's firmware
-note KG-UV9PX+, FM broadcast: its 20 stations, also from and to CSV files. The radio keeps no names for them
-note KG-UV9PX+: pages for its 10 scan groups, the DTMF call list and the VFO of each band. The frequency limits are on the Settings page
-note KG-UV9PX+: opens and saves CHIRP's .img files, and leaves other KG-UV9 radios alone. The calibration is never written
-note Tried with a simulated KG-UV9PX+ and against CHIRP, not on a real one yet
+note New radio: TIDRADIO TD-M8S, with the firmware it came with: all 22 channels, all its settings and its side key, CSV files, a backup before every write, and copying from and to the other radios
+note TD-M8S: opens CHIRP's .img files. CHIRP takes this radio for a BF-888, shows 16 of its channels, each under the wrong number, and mistakes part of its calibration for settings. Don't change its settings there
+note TD-M8S: a real BF-888 gives the same answer on the cable. The program looks at the memory before it writes, and leaves a BF-888 alone. The calibration is in the backup, but never written
+note UV-13 Pro and RT-900 BT, a mistake corrected: "Side A shows" on the Settings page wasn't written: the radio kept what it had. If you changed it before, read the radio, set it again and write
+note The TD-M8S was tried with a simulated radio, a real radio's memory and against its maker's program, not on a real one through the cable yet

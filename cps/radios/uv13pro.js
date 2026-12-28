@@ -69,7 +69,7 @@ async function readAll(name,f0,f1){const d=new Uint8Array(SIZE);for(let k=0;k<BL
 async function put(d,f0,f1){for(let k=0;k<BLOCKS.length;k++){const a=BLOCKS[k];if(!(k&7))step('Writing…',f0+(f1-f0)*k/BLOCKS.length);const r=await xf([0x57,a>>8,a&255,BL,...mix(d.slice(k*BL,k*BL+BL))],1,4000,true);
   if(r[0]!==6)throw new Err('The radio didn’t confirm a block, so its memory is incomplete now. Switch it off and on and choose Write radio again. The backup made just before is in the backups folder.')}}
 // Channels, settings, DTMF codes and start text come from the file; the VFOs, and what isn't known, stay as they are on the radio
-function plan(old){const want=old.slice();want.set(img.subarray(0,32*NCH));if(hasSet()){for(const[,R]of SETS)for(const r of R){if(r[1]===null)continue;const[a,l,n]=at(r),k=(1<<n)-1<<l;want[a]=old[a]&~k|img[a]&k}
+function plan(old){const want=old.slice();want.set(img.subarray(0,32*NCH));if(hasSet()){for(const[,R]of SETS)for(const r of R){if(r[1]===null)continue;const[a,l,n]=at(r),k=(1<<n)-1<<l;want[a]=want[a]&~k|img[a]&k}
   if(!blank(0x8080,BL))want.set(img.subarray(0x8080,0x81e0),0x8080);for(const a of[TXT,TXT+32])if(!blank(a,12))want.set(img.subarray(a,a+12),a)}
  const eq=(a,b)=>a.every((x,i)=>x===b[i]||i>=0x8000&&i<0x8040);	// the VFOs may move while it is written
  return eq(want,old)?[]:[{name:'Channels and settings',size:SIZE,write:(a,b)=>put(want,a,b),good:now=>eq(want,now)}]}

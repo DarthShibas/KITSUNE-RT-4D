@@ -1,5 +1,6 @@
 # The page itself, on every radio, with made-up channels: every page opens, channels are marked, moved, deleted and undone, a file and a CSV
-# give back what was saved, and files that belong to no radio, or to another one, are refused. page.py; needs no radio and no files
+# give back what was saved, and files that belong to no radio, or to another one, are refused. The TD-M8S has no names, 22 slots and one band: there
+# the frequencies are others and tell the channels apart. page.py; needs no radio and no files
 import os, subprocess, sys
 from playwright.sync_api import sync_playwright
 C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); bad = 0
@@ -7,12 +8,13 @@ def ok(t, c, x=''): global bad; bad += not c; print('ok  ' if c else 'BAD ', t, 
 S = subprocess.Popen(['perl', C + '/server.pl'], env={**os.environ, 'KITSUNE_NO_OPEN': '1', 'KITSUNE_PORTS': '', 'KITSUNE_UPDATES': '/tmp/kpage'}, stdout=subprocess.PIPE, text=True); url = S.stdout.readline().strip()
 MADE = """()=>{for(const r of RADIOS)r.doc=null;empty();const F=[[14652000,14652000,{}],[14694000,14634000,{txt:'100.0'}],[44600000,44600000,{narrow:true,rxt:'D023N',txt:'D754I'}],[46255000,46755000,{high:false,mid:true,txt:'141.3'}],
  [16255000,0,{perm:1,scan:false}],[44927500,44427500,{high:false}],[14600000,14600000,{}],[14610000,14610000,{}],[14620000,14620000,{}],[14630000,14630000,{}]];
+ if(!R.nameLen){F.length=0;for(let i=0;i<10;i++)F.push([44600000+i*10000,44600000+i*10000,[{},{txt:'100.0'},{narrow:true,rxt:'D023N',txt:'D754I'},{high:false},{perm:1,scan:false,tx:0}][i]||{}])}
  F.forEach(([rx,tx,o],i)=>setCh(i,{...newCh(),name:'Test '+(i+1),rx,tx,...o}));if(R.setWord&&R.id!=='rt890')R.picker('Local').done([]);draw()}"""
 FILE = "(async()=>new Uint8Array(await new Blob(R.build(img)).arrayBuffer()))()"
 try:
     with sync_playwright() as P:
         b = P.chromium.launch(executable_path='/usr/bin/google-chrome'); p = b.new_page(viewport={'width': 1300, 'height': 800}); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.goto(url); p.wait_for_selector('.empty')
-        n = lambda *l: p.evaluate('l=>l.map(i=>hasCh(i)?getCh(i).name.replace("Test ",""):"-").join(" ")', list(l)); row = lambda i: p.locator(f'tr[data-i="{i}"]')
+        n = lambda *l: p.evaluate('l=>l.map(i=>hasCh(i)?R.nameLen?getCh(i).name.replace("Test ",""):(getCh(i).rx-44600000)/10000+1:"-").join(" ")', list(l)); row = lambda i: p.locator(f'tr[data-i="{i}"]')
         for r in p.evaluate('RADIOS.map(r=>r.id)'):
             print(r); p.select_option('#radio', r); p.evaluate(MADE); T = p.evaluate('TABS()'); shown = []
             for t in T: p.click(f'nav >> text="{t}"'); shown.append(len(p.inner_text('#main')) > 40)
@@ -20,7 +22,7 @@ try:
             row(1).click(); row(3).click(modifiers=['Shift']); ok('  three marked', p.inner_text('aside h2') == '3 channels marked')
             row(1).drag_to(row(6), target_position={'x': 200, 'y': 25}); ok('  dragged below 7', n(*range(8)) == '1 5 6 7 2 3 4 8', n(*range(8)))
             p.click('text=Move up'); ok('  moved up', n(*range(8)) == '1 5 6 2 3 4 7 8', n(*range(8)))
-            row(0).click(); p.click('aside >> text=Move to slot…'); p.fill('dialog input', '101'); p.click('dialog button.go'); ok('  to an empty slot nothing else moves', n(0, 1, 100) == '- 5 1', n(0, 1, 100))
+            row(0).click(); p.click('aside >> text=Move to slot…'); far = p.evaluate('Math.min(100,R.nch-1)'); p.fill('dialog input', str(far + 1)); p.click('dialog button.go'); ok('  to an empty slot nothing else moves', n(0, 1, far) == '- 5 1', n(0, 1, far))
             row(4).click(); row(6).click(modifiers=['Shift']); p.click('aside >> text=/^Delete/'); p.click('dialog button.del'); ok('  deleted', n(4, 5, 6) == '- - -', n(4, 5, 6))
             for _ in range(4): p.click('.bar >> text=Undo')
             ok('  undone', p.evaluate('img.every((x,i)=>x===B[i])') and n(*range(8)) == first)

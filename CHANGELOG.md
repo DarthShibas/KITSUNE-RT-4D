@@ -2,6 +2,18 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.57
+
+- **New radio: TIDRADIO TD-M8S**, with the firmware it came with: all 22 channels, all its settings and its side key, CSV files, a backup before
+  every write, and copying from and to the other radios
+- **TD-M8S:** opens CHIRP's .img files. CHIRP takes this radio for a BF-888, shows 16 of its channels, each under the wrong number, and mistakes part of
+  its calibration for settings. Don't change its settings there
+- **TD-M8S:** a real BF-888 gives the same answer on the cable. The program looks at the memory before it writes, and leaves a BF-888 alone.
+  The calibration is in the backup, but never written
+- **UV-13 Pro and RT-900 BT, a mistake corrected:** "Side A shows" on the Settings page wasn't written: the radio kept what it had. If you changed it
+  before, read the radio, set it again and write
+- The TD-M8S was tried with a simulated radio, a real radio's memory and against its maker's program, not on a real one through the cable yet
+
 ## CPS 2.56
 
 - **New radio: Wouxun KG-UV9PX+**, with the firmware it came with: its 999 channels, all its settings, CSV files, a backup before every write, and

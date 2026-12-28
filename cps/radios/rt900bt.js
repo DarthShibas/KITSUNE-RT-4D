@@ -81,7 +81,7 @@ async function put(d,f0,f1){for(let k=0;k<OUT.length;k++){const a=OUT[k];if(!(k&
  step('The radio starts again…',f1);await xf([0x45],0,1);await nap(2500);if(!await again(15))throw new Err('Everything was sent, but the radio didn’t answer after it started again, so it couldn’t be checked. Switch it off and on, then choose Write radio once more: if all is well, it says that there is nothing to write.')}
 // Channels, settings, buttons and DTMF codes come from the file; the VFOs, and what isn't known, stay as they are on the radio
 const KNOWN=[...SETS.flatMap(([,R])=>R).filter(r=>r[1]!==null).map(at),...BTNS.flatMap(b=>b.slice(1)).filter(b=>typeof b==='number').map(b=>[SET+b,0,8])];
-function plan(old){const want=old.slice();want.set(img.subarray(0,o(NCH)));if(hasSet()){for(const[a,l,n]of KNOWN){const k=(1<<n)-1<<l;want[a]=old[a]&~k|img[a]&k}if(!blank(DTM,DEND-DTM))want.set(img.subarray(DTM,DEND),DTM)}
+function plan(old){const want=old.slice();want.set(img.subarray(0,o(NCH)));if(hasSet()){for(const[a,l,n]of KNOWN){const k=(1<<n)-1<<l;want[a]=want[a]&~k|img[a]&k}if(!blank(DTM,DEND-DTM))want.set(img.subarray(DTM,DEND),DTM)}
  const same=(a,b,x,y)=>{for(let i=x;i<y;i++)if(a[i]!==b[i])return false;return true},eq=b=>same(want,b,0,o(NCH))&&same(want,b,DTM,DEND)&&KNOWN.every(w=>gbit(w,want)===gbit(w,b));
  return eq(old)?[]:[{name:'Channels and settings',size:SIZE,write:(a,b)=>put(want,a,b),good:eq}]}
 addRadio({id:'rt900bt',name:'Radtel RT-900 BT',short:'RT-900 BT',nch:NCH,nameLen:12,ext:'.img',accept:'.img,.bin',setWord:'',modes:[['FM','FM'],['AM','AM']],tabs:{Settings:settings,Buttons:buttons},

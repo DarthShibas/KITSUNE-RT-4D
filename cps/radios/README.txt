@@ -17,6 +17,7 @@ page's menu lists what they register. The file calls addRadio({...}) once, with:
   problems() askWrite() plan(old, how)                  writing: a list of {name, size, write(from, to), good(now)}
   memory {size, unit, read(i), say}                     the full backup; why: another first sentence than "do this once"
   who(port)              is this radio on the cable? {fw: its version or ''}, 'update' in an update mode, null if not. Writes nothing
+  noMid, fresh           the radio has only High and Low; what a new channel is there. nameLen 0: the radio keeps no names
   noFw                   instead of fw: why there is none, as for the UV-13 Pro
   fw {name, file, news, check, write, enter, about, warn, done, back}   firmware; file is in ../firmware. baud if not 115200, steps
                          instead of the three standard ones. news is what is new in this version: ../release_firmware.py writes it.

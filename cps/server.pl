@@ -159,7 +159,7 @@ sub ser_open {
 	return "Couldn't open $name: $!" unless defined $fd;
 	my $t = POSIX::Termios->new;
 	unless ($t->getattr($fd)) { my $e = "$!"; ser_close(); return "Not a serial port: $e" }
-	my $sp = $mac ? $baud : { 115200 => 0010002, 57600 => 0010001, 38400 => 0000017, 19200 => 0000016 }->{$baud};	# the BSD speeds are the plain numbers
+	my $sp = $mac ? $baud : { 115200 => 0010002, 57600 => 0010001, 38400 => 0000017, 19200 => 0000016, 9600 => 0000015 }->{$baud};	# the BSD speeds are the plain numbers
 	$t->setiflag(0); $t->setoflag(0); $t->setlflag(0);
 	$t->setcflag(POSIX::CS8() | POSIX::CREAD() | POSIX::CLOCAL());	# 8N1, no flow control
 	$t->setcc(POSIX::VMIN(), 0); $t->setcc(POSIX::VTIME(), 0);
@@ -268,7 +268,7 @@ sub handle {
 		exec { $^X } $^X, "$support/$n/server.pl";
 	}
 	if ($path eq '/ports') { return reply($c, '200 OK', 'text/plain', join("\n", ports())) }
-	if ($path eq '/open') { my $b = arg($q, 'baud') =~ /^(19200|38400|57600)$/ ? $1 : 115200; my $e = ser_open(arg($q, 'port'), $b); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
+	if ($path eq '/open') { my $b = arg($q, 'baud') =~ /^(9600|19200|38400|57600)$/ ? $1 : 115200; my $e = ser_open(arg($q, 'port'), $b); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/close') { ser_close(); return reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/xfer') {
 		my ($n, $ms) = (int(arg($q, 'n') || 0), int(arg($q, 'ms') || 1000));

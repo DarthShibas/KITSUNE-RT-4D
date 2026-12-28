@@ -4,7 +4,7 @@ emulators that run the real firmware. Results that need a real radio are in CHAN
 Emulators, all built with  gcc -O2 -o NAME FILE.c -lm
   emu4d    ../../source/tools-kitsune/emu4d.c     emu752   MIKA-RT-752, source/emulator
   emu890   MIKA-RT-890, source/toolchain          emuk5    KITSUNE-UV-60D, emulator
-Memories: made.py for the RT-4D, RT-890, RT-900 BT, UV-13 Pro and KG-UV9PX+, fixture.py in MIKA-RT-752 (source/tools), uv60d_keys.py for the UV60D. Start the
+Memories: made.py for the RT-4D, RT-890, RT-900 BT, UV-13 Pro, KG-UV9PX+ and TD-M8S, fixture.py in MIKA-RT-752 (source/tools), uv60d_keys.py for the UV60D. Start the
 firmware once with a new memory and save it before same.py. How each test is started is in its first lines.
 
 The program alone, no radio:
@@ -15,6 +15,7 @@ The program alone, no radio:
   gmrs.py          the GMRS channels, and receive only outside the ham bands
   allow.py         RT-752: receive only or not for each channel, and the menu numbers
   allzone.py       RT-4D: Write radio leaves the old "All channels" zones out
+  shared_byte.py   settings that share a byte are all written: UV-13 Pro, RT-900 BT, TD-M8S
   update.py        the Update button, with good and damaged updates
   fwfeed.py        firmware without a new version of the program, and an install with the check before it
 With a radio:
@@ -30,3 +31,4 @@ With a radio:
   uv13pro.py       UV-13 Pro (radio_uv13pro.py), with faults
   rt900bt.py       RT-900 BT (radio_rt900bt.py), with faults
   uv9px.py         KG-UV9PX+ (radio_uv9px.py), every setting, with faults
+  tdm8s.py         TD-M8S (radio_tdm8s.py), with faults, and a BF-888 that has to be refused
