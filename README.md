@@ -11,7 +11,7 @@ endorsed by Radtel, RadioFoundry or REFW.
 > A copy you have already gets there by itself with its next update.
 
 > **How far it is tested.** It runs on two real radios: FM on the air and DMR through a hotspot, both ways and with clear audio, FM broadcast, squelch, scanning, zones, reading, writing
-> and updating. DMR through a repeater hasn't been tried, and v2.26 has only just been installed on a real radio, where the list SHTF 200 went in as a zone. Make the full backup first. Try receiving first, then transmit briefly on low
+> and updating. DMR through a repeater hasn't been tried, and neither has starting in a chosen zone, which is new in v2.26. The rest of v2.26 works on a real radio with KITSUNE CPS 2.72: reading, writing, and the list SHTF 200 as a zone. Make the full backup first. Try receiving first, then transmit briefly on low
 > power into a dummy load or a good antenna.
 
 ![KITSUNE on the RT-4D: receiving, a DMR channel, spectrum, weather radio, FM broadcast, menu](images/screens.png)
@@ -30,7 +30,7 @@ endorsed by Radtel, RadioFoundry or REFW.
 ## New in v2.26
 
 - **KITSUNE CPS can choose the zone the radio starts in:** Settings, Receiving, Zone. After Write radio it is on the first channel of that zone
-- Tried in an emulator with the 200 channels of SHTF 200. On a real radio the list went in as a zone; starting in it is still to be confirmed there
+- Tried in an emulator with the 200 channels of SHTF 200. On a real radio reading, writing and the list as a zone work; starting in it is still to be confirmed there
 
 All versions are in [CHANGELOG.md](CHANGELOG.md).
 
