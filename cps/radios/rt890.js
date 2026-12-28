@@ -135,7 +135,7 @@ addRadio({id:'rt890',name:'Radtel RT-890',short:'RT-890',nch:NCH,nameLen:10,ext:
  hello,bye,readAll,plan,
  memory:{size:0x400000,unit:128,read,say:'This reads all 4 MB: calibration, settings, channels, fonts and voice. It takes 10 to 15 minutes.'},
  who,
- fw:{name:'MIKA v3.12',file:'MIKA_v3.12_RT-890.bin',news:["Medium on 70 cm is half of High, as on all MIKA and KITSUNE radios: about 1.8 W instead of 2.8 W, by calculation", "Everything else is as in v3.11"],check,write,enter,
+ fw:{name:'MIKA v3.12',file:'MIKA_v3.12_RT-890.bin',news:["Medium on 70 cm is half of High, as on all MIKA and KITSUNE radios: 1.88 W instead of 2.8 W, measured on a real radio", "Everything else is as in v3.11"],check,write,enter,
   about:['MIKA is a new firmware built from open source. It replaces whatever is on the radio, starts with its own settings and keeps your channels. It has twelve color themes, US weather channels, a spectrum of one whole band at a time and 40 FM stations with names. Low is 1 W, Medium half of High, High all the radio has.',
    'It is for radios with circuit board 2.0. Boards marked 2.1Q need different firmware.',
    'Coming from a version before v3.0: the first start sets the buttons and settings to the standard of all MIKA and KITSUNE radios, once. The squelch, the theme, your channels and stations stay.',
