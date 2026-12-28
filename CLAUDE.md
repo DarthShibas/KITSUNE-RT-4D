@@ -1,7 +1,8 @@
 # KITSUNE CPS, and KITSUNE for the Radtel RT-4D: how to work here
 
 - `cps/` is the Mac program for all radios, one file for each in `cps/radios/` (start with its `README.txt`). Tests: `cps/tests/README.txt`
-- The RT-4D firmware is `source/kitsune-*.patch` on RadioFoundry; `source/KITSUNE.md` describes it. Build: `source/build.sh`
+- The RT-4D firmware is `source/kitsune-*.patch` on RadioFoundry; `source/KITSUNE.md` describes it as it is now,
+  `source/HISTORY.md` has what each version changed inside, newest first. Build: `source/build.sh`
 - Release: `cps/release.py`. It takes the points of "New in CPS" in `README.md` for the Update button and writes `SHA256SUMS`, so those
   points must stand on their own. It runs `tools/check_page.py` at the end
 - New firmware for a radio comes **without** a new CPS version: `cps/release_firmware.py` puts it on the list in `update/firmware/`, and the

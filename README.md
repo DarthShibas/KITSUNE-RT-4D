@@ -48,7 +48,7 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **These notes keep up by themselves:** the page takes them from the list on GitHub, also when the firmware is still the same version
 - Tried in a browser with a copy of that list
 
-All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
+All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) describes the RT-4D firmware.
 
 ## Download
 
@@ -143,11 +143,11 @@ the radio has. This is the rule for new versions and new radios too.
 | UV60D | **1.08 / 1.01 W** | 2.4 / 2.1 W | **4.85 / 4.2 W** |
 | RT-4D, FM | **0.86 / 1.05 W** | **3.0** / 1.8 W | **5.8 / 3.6 W** |
 
-Bold: measured on one radio. The others are calculated and wait for a meter. Two exceptions: DMR on the RT-4D has only Low and High,
+Bold: measured on one radio. The others are calculated. Two exceptions: DMR on the RT-4D has only Low and High,
 because its DMR module knows only these: 1.65 and 5.4 W, measured on one radio. GMRS channels 8 to 14 always get half a watt at most, narrow (FCC 95.1767).
 
-The powers are fixed, there is nothing to set. Radios of one kind differ, though: a second RT-4D made 2.9 W on 2 m on Low and 0.86 W on 70 cm. Who has a watt
-meter and a dummy load can correct Low there: Menu > Radio Test, hold PTT, Up or Down, and MENU saves it.
+The powers are fixed, there is nothing to set. Radios of one kind differ, though: a second RT-4D made 2.9 W on 2 m on Low and
+0.86 W on 70 cm. With a watt meter and a dummy load you can correct Low there: Menu > Radio Test, hold PTT, Up or Down, and MENU saves it.
 
 ## When it transmits
 
@@ -170,7 +170,7 @@ On the RT-4D:
 - No VOX: the microphone doesn't reach the processor. No RDS: the FM chip has none
 - DMR calls were tried through a hotspot, with clear audio, but not through a repeater yet
 
-[source/KITSUNE.md](source/KITSUNE.md) lists all changes and limits.
+[source/KITSUNE.md](source/KITSUNE.md) describes how the firmware works, and [source/HISTORY.md](source/HISTORY.md) how it got there.
 
 ## Build
 
