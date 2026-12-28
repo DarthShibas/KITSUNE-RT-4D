@@ -12,7 +12,7 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 | On real radios (two RT-4D, DMR module 1.2.0.32) | In the emulator only |
 |---|---|
-| FM and DMR on the air both ways, with clear audio, DMR through a hotspot; caller names from the packed user list; FM broadcast; squelch on FM and AM; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater; Medium on 70 cm; the way of scanning since v2.25 |
+| FM and DMR on the air both ways, with clear audio, DMR through a hotspot; caller names from the packed user list; FM broadcast; squelch on FM and AM; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater; the way of scanning since v2.25 |
 
 ## Where things are
 
@@ -57,7 +57,8 @@ high byte, and the chip's own output in the low one.
 | 2 m | 54 % of the factory's high | 67 % | 100 % |
 | 70 cm | 96 % of the factory's low, the chip's output at 3 of 7 | 57 % of its high | 100 % |
 
-Measured on two radios, on Low: 0.86 and 2.9 W on 2 m, 1.05 and 0.86 W on 70 cm. Radio Test can correct Low for one radio with a watt meter
+Measured on one radio: 0.86, 3.0 and 5.8 W on 2 m, 1.05, 1.88 and 3.6 W on 70 cm. A second one made 2.9 and 0.86 W on Low. Radio Test
+can correct Low for one radio with a watt meter
 (`rt4d_power_trial()`); it is saved in that radio, and KITSUNE CPS neither shows nor copies it.
 
 GMRS channels 8 to 14 (467.5625 to 467.7125 MHz) go out narrow and with next to nothing: half a watt is the limit (FCC 95.1767), and there the

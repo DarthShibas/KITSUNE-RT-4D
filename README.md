@@ -141,7 +141,7 @@ the radio has. This is the rule for new versions and new radios too.
 | RT-752 | 1 / 1 W | 5.75 / 4.25 W | **11.5 / 8.5 W** |
 | RT-890 | **1.1 / 1.1 W** | **2.5 / 1.88 W** | **4.5 / 3.7 W** |
 | UV60D | **1.08 / 1.01 W** | 2.4 / 2.1 W | **4.85 / 4.2 W** |
-| RT-4D, FM | **0.86 / 1.05 W** | **3.0** / 1.8 W | **5.8 / 3.6 W** |
+| RT-4D, FM | **0.86 / 1.05 W** | **3.0 / 1.88 W** | **5.8 / 3.6 W** |
 
 Bold: measured on one radio. The others are calculated. Two exceptions: DMR on the RT-4D has only Low and High,
 because its DMR module knows only these: 1.65 and 5.4 W, measured on one radio. GMRS channels 8 to 14 always get half a watt at most, narrow (FCC 95.1767).

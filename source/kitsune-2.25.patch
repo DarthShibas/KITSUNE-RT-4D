@@ -1,9 +1,9 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..2de9b8e9c
+index 000000000..07370a6fc
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,143 @@
 +<!-- SPDX-License-Identifier: MIT -->
 +# KITSUNE v2.25 for the Radtel RT-4D
 +
@@ -18,7 +18,7 @@ index 000000000..2de9b8e9c
 +
 +| On real radios (two RT-4D, DMR module 1.2.0.32) | In the emulator only |
 +|---|---|
-+| FM and DMR both ways, DMR through a hotspot; caller names from the packed user list; FM broadcast; squelch on FM; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater; Medium on 70 cm; the squelch on AM and the way of scanning since v2.25 |
++| FM and DMR on the air both ways, with clear audio, DMR through a hotspot; caller names from the packed user list; FM broadcast; squelch on FM and AM; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater; the way of scanning since v2.25 |
 +
 +## Where things are
 +
@@ -63,7 +63,8 @@ index 000000000..2de9b8e9c
 +| 2 m | 54 % of the factory's high | 67 % | 100 % |
 +| 70 cm | 96 % of the factory's low, the chip's output at 3 of 7 | 57 % of its high | 100 % |
 +
-+Measured on two radios, on Low: 0.86 and 2.9 W on 2 m, 1.05 and 0.86 W on 70 cm. Radio Test can correct Low for one radio with a watt meter
++Measured on one radio: 0.86, 3.0 and 5.8 W on 2 m, 1.05, 1.88 and 3.6 W on 70 cm. A second one made 2.9 and 0.86 W on Low. Radio Test
++can correct Low for one radio with a watt meter
 +(`rt4d_power_trial()`); it is saved in that radio, and KITSUNE CPS neither shows nor copies it.
 +
 +GMRS channels 8 to 14 (467.5625 to 467.7125 MHz) go out narrow and with next to nothing: half a watt is the limit (FCC 95.1767), and there the
@@ -3289,7 +3290,7 @@ index 3757ff69f..91d45adf2 100644
 +MCU_DEFS += -DCONFIG_HOME_CLASSIC=1
 diff --git a/boards/rt4d/cal_rt4d.c b/boards/rt4d/cal_rt4d.c
 new file mode 100644
-index 000000000..4e2ce7a9a
+index 000000000..89b70d68e
 --- /dev/null
 +++ b/boards/rt4d/cal_rt4d.c
 @@ -0,0 +1,117 @@
@@ -3398,7 +3399,7 @@ index 000000000..4e2ce7a9a
 +//   2 m    85 0.05   99 0.28   118 0.86   147 3.01   220 5.8
 +//   70 cm  47 0.00   59 1.55   64 1.48   80 1.25   96 1.43   154 2.25   173 2.87   220 3.6
 +// On 70 cm the bias alone can't make less than about 1.3 W, so low has the chip's own output at 3 of 7 as well (radio_rt4d.c):
-+// 96 is 1.05 W then. Medium there is 125, reckoned from these for 1.8 W.
++// 96 is 1.05 W then. Medium there is 125 and makes 1.88 W.
 +// GMRS 8 to 14, half a watt at most: at 467 MHz the amplifier starts all at once with 1 W or more, and not at the same bias on two
 +// radios. They stay below that and send next to nothing. By the level at 446 MHz, because the table's at 467 isn't known for the
 +// radios that were measured
