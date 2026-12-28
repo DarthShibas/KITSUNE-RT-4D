@@ -11,6 +11,10 @@ Newest first. What the current version does as a whole is on the [front page](RE
 - **An empty radio after a write that broke off:** Read radio leads straight to that list
 - Tried with emulated radios
 
+Firmware since then, on the Firmware page of the program:
+
+- **RT-4D, KITSUNE v2.22:** two more ranges, C and D, for setting Low where the power jumps in the first two
+
 ## CPS 2.50
 
 - **RT-890, MIKA v3.11:** the green flash every 5 seconds in standby can be switched off, on the Settings page or in menu 84 of the radio
