@@ -6,7 +6,8 @@ from playwright.sync_api import sync_playwright
 C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); bad = 0
 def ok(t, c, x=''): global bad; bad += not c; print('ok  ' if c else 'BAD ', t, '' if c else repr(x), flush=True)
 S = subprocess.Popen(['perl', C + '/server.pl'], env={**os.environ, 'KITSUNE_NO_OPEN': '1', 'KITSUNE_PORTS': '', 'KITSUNE_UPDATES': '/tmp/kpage'}, stdout=subprocess.PIPE, text=True); url = S.stdout.readline().strip()
-MADE = """()=>{for(const r of RADIOS)r.doc=null;empty();const F=[[14652000,14652000,{}],[14694000,14634000,{txt:'100.0'}],[44600000,44600000,{narrow:true,rxt:'D023N',txt:'D754I'}],[46255000,46755000,{high:false,mid:true,txt:'141.3'}],
+# The FT5D has one DCS code for both directions, and no receive only
+MADE = """()=>{for(const r of RADIOS)r.doc=null;empty();const F=[[14652000,14652000,{}],[14694000,14634000,{txt:'100.0'}],[44600000,44600000,{narrow:true,rxt:R.id==='ft5d'?'D754N':'D023N',txt:'D754I'}],[46255000,46755000,{high:false,mid:true,txt:'141.3'}],
  [16255000,0,{perm:1,scan:false}],[44927500,44427500,{high:false}],[14600000,14600000,{}],[14610000,14610000,{}],[14620000,14620000,{}],[14630000,14630000,{}]];
  if(!R.nameLen){F.length=0;for(let i=0;i<10;i++)F.push([44600000+i*10000,44600000+i*10000,[{},{txt:'100.0'},{narrow:true,rxt:'D023N',txt:'D754I'},{high:false},{perm:1,scan:false,tx:0}][i]||{}])}
  F.forEach(([rx,tx,o],i)=>setCh(i,{...newCh(),name:'Test '+(i+1),rx,tx,...o}));if(R.setWord&&R.id!=='rt890')R.picker('Local').done([]);draw()}"""

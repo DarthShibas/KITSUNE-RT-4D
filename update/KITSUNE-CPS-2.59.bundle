@@ -1,11 +1,12 @@
-d1cb9a8d93e41b008c5e7f745ddce5a2ebd9056bbcbf13122fc2cfcce286fb64 71552 index.html
-b8a6c01d95b60e0a000adaab89796005a9630f37a139e487d481b563822e4dd6 19235 server.pl
+8e66b076d550a762ebbd71820f45f8bf8ef093f1b449016e99c99977b8cc7d08 72504 index.html
+c789b81c826505cba3bbae76f62118c868fcda491221b3f334d9a2fc68b311b1 21228 server.pl
 9f20d3e8cf19adbdfa45a9376a044485fbcf6bd2aea9af33d04d101a63ab88de 60554 firmware/KITSUNE_v2.21_UV60D.bin
 0e367f1a34a7fb51af4389a2eb62b4fd99f5b2249984a287b86edc5e919dc4a2 219448 firmware/KITSUNE_v2.25_RT-4D.bin
 4281bcf850409439c82f2422a77ac4a114aec0d62bf18d2860fd3eff36906367 122880 firmware/MIKA_v2.5_RT-752.bin
 3f7e6f5ebf1a89a0a9047fb08557cedbbd2a4337dbebab010847001e2b7a5de3 60416 firmware/MIKA_v3.13_RT-890.bin
-d0b2f9710e9e2fedbcbda8c95df017812fe05ec5b3574685c421ae34e48539bc 2898 radios/README.txt
+2bad316ebe75609176553be72265539d265177e4b55310b38075eff5fd010a7b 3379 radios/README.txt
 dd4b3d6c35538973a07e6494df5390df030d20fb6a25765974b03f5933f55bb7 2968 radios/THEMES.txt
+378cf7110053e083a0103cfdff780fd3f0567163ab90beb5f16c7d7d9554e69b 37227 radios/ft5d.js
 68decd186ca97c1c54c79644f21d04b1ae22c41b4049877f9ee2174662e25b9a 44685 radios/rt4d.js
 4e7b325a0004d92ed699a26a18b253b9362097e32da4dc8b312876ca839f7b5b 33602 radios/rt752.js
 add162eabba8feda1d95da9f692719879eb367ea6f406bc604c9f41d0561f60b 27325 radios/rt890.js
@@ -13,6 +14,7 @@ add162eabba8feda1d95da9f692719879eb367ea6f406bc604c9f41d0561f60b 27325 radios/rt
 08dee32a13e12801621f7166fbd0d28ace5428ac6d353f129c2ea00cd8b8b936 14064 radios/tdm8s.js
 a5491b4c86d8fda4d50f9b690e94589f21f3ed1438cb30139fd8e63cfed93641 14014 radios/uv13pro.js
 912ce49b642c58c217b43fbd5f956d7bd2c56e7ac22785b46aad371016adcb17 29495 radios/uv60d.js
+5ff514352b684001c0b3bcfb89ef5fbbe1579127ae5e81d8c8e874c3b5250d66 26816 radios/uv980p.js
 9e5e2ece6184eeed681a71a6b1346a674d1bb6f648c774d82b942c8abf3b047a 26139 radios/uv9px.js
 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4 11357 LICENSE MIKA.txt
 9988da23b503eebd9b627eca5bea80742257eec657c2a6916a705a301de42f67 1095 LICENSE RadioFoundry.txt
@@ -70,7 +72,7 @@ p.yes{color:var(--ok);font-weight:600}#say{position:fixed;left:16px;bottom:16px;
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d2422"/><g transform="translate(12 11) scale(.76)"><path fill="#fff" d="M50 26.5L57.1 26.9L63 28.4L63.5 28.6L67.8 22.5L71.9 17.5L76.4 13.1L80.9 9.6L83.9 9.4L85.7 11.4L87.4 22.6L88.5 33.5L89 41L93.3 49.8L95.4 55.1L96.5 59.7L96.8 62.5L96.7 65.6L96.2 68.6L95.2 71.5L93.9 74.2L92.3 76.9L90.4 79.4L88.1 81.7L85.6 83.9L81.4 86.9L76.8 89.5L70.7 92.1L63.9 94L57 95.1L50 95.5L43 95.1L36.1 94L29.3 92.1L24.8 90.3L20.1 87.8L15.7 85L13.1 82.9L10.7 80.6L8.6 78.1L6.8 75.6L5.4 72.9L4.3 70L3.5 67.1L3.2 64.1L3.5 59.7L4.6 55.1L7.1 48.9L11 41L11.8 29.8L13.5 15.7L14.3 11.4L16.4 9.3L19.1 9.6L23.6 13.1L28.1 17.5L32.9 23.3L36.5 28.6L42.3 27L50 26.5z"/><path fill="#1d2422" d="M70 28.6L75.7 21.1L80.6 16L82.1 30.7L82.4 36.5L77.8 32.6L72.4 29.6L70 28.6zM30 28.6L24.3 21.1L19.4 16L17.9 30.7L17.6 36.5L22.2 32.6L27.6 29.6L30 28.6zM50 67.5L55 68L57.5 69.6L57.6 72.1L55.8 74.7L52.6 76.7L49.2 77.1L45.7 75.8L43.2 73.6L42.2 71.2L43.1 68.9L46.6 67.7L50 67.5z"/><path fill="none" stroke="#1d2422" stroke-width="2.4" stroke-linecap="round" d="M95.6 54.5L91.4 59.1L88 62.1L84.5 64.5L80.9 66.1L77.3 66.9L73.6 66.9L70.4 65.8L67.2 63.6M4.4 54.5L8.6 59.1L12 62.1L15.5 64.5L19.1 66.1L22.7 66.9L26.4 66.9L29.6 65.8L32.8 63.6M50 79.5L51.7 82.1L54.1 83.4L56.7 83.5L59.3 82.6L61 81M50 79.5L48.3 82.1L45.9 83.4L43.3 83.5L40.7 82.6L39 81M50 76v3.5"/><circle cx="68" cy="52.5" r="4.1" fill="#1d2422"/><circle cx="32" cy="52.5" r="4.1" fill="#1d2422"/></g></svg>
-<h1>KITSUNE CPS</h1><span id="ver">Version 2.57</span><button id="bupd">Check for updates</button><select id="radio" aria-label="Radio"></select><span id="file"></span>
+<h1>KITSUNE CPS</h1><span id="ver">Version 2.59</span><button id="bupd">Check for updates</button><select id="radio" aria-label="Radio"></select><span id="file"></span>
 <div id="acts"><button id="bopen">Open…</button><button id="bback">Backups…</button><button id="bsave">Save</button><button id="bread">Read radio</button><button id="bwrite" class="go">Write radio</button></div></header>
 <nav role="tablist" id="tabs"></nav><main id="main"></main>
 <dialog id="dlg"><h2 id="dt"></h2><div id="dmsg"></div><div id="dx"></div><progress id="dp" max="1" value="0" hidden></progress><div class="row" id="db"></div></dialog>
@@ -109,10 +111,12 @@ const DCS=['023','025','026','031','032','036','043','047','051','053','054','06
 const MAGIC=[0,255,...[...'chirp'].map(c=>c.charCodeAt(0)),0xee,...[...'img'].map(c=>c.charCodeAt(0)),0,1];
 function chirpNotes(d,from,to=d.length){for(let i=from;i<=Math.min(d.length-MAGIC.length,to);i++)if(MAGIC.every((m,k)=>d[i+k]===m)){try{return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(new TextDecoder().decode(d.slice(i+MAGIC.length))),c=>c.charCodeAt(0))))}catch(e){break}}return null}
 const chirpFile=(m,notes)=>[m,new Uint8Array(MAGIC),btoa(JSON.stringify(notes).replace(/[\u0080-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))];
-const mhz=v=>{let s=(v/1e5).toFixed(5);return s.replace(/0{1,2}$/,'')},hz=s=>{const v=Math.round(+String(s).replace(',','.')*1e5);return v>=1000000&&v<=130000000?v:null};
+const mhz=v=>{let s=(v/1e5).toFixed(5);return s.replace(/0{1,2}$/,'')},hz=s=>{const v=Math.round(+String(s).replace(',','.')*1e5);return v>=(R?.low||1000000)&&v<=130000000?v:null};
 /* ---------- small UI helpers ---------- */
 let sayT;function say(t){$('#say').textContent=t;$('#say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('#say').classList.remove('on'),4500)}
-function touch(){dirty=true;if(prev&&owner===img){hist.push(prev);if(hist.length>40)hist.shift();prev=snap()}head()}function head(){const x=$('#radio');if(!x.children.length)x.append(...RADIOS.map(r=>el('option',{value:r.id,textContent:r.name})));x.value=R.id;$('#file').textContent=img?(fname||'Untitled')+(dirty?' — edited':''):'';for(const b of['#bsave','#bwrite'])$(b).disabled=!img}
+function touch(){dirty=true;if(prev&&owner===img){hist.push(prev);if(hist.length>40)hist.shift();prev=snap()}head()}function head(){const x=$('#radio');if(!x.children.length)x.append(...RADIOS.map(r=>el('option',{value:r.id,textContent:r.name})));x.value=R.id;$('#file').textContent=img?(fname||'Untitled')+(dirty?' — edited':''):'';for(const b of['#bsave','#bwrite'])$(b).disabled=!img;$('#bread').textContent=radioWord('Read');$('#bwrite').textContent=radioWord('Write')}
+// A radio that has no cable but a memory card (R.card) goes through the same steps, with the file on the card in place of the radio
+const radioWord=w=>w+(R.card?' SD card':' radio');
 function ask(title,msg,buttons,extra){return new Promise(r=>{$('#dt').textContent=title;$('#dmsg').textContent=msg;$('#dx').replaceChildren(...(extra?[extra]:[]));$('#dp').hidden=true;const d=$('#dlg');$('#db').replaceChildren(...buttons.map(([t,v,c])=>el('button',{textContent:t,className:c||'',onclick(){d.close();r(v)}})));d.oncancel=e=>{e.preventDefault();d.close();r(null)};if(!d.open)d.showModal()})}
 let stop=false;function busy(title,can){stop=false;$('#dt').textContent=title;$('#dx').replaceChildren();$('#dp').hidden=false;$('#dp').value=0;$('#dlg').oncancel=e=>e.preventDefault();$('#db').replaceChildren(...(can?[el('button',{textContent:'Cancel',onclick(){stop=true}})]:[]));if(!$('#dlg').open)$('#dlg').showModal()}
 const step=(t,f)=>{$('#dmsg').textContent=t;if(f!=null)$('#dp').value=f};
@@ -120,7 +124,7 @@ const step=(t,f)=>{$('#dmsg').textContent=t;if(f!=null)$('#dp').value=f};
 const TABS=()=>['Channels',...Object.keys(R.tabs),'Firmware','Help'];let tab='Channels',sel=-1,find='';
 function tabs(){$('#tabs').replaceChildren(...TABS().map(t=>el('button',{role:'tab','aria-selected':String(t===tab),textContent:t,onclick(){tab=t;sel=-1;find='';draw()}})))}
 function draw(){fresh();tabs();head();const m=$('#main');if(tab==='Firmware')return firmware(m);if(tab==='Help')return help(m);if(!img&&!R.tabs[tab]?.free)return start(m);tab==='Channels'?channels(m):R.tabs[tab](m)}
-function start(m){m.replaceChildren(el('div',{className:'empty'},el('h2',{textContent:'Open a codeplug, or read one from the '+R.short}),el('p',{textContent:R.startText}),el('div',{className:'lnk'},el('button',{className:'go',textContent:`Open a file (${R.ext})`,onclick:()=>$('#bopen').click()}),el('button',{textContent:'Read radio',onclick:()=>$('#bread').click()}),el('button',{textContent:'Open a backup…',onclick:openBackup}),el('button',{textContent:'Start empty',onclick(){empty();draw()}}),...others().map(r=>btn(`Copy channels from the ${r.short}…`,()=>{empty();draw();copyFrom(r)}))),el('p',{className:'note',textContent:R.startNote})))}
+function start(m){m.replaceChildren(el('div',{className:'empty'},el('h2',{textContent:'Open a codeplug, or read one from the '+R.short}),el('p',{textContent:R.startText}),el('div',{className:'lnk'},el('button',{className:'go',textContent:`Open a file (${R.ext})`,onclick:()=>$('#bopen').click()}),el('button',{textContent:radioWord('Read'),onclick:()=>$('#bread').click()}),el('button',{textContent:'Open a backup…',onclick:openBackup}),el('button',{textContent:'Start empty',onclick(){empty();draw()}}),...others().map(r=>btn(`Copy channels from the ${r.short}…`,()=>{empty();draw();copyFrom(r)}))),el('p',{className:'note',textContent:R.startNote})))}
 function empty(){img=R.blank();fname='';dirty=false;extra=null}
 function listview(m,cols,rows,rowf,bar,side){const q=find.toLowerCase(),body=el('tbody');for(const i of rows){const c=rowf(i);if(q&&!c.join(' ').toLowerCase().includes(q))continue;body.append(el('tr',{className:i===sel?'sel':'',tabIndex:0,onclick(){pick(i)},onkeydown(e){if(e.key==='Enter')pick(i)},'data-i':i},...c.map((x,k)=>el('td',{className:cols[k][1]||'',textContent:x}))))}
  const s=el('input',{type:'search',placeholder:'Find',value:find,'aria-label':'Find',oninput(){find=s.value;const p=s.selectionStart;draw();const n=$('.bar input[type=search]');n.focus();n.setSelectionRange(p,p)}});
@@ -150,7 +154,7 @@ async function fmImport(S){const f=await choose('.csv,text/csv');if(!f)return;co
  if(have.length){text.push(`This list has ${have.length} of ${S.n}.\n•  Add: ${fresh.length} new, at the end of the list, what is there stays.${over(fresh.length,room)}\n•  Replace: only the stations of the file are in the list.${over(p.L.length,S.n)}`);how=await ask('Import FM stations',text.join('\n\n'),[['Cancel',null],['Replace','new'],['Add','add','go']]);if(!how)return}
  else if(lines||p.twice||long||!S.nl||p.L.length>S.n){if(!await ask('Import FM stations',text[0]+over(p.L.length,S.n),[['Cancel',0],['Import',1,'go']]))return}
  if(how==='new')have.forEach(i=>fmDel(S,i));let n=0;for(const[f,name]of how==='new'?p.L:fresh){const i=free(S.n,i=>fmHas(S,i));if(i<0)break;fmPut(S,i,f);pname(S.na(i),S.nl,name||'Station '+(i+1),S.pad);n++}
- if(n){touch();sel=-1;find='';draw()}say(n?`${n} station${n===1?'':'s'} ${how==='new'?'in the list':'added'}. Write radio puts them on the radio.`:fresh.length?'The list is full.':'All of them are in the list already.')}
+ if(n){touch();sel=-1;find='';draw()}say(n?`${n} station${n===1?'':'s'} ${how==='new'?'in the list':'added'}. ${radioWord('Write')} puts them on the radio.`:fresh.length?'The list is full.':'All of them are in the list already.')}
 function fmpage(m,S){const nm=i=>fmName(S,i),del=i=>fmDel(S,i);
  listview(m,[['#','n'],['Station'],['MHz','n']],fmAll(S),i=>[i+1,nm(i),(fmGet(S,i)/10).toFixed(1)],
  [btn('New station',()=>{S.first();const i=free(S.n,i=>fmHas(S,i));if(i<0)return say(`All ${S.n} places are used.`);let f=1000;while(S.once&&fmAll(S).some(k=>fmGet(S,k)===f))f++;fmPut(S,i,f);pname(S.na(i),S.nl,'Station '+(i+1),S.pad);touch();pick(i)}),btn('Sort by frequency',()=>{const L=fmAll(S).map(i=>[fmGet(S,i),img.slice(S.na(i),S.na(i)+S.nl)]).sort((a,b)=>a[0]-b[0]);if(!L.length)return;for(let i=0;i<S.n;i++)del(i);L.forEach(([f,n],i)=>{fmPut(S,i,f);img.set(n,S.na(i))});touch();sel=-1;draw()}),btn('Undo',undo),btn('Import CSV',()=>fmImport(S)),btn('Export CSV',()=>fmExport(S)),...(S.extra||[])],
@@ -173,7 +177,7 @@ const HAM=[[1.8,2],[3.5,4],[5.3305,5.4065],[7,7.3],[10.1,10.15],[14,14.35],[18.0
 // GMRS: its 30 channels. They need a GMRS license
 const gmrs=f=>(f>=46255000&&f<=46272500||f>=46755000&&f<=46772500)&&(f-46255000)%1250===0;
 const ham=f=>gmrs(f)||HAM.some(([a,b])=>f>=Math.round(a*1e5)&&f<=Math.round(b*1e5));
-const hamRule=c=>{if(c.perm===1||!c.tx||ham(c.tx))return false;c.perm=1;return true};
+const hamRule=c=>{if(R.fixed||c.perm===1||!c.tx||ham(c.tx))return false;c.perm=1;return true};
 const moved=(c,was)=>{if(hamRule(c))say('Outside the US ham bands and GMRS: set to receive only.');else if(was&&!ham(was)&&c.perm===1&&c.mode!=='AM'&&ham(c.tx||c.rx)){c.perm=0;c.tx=c.tx||c.rx}};
 const rxOnly=c=>c.perm===1||!c.tx;
 const newCh=()=>({name:'',rx:14652000,tx:14652000,mode:'FM',narrow:false,rxt:'',txt:'',high:true,mid:false,scan:true,perm:0,cc:1,ts:0,contact:-1,group:-1});
@@ -204,7 +208,7 @@ async function remove(L){if(!L.length)return;if(L.length>1&&!await ask('Delete c
 function newAt(i){if(i<0)return say(`All ${R.nch.toLocaleString()} channels are used.`);const c={...newCh(),...R.fresh};c.name='CH '+(i+1);setCh(i,c);find='';touch();marks.clear();marks.add(i);anchor=i;pick(i);$('tr.sel')?.scrollIntoView({block:'nearest'})}
 function each(L,f,t){for(const i of L){const c=getCh(i);f(c);setCh(i,c)}touch();draw();say(`${L.length} channels: ${t}.`)}
 function manySide(L){return[el('h2',{textContent:`${L.length} channels marked`}),el('div',{className:'lnk'},btn('Move up',()=>nudge(-1)),btn('Move down',()=>nudge(1)),btn('Move to slot…',()=>moveTo(L)),btn(`Delete ${L.length}`,()=>remove(L),'del')),
- el('div',{className:'lnk',style:'margin-top:12px'},btn('Scan on',()=>each(L,c=>c.scan=true,'scanned')),btn('Scan off',()=>each(L,c=>c.scan=false,'not scanned')),btn('Receive only',()=>each(L,c=>c.perm=1,'receive only')),btn('Receive and transmit',()=>each(L.filter(i=>getCh(i).mode!=='AM'),c=>{c.perm=0;c.tx=c.tx||c.rx},'receive and transmit')),btn('High power',()=>each(L,c=>{c.high=true;c.mid=false},'high power')),...(R.noMid?[]:[btn('Medium power',()=>each(L,c=>{c.high=false;c.mid=c.mode!=='DMR'},'medium power'))]),btn('Low power',()=>each(L,c=>{c.high=false;c.mid=false},'low power'))),
+ el('div',{className:'lnk',style:'margin-top:12px'},btn('Scan on',()=>each(L,c=>c.scan=true,'scanned')),btn('Scan off',()=>each(L,c=>c.scan=false,'not scanned')),...(R.fixed?[]:[btn('Receive only',()=>each(L,c=>c.perm=1,'receive only')),btn('Receive and transmit',()=>each(L.filter(i=>getCh(i).mode!=='AM'),c=>{c.perm=0;c.tx=c.tx||c.rx},'receive and transmit'))]),btn('High power',()=>each(L,c=>{c.high=true;c.mid=false},'high power')),...(R.noMid?[]:[btn('Medium power',()=>each(L,c=>{c.high=false;c.mid=c.mode!=='DMR'},'medium power'))]),btn('Low power',()=>each(L,c=>{c.high=false;c.mid=false},'low power'))),
  el('p',{className:'note',textContent:'You can also drag the marked lines to another place in the list.'})]}
 function channels(m){const q=find.toLowerCase(),used=all(R.nch,hasCh),body=el('tbody'),cols=[['',''],['Slot','n'],['Name'],['Receive MHz','n'],['Transmit','n'],['Mode'],['TX tone','n'],['RX tone','n'],['Scan']];
  for(let i=0;i<R.nch;i++){const has=hasCh(i);if(q&&!has)continue;let c=[];if(has){const h=getCh(i);c=[h.name,mhz(h.rx),rxOnly(h)?'RX only':shift(h),h.mode+(h.mode==='DMR'?` CC${h.cc} TS${h.ts+1}`:h.narrow?' 12.5k':h.mode==='FM'?' 25k':''),h.txt,h.rxt,h.scan?'yes':''];if(q&&![i+1,...c].join(' ').toLowerCase().includes(q))continue}
@@ -225,7 +229,7 @@ function channels(m){const q=find.toLowerCase(),used=all(R.nch,hasCh),body=el('t
  const srch=el('input',{type:'search',placeholder:'Find',value:find,'aria-label':'Find',oninput(){find=srch.value;const p=srch.selectionStart;draw();const n=$('.bar input[type=search]');n.focus();n.setSelectionRange(p,p)}});
  const old=$('.scroll')?.scrollTop||0,L=marked(),shown=used.length&&[...body.querySelectorAll('tr:not(.blank)')].map(idx),whole=el('input',{type:'checkbox','aria-label':'Mark all',checked:!!L.length&&!!shown&&shown.every(i=>marks.has(i)),onclick(e){if(e.target.checked)shown.forEach(i=>marks.add(i));else marks.clear();sel=marks.size===1?[...marks][0]:-1;draw()}});
  const sc=el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},el('th',{},whole),...cols.slice(1).map(c=>el('th',{textContent:c[0],className:c[1]||''})))),body));
- m.replaceChildren(el('div',{className:'list'},el('div',{className:'bar'},srch,btn('New channel',()=>newAt(sel>=0&&!hasCh(sel)?sel:free(R.nch,hasCh))),btn('Undo',undo),btn('GMRS…',gmrsMenu),btn('Others to receive only',hamAll),btn('Import CSV',importCsv),btn('Export CSV',exportCsv),...others().map(r=>btn(`Copy from ${r.short}…`,()=>copyFrom(r))),...(others().length?[]:[btn('Copy from another radio…',copyFile)]),el('span',{textContent:`${used.length} of ${R.nch.toLocaleString()} used`})),sc),
+ m.replaceChildren(el('div',{className:'list'},el('div',{className:'bar'},srch,btn('New channel',()=>newAt(sel>=0&&!hasCh(sel)?sel:free(R.nch,hasCh))),btn('Undo',undo),btn('GMRS…',gmrsMenu),...(R.fixed?[]:[btn('Others to receive only',hamAll)]),btn('Import CSV',importCsv),btn('Export CSV',exportCsv),...others().map(r=>btn(`Copy from ${r.short}…`,()=>copyFrom(r))),...(others().length?[]:[btn('Copy from another radio…',copyFile)]),el('span',{textContent:`${used.length} of ${R.nch.toLocaleString()} used`})),sc),
   el('aside',{},...(L.length>1?manySide(L):sel>=0&&hasCh(sel)?chSide(sel):sel>=0?[el('h2',{textContent:`Slot ${sel+1} is empty`}),btn('New channel here',()=>newAt(sel))]:[el('p',{className:'note',textContent:'Select a line to edit it. Mark several with the ticks, with Shift or with ⌘ to move or delete them together. Drag lines to move them.'})])));sc.scrollTop=old}
 function chSide(i){if(!hasCh(i))return[];const c=getCh(i),up=()=>{setCh(i,c);touch();draw()},dl=el('datalist',{id:'tones'},...CTC.map(t=>el('option',{value:t})));
  const tone=k=>inp(c[k],(v)=>{const t=tenc(v);if(t===null){say('A tone is 60.0 to 260.0 Hz, or a DCS code such as D023N.');return false}c[k]=tdec(t);up()},{list:'tones',placeholder:'none'});
@@ -236,7 +240,7 @@ function chSide(i){if(!hasCh(i))return[];const c=getCh(i),up=()=>{setCh(i,c);tou
   ...field('Mode',sl(c.mode,R.modes.some(m=>m[0]===c.mode)?R.modes:[...R.modes,[c.mode,c.mode]],v=>{c.mode=v;if(v==='AM')c.perm=1;up()})),
   ...(c.mode==='DMR'?R.dmrRows(c,up)
    :[...field('Width',sl(+c.narrow,[[0,'25 kHz'],[1,'12.5 kHz']],v=>{c.narrow=v==='1';up()})),...field('TX tone',tone('txt')),...field('RX tone',tone('rxt'))]),
-  ...field('Power',sl(c.high?2:c.mid&&c.mode!=='DMR'?1:0,[[2,'High'],...(c.mode==='DMR'||R.noMid?[]:[[1,'Medium']]),[0,'Low']],v=>{c.high=v==='2';c.mid=v==='1';up()})),...field('Allow',sl(c.perm,[[0,'Receive and transmit'],[1,'Receive only'],...(c.perm===2?[[2,'Transmit only']]:[])],v=>{c.perm=+v;if(!c.perm&&!c.tx)c.tx=c.rx;up()})),
+  ...field('Power',sl(c.high?2:c.mid&&c.mode!=='DMR'?1:0,[[2,'High'],...(c.mode==='DMR'||R.noMid?[]:[[1,'Medium']]),[0,'Low']],v=>{c.high=v==='2';c.mid=v==='1';up()})),...field('Allow',R.fixed?noSound(R.fixed(c)):sl(c.perm,[[0,'Receive and transmit'],[1,'Receive only'],...(c.perm===2?[[2,'Transmit only']]:[])],v=>{c.perm=+v;if(!c.perm&&!c.tx)c.tx=c.rx;up()})),
   ...field('Scan',el('input',{type:'checkbox',checked:c.scan,onchange(e){c.scan=e.target.checked;up()}}))),
  ...(c.tx&&c.perm!==1&&!ham(c.tx)?[el('p',{className:'note',textContent:'Transmits outside the US ham bands and GMRS.'})]:[]),...R.side(c,up),...R.notes(c).map(t=>el('p',{className:'note',textContent:t})),
  el('div',{className:'lnk'},btn('Duplicate',()=>{const j=free(R.nch,hasCh);if(j<0)return say('All channels are used.');R.dupCh(i,j);touch();marks.clear();marks.add(j);pick(j);$('tr.sel')?.scrollIntoView({block:'nearest'})}),btn('Move to slot…',()=>moveTo([i])),btn('Delete',()=>remove([i]),'del')),
@@ -259,7 +263,7 @@ async function copyFrom(r){const sets=inDoc(r,()=>r.sets()),s=sl('all',[['all','
  if(!await ask(`Copy channels from the ${r.short}`,'Which ones?',[['Cancel',0],['Continue',1,'go']],s))return;const z=s.value==='all'?null:sets[+s.value];
  const L=inDoc(r,()=>(z?z.m.filter(hasCh):all(r.nch,hasCh)).map(i=>getCh(i)));await place(L,z?z.name:'',`${L.length} channels on the ${r.short}.`)}
 // Puts channels into free slots, after saying what the radio can't take
-async function place(list,name,said){const ok=[],why={};for(const c of list){const w=R.fit({...c,contact:-1,group:-1,...(c.own?{contact:c.contact,group:c.group}:{})});if(typeof w==='string')why[w]=(why[w]||0)+1;else ok.push(w)}let ro=0;for(const c of ok)if(hamRule(c))ro++;const room=R.nch-all(R.nch,hasCh).length,p=R.picker(name);
+async function place(list,name,said){const ok=[],why={};for(const c of list){const w=['C4FM','WFM'].includes(c.mode)&&!R.modes.some(m=>m[0]===c.mode)?(c.mode==='WFM'?'wide FM broadcast':'digital C4FM')+', which this radio can’t do':R.fit({...c,contact:-1,group:-1,...(c.own?{contact:c.contact,group:c.group}:{})});if(typeof w==='string')why[w]=(why[w]||0)+1;else ok.push(w)}let ro=0;for(const c of ok)if(hamRule(c))ro++;const room=R.nch-all(R.nch,hasCh).length,p=R.picker(name);
  const a=await ask('Add channels',`${said}${Object.entries(why).map(([w,n])=>`\n${n} left out: ${w}.`).join('')}${ro?`\n${ro} transmit outside the US ham bands and GMRS: they are added as receive only.`:''}${ok.length>room?`\nOnly ${room} free slots are left, so the first ${room} are taken.`:''}\nThey go into free slots. ${p.say}`,[['Cancel',0],['Add',1,'go']],p.el);if(!a||!ok.length)return;
  const put=[];for(const c of ok){const i=free(R.nch,hasCh);if(i<0)break;setCh(i,{...newCh(),...c});put.push(i)}p.done(put);touch();sel=-1;draw();say(`${put.length} channels added.`)}
 /* ---------- CSV ---------- */
@@ -268,9 +272,9 @@ const q=s=>/[",\n]/.test(s=String(s))?'"'+s.replace(/"/g,'""')+'"':s;
 function exportCsv(){const L=[COLS.join(',')];for(const i of all(R.nch,hasCh)){const c=getCh(i);L.push([i+1,c.name,mhz(c.rx),c.tx?mhz(c.tx):'',c.mode,c.narrow?12.5:25,c.txt,c.rxt,c.high?'High':c.mid?'Medium':'Low',['Both','RX','TX'][c.perm]||'Both',c.scan?'yes':'no',c.cc,c.ts+1,...R.names(c)].map(q).join(','))}save(new Blob([L.join('\r\n')+'\r\n'],{type:'text/csv'}),(fname||'kitsune').replace(/\.\w+$/,'')+' channels.csv')}
 function parseCsv(t){const R=[];let r=[],f='',s=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const c=t[i];if(s){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else s=false}else f+=c}else if(c==='"')s=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);f='';if(r.some(x=>x!==''))R.push(r);r=[]}else f+=c}r.push(f);if(r.some(x=>x!==''))R.push(r);return R}
 function csvChannel(g,chirp){const c=newCh();c.high=true;if(!chirp){c.name=g('name');c.rx=hz(g('receive'));c.tx=g('transmit')===''?0:hz(g('transmit'));c.mode=g('mode').toUpperCase()||'FM';c.narrow=g('width')==='12.5';c.txt=g('tx tone');c.rxt=g('rx tone');c.mid=/^m/i.test(g('power'));c.high=!c.mid&&g('power').toLowerCase()!=='low';c.perm=g('allow').toUpperCase()==='RX'?1:0;c.scan=g('scan').toLowerCase()!=='no';c.cc=Math.min(15,Math.max(0,+g('color code')||0));c.ts=g('timeslot')==='2'?1:0;R.byName(c,g('contact'),g('rx group'))}
- else{c.name=g('name');c.rx=hz(g('frequency'));const o=Math.round((+g('offset')||0)*1e5),d=g('duplex').toLowerCase();c.tx=d==='+'?c.rx+o:d==='-'?c.rx-o:d==='split'?o:c.rx;if(d==='off')c.perm=1;const md=g('mode').toUpperCase();c.mode=md==='NAM'?'AM':['AM','DMR','LSB','USB'].includes(md)?md:'FM';if(!['FM','NFM','AM','NAM','DMR','LSB','USB','AUTO',''].includes(md))return null;c.narrow=md==='NFM';if(c.mode==='AM')c.perm=1;const rt=g('rtonefreq')||'88.5',ct=g('ctonefreq')||'88.5',pol=g('dtcspolarity')||'NN',dc=(x,p)=>'D'+String(x||'023').padStart(3,'0')+(p==='R'?'I':'N'),t=g('tone');
+ else{c.name=g('name');c.rx=hz(g('frequency'));const o=Math.round((+g('offset')||0)*1e5),d=g('duplex').toLowerCase();c.tx=d==='+'?c.rx+o:d==='-'?c.rx-o:d==='split'?o:c.rx;if(d==='off')c.perm=1;const md=g('mode').toUpperCase();c.mode=md==='NAM'?'AM':['AM','DMR','LSB','USB','WFM'].includes(md)?md:md==='DN'?'C4FM':'FM';if(!['FM','NFM','AM','NAM','DMR','LSB','USB','WFM','DN','AUTO',''].includes(md))return null;c.narrow=md==='NFM';if(c.mode==='AM')c.perm=1;const rt=g('rtonefreq')||'88.5',ct=g('ctonefreq')||'88.5',pol=g('dtcspolarity')||'NN',dc=(x,p)=>'D'+String(x||'023').padStart(3,'0')+(p==='R'?'I':'N'),t=g('tone');
   if(t==='Tone')c.txt=rt;else if(t==='TSQL')c.txt=c.rxt=ct;else if(t==='DTCS'){c.txt=dc(g('dtcscode'),pol[0]);c.rxt=dc(g('dtcscode'),pol[1])}else if(t==='Cross'){const[a,b]=(g('crossmode')||'Tone->Tone').split('->');c.txt=a==='Tone'?rt:a==='DTCS'?dc(g('dtcscode'),pol[0]):'';c.rxt=b==='Tone'?ct:b==='DTCS'?dc(g('rxdtcscode')||g('dtcscode'),pol[1]):''}if(g('skip')==='S')c.scan=false}
- if(!c.rx||c.tx===null||tenc(c.txt)===null||tenc(c.rxt)===null||!['FM','AM','DMR','SSB','LSB','USB'].includes(c.mode))return null;if(!c.name)c.name=mhz(c.rx);return c}
+ if(!c.rx||c.tx===null||tenc(c.txt)===null||tenc(c.rxt)===null||!['FM','AM','DMR','SSB','LSB','USB','C4FM','WFM'].includes(c.mode))return null;if(!c.name)c.name=mhz(c.rx);return c}
 async function importCsv(){const f=await choose('.csv,text/csv');if(!f)return;const R=parseCsv(await f.text());if(R.length<2)return say('That file has no channels in it.');const H=R[0].map(x=>x.trim().toLowerCase()),chirp=H.includes('frequency')&&H.includes('duplex');if(!chirp&&!(H.includes('receive')&&H.includes('name')))return ask('Not a channel list','The first line should name the columns, as Export CSV writes them, or as CHIRP does.',[['OK',1,'go']]);
  const L=[],bad=[];R.slice(1).forEach((r,n)=>{const c=csvChannel(k=>{const i=H.indexOf(k);return i<0||r[i]==null?'':r[i].trim()},chirp);c?L.push(c):bad.push(n+2)});
  for(const c of L)c.own=true;await place(L,f.name.replace(/\.\w+$/,''),`${L.length} channels found${chirp?' in a CHIRP file':''}.${bad.length?`\n${bad.length} lines can’t be used (line ${bad.slice(0,8).join(', ')}${bad.length>8?'…':''}).`:''}`)}
@@ -285,10 +289,10 @@ async function pickBackup(title,rs){const get=async n=>new Uint8Array(await(awai
  try{for(const l of(await(await api('/backups')).text()).split('\n').filter(Boolean)){const i=l.indexOf(' '),name=l.slice(i+1),r=rs.find(r=>name.startsWith(r.short+' '));if(r)L.push({name,r,size:+l.slice(0,i)})}
   L=L.slice(0,60);if(L.length)say('Looking through the backups…');for(const x of L){if(x.size>5e6)continue;const d=await get(x.name);let n=null;try{n=x.r.parse(d)}catch(e){}if(n)x.n=countIn(x.r,n)}}
  catch(e){await ask('Backups',e.message,[['OK',1,'go']]);return null}L=L.filter(x=>x.n!=null);
- if(!L.length){await ask('Backups',`There is no backup of the ${rs.length===1?rs[0].short:'other radios'} on this Mac. Every Write radio makes one first.`,[['OK',1,'go']]);return null}
+ if(!L.length){await ask('Backups',`There is no backup of the ${rs.length===1?rs[0].short:'other radios'} on this Mac. Every ${radioWord('Write')} makes one first.`,[['OK',1,'go']]);return null}
  const s=sl(L.findIndex(x=>x.n)<0?0:L.findIndex(x=>x.n),L.map((x,i)=>[i,`${x.name.replace(/\.\w+$/,'')}:  ${x.n} channels`]),()=>{});s.size=Math.min(10,Math.max(4,L.length));
  if(!await ask(title,'The newest is at the top.',[['Cancel',0],['Open',1,'go']],s))return null;const x=L[+s.value];return x?{...x,d:await get(x.name)}:null}
-async function openBackup(){if(!await okLeave())return;const x=await pickBackup('Open a backup',[R]);if(!x)return;opened(R.parse(x.d),x.name);say(R.summary()+' Write radio puts them back on the radio.')}
+async function openBackup(){if(!await okLeave())return;const x=await pickBackup('Open a backup',[R]);if(!x)return;opened(R.parse(x.d),x.name);say(`${R.summary()} ${radioWord('Write')} puts them back on the radio.`)}
 async function openFile(){if(!await okLeave())return;const f=await choose(R.accept);if(!f)return;const d=new Uint8Array(await f.arrayBuffer()),n=R.parse(d);if(n)return opened(n,f.name);
  const o=RADIOS.find(r=>r!==R&&r.parse(d));if(!o)return ask('Can’t open this file',`It has ${d.length.toLocaleString()} bytes, and isn’t a file this program knows.\n${R.fileHint}`,[['OK',1,'go']]);
  if(await ask('Another radio’s file',`This file is for the ${o.name}.`,[['Cancel',0],[`Open it for the ${o.short}`,1,'go']])){dirty=false;use(o);if(await okLeave())opened(R.parse(d),f.name)}}
@@ -299,18 +303,18 @@ class Err extends Error{}
 async function api(p,b){let r;try{r=await fetch(`${p}${p.includes('?')?'&':'?'}k=${KEY}`,{method:'POST',body:b||''})}catch(e){throw new Err('The KITSUNE CPS helper has stopped. Save your file, close this tab and open the app again.')}if(!r.ok)throw new Err(await r.text());return r}
 const xf=async(b,n,ms,f)=>new Uint8Array(await(await api(`/xfer?n=${n}&ms=${ms}${f?'&f=1':''}`,new Uint8Array(b))).arrayBuffer());
 const sum=(b,n,s=0)=>{for(let i=0;i<n;i++)s+=b[i];return s&255};
-async function port(title,how,more){for(;;){const l=(await(await api('/ports')).text()).split('\n').filter(Boolean),last=(()=>{try{return localStorage.p}catch(e){}})(),s=sl(l.includes(last)?last:l[0],l.map(p=>[p,p.replace('/dev/cu.','').replace('/dev/','')]),()=>{});const a=await ask(title,how+(l.length?'\n\nCable:':'\n\nNo cable found. Plug it into the Mac, then refresh.'),[['Cancel',null],...(more?[more]:[]),['Refresh','r'],...(l.length?[['Continue','ok','go']]:[])],l.length?s:null);if(a===null)return null;if(more&&a===more[1])return a;if(a==='ok'){try{localStorage.p=s.value}catch(e){}return s.value}}}
+async function port(title,how,more){const C=R.card;if(C&&!more)more=['Choose the file…',C.pick];for(;;){const l=(await(await api(C?'/cards':'/ports')).text()).split('\n').filter(Boolean),last=(()=>{try{return localStorage.p}catch(e){}})(),s=sl(l.includes(last)?last:l[0],l.map(p=>[p,C?p.split('/').slice(-4)[0]:p.replace('/dev/cu.','').replace('/dev/','')]),()=>{});const a=await ask(title,how+(l.length?C?'\n\nCard:':'\n\nCable:':'\n\n'+(C?C.none:'No cable found. Plug it into the Mac, then refresh.')),[['Cancel',null],...(more?[more]:[]),['Refresh','r'],...(l.length?[['Continue','ok','go']]:[])],l.length?s:null);if(a===null)return null;if(more&&a===more[1])return a;if(a==='ok'){try{localStorage.p=s.value}catch(e){}return s.value}}}
 const stamp=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}`};
 async function run(title,f,can){busy(title,can);try{return await f()}catch(e){await R.bye();if(e instanceof Err&&!e.message){$('#dlg').close();return}await ask(title+' didn’t finish',e instanceof Err?e.message:'Something unexpected happened: '+e.message,[['OK',1,'go']])}}
-async function readRadio(){if(!await okLeave())return;const p=await port('Read radio',R.how);if(!p)return;await run('Read radio',async()=>{step('Connecting…',0);await R.hello(p);const n=await R.readAll('Reading the codeplug…',0,1);await R.bye();img=n;extra=null;fname=`${R.short} ${stamp()}${R.ext}`;dirty=true;sel=-1;if(['Firmware','Help'].includes(tab))tab='Channels';$('#dlg').close();draw();say(R.summary()+' Save the file to keep it.')},true);if(img&&!all(R.nch,hasCh).length&&fname.startsWith(R.short)&&await ask('The radio has no channels','If a write broke off, the radio’s memory is empty, but nothing is lost: before every write this program saves what was on the radio. Open the last one with channels in it, then choose Write radio.',[['Close',0],['Open a backup…',1,'go']])){dirty=false;await openBackup()}}
+async function readRadio(){if(!await okLeave())return;const p=await port(radioWord('Read'),R.how);if(!p)return;await run(radioWord('Read'),async()=>{step('Connecting…',0);await R.hello(p);const n=await R.readAll('Reading the codeplug…',0,1);await R.bye();img=n;extra=null;fname=`${R.short} ${stamp()}${R.ext}`;dirty=true;sel=-1;if(['Firmware','Help'].includes(tab))tab='Channels';$('#dlg').close();draw();say(R.summary()+' Save the file to keep it.')},true);if(img&&!all(R.nch,hasCh).length&&fname.startsWith(R.short)&&await ask('The radio has no channels','If a write broke off, the radio’s memory is empty, but nothing is lost: before every write this program saves what was on the radio. Open the last one with channels in it, then choose '+radioWord('Write')+'.',[['Close',0],['Open a backup…',1,'go']])){dirty=false;await openBackup()}}
 async function writeRadio(){if(!all(R.nch,hasCh).length)return say('There are no channels to write.');const pr=R.problems();if(pr.length&&!await ask('Before writing',pr.slice(0,6).join('\n')+'\n\nThe radio skips those entries.',[['Go back',0],['Write anyway',1,'go']]))return;
- const how=await R.askWrite();if(how===null)return;const p=await port('Write radio',R.how+'\n\nWhat is on the radio now is backed up first.');if(!p)return;
- await run('Write radio',async()=>{step('Connecting…',0);await R.hello(p);const old=await R.readAll('Backing up what is on the radio…',0,.4);const where=await(await api('/backup?name='+encodeURIComponent(`${R.short} before write ${stamp()}${R.ext}`),new Blob(R.build(old,true)))).text();
- const todo=R.plan(old,how);if(!todo.length){await R.bye();return ask('Nothing to write','The radio already holds exactly this codeplug.',[['OK',1,'go']])}
+ const how=await R.askWrite();if(how===null)return;const p=await port(radioWord('Write'),R.how+`\n\nWhat is on the ${R.card?'card':'radio'} now is backed up first.`);if(!p)return;
+ await run(radioWord('Write'),async()=>{step('Connecting…',0);await R.hello(p);const old=await R.readAll(`Backing up what is on the ${R.card?'card':'radio'}…`,0,.4);const where=await(await api('/backup?name='+encodeURIComponent(`${R.short} before write ${stamp()}${R.backExt||R.ext}`),new Blob(R.build(old,true)))).text();
+ const todo=R.plan(old,how);if(!todo.length){await R.bye();return ask('Nothing to write',`The ${R.card?'card':'radio'} already holds exactly this codeplug.`,[['OK',1,'go']])}
  $('#db').replaceChildren();let left=todo,bad=[];
  for(let go=0;go<2&&left.length;go++){const T=left.reduce((s,t)=>s+t.size,0);let d=0;for(const t of left){await t.write(.4+.35*d/T,.4+.35*(d+t.size)/T);d+=t.size}
   step('Checking what was written…',.75);const now=await R.readAll('Checking what was written…',.75,1);left=left.filter(t=>!t.good(now));bad=left.map(t=>t.name)}	// a second time only for what the radio changed meanwhile
- await R.bye();
+ await R.bye();if(R.card&&p===R.card.pick)return ask('Saved as BACKUP.dat',`${R.card.saved}\n\nBackup of the one before: ${where}`,[['Done',1,'go']]);
  if(bad.length)return ask('The check found a difference',`These read back differently from what was sent: ${bad.join(', ')}. Write again. If it keeps happening, Backups… at the top opens the copy from before the write:\n${where}`,[['OK',1,'go']]);
  await ask('Written and checked',`${todo.map(t=>t.name).join(', ')} written and read back without a difference.\n${R.after}\n\nBackup: ${where}`,[['Show backups','f'],['Done',1,'go']]).then(a=>a==='f'&&api('/folder'))},true)}
 async function fullBackup(){const b=R.memory,p=await port('Full memory backup',R.how+'\n\n'+b.say);if(!p)return;await run('Full memory backup',async()=>{step('Connecting…',0);await R.hello(p);const o=new Uint8Array(b.size),N=b.size/b.unit,t=Date.now();for(let i=0;i<N;i++){if(stop)throw new Err('');o.set(await b.read(i),i*b.unit);if(!(i&15)){const s=(Date.now()-t)/1000/(i+1)*(N-i);step(`Reading ${Math.floor(i*b.unit/1024).toLocaleString()} of ${(b.size/1024).toLocaleString()} KB…${i>63?` about ${Math.max(1,Math.round(s/60))} min left`:''}`,i/N)}}await R.bye();const n=`${R.short} full backup ${stamp()}.bin`,w=await(await api('/backup?name='+encodeURIComponent(n),new Blob([o]))).text();await ask('Backup complete',`Saved to:\n${w}`,[['Show it','f'],['Done',1,'go']]).then(a=>a==='f'&&api('/folder'))},true)}
@@ -324,7 +328,7 @@ async function firmware(m){const f=R.fw,n=R.fwNew,ok=f&&knows(R);m.replaceChildr
 /* Which radio is on the cable? Each radio's who(port) asks in its own way, while the radio runs normally, and answers
    {fw: name or ''} for its own radio, 'update' for one that waits in an update mode, or null. In the update mode the radios are too much alike. */
 let saw=null;const knows=r=>!!saw&&saw.id===r.id&&Date.now()-saw.at<15*60000;
-const an=t=>/^(RT|MIKA|[AEFHILMNORSX]-?\d)/.test(t)?'an':'a',sawText=r=>`This is ${an(r.short)} ${r.short}${saw.fw?`, and it runs ${saw.fw}`:''}.`;
+const an=t=>/^(RT|FT|MIKA|[AEFHILMNORSX]-?\d)/.test(t)?'an':'a',sawText=r=>`This is ${an(r.short)} ${r.short}${saw.fw?`, and it runs ${saw.fw}`:''}.`;
 async function whoIs(p){let upd=false;for(const r of[R,...RADIOS.filter(x=>x!==R)]){if(!r.who)continue;step(r===R?`Asking the radio whether it is ${an(r.short)} ${r.short}…`:`No answer as ${an(R.short)} ${R.short}. Trying ${r.short}…`,r===R?.2:.6);if(stop)throw new Err('');let w;try{w=await r.who(p)}finally{try{await api('/close')}catch(e){}}if(w==='update')upd=true;else if(w)return{r,fw:w.fw}}return{r:null,upd}}
 const OUT='out';	// a radio that can't be asked any more
 const noCheck=()=>ask('Without the check',`Only for a radio that doesn’t start any more, or when an update broke off. The program can’t tell which radio it is then.\n\nLook at the label on the radio, or behind its battery. The firmware is for the ${R.name} and nothing else.`,[['Cancel',null],[`It is ${an(R.short)} ${R.short}`,OUT,'go']]);
@@ -394,6 +398,7 @@ use strict;
 use warnings;
 use IO::Socket::INET;
 use IO::Select;
+use IO::Handle;
 use POSIX ();
 use Fcntl qw(O_RDWR O_NOCTTY O_NONBLOCK);
 use File::Basename qw(dirname);
@@ -535,6 +540,26 @@ sub ports {
 	return sort { ($b =~ /usb|wch|SLAB|serial/i) <=> ($a =~ /usb|wch|SLAB|serial/i) || $a cmp $b } @p;
 }
 
+# Memory cards of radios that keep a backup of themselves on one: the file, in its place on the card. Only these files are ever read or changed
+my $cardroot = $mac ? '/Volumes' : ($ENV{KITSUNE_CARDS} || '/tmp/kitsune-cards');
+sub cards {
+	opendir my $d, $cardroot or return ();
+	my @c = grep { -f $_ } map { "$cardroot/$_/FT5D/BACKUP/BACKUP.dat" } sort grep { !/^\./ && !-l "$cardroot/$_" } readdir $d;
+	closedir $d;
+	return @c;
+}
+my $denied = "macOS didn't let KITSUNE CPS use the card. In System Settings, open Privacy & Security, Files and Folders, and allow Removable Volumes for KITSUNE CPS, or start again and choose the file yourself.";
+sub cardput {	# over the old one, in its place, and read back. Gives back an error, or nothing
+	my ($f, $b) = @_;
+	open my $h, '+<:raw', $f or return $!{EROFS} ? 'The card is write protected. Slide the lock on its adapter back.' : $!{EPERM} || $!{EACCES} ? $denied : "Couldn't change the file on the card: $!";
+	return 'The file on the card has another size than what should go there. Nothing was changed.' if -s $h != length $b;
+	my $ok = print {$h} $b;
+	$ok &&= $h->flush && $h->sync;
+	my $e = "$!";
+	close $h or $ok = 0;
+	return $ok && (slurp($f) // '') eq $b ? '' : "The card didn't take the file ($e), so BACKUP.dat on it can't be used now. Make a new backup on the radio. The radio itself wasn't changed.";
+}
+
 sub ser_close { if (defined $fd) { POSIX::close($fd); undef $fd; $openname = '' } }
 
 sub ser_open {
@@ -654,6 +679,15 @@ sub handle {
 		exec { $^X } $^X, "$support/$n/server.pl";
 	}
 	if ($path eq '/ports') { return reply($c, '200 OK', 'text/plain', join("\n", ports())) }
+	if ($path eq '/cards') { return reply($c, '200 OK', 'text/plain; charset=utf-8', join("\n", cards())) }
+	if ($path eq '/card' || $path eq '/cardput') {
+		my ($f) = grep { $_ eq arg($q, 'name') } cards();
+		return fail($c, "The card isn't there any more. Put it in again and start over.") unless defined $f;
+		if ($path eq '/cardput') { my $e = cardput($f, $body); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
+		return fail($c, 'That file is too long.') if -s $f > 5_000_000;
+		my $b = slurp($f);
+		return defined $b ? reply($c, '200 OK', 'application/octet-stream', $b) : fail($c, $denied);
+	}
 	if ($path eq '/open') { my $b = arg($q, 'baud') =~ /^(9600|19200|38400|57600)$/ ? $1 : 115200; my $e = ser_open(arg($q, 'port'), $b); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/close') { ser_close(); return reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/xfer') {
@@ -3462,6 +3496,11 @@ page's menu lists what they register. The file calls addRadio({...}) once, with:
                          instead of the three standard ones. news is what is new in this version: ../release_firmware.py writes it.
                          about says what the firmware is, without a history: that is in its CHANGELOG.md
 
+A radio with a memory card instead of a cable has card {pick, none, saved}: hello() then gets the file's path on the card, or pick when it is
+chosen by hand, readAll() and write() go through /card and /cardput (which files: cards() in ../server.pl), and who isn't needed. ft5d.js is
+the example. fixed(c) is for a radio that has no receive only: what to say in its place. low is the lowest frequency if it is under 10 MHz, backExt
+the extension of backups if it isn't always ext.
+
 A channel is {name, rx, tx, mode, narrow, rxt, txt, high, mid, scan, perm, ...}: frequencies in 10 Hz units, tones as text
 ('', '100.0', 'D023N'), perm 1 for receive only. Power is Low, Medium (mid) or High on every radio, and nothing else: 1 W, half
 of High, and all the radio has. Copying between radios and CSV files work from that alone.
@@ -3508,6 +3547,189 @@ The MIKA icon
 
 Fixed for every MIKA radio, now and later: the Shiba Inu (images/icon.png in the MIKA repositories; until December 2026 a fox with its
 coat). It is the start picture and the icon. Coat E08C46, cream FFF9EE with a spot over each eye, inside of the ears B05E2E, eyes and nose 1F2422.
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The KITSUNE Project
+// Yaesu FT5DR with the firmware of its maker, by way of its microSD card: FT5D/BACKUP/BACKUP.dat is the radio's whole memory, 130,496 bytes. The last
+// four are the sum of all before them, high byte first, as all numbers here. 900 channels of 32 bytes, each with a flag byte; 99 frequencies the scan
+// leaves out and 50 pairs of scan limits follow in the same form, and so do the home channels and the VFOs, without flags.
+// Layout as published for the FT5D and its relatives. There is no MIKA firmware for this radio.
+(()=>{
+'use strict';
+const NCH=900,SIZE=130496,SUM=SIZE-4,ID=0x220,FL=0x2800,CH=0x2d40,HOME=0x10c0,VA=0x1240,VB=0x13c0,BM=0x1540,BN=0xef4,BL=0x53c,BU=[0x540,0x588],NB=24,WX=0xe40,DT=0x940,A=0xbec0,CAT=0x1ddc0,ROOM=0x1de10,SKIP=900,LIM=1000;
+const b16=(a,d=img)=>d[a]<<8|d[a+1],p16=(a,v,d=img)=>{d[a]=v>>8&255;d[a+1]=v&255},gb=(a,l=0,n=8)=>img[a]>>l&(1<<n)-1,pb=(a,l,n,v)=>{const k=(1<<n)-1<<l;img[a]=img[a]&~k|v<<l&k};
+const each=(a,b,f)=>[...Array(b-a+1).keys()].map(k=>[k+a,f(k+a)]),L=t=>t.map((x,i)=>[i,x]),o=i=>CH+32*i;
+/* ---------- frequencies ---------- */
+// Six decimal digits of kHz. What is below a kHz is cut off, and the grid gives it back: 462562 is 462.5625. In the air band 118.008 is 118.00833
+const bcd=(a,d=img)=>{let v=0;for(let k=0;k<3;k++){const x=d[a+k];if((x&15)>9||x>0x99)return NaN;v=v*100+(x>>4)*10+(x&15)}return v},pbcd=(a,k)=>{for(let j=2;j>=0;j--){const x=k%100;img[a+j]=Math.floor(x/10)<<4|x%10;k=Math.floor(k/100)}};
+const air=f=>f>=10800000&&f<13700000;
+function full(k){const u=k*100;if(k<1800||k%5===0)return u;for(const p of[25,50,75])if((u+p)%625===0)return u+p;if(air(u))for(const p of[33,67])if(Math.abs((u+p)*3%2500-1250)>1246)return u+p;return u}
+const keeps=f=>f>0&&f<1e8&&full(Math.floor(f/100))===f,can=f=>f>=52000&&f<=99999500,cell=f=>f>=82400000&&f<84900000||f>=86900000&&f<89400000,sends=f=>f>=14400000&&f<=14800000||f>=43000000&&f<=45000000;
+const kind=f=>f<180000?4:f<3000000?6:f<7600000?7:f<10800000?5:f<13700000?1:f<17400000?2:f>=40000000&&f<47000000?3:7,fmam=f=>f<180000||f>=7600000&&f<10800000;
+/* ---------- a channel ---------- */
+const CT=[67,69.3,71.9,74.4,77,79.7,82.5,85.4,88.5,91.5,94.8,97.4,100,103.5,107.2,110.9,114.8,118.8,123,127.3,131.8,136.5,141.3,146.2,151.4,156.7,159.8,162.2,165.5,167.9,171.3,173.8,177.3,179.9,183.5,186.2,189.9,192.8,196.6,199.5,203.5,206.5,210.7,218.1,225.7,229.1,233.6,241.8,250.3,254.1].map(x=>Math.round(x*10));
+// A tone as [is it DCS, its number, inverted], '' as null, one the radio doesn't have as undefined
+const tone=s=>{const v=tenc(s||'');if(!v)return v===null?undefined:null;const k=v>>12,n=k===1?CT.indexOf(v&4095):DCS.indexOf(v&4095);return n<0?undefined:[k>1,n,k===3]};
+const ct=n=>n<50?(CT[n]/10).toFixed(1):'',dcs=(n,inv)=>n<104?tdec((inv?0x3000:0x2000)|DCS[n]):'';
+// Byte 0: 32 narrow, 0 to 3 the kind of band. 1: mode, shift (0 none, 1 -, 2 +, 3 its own transmit frequency), step. 2 to 4 receive, 24 to 26 shift.
+// 5: power (0 L1 to 3 High), digital (0 no, 1 AMS, 2 DN, 3 VW), squelch type. 8 to 23 name. 27 CTCSS, 28 DCS, 29: which side is inverted, PR tone.
+// 30: 128 AMS, 64 VW, 0 to 3 S-meter squelch. 31: 128 broadcast, 32 attenuator, 16 the step is chosen by itself, 8 the mode too
+const MODE=['FM','AM','WFM','FM'];
+function recGet(a){const k=bcd(a+2);if(!k)return null;const rx=full(k),b1=img[a+1],b5=img[a+5],dg=b5>>4&3,sq=b5&15,sh=b1>>4&3,s=bcd(a+24)||0,inv=img[a+29]>>5,t=ct(img[a+27]),dr=dcs(img[a+28],inv%3===1),dt=dcs(img[a+28],inv>2&&inv<6);
+ const tx=sh===1?rx-full(s):sh===2?rx+full(s):sh===3&&s?full(s):rx;
+ return{name:gname(a+8,16),rx,tx,mode:dg>1?'C4FM':MODE[b1>>6],perm:ham(tx)&&b1>>6!==1?0:1,narrow:!!(img[a]&32),txt:[1,2,10].includes(sq)?t:[3,9,11].includes(sq)?dt:'',rxt:[2,11].includes(sq)?t:[3,10].includes(sq)?dr:'',
+  high:b5>>6===3,mid:b5>>6===2,scan:true,sq:[4,6,7].includes(sq)?sq:0,dig:dg,pr:img[a+29]&31,sm:img[a+30]&15,att:!!(img[a+31]&32),step:img[a+31]&16?-1:b1&15}}
+function recPut(a,c,fresh){const was=fresh?null:recGet(a);if(!was){img.fill(0,a,a+32);img.fill(255,a+8,a+24);img.set([12,0,13,0,24],a+27);img[a+5]=0xc0}
+ const ch=k=>c[k]!==undefined&&(!was||c[k]!==was[k]);
+ if(ch('rx')){img[a]=img[a]&0xf0|kind(c.rx);pbcd(a+2,Math.floor(c.rx/100));	// off the 5 kHz grid the step says how it goes on below the kHz
+  if(c.rx%500)pb(a+1,0,4,c.rx%625?2:c.rx%1250?1:4);img[a+31]=img[a+31]&127|(fmam(c.rx)?128:0)}
+ const tx=c.tx||c.rx,d=tx-c.rx;if(!was||was.tx-was.rx!==d||img[a+1]>>4&3&&(img[a+1]>>4&3)===3&&ch('rx')){const D=Math.abs(d),far=d&&(D>15000000||D%5000);pb(a+1,4,2,!d?0:far?3:d<0?1:2);if(d||!was)pbcd(a+24,Math.floor((far?tx:D)/100))}
+ if(ch('mode')){pb(a+1,6,2,c.mode==='AM'?1:c.mode==='WFM'?2:0);const g=c.mode==='C4FM'?c.dig===3?3:2:c.mode==='FM'&&c.dig===1?1:0;dig(a,g)}else if(ch('dig'))dig(a,c.mode==='C4FM'?Math.max(2,c.dig):c.mode==='FM'?c.dig&1:0);
+ if(ch('high')||ch('mid'))pb(a+5,6,2,c.high?3:c.mid?2:1);if(ch('narrow'))pb(a,5,1,c.narrow?1:0);
+ if(ch('txt')||ch('rxt')||ch('sq'))squelch(a,c,was);if(ch('pr'))pb(a+29,0,5,c.pr);if(ch('sm'))pb(a+30,0,4,c.sm);if(ch('att'))pb(a+31,5,1,c.att?1:0);
+ if(ch('step')){pb(a+31,4,1,c.step<0?1:0);if(c.step>=0)pb(a+1,0,4,c.step)}if(ch('name'))pname(a+8,16,(c.name||'').trimEnd())}
+const dig=(a,g)=>{pb(a+5,4,2,g);pb(a+30,6,2,g===1?2:g===3?1:0);pb(a+31,3,1,g<2?1:0)};
+// One CTCSS tone and one DCS code are kept, for both directions. Two different ones: the one that was changed counts, else the transmitted one
+function squelch(a,c,was){if(c.sq&&(!was||c.sq!==was.sq||c.txt===was.txt&&c.rxt===was.rxt)){pb(a+5,0,4,c.sq);return}
+ let t=tone(c.txt)||null,r=tone(c.rxt)||null;if(!t&&r)t=was&&was.txt&&!c.txt?null:r;if(!t)r=null;if(t&&r&&t[0]===r[0]&&t[1]!==r[1]){if(was&&c.txt===was.txt&&c.rxt!==was.rxt)t=r;else r=t}
+ pb(a+5,0,4,!t?0:!r?t[0]?9:1:t[0]&&r[0]?3:t[0]?11:r[0]?10:2);for(const x of[t,r])if(x)img[a+(x[0]?28:27)]=x[1];
+ if(t&&t[0]||r&&r[0])pb(a+29,5,3,(r&&r[0]&&r[2]?1:r&&r[0]&&(img[a+29]>>5)%3===2&&was&&was.rxt===c.rxt?2:0)+(t[0]&&t[2]?3:0))}
+const hasCh=i=>(img[FL+i]&3)===3&&bcd(o(i)+2)>0;
+// The flag: 1 and 2 used, 4 left out by the scan, 8 in the scan of selected channels, 128 side A only, 64 broadcast
+const getCh=i=>({...recGet(o(i)),scan:!(img[FL+i]&4),pick:!!(img[FL+i]&8)});
+function setCh(i,c){const fresh=!hasCh(i),f=c.rx;recPut(o(i),c,fresh);img[FL+i]=(fresh?0:img[FL+i]&0x30)|3|(c.scan?0:4)|((c.pick===undefined&&!fresh?img[FL+i]&8:c.pick&&c.scan)?8:0)|(f<10800000||f>58000000?128:0)|(fmam(f)?64:0)}
+/* ---------- banks ---------- */
+// 100 places of two bytes: channel - 1, and in the upper five bits what it is. 0 is a channel; the others are the radio's own lists
+const mem=b=>{const r=[];for(let k=0;k<100;k++){const v=b16(BM+200*b+2*k);if(v!==65535)r.push(v)}return r},memPut=(b,m)=>{for(let k=0;k<100;k++)p16(BM+200*b+2*k,k<m.length?m[k]:65535)};
+const bname=b=>gname(BN+18*b+2,16)||'Bank '+(b+1),LISTS={1:'skipped frequencies',2:'scan limits',3:'weather channels',5:'marine channels',8:'shortwave stations'};
+const remap=f=>{for(let b=0;b<NB;b++){const m=mem(b),n=m.map(v=>v>>11?v:f(v)).filter(v=>v>=0);if(m.some((v,k)=>v!==n[k]))memPut(b,n)}};
+const delCh=i=>{img[FL+i]=0;wipe(o(i),32);if(i<NCH)remap(v=>v===i?-1:v)};
+const dupCh=(i,j)=>{img.copyWithin(o(j),o(i),o(i)+32);img[FL+j]=img[FL+i]};
+function swapCh(a,b){const t=img.slice(o(a),o(a)+32),f=img[FL+a];img.copyWithin(o(a),o(b),o(b)+32);img.set(t,o(b));img[FL+a]=img[FL+b];img[FL+b]=f;remap(v=>v===a?b:v===b?a:v)}
+/* ---------- files ---------- */
+const total=d=>{let s=0;for(let i=0;i<SUM;i++)s+=d[i];return s},sumOf=d=>((d[SUM]<<24|d[SUM+1]<<16|d[SUM+2]<<8|d[SUM+3])>>>0),seal=d=>{const s=total(d);d.set([s>>>24,s>>16&255,s>>8&255,s&255],SUM);return d};
+const says=(d,a,t)=>[...t].every((c,k)=>d[a+k]===c.charCodeAt(0)),mine=d=>d.length===SIZE&&says(d,ID,'AH82'),HEAD='KITSUNE FT5D channels\n';
+const set0=d=>!d.subarray(0x490,0x500).every(x=>x===255),hasSet=()=>set0(img);
+// BACKUP.dat itself, or the same memory inside a file of RT Systems (its end), CHIRP (after 10 bytes) or ADMS-14 (after 406)
+function parse(d){let m=null;if(says(d,0,HEAD))m=d.slice(HEAD.length);else if(d.length===SIZE)m=sumOf(d)===total(d)?d.slice():null;
+ else if(says(d,1,'Yaesu FT-5D')&&d.length>4*SIZE)m=d.slice(d.length-SIZE-1,d.length-1);else if(d.length>=SIZE+11)for(const at of[10,0x18c+10])if(!m&&says(d,at+ID,'AH82')&&d.length<SIZE+at+4096)m=d.slice(at,at+SIZE);
+ return m&&mine(m)?{img:m,extra:null}:null}
+// A list without settings must not look like a backup: the radio would take the empty settings too
+const build=m=>set0(m)?[seal(m.slice())]:[HEAD,m];
+function blankImg(){const d=new Uint8Array(SIZE).fill(255);[...'AH82M'].forEach((c,k)=>d[ID+k]=c.charCodeAt(0));d.fill(0,FL,FL+1100);d.fill(0,BL,BL+3);for(let b=0;b<NB;b++)d.fill(0,BN+18*b,BN+18*b+2);return d}
+/* ---------- controls ---------- */
+const done=()=>{touch();draw()},pickOf=(v,c,to)=>sl(v,c.some(([k])=>k===v)?c:[[v,`as on the radio (${v})`],...c],x=>{to(+x);done()}),tick=(v,to)=>el('input',{type:'checkbox',checked:v,onchange(e){to(e.target.checked?1:0);done()}}),aria=(e,t)=>{e.setAttribute('aria-label',t);return e};
+const text=(a,n,p={},re,no)=>inp(gname(a,n),v=>{v=plain(p.up?v.toUpperCase():v).trimEnd();if(re&&!re.test(v)){say(no);return false}pname(a,n,v);done()},{maxLength:n});
+const num=(v,lo,hi,put)=>inp(v,x=>{const n=+x;if(!String(x).trim()||!Number.isInteger(n)||n<lo||n>hi){say(`A whole number, ${lo} to ${hi}.`);return false}put(n);done()},{inputMode:'numeric'});
+const secs=s=>s<60?s+' s':Math.floor(s/60)+' min'+(s%60?` ${s%60} s`:''),half=(a,b)=>each(0,b-a,k=>((k+a)/2).toFixed(1)+' s'),T10=[...each(0,8,k=>`0.${k+1} s`),...each(9,27,k=>((k-7)/2).toFixed(1)+' s')],REST=[...half(4,20),[17,'After the signal'],[18,'Never: stays on a signal']];
+const WIDTH=[[3,'This band'],[4,'Everything']],STATE=[0x640,0x740],LV=n=>L([...Array(n).keys()].map(k=>'Level '+(k+1)));
+// The two sides keep their scan width in a block of 128 bytes with its own sum at the end, and a copy of it right behind
+const width=(s,k)=>pickOf(img[STATE[s]+0x50+k],WIDTH,v=>{for(const a of[STATE[s],STATE[s]+128]){img[a+0x50+k]=v;let t=0;for(let i=0;i<127;i++)t+=img[a+i];img[a+127]=t&255}});
+const DTMF='0123456789ABCD*#-',dtmf=i=>inp((()=>{let s='';for(let k=0;k<16;k++){const x=img[DT+16*i+k];if(x>16)break;s+=DTMF[x]}return s})(),v=>{v=v.toUpperCase().trim();if([...v].some(c=>!DTMF.includes(c))){say('0 to 9, A to D, *, # and -.');return false}for(let k=0;k<16;k++)img[DT+16*i+k]=k<v.length?DTMF.indexOf(v[k]):255;done()},{maxLength:16});
+// name, where, choices (0: on or off), first bit, how many bits. A function makes its own control
+const SETS=[['Receiving',[['Squelch, side A',0x490,each(0,15,i=>i?i:'0 (open)')],['Squelch, side B',0x491,each(0,15,i=>i?i:'0 (open)')],['VFO tuning goes through',0x4de,L(['All bands','This band']),7,1],['Home channel can be tuned from',0x4e3,0,3,1],['Monitor key',0x4e0,L(['Monitor','Tone call']),0,1],['Weather alert',0x4e2,0,4,1]]],
+ ['Scanning',[['Scan resumes',0x4b0,REST,0,5],['Scan goes on after a signal ends',0x4d2,T10],['Lamp flashes when the scan stops',0x4de,0,5,1],['VFO scan covers, side A',()=>width(0,0)],['VFO scan covers, side B',()=>width(1,0)],['Channel scan covers, side A',()=>width(0,1)],['Channel scan covers, side B',()=>width(1,1)],['Dual receive looks every',0x4cf,T10],['Dual receive resumes',0x4b1,REST,0,5],['Priority channel takes over',0x4e3,0,0,1]]],
+ ['Transmitting',[['Time limit',0x4da,[[0,'Off'],...each(1,20,i=>secs(i*30))]],['Microphone',0x4cd,LV(9)],['Busy lock',0x4df,0,4,1],['Repeater shift by itself',0x4de,0,3,1],['PTT delay',0x4d0,L(['Off','20 ms','50 ms','100 ms','200 ms'])],['VOX',0x4db,L(['Off','Low','High'])]]],
+ ['Sounds',[['Startup beep',()=>noSound('No switch: none is known in its maker’s firmware')],['Key beep',0x4b7,[[0,'Off'],[1,'Keys and scan'],[2,'Keys']],0,2],['Voice prompts',()=>noSound('No switch: the radio’s menu has no voice prompts')],['Beep is',0x4b6,L(['Quiet','Loud']),0,3],['Beep at the end of a band',0x4df,0,3,1],['Beep when a digital call ends',0xcf74,0,0,1],['Bell rings',0x4b5,[...each(1,20,i=>i+(i>1?' times':' time')),[21,'Until a key is pressed']],0,5]]],
+ ['Screen',[['Light goes off after',0x4ca,[...[2,3,6,10,20,30,60,120,180].map((s,i)=>[i,secs(s)]),[9,'Always on'],[10,'Always off']]],['Brightness',0x4c4,LV(6)],['Start picture',0x475,L(['Nothing','Battery voltage','Your message','Call sign'])],['Your message',()=>text(0x478,16)]]],
+ ['Digital',[['Call sign',()=>text(0xcec6,10,{up:1},/^([A-Z0-9][A-Z0-9/-]*)?$/,'Letters, digits, - and /. It starts with a letter or a digit.')],['AMS answers in',0xcf72,[[0,'The mode it received'],[2,'FM'],[3,'C4FM']],0,2],['Caller is shown for',0xcf2d,[[0,'Not at all'],...['2 s','4 s','6 s','8 s','10 s','20 s','30 s','60 s','Until the call ends'].map((t,i)=>[10+i,t])]],['VW can be chosen',0xcf7c,[[0,'Yes'],[1,'No']]]]],
+ ['Tones and codes',[['Different tones for sending and receiving',0x4de,0,1,1],['Tone search is',0x4de,L(['Fast','Slow']),4,1],['Silent during the tone search',0x4df,0,6,1],['Pager answers by itself',0x4e3,0,2,1],['Pager, own code 1',()=>pager(0x488,0x489)],['Pager, own code 2',()=>pager(0x489,0x488)],['Pager, called code 1',()=>pager(0x48a,0x48b)],['Pager, called code 2',()=>pager(0x48b,0x48a)],['DTMF memories are sent',0x4de,L(['By hand','By themselves']),0,1],['DTMF, delay',0x4c5,L(['50 ms','250 ms','450 ms','750 ms','1 s'])],['DTMF, length of a tone',0x4de,L(['50 ms','100 ms']),2,1],...each(0,9,i=>i).map(([i])=>[`DTMF memory ${i+1}`,()=>dtmf(i)])]],
+ ['Radio',[['Battery saver',0x4d1,[[0,'Off'],...[.05,.1,.2,.5,1,2,5,10,20].map((s,i)=>[i+1,`Sleeps ${s} s`])]],['Switches itself off after',0x4b3,[[0,'Never'],...each(1,24,i=>i/2+' h')],0,5],['Lock covers',0x4cb,L(['The keys','The dial','Keys and dial','PTT','Keys and PTT','Dial and PTT','Everything'])],['Channels can’t be changed on the radio',0x4e1,0,2,1],['New channels go',0x4e1,L(['In the first free place','After the last one saved']),0,1],['Lamp on a signal, side A',0x4e8,0,0,1],['Lamp on a signal, side B',0x4e8,0,1,1],['Lamp on a signal, FM radio',0x4e8,0,2,1]]],
+ ['Names of the weather channels',each(0,9,i=>i).map(([i])=>[`Weather ${i+1}`,()=>text(WX+18*i+2,16)])]];
+const pager=(a,b)=>pickOf(img[a],each(0,49,i=>String(i+1).padStart(2,'0')),v=>{if(v===img[b])return say('The two numbers of a code have to be different.');img[a]=v});
+const ctl=r=>{const[,a,k,l=0,n=8]=r;return typeof a==='function'?a():k===0?tick(!!gb(a,l,n),v=>pb(a,l,n,v)):pickOf(gb(a,l,n),k,v=>pb(a,l,n,v))};
+const lines=S=>S.flatMap(([h,R])=>[el('h2',{textContent:h}),el('fieldset',{},...R.flatMap(r=>field(r[0],ctl(r))))]),note=t=>el('p',{className:'note',textContent:t}),none=(m,h)=>page(m,el('h2',{textContent:h}),el('p',{textContent:'This list has no radio settings in it. Read the SD card first.'}));
+function settings(m){if(!hasSet())return none(m,'Settings');page(m,...lines(SETS),el('h2',{textContent:'Only in the radio’s own menu'}),
+ el('p',{textContent:'It isn’t known for sure where the radio keeps these, so they stay as they are and aren’t shown here: colors, compass, band scope and language; the light’s save mode; location service and audio pitch; mute, speaker choice, VOX delay, AF dual and recording; clock, timer, password, clock type and GPS log; band select and which knob is which; DG-ID; Bluetooth and camera.'}),
+ note('Power, width, tones, step, attenuator and shift belong to a channel. The three signal lamps were worked out from how the radio comes from the factory, so check them once after a change.'),note('Write SD card puts the settings on the card together with the channels.'))}
+/* ---------- APRS ---------- */
+const SHOWN=[[0,'Off'],...['2 s','4 s','6 s','8 s','10 s','20 s','30 s','60 s','until a key'].map((t,i)=>[i+1,'Both sides: '+t]),...['2 s','4 s','6 s','8 s','10 s','20 s','30 s','60 s','until a key'].map((t,i)=>[i+10,'One side: '+t])],PK=['Mic-E','Position','Weather','Object','Item','Status','Other','My own packet','Message','Group message','Bulletin','My own message','Beacon heard twice','Message heard twice','Answer refused','Message to others','Beacon sent','Message sent'];
+const FLASH=[[0,'Off'],...[2,4,6,8,10,20,30,60].map((s,i)=>[i+1,secs(s)]),[9,'Until it is read']],EVERY=[...FLASH,...[2,3,4,5,6,7,8,9,10,20,30,40,50,60,120,180,240,300,360,420,480,540,600].map((s,i)=>[i+10,'Every '+secs(s)])];
+const PATH=/^([A-Z0-9]{1,6})(?:-(\d|1[0-5]))?$/,getPath=(a,n)=>{const r=[];for(let k=0;k<n;k++){const c=gname(a+7*k,6);if(!c)break;r.push(c+(img[a+7*k+6]?'-'+img[a+7*k+6]:''))}return r.join(', ')};
+const digi=(a,n)=>inp(getPath(a,n),v=>{const P=v.toUpperCase().split(/[,\s]+/).filter(Boolean),M=P.map(x=>PATH.exec(x));if(P.length>n||M.some(x=>!x)){say(`Up to ${n}, such as WIDE1-1, WIDE2-1.`);return false}for(let k=0;k<n;k++){pname(a+7*k,6,M[k]?M[k][1]:'');img[a+7*k+6]=M[k]?+(M[k][2]||0):0}done()});
+const SPEED=L(['km/h','Knots','mph']),HT=L(['Meters','Feet']),POS=L(['12°34.56′','12°34′56″']),bk=()=>img[A+11]&2?2:img[A+11]&64?1:0,sb=t=>[[`Type ${t+1}: slow below, mph`,0,2,30],[`Type ${t+1}: fast above, mph`,1,3,90],[`Type ${t+1}: beacon when slow, minutes`,2,1,100],[`Type ${t+1}: beacon when fast, seconds`,3,10,180],[`Type ${t+1}: turn, degrees`,4,5,90],[`Type ${t+1}: turn slope`,5,1,255],[`Type ${t+1}: seconds between turns`,6,5,180]].map(([n,k,lo,hi])=>[n,()=>num(img[A+0x12d+7*t+k],lo,hi,v=>img[A+0x12d+7*t+k]=v)]);
+const APRS=()=>[['Station',[['APRS call sign',()=>text(A+2,6,{up:1},/^[A-Z0-9]*$/,'Letters and digits. The number after the - is the next line.')],['Number after the call sign',A+8,each(0,15,i=>i?'-'+i:'None')],['Symbol',0xc03e,L(['Person','Bicycle','Car','The one chosen on the radio']),0,2],['Comment to the position',A+9,L(['Off duty','En route','In service','Returning','Committed','Special','Priority','Custom 0','Custom 1','Custom 2','Custom 3','Custom 4','Custom 5','Custom 6','EMERGENCY']),0,4],['Position comes from',A+24,[[0,'GPS'],[1,'What was entered on the radio'],...each(3,12,i=>'Place P'+(i-2))]]]],
+ ['Sending',[['Modem',A,L(['Off, no APRS','1200 baud','9600 baud'])],['Beacons are sent',()=>pickOf(bk(),L(['By hand','At the interval','SmartBeaconing']),v=>{pb(A+11,6,1,v===1?1:0);pb(A+11,1,1,v===2?1:0)})],['Interval',A+28,L(['30 s','1 min','2 min','3 min','5 min','10 min','15 min','20 min','30 min','60 min']),0,4],['Delay before sending',A+29,L([100,150,200,250,300,400,500,750,1000].map(x=>x+' ms')),0,4],['Path',0xc005,[[0,'P1: none'],[1,'P2: WIDE1-1'],[2,'P3: WIDE1-1, WIDE2-1'],...each(3,7,i=>`P${i+1}: ${getPath(i<7?0xc006+14*(i-3):A+0x24,i<7?2:8)||'empty'}`)]],...each(4,7,i=>i).map(([i])=>[`Path P${i}`,()=>digi(0xc006+14*(i-4),2)]),['Path P8, up to 8 stations',()=>digi(A+0x24,8)]]],
+ ['Texts',[['Status text in use',A+27,L([1,2,3,4,5].map(i=>'Text '+i)),0,3],['Status text goes along',A+26,[[0,'With every beacon'],...each(1,7,i=>`With one in ${i+1}`)],0,3],...each(1,5,i=>i).map(([i])=>[`Status text ${i}`,()=>text(0xc260+60*(i-1),60)]),...each(1,8,i=>i).map(([i])=>[`Message text ${i}`,()=>text(A+0x5e+16*(i-1),16)]),...[...'12345'].map(i=>'Group G'+i).concat(['Bulletin group B1','Bulletin group B2','Bulletin group B3']).map((t,i)=>[t,()=>text(A+0xe0+9*i,9,{up:1})])]],
+ ['Receiving',[['No sound from the APRS side',A+11,0,3,1],['The other side goes on playing',A+11,0,0,1],...['Mic-E','Position','Weather','Object','Item','Status','Other'].map((t,i)=>[t+' packets are taken',A+14,0,i,1]),['Lamp for a message',0xc002,EVERY,0,6],['Lamp for a group message',0xc003,FLASH,0,6],['Lamp for a bulletin',0xc004,FLASH,0,6]]],
+ ['Shown on the screen',PK.slice(0,16).map((t,i)=>[t+' is shown',0xc04e+i,i<11?SHOWN:[SHOWN[0],...SHOWN.slice(10,18)]])],['Beeps',PK.map((t,i)=>[t+' beeps',0xc062+i,0,0,1])],
+ ['Units',[['Speed',A+13,SPEED,0,2],['Height',A+12,HT,3,1],['Distance',A+12,L(['Kilometers','Miles']),1,1],['Position',A+12,POS,0,1],['Temperature',A+12,L(['°C','°F']),4,1],['Rain',A+12,L(['Millimeters','Inches']),5,1],['Wind',A+12,L(['m/s','mph']),6,1],['GPS speed',A+31,SPEED,0,2],['GPS height',A+30,HT,1,1],['GPS position',A+30,POS,0,1]]],
+ ['Clock',[['Time comes from',A+11,L(['GPS','The clock set by hand']),7,1],['Time zone',0xbfe9,each(0,52,i=>{const h=Math.abs(i-26)/2;return'UTC'+(i===26?'':(i<26?'−':'+')+Math.floor(h)+(h%1?':30':''))}),0,6]]],
+ ['SmartBeaconing',[['In use',A+0x12c,L(['Off','Type 1','Type 2','Type 3'])],...[0,1,2].flatMap(sb)]]];
+function aprs(m){if(!hasSet())return none(m,'APRS');page(m,...lines(APRS()),note('In the radio’s menu only: the symbol of your own choice, the places P1 to P10 and the position entered by hand, AltNet, beacon info, COM port, waypoints and GPS setup.'))}
+/* ---------- WIRES-X ---------- */
+const table=(cols,heads,rows)=>el('fieldset',{style:'grid-template-columns:'+cols},...heads.map(t=>el('b',{textContent:t})),...rows.flat());
+function wires(m){if(!hasSet())return none(m,'WIRES-X');const sp=(a,n,p={})=>inp(gname(a,n),v=>{pname(a,n,plain(v).trimEnd(),32);done()},{maxLength:n,...p});
+ page(m,...each(0,4,c=>c).flatMap(([c])=>[el('h2',{textContent:'Category '+(c+1)}),el('fieldset',{},...field('Name',aria(sp(CAT+16*c,16),`Name of category ${c+1}`))),...(()=>{const L=all(20,r=>gname(ROOM+480*c+24*r,5));return L.length?[table('40px 110px 1fr',['','Number','Room or node'],L.map(r=>{const a=ROOM+480*c+24*r;
+  return[el('span',{textContent:r+1}),aria(inp(gname(a,5),v=>{if(!/^\d{5}$/.test(v.trim())){say('A room or node has 5 digits.');return false}pname(a,5,v.trim());done()},{maxLength:5,inputMode:'numeric'}),`Category ${c+1}, place ${r+1}: number`),aria(sp(a+5,16),`Category ${c+1}, place ${r+1}: name`)]}))]:[note('No rooms.')]})()]),
+  note('The rooms and nodes registered on the radio. New ones are added there, while connected, and taken out there too.'))}
+/* ---------- banks ---------- */
+function banks(m){page(m,el('h2',{textContent:'Banks'}),el('p',{textContent:'A bank is a group of up to 100 channels. A channel can be in several, or in none: without a bank chosen, the radio goes through all of them.'}),...each(0,NB-1,b=>b).flatMap(([b])=>{const M=mem(b),own=M.filter(v=>!(v>>11)),X=M.filter(v=>v>>11),by={};for(const v of X)by[v>>11]=(by[v>>11]||0)+1;
+ return[el('h2',{textContent:`Bank ${b+1}  (${M.length})`}),el('fieldset',{},...field('Name',aria(text(BN+18*b+2,16),`Name of bank ${b+1}`)),...field('Channels, such as 1-20, 35',aria(inp(ranges([...own].sort((x,y)=>x-y)),v=>{const S=slots(v,NCH);if(!S)return false;const no=[...S].filter(i=>!hasCh(i));no.forEach(i=>S.delete(i));if(S.size+X.length>100){say(`A bank holds 100 channels${X.length?`, and ${X.length} places are taken`:''}.`);return false}
+   const keep=own.filter(i=>S.has(i)),add=[...S].filter(i=>!keep.includes(i));memPut(b,[...keep,...add,...X]);done();if(no.length)say(`${no.length} of these are empty channels and were left out.`)}),`Channels in bank ${b+1}`)),
+   ...field('In the bank link scan',aria(tick(!!(img[BL+(b>>3)]>>(b&7)&1),v=>pb(BL+(b>>3),b&7,1,v)),`Bank ${b+1} in the bank link scan`))),...(X.length?[note('Also in it: '+Object.entries(by).map(([k,n])=>`${n} ${LISTS[k]||'of the radio’s own channels'}`).join(', ')+'. They stay.')]:[])]}))}
+/* ---------- home channels, limits, skipped frequencies, VFO ---------- */
+const BAND=[['AM radio',51000,179900],['Shortwave',180000,4999900],['50 MHz',5000000,7599900],['76 to 108 MHz',7600000,10799900],['FM radio',7600000,10799900],['Air band',10800000,13699900],['2 m',13700000,17399900],['174 to 222 MHz',17400000,22199900],['222 to 420 MHz',22200000,41999900],['70 cm',42000000,46999900],['470 to 774 MHz',47000000,77399900],['774 MHz and up',77400000,99999900]];
+const STEP=[[-1,'By itself'],...L(['5','6.25','8.33','10','12.5','15','20','25','50','100','9'].map(x=>x+' kHz'))],DIG=[[0,'FM only'],[1,'AMS: FM or C4FM, by itself']],MODES=[['FM','FM'],['AM','AM'],['WFM','Wide FM (broadcast)'],['C4FM','C4FM (digital)']];
+const more=(c,up)=>[...(c.mode==='FM'?field('Digital',sl(c.dig===1?1:0,DIG,v=>{c.dig=+v;up()})):c.mode==='C4FM'?field('Digital',sl(c.dig===3?3:2,[[2,'DN: voice and data'],[3,'VW: full voice']],v=>{c.dig=+v;up()})):[]),
+ ...field('Step',sl(c.step??-1,STEP,v=>{c.step=+v;up()})),...field('Opens with',sl(c.sq||0,[[0,'The tones above'],[4,'Reverse tone'],[6,'PR tone'],[7,'Pager']],v=>{c.sq=+v;up()})),...(c.sq===6?field('PR tone',sl(c.pr,each(0,27,i=>300+100*i+' Hz'),v=>{c.pr=+v;up()})):[]),
+ ...field('And a signal of',sl(c.sm||0,[[0,'Any strength'],...each(1,10,i=>'S-meter '+i)],v=>{c.sm=+v;up()})),...field('Attenuator',el('input',{type:'checkbox',checked:!!c.att,onchange(e){c.att=e.target.checked;up()}}))];
+// One list for all of them: where a line is, what it is called, which frequencies it takes, and what is said below
+function records(m,rows,at,label,ok,bar,how,del){const cols=[['Which'],['Name'],['MHz','n'],['Transmit','n'],['Mode'],['TX tone','n'],['RX tone','n']];
+ listview(m,cols,rows,i=>{const c=recGet(at(i));return c?[label(i),c.name,mhz(c.rx),shift(c),c.mode,c.txt,c.rxt]:[label(i),'','empty','','','','']},[...bar,btn('Undo',undo)],()=>{const i=sel;if(!rows.includes(i))return[];const a=at(i),c=recGet(a)||{...newCh(),name:'',rx:0,tx:0},up=()=>{recPut(a,c,!recGet(a));done()};
+  const tn=k=>inp(c[k],v=>{const t=tone(v);if(t===undefined){say('A tone is one of the 50 CTCSS tones, such as 100.0, or a DCS code such as D023N.');return false}c[k]=tdec(tenc(v));up()},{placeholder:'none'});
+  return[el('h2',{textContent:label(i)}),el('fieldset',{},...field('Name',inp(c.name,v=>{c.name=v;if(c.rx)up()},{maxLength:16})),...field('Frequency',inp(c.rx?mhz(c.rx):'',v=>{const f=hz(v),no=f===null||!can(f)?'Enter MHz, such as 146.52.':!keeps(f)?'The radio has no step that goes there.':ok(i,f);if(no){say(no);return false}const d=(c.tx||c.rx)-c.rx;c.rx=f;c.tx=f+(sends(f+d)?d:0);up()},{inputMode:'decimal'})),
+   ...(c.rx?[...field('Transmit',inp(mhz(c.tx),v=>{const f=v.trim()?hz(v):c.rx;if(f===null||!can(f)||!keeps(f)){say('Enter MHz, such as 146.94.');return false}c.tx=f;up()},{inputMode:'decimal'})),...field('Mode',sl(c.mode,MODES,v=>{c.mode=v;up()})),...field('Width',sl(+c.narrow,[[0,'Wide'],[1,'Narrow']],v=>{c.narrow=v==='1';up()})),...field('TX tone',tn('txt')),...field('RX tone',tn('rxt')),
+    ...field('Power',sl(c.high?2:c.mid?1:0,[[2,'High'],[1,'Medium'],[0,'Low']],v=>{c.high=v==='2';c.mid=v==='1';up()})),...more(c,up)]:[])),...(del&&c.rx?[el('div',{className:'lnk'},btn('Delete',()=>{del(i);sel=-1;done()},'del'))]:[]),note(how)]})}
+const inBand=(i,f)=>{const[t,a,b]=BAND[i%12];return f>=a&&f<=b?'':`${t}: ${mhz(a)} to ${mhz(b)} MHz.`},isOn=i=>(img[FL+i]&3)===3,flag=(i,on)=>{img[FL+i]=on?3:0;if(!on)wipe(o(i),32)};
+const home=m=>hasSet()?records(m,[...BAND.keys()],i=>HOME+32*i,i=>BAND[i][0],inBand,[],'One home channel for each band. HOME on the radio goes there.'):none(m,'Home');
+const vfo=m=>hasSet()?records(m,[...BAND.keys(),...[5,6,7,8,9,10].map(i=>i+12)],i=>(i<12?VA:VB)+32*(i%12),i=>`Side ${i<12?'A':'B'}, ${BAND[i%12][0]}`,inBand,[],'Where each side starts in a band. The radio changes these itself while you tune.'):none(m,'VFO');
+const REC=[10800000,13700000,17400000,22200000,42000000,47000000,77400000,1e8],zone=f=>REC.findIndex(x=>f<x);
+function limits(m){const pair=k=>[LIM+2*k,LIM+2*k+1],on=k=>pair(k).some(isOn),P=all(50,on),rows=P.flatMap(pair),bad=P.filter(k=>{const[a,b]=pair(k).map(i=>recGet(o(i)));return!a||!b||b.rx-a.rx<10000||zone(a.rx)!==zone(b.rx)});
+ records(m,rows,i=>o(i),i=>`${(i-LIM>>1)+1} ${i&1?'to':'from'}`,()=>'',[btn('New pair',()=>{const k=free(50,on);if(k<0)return say('All 50 pairs are used.');const w=recGet(o(LIM+2*k));pair(k).forEach((i,n)=>{flag(i,true);recPut(o(i),{...newCh(),name:'Range '+(k+1),rx:14400000+400000*n,tx:14400000+400000*n},true)});touch();pick(LIM+2*k)}),...(bad.length?[el('span',{textContent:`The radio won’t scan: ${bad.map(k=>k+1).join(', ')}`})]:[])],
+ 'A programmable scan runs between the two frequencies of a pair. Both have to be in the same band, the lower one first and at least 100 kHz apart.',i=>pair(i-LIM>>1).forEach(x=>flag(x,false)))}
+const skips=m=>records(m,all(99,k=>isOn(SKIP+k)).map(k=>SKIP+k),i=>o(i),i=>String(i+1),()=>'',[btn('New frequency',()=>{const k=free(99,x=>isOn(SKIP+x));if(k<0)return say('All 99 places are used.');flag(SKIP+k,true);recPut(o(SKIP+k),{...newCh(),rx:14600000,tx:14600000},true);touch();pick(SKIP+k)})],'The VFO scan leaves these frequencies out.',i=>flag(i,false));
+/* ---------- the card ---------- */
+// No cable: the radio writes its memory on its card, the program changes that file, and the radio reads it again
+let where='',held=null;const bye=async()=>{};
+async function hello(p){where=p;held=null;if(p===R.card.pick){const f=await choose('.dat');if(!f)throw new Err('');held=new Uint8Array(await f.arrayBuffer())}}
+async function readAll(name,f0,f1){step(name,(f0+f1)/2);const d=held||new Uint8Array(await(await api('/card?name='+encodeURIComponent(where))).arrayBuffer());
+ if(d.length!==SIZE)throw new Err(`BACKUP.dat has ${d.length.toLocaleString()} bytes, and not ${SIZE.toLocaleString()} as from an FT5D. Make a new backup on the radio. Nothing was changed.`);
+ if(sumOf(d)!==total(d))throw new Err('BACKUP.dat is damaged: its checksum is wrong. Make a new backup on the radio. Nothing was changed.');
+ if(!mine(d))throw new Err('This backup is from another Yaesu radio, not from an FT5D. Nothing was changed.');return d}
+// What the pages show comes from the file, all else stays as the radio wrote it on the card
+const SPANS=[[0x475,1],[0x478,16],[0x488,4],[0x490,2],[0x4b0,2],[0x4b3,1],[0x4b5,3],[0x4c4,2],[0x4ca,2],[0x4cd,1],[0x4cf,4],[0x4da,2],[0x4e8,1],[DT,160],[WX,180],[HOME,384],[VA,768],[0xcec6,10],[0xcf2d,1],[0xcf7c,1],[A,1],[A+2,8],[A+12,3],[A+24,1],[A+26,6],[A+0x24,56],[A+0x5e,128],[A+0xe0,72],[0xbfe9,1],[A+0x12c,22],[0xc002,60],[0xc04e,16],[0xc062,18],[0xc260,300],[CAT,80],[ROOM,2400]],
+ BITS=[[0x4de,0xbf],[0x4df,0x58],[0x4e0,1],[0x4e1,5],[0x4e2,16],[0x4e3,13],[0xc03e,3],[0xcf72,3],[0xcf74,1],[A+11,0xcb]];
+function plan(old){const want=old.slice(),s=hasSet(),put=(a,n)=>want.set(img.subarray(a,a+n),a);put(CH,32*NCH);put(FL,NCH);put(BM,200*NB);for(let b=0;b<NB;b++)if(s||mem(b).length||gname(BN+18*b+2,16))put(BN+18*b,18);
+ if(s||all(200,k=>isOn(SKIP+k)).length){put(o(SKIP),32*99);put(FL+SKIP,99);put(o(LIM),3200);put(FL+LIM,100)}
+ if(s){put(BL,3);for(const[a,n]of SPANS)put(a,n);for(const[a,k]of BITS)want[a]=old[a]&~k|img[a]&k;for(const x of STATE)for(const a of[x,x+128]){for(const k of[0x50,0x51])want[a+k]=img[x+k];let t=0;for(let i=0;i<127;i++)t+=want[a+i];if([0x50,0x51].some(k=>want[a+k]!==old[a+k]))want[a+127]=t&255}}
+ for(let b=0;b<NB;b++)for(const T of BU){const n=mem(b).length,v=b16(T+2*b,want);p16(T+2*b,!n?65535:v<2*n?v:0,want)}	// which member of a bank comes first, 65535 for an empty bank
+ seal(want);return want.every((x,i)=>x===old[i])?[]:[{name:'Channels and settings',size:SIZE,async write(f){step('Writing BACKUP.dat…',f);if(held){held=want;save(new Blob([want]),'BACKUP.dat')}else await api('/cardput?name='+encodeURIComponent(where),want)},good:now=>want.every((x,i)=>x===now[i])}]}
+const LOAD='Eject the card in the Finder, put it into the radio while that is off, and switch it on. Hold F MENU, touch SD CARD, choose 1 BACKUP and Read from SD, and confirm. The radio restarts with the new channels and settings.';
+addRadio({id:'ft5d',name:'Yaesu FT5DR',short:'FT5D',nch:NCH,nameLen:16,accept:'.dat,.FT5D,.ft5d,.img,.channels',setWord:'Banks',modes:MODES,low:51000,tabs:{Banks:banks,Home:home,Limits:limits,Skip:skips,VFO:vfo,Settings:settings,APRS:aprs,'WIRES-X':wires},
+ get ext(){return img&&R===this&&!hasSet()?'.channels':'.dat'},backExt:'.dat',
+ card:{pick:'pick',none:'No SD card with a backup of the FT5D found. Make the backup on the radio as described, put the card into the Mac, then refresh.\n\nIf macOS asks whether KITSUNE CPS may use files on a removable volume, allow it. Or choose the file yourself: FT5D, BACKUP, BACKUP.dat on the card.',
+  saved:`BACKUP.dat is in your downloads now. Put it on the card in the folder FT5D, BACKUP, in place of the one there, with exactly this name.\n\n${LOAD}`},
+ fixed:c=>c.mode==='AM'?'Receives only: AM':sends(c.tx||c.rx)?'Transmits: the radio can’t lock a channel':'Receives only: the radio doesn’t transmit here',
+ startText:'For the FT5DR and FT5DE with the firmware they came with. Works through the radio’s microSD card, not a cable. Also opens files from RT Systems (.FT5D), CHIRP (.img) and ADMS-14 (.ft5d).',
+ startNote:'On the radio: hold F MENU, touch SD CARD, choose 1 BACKUP and Write to SD. Switch the radio off and put the card into the Mac.',fileHint:'A BACKUP.dat of the FT5D has 130,496 bytes. MEMORY.dat, with channels alone, can’t be opened: use 1 BACKUP on the radio, not 2 MEMORY CH.',
+ how:'First make a new backup, so that nothing on the radio gets older. On the radio: hold F MENU, touch SD CARD, choose 1 BACKUP and Write to SD, and confirm. Then switch it off and put the card into the Mac.',after:LOAD,
+ blank:blankImg,parse,build,summary:()=>{const n=all(NB,b=>mem(b).length).length;return`${all(NCH,hasCh).length} channels${n?`, ${n} bank${n>1?'s':''}`:''}.`},
+ hasCh,getCh,setCh,delCh,swapCh,dupCh,sets:()=>all(NB,b=>mem(b).some(v=>!(v>>11))).map(b=>({name:bname(b),m:mem(b).filter(v=>!(v>>11))})),names:()=>['',''],byName(){},dmrRows:()=>[],
+ side(c,up){return[el('fieldset',{},...more(c,up),...(c.scan?field('Selected for a scan',el('input',{type:'checkbox',checked:!!c.pick,onchange(e){c.pick=e.target.checked;up()}})):[]))]},
+ notes(c){const n=[],t=c.tx||c.rx,x=tone(c.txt),r=tone(c.rxt);if(x===undefined||r===undefined)n.push('This radio doesn’t have that tone.');if(!keeps(c.rx)||!keeps(t))n.push('The radio has no step that goes there.');if(cell(c.rx))n.push('The US version doesn’t receive here.');
+  if(air(c.rx)&&c.mode!=='AM')n.push('The air band is AM.');if(c.mode==='C4FM'&&!sends(c.rx)&&!(c.rx>=13700000&&c.rx<17400000||c.rx>=42000000&&c.rx<47000000))n.push('C4FM works on 2 m and 70 cm only.');
+  if(ham(t)&&c.mode!=='AM'&&!sends(t))n.push('The FT5D receives this but doesn’t transmit here, only on 144 to 148 and 430 to 450 MHz.');
+  if(x&&r&&x[0]!==r[0]||x&&x[0]&&!r)n.push('Needs “Different tones for sending and receiving” on the Settings page.');if(sel>=0&&!c.high&&!c.mid&&img[o(sel)+5]>>6===0)n.push('Set to L1 on the radio, a fraction of a watt. Choose another power and Low again for 1 W.');return n},
+ fit(c){if(!MODES.some(m=>m[0]===c.mode))return c.mode+', which this radio can’t do';if(!can(c.rx))return'outside this radio’s range';if(!keeps(c.rx))return'a frequency between this radio’s steps';const t=tone(c.txt),r=tone(c.rxt);if(t===undefined||r===undefined)return'a tone this radio doesn’t have';
+  return{...c,tx:c.tx&&can(c.tx)&&keeps(c.tx)?c.tx:c.rx,rxt:t&&r&&t[0]===r[0]&&t[1]!==r[1]?c.txt:t?c.rxt:'',name:plain(c.name).slice(0,16).trimEnd()}},
+ picker(){const e=sl('',[['','No bank'],...each(0,NB-1,b=>`${b+1}: ${bname(b)} (${mem(b).length})`)],()=>{});return{el:e,say:'The FT5D can’t make a channel receive only: on 144 to 148 and 430 to 450 MHz every channel can transmit. It has one CTCSS tone and one DCS code for each channel, so of two different ones the transmitted one is kept. Put them in:',done(put){if(e.value==='')return;const b=+e.value,m=mem(b);memPut(b,[...m,...put].slice(0,100));if(m.length+put.length>100)setTimeout(()=>say('A bank holds 100 channels: the rest are in the list, but not in the bank.'),50)}}},
+ problems:()=>[],askWrite:async()=>'all',hello,bye,readAll,plan,
+ memory:{size:SIZE,unit:SIZE,read:()=>readAll('Reading BACKUP.dat…',0,.9),why:'Keeps a copy of BACKUP.dat, the whole memory of the radio, on this Mac. Every Write SD card does that by itself too.',say:'This copies the file to the backups folder.'},
+ noFw:'This radio keeps its maker’s firmware. There is no MIKA firmware for it, and nothing here installs one. Yaesu’s updates come with their own program, which needs Windows and the radio’s USB cable. After an update, make a new backup on the SD card before you write.',
+ help:[['Changing an FT5D with its SD card','1. On the radio, hold F MENU, touch SD CARD, choose 1 BACKUP and Write to SD. Switch it off and put the card into the Mac.','2. Read SD card, edit, Write SD card. The program keeps a copy of the file first, changes in it only what the pages show, and reads it back to compare.','3. '+LOAD,'Make a new backup on the radio before every change. Reading an old one puts everything on the radio back to that day, messages and logs too.','A card that the radio doesn’t know yet has to be formatted in the radio: SD CARD, 4 FORMAT. That erases it.'],
+  ['What the radio decides','It transmits on 144 to 148 and 430 to 450 MHz only (the European one on less), whatever a channel says. Low is its L2, 1 W; Medium L3, 2.5 W; High 5 W.','A channel can’t be locked against transmitting.'],['Files','.dat files are the radio’s own BACKUP.dat. Those from RT Systems, CHIRP and ADMS-14 can be opened, but are saved as .dat. A list that was started empty is saved as .channels: it has no settings, so it isn’t a file for the radio.']],
+});
+})();
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The KITSUNE Project
 // Radtel RT-4D: codeplugs of REFW beta 41 and later (.4rdmf), and KITSUNE, which reads the same layout
@@ -4499,6 +4721,164 @@ addRadio({id:'uv60d',name:'KSUN UV60D',short:'UV60D',nch:NCH,nameLen:10,ext:'.im
   warn:'Have you made the backup? On a real radio, audio on 2 m and 70 cm and the FM radio are confirmed, and Low and High are measured.',done:'The radio starts KITSUNE by itself. If it doesn’t, pull the plug out and switch it off and on. You see a Shiba Inu and your channels. Try receiving first, then a short transmission on low power.',
   back:'The radio can’t be asked for the firmware that is on it now, so the way back is a file: egzumer’s is on github.com/egzumer/uv-k5-firmware-custom under Releases. Choose “Install another .bin” and take it. An interrupted update can always be repeated, because the radio’s update mode is never overwritten.'},
  help:[['Changing channels on a UV60D','Switch the radio on normally, then Read radio, edit, Write radio. Only what changed is written: channels, names, zones, FM stations and, with KITSUNE on the radio, settings and buttons. The locks and the calibration are never written.','Works with KITSUNE, the factory firmware and open firmware that keeps the factory’s memory layout, such as egzumer’s.'],['Keys on KITSUNE','Held down: 0 FM broadcast, 1 scan, 2 switch A/B, 3 channels or VFO, 4 copies a frequency nearby, 5 weather, 6 power, 7 VOX, 8 swaps transmit and receive frequency, 9 call channel, F # locks the keys, * zones, EXIT DTMF code, M channel list.','Pressed: side key 1 power (held spectrum), side key 2 weather (held monitor), F # channels or VFO, * scans and ends the scan, EXIT goes back, and on the main screen between A and B. The Buttons page changes all of them.','While it scans: Up and Down go on in that direction, EXIT ends it on the station that is heard, or on the channel it is at. 0 to 3 choose the zone, 0 is All channels.','In the spectrum: Up and Down go to the next signal, 2 and 5 change the band, 6 and 9 set how strong a signal has to be, 3 changes between FM and AM, 7 goes on looking, MENU takes the frequency along, EXIT leaves.','In FM broadcast: * looks for the next station, # changes between the list and tuning, MENU saves the station or takes it out, EXIT or holding 0 leaves.'],['Update mode','Pull the plug out of the radio, switch it off, hold PTT and switch it on. The lamp lights and the screen stays dark. Then push the plug in.','Always switch the radio on first and plug the cable in second. The cable can feed a little power into a radio that is switched off: the lamp glows dimly, and the radio may not start until the plug is out.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP as Quansheng UV-K5.']],
+});
+})();
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The KITSUNE Project
+// Wouxun KG-UV980P, a mobile radio, with the firmware of its maker: 999 channels of 16 bytes, their names, and all settings, in 32 KB. The file is
+// the radio's memory as CHIRP's .img files have it. Numbers are high byte first, frequencies and channel numbers in use are decimal digits (BCD).
+// Layout and cable commands as published for the KG-UV980P. There is no MIKA firmware for this radio.
+(()=>{
+'use strict';
+const NCH=999,BL=64,SIZE=0x8000,CH=0xa00,NM=0x4900,VAL=0x7000,FM=0x740,NFM=20,GRP=0x940,GNM=0x970,o=i=>CH+16*i,nm=i=>NM+8*i;
+const b16=(a,d=img)=>d[a]<<8|d[a+1],p16=(a,v,d=img)=>{d[a]=v>>8&255;d[a+1]=v&255};
+// Decimal digits, two in a byte. NaN if there is something else
+const bcd=(a,n,d=img)=>{let v=0;for(let k=0;k<n;k++){const x=d[a+k];if((x>>4)>9||(x&15)>9)return NaN;v=v*100+(x>>4)*10+(x&15)}return v},pbcd=(a,n,v,d=img)=>{for(let k=n-1;k>=0;k--){const x=v%100;d[a+k]=Math.floor(x/10)<<4|x%10;v=Math.floor(v/100)}};
+const NONE=[255,255,255,255],chn=(a,d=img)=>{const v=bcd(a,2,d);return v%10?NaN:v/10},pchn=(a,n,d=img)=>pbcd(a,2,n*10,d);	// a channel in use: three digits and a zero
+// Bands: name, where the limits for receiving are, what they may be, where those for transmitting are. Limits are MHz times ten
+const BANDS=[['2 m and air band, side A',0x60,108,180,0x78],['70 cm',0x64,400,520,0x7c],['10 m',0x68,26,33,0x80],['6 m',0x6c,47,54,0x84],['320 to 399 MHz',0x70,230,399],['700 to 985 MHz',0x74,700,999],['2 m, side B',0x88,108,180]],TXLOW={0x78:136};
+const DEF=[[10800000,17999750],[40000000,47999750],[2600000,2999750],[5000000,5399750],[32000000,39999750],[70000000,98599750],[13600000,17499750]];
+const range=(a,d=img)=>{const l=bcd(a,2,d),h=bcd(a+2,2,d);return l>0&&l<=h?[l*1e4,h*1e4+99750]:null},rxr=k=>range(BANDS[k][1])||DEF[k],can=f=>BANDS.some((_,k)=>{const[a,b]=rxr(k);return f>=a&&f<=b}),air=f=>f>=10800000&&f<13600000;
+// A tone: 885 is 88.5 Hz. DCS is 0x8000 and the code read as a decimal number: 23 is D023. 0x4000 with it inverted
+const tin=v=>v===0||v===65535?'':v&0x8000?tdec((v&0x4000?0x3000:0x2000)|parseInt(String(v&0x3ff),8)):tdec(0x1000|v&4095);
+const tout=s=>{const v=tenc(s||'');if(!v)return 0;const k=v>>12,x=v&4095;if(k===1)return x;return DCS.includes(x)||x===0o645?0x8000|(k===3?0x4000:0)|+x.toString(8):null};
+// 0x80 in the table: deleted on the radio, which leaves parts of the channel behind
+const hasCh=i=>img[VAL+i]!==0x80&&bcd(o(i),4)>0;
+// Byte 12: 0x18 what opens the speaker. Byte 13: 0x80 has a name, 0x40 scan, 0x20 unknown, 0x18 power (0 Low, 1 and 2 Medium, 3 High), 4 AM, 1 narrow. Byte 15: 0x10 compander, 0 to 8 scrambler
+function getCh(i){const a=o(i),t=bcd(a+4,4),tx=t>0?t:0,f=img[a+13],p=f>>3&3;
+ return{name:f&128?gname(nm(i),8):'',rx:bcd(a,4),tx,perm:tx?0:1,mode:f&4?'AM':'FM',narrow:!!(f&1),rxt:tin(b16(a+10)),txt:tin(b16(a+8)),high:p===3,mid:p===1||p===2,scan:!!(f&64),opens:img[a+12]>>3&3,comp:!!(img[a+15]&16),scr:img[a+15]&15}}
+function setCh(i,c){const a=o(i),fresh=!hasCh(i),was=fresh?null:getCh(i);if(fresh){img.fill(0,a,a+16);img[a+12]=8;img[VAL+i]=0;pname(nm(i),8,'',0)}
+ const am=c.mode==='AM',new_=k=>!was||c[k]!==was[k];if(new_('rx'))pbcd(a,4,c.rx);
+ if(c.perm===1||!c.tx||am&&new_('tx')){if(!was||was.tx)img.set(NONE,a+4)}else if(new_('tx'))pbcd(a+4,4,c.tx);	// nothing new on AM transmits
+ if(new_('txt'))p16(a+8,tout(c.txt)||0);if(new_('rxt'))p16(a+10,tout(c.rxt)||0);
+ let f=img[a+13];if(new_('high')||new_('mid'))f=f&0xc7|(c.high?3:c.mid?1:0)<<3;if(new_('narrow'))f=f&0xfe|(c.narrow?1:0);f=f&0xbb|(am?4:0)|(c.scan?64:0);
+ if(new_('name')){const n=c.name||'';f=f&0x7f|(n?128:0);pname(nm(i),8,n,0)}img[a+13]=f;
+ if(c.opens)img[a+12]=img[a+12]&0xe7|(c.opens&3)<<3;if(c.comp!==undefined)img[a+15]=img[a+15]&0xef|(c.comp?16:0);if(c.scr!==undefined)img[a+15]=img[a+15]&0xf0|c.scr&15}
+const delCh=i=>{wipe(o(i),16);wipe(nm(i),8);img[VAL+i]=255};
+const dupCh=(i,j)=>{img.copyWithin(o(j),o(i),o(i)+16);img.copyWithin(nm(j),nm(i),nm(i)+8);img[VAL+j]=0};
+const USE=[0x8a1,0x8a4,0x8a6];	// the channels of side A and B, and the priority channel
+function swapCh(a,b){for(const[f,n]of[[o,16],[nm,8],[i=>VAL+i,1]]){const t=img.slice(f(a),f(a)+n);img.copyWithin(f(a),f(b),f(b)+n);img.set(t,f(b))}
+ for(const w of USE){const v=chn(w)-1;if(v===a)pchn(w,b+1);else if(v===b)pchn(w,a+1)}}	// they move along
+/* ---------- files ---------- */
+// The memory has no name of the model in it, so it is known by its limits: a 10 m band, and 2 m for transmitting. The KG-1000G is laid out alike but has no 10 m
+const LIMS=BANDS.flatMap(b=>b[4]?[b[1],b[4]]:[b[1]]),inside=(r,a,b)=>!!r&&r[0]>=a*1e5&&r[1]<(b+1)*1e5,isIt=d=>LIMS.every(a=>range(a,d))&&inside(range(0x68,d),24,34)&&inside(range(0x80,d),24,34)&&inside(range(0x78,d),130,180);
+const looks=d=>{let bad=0;for(let i=0;i<NCH;i++){const x=d.subarray(o(i),o(i)+4);if(x.every(v=>v===255)||x.every(v=>v===0))continue;const f=bcd(0,4,x);if(!(f>=2000000))bad++}return bad<=2};
+function parse(d){if(d.length<SIZE||d.length>SIZE+4096)return null;const s=d.slice(0,SIZE),ex=chirpNotes(d,SIZE,SIZE);if(d.length>SIZE&&!ex||!looks(s))return null;return(ex?ex.model==='KG-UV980P':isIt(s))?{img:s,extra:ex}:null}
+// The radio needs a frequency in each of its 20 FM places. Those left empty here get the first station once more, and the page shows a station only once
+const fmGetAt=(i,d=img)=>{const v=b16(FM+2*i,d);return v===65535?65535:Math.floor(v/10)};
+function fmFill(d){const L=[...Array(NFM).keys()].map(i=>fmGetAt(i,d)),f=L.find(x=>x>=875&&x<=1080);if(f)L.forEach((x,i)=>{if(x===65535)p16(FM+2*i,f*10,d)});return!!f}
+function build(m,raw){const d=m.slice();if(!raw)fmFill(d);return chirpFile(d,extra||{mem_extra:{},rclass:'KG980PRadio',vendor:'Wouxun',model:'KG-UV980P',variant:'',chirp_version:'next-20261204'})}
+const blankImg=()=>new Uint8Array(SIZE).fill(255);
+/* ---------- settings ---------- */
+// heading, rows: name, where, choices (0: on or off), or what it is: 'ch' a channel, 'lim' whole MHz, 'volt', 'pw' 6 digits, 'id' 3 to 6 digits, 'own' the text the radio shows
+const L=t=>t.map((x,i)=>[i,x]),each=(a,b,f)=>[...Array(b-a+1).keys()].map(k=>[k+a,f(k+a)]),from1=t=>t.map((x,i)=>[i+1,x]),two=(t,a,b,k)=>[[`${t}, side A`,a,k],[`${t}, side B`,b,k]];
+const LAMP=L(['Off','Red','Orange','Green']),STEP=L([2.5,5,6.25,10,12.5,20,25,30,50,100].map(x=>x+' kHz')),groups=()=>[[0,'All channels'],...each(1,10,i=>`${i}: ${grName(i-1)||'no name'}`)];
+const grName=i=>{const t=gname(GNM+8*i,8);return/^P{7}/.test(t)?'':t};	// seven or eight P are the radio's own way of saying that there is none
+const SETS=[['Receiving',[...two('Squelch',0x8cb,0x8cc,[[0,'0 (open)'],...each(1,9,i=>i)]),['Dual watch',0x8cf,[[0,'On'],[1,'Off']]],['Selected side',0x8c8,L(['A, on the left','B, on the right'])],...two('Display',0x8c9,0x8ca,from1(['Frequency (VFO)','Channel number','Number and frequency','Number and name'])),...two('Channel in use',0x8a1,0x8a4,'ch'),...two('Frequency step',0x8cd,0x8ce,STEP),['Band of side A',0x8de,L(['2 m','70 cm','10 m','6 m','320 to 399 MHz','700 to 985 MHz'])],['AM by itself in the air band',0x8d8,0],['Speaker',0x8ae,from1(['In the radio','In the microphone','Both'])]]],
+ ['Scanning',[['Scan resumes',0x8b5,from1(['After a while, also on a signal (TO)','After the signal (CO)','Never: stops on a signal (SE)'])],...two('Channel scan covers',0x8aa,0x8ab,groups),['Priority channel is scanned',0x8bd,0],['Priority channel',0x8a6,'ch'],['Scan looks at the tone too',0x903,0],['A tone that was found is saved for',0x8dd,from1(['Receiving','Transmitting','Both'])]]],
+ ['Transmitting',[['Time limit',0x8b2,each(1,60,i=>i+' min')],['Time limit alert',0x8b3,[[0,'Off'],...each(1,10,i=>i+' s before')]],['Medium power',0x8ac,from1(['20 W','10 W'])],['Busy lock, side A',0x8bc,0],['Busy lock, side B',0x8db,0],['Roger beep',0x8b4,L(['Off','At the start','At the end','Both'])],['Repeater tone burst',0x8bb,from1(['1750 Hz','2100 Hz','1000 Hz','1450 Hz'])]]],
+ ['Sounds',[['Startup beep',null],['Key beep',0x8c2,0],['Voice prompts',0x8b1,L(['Off','Chinese','English'])]]],
+ ['Screen',[['Light goes off after',0x8f3,[[0,'Never'],...each(1,20,i=>i+' s'),[21,'Light is off']]],['Light while waiting',0x8c6,LAMP],['Light while receiving',0x8c7,LAMP],['Light while transmitting',0x8c5,LAMP],['Your text',0x50,'own']]],
+ ['Radio',[['Fan',0x8d5,L(['While transmitting','When hot, and while transmitting','Always'])],['Switches itself off after',0x8d3,[[0,'Never'],...each(1,5,i=>i*30+' min')]],['Switches off at low voltage',0x8d4,0],['Doesn’t transmit at low voltage',0x905,0],['Lowest voltage for transmitting',0x906,'volt'],['Keys are locked now',0x8c3,0],['Keys lock by themselves',0x8d2,0],['The radio’s menu can be used',0x8c0,0],['Password for changing the mode',0x4c,'pw']]],
+ ['Repeater',[['The radio works as',0x8d6,L(['A normal radio','A cross-band repeater, one direction (X-DIRPT)','A cross-band repeater, both directions (X-TWRPT)','The receiver of a repeater (RPT-RX)','A two-way repeater (T-W RPT)'])],['Speaker while repeating',0x8d0,0],['PTT while repeating',0x8d1,0],['Goes on after the signal for',0x8ad,[[0,'Off'],...each(1,50,i=>i*100+' ms')]],['Confirmation tone',0x8dc,0]]],
+ ['Calls with DTMF',[['Own caller ID',0x8e0,'id'],['Caller ID is sent',0x8b9,0],['Caller ID, when',0x8b7,from1(['At the start','At the end','Both'])],['Caller ID, delay',0x8bf,each(1,10,i=>i*100+' ms')],['Heard while sending',0x8b6,L(['Nothing','Keys','Caller ID','Both'])],['Length of a tone',0x8d9,each(0,21,i=>80+20*i+' ms')],['Pause between tones',0x8da,each(0,22,i=>60+20*i+' ms')],['Rings for',0x8b8,[[0,'Off'],...each(1,10,i=>i+' s')]]]],
+ ['Remote control',[['Can be controlled by another radio',0x8ba,0],['Remote switching (RC POWER)',0x8b0,L(['Stop','Open'])],['Code MCC',0x8e4,'id'],['Code SCC',0x8e8,'id'],['Code CTRL',0x8ec,'id']]],
+ ['Frequency limits',[...BANDS.flatMap(([t,a,x,y])=>[[`Receives ${t}: from`,a,'lim',x,y],[`Receives ${t}: to`,a+2,'lim',x,y]]),...BANDS.filter(b=>b[4]).flatMap(([t,,x,y,a])=>{t=t.split(' and')[0];x=TXLOW[a]||x;return[[`Transmits on ${t}, from`,a,'lim',x,y],[`Transmits on ${t}, to`,a+2,'lim',x,y]]})]]];
+const len=k=>k==='own'?8:['pw','id'].includes(k)?3:['ch','lim','volt'].includes(k)?2:1;
+const hasSet=()=>!blank(0x8a0,96),none=(m,h)=>page(m,el('h2',{textContent:h}),el('p',{textContent:'This file has no radio settings in it. Read the radio first.'}));
+const pickOf=(v,c,to)=>sl(v,c.some(([k])=>k===v)?c:[[v,`as on the radio (${v})`],...c],to),done=()=>{touch();draw()};
+const num=(v,lo,hi,put,t)=>inp(v,x=>{const n=+String(x).replace(',','.');if(!String(x).trim()||!(n>=lo&&n<=hi)){say(t);return false}put(n);done()},{inputMode:'decimal'}),chNum=(v,put)=>num(v,1,NCH,n=>put(Math.round(n)),`Channels are 1 to ${NCH}.`);
+// Six digits in three bytes; a C ends a shorter number
+const six=a=>[...img.slice(a,a+3)].map(x=>x.toString(16).padStart(2,'0')).join(''),psix=(a,s)=>{for(let k=0;k<3;k++)img[a+k]=parseInt(s.slice(2*k,2*k+2),16)};
+// The text the radio shows: letters and digits, each less 48; 0x50 ends it
+const own=()=>{let s='';for(let k=0;k<8;k++){const x=img[0x50+k];if(x>=0x50)break;s+=String.fromCharCode(x+48)}return s};
+function ctl(r){const[,a,k0,lo,hi]=r;if(a===null)return noSound('No switch: none is known in its maker’s firmware');const k=typeof k0==='function'?k0():k0;
+ if(k===0)return el('input',{type:'checkbox',checked:img[a]===1,onchange(e){img[a]=e.target.checked?1:0;done()}});
+ if(Array.isArray(k))return pickOf(img[a],k,v=>{img[a]=+v;done()});
+ if(k==='ch')return chNum(chn(a)||'',n=>pchn(a,n));
+ if(k==='lim')return num(Math.floor(bcd(a,2)/10)||'',lo,hi,n=>pbcd(a,2,Math.floor(n)*10),`Whole MHz, ${lo} to ${hi}.`);
+ if(k==='volt')return num((b16(a)/100).toFixed(1),9.5,10.5,n=>p16(a,Math.round(n*10)*10),'9.5 to 10.5 volts.');
+ if(k==='pw')return inp(six(a),v=>{if(!/^\d{6}$/.test(v)){say('A password has 6 digits. 000000 is none.');return false}psix(a,v);done()},{maxLength:6,inputMode:'numeric'});
+ if(k==='id')return inp(six(a).replace(/[^\d].*/,''),v=>{const mine=a===0x8e0;if(!(mine?/^[1-9]\d{2,5}$/:/^\d{3,6}$/).test(v)){say(mine?'3 to 6 digits, and the first isn’t 0.':'3 to 6 digits.');return false}psix(a,v.padEnd(6,'c'));done()},{maxLength:6,inputMode:'numeric'});
+ return inp(own(),v=>{if(!/^[0-9A-Za-z]{0,8}$/.test(v)){say('Letters and digits, up to 8, without a space.');return false}for(let i=0;i<8;i++)img[a+i]=i<v.length?v.charCodeAt(i)-48:0x50;done()},{maxLength:8})}
+function settings(m){if(!hasSet())return none(m,'Settings');
+ page(m,...SETS.flatMap(([h,R])=>[el('h2',{textContent:h}),...(h==='Frequency limits'?[el('p',{className:'note',textContent:'Up to the end of the MHz: 174 goes to 174.9975. Wider limits don’t make the radio work well there and can harm its transmitter. What you may transmit on doesn’t change: outside the ham bands and GMRS that is your own responsibility.'})]:[]),el('fieldset',{},...R.flatMap(r=>field(r[0],ctl(r))))]),
+  el('p',{className:'note',textContent:'Power, width, tones, compander and scrambler belong to a channel. A side in VFO mode has them on the VFO page. The keys are on the Buttons page.'}),
+  el('p',{className:'note',textContent:'Write radio sends the settings together with the channels.'}))}
+/* ---------- buttons ---------- */
+const KEY=L(['Nothing','Change the side or band (B/SW)','MENCH, as its maker calls it','Power (H-M-L)','Channels or frequency (VFO/MR)','Direction of the shift (SET-D)','Dual watch (TDR)','Squelch (SQL)','Scan','FM broadcast','Look for a CTCSS tone','Look for a DCS code']),KEYS=[['Key A',0x8f0,KEY],['Key B',0x8f1,KEY],['Key C',0x8f2,KEY],['Key PF1',0x8d7,L(['Nothing','Stun another radio','Kill another radio','Monitor','Inspection'])]];
+function buttons(m){if(!hasSet())return none(m,'Buttons');
+ page(m,el('h2',{textContent:'Buttons'}),el('fieldset',{},...KEYS.flatMap(([n,a,k])=>field(n,pickOf(img[a],k,v=>{img[a]=+v;done()})))),
+  el('p',{className:'note',textContent:'A, B, C and PF1 are the keys its maker’s firmware lets you change, to the functions in these lists. The other keys are fixed. Weather and Spectrum, as on MIKA and KITSUNE radios, aren’t among its functions.'}),
+  el('p',{className:'note',textContent:'Stun and Kill are its maker’s DTMF commands to another radio that allows remote control. Use them only on your own radios.'}))}
+/* ---------- FM broadcast ---------- */
+const fmradio=m=>fmpage(m,{n:NFM,fa:i=>FM+2*i,na:()=>FM,nl:0,pad:255,once:true,get:i=>fmGetAt(i),put:(i,f)=>p16(FM+2*i,f*10),ok:()=>true,first(){},
+ how:'Give FM broadcast to key A, B or C on the Buttons page to switch it on with one press. The radio has 20 places and keeps no names. It needs a frequency in each, so places you leave empty get the first station again; this list shows it once. How FM broadcast works on the radio is up to its maker’s firmware.'});
+/* ---------- scan groups, VFO ---------- */
+const table=(cols,heads,rows)=>el('fieldset',{style:'grid-template-columns:'+cols},...heads.map(t=>el('b',{textContent:t})),...rows.flat()),name=(e,t)=>{e.setAttribute('aria-label',t);return e},tx=t=>el('span',{textContent:t});
+function scangroups(m){if(!hasSet())return none(m,'Scan groups');const box=(a,t)=>name(chNum(b16(a),n=>p16(a,n)),t);
+ page(m,el('h2',{textContent:'Scan groups'}),table('40px 1fr 1fr 1fr 1fr',['','Name','From channel','To channel','Channels in it'],[...Array(10).keys()].map(i=>{const a=GRP+4*i,x=b16(a),y=b16(a+2);let c=0;for(let k=x;k<=y&&k<=NCH;k++)if(k>0&&hasCh(k-1))c++;
+  return[tx(i+1),name(inp(grName(i),v=>{pname(GNM+8*i,8,v,0);done()},{maxLength:8}),`Name of group ${i+1}`),box(a,`Group ${i+1} from`),box(a+2,`Group ${i+1} to`),tx(x>y?'From is after To':c)]})),
+  el('p',{className:'note',textContent:'A group is all channels from one number to another. Channels don’t have to be in one. Settings, under Scanning, has what the channel scan covers on each side: a group or all channels. Single channels are left out with Scan on the Channels page.'}))}
+const VFO=['Side A, 2 m and air band','Side A, 70 cm','Side A, 10 m','Side A, 6 m','Side A, 320 to 399 MHz','Side A, 700 to 985 MHz','Side B'].map((t,k)=>[t,0x830+16*k,k]),OPENS=from1(['Tone','Tone or DTMF','Tone and DTMF']),SCR=[[0,'Off'],...each(1,8,i=>i)];
+const bits=(a,l,n,c)=>{const v=img[a]>>l&(1<<n)-1,put=x=>{const k=(1<<n)-1<<l;img[a]=img[a]&~k|x<<l&k;done()};return c?pickOf(v,c,x=>put(+x)):el('input',{type:'checkbox',checked:!!v,onchange(e){put(e.target.checked?1:0)}})};
+function vfos(m){if(!hasSet())return none(m,'VFO');const dl=el('datalist',{id:'tones'},...CTC.map(t=>el('option',{value:t})));
+ const fr=(a,k)=>{const[x,y]=rxr(k);return inp(mhz(bcd(a,4)||0),v=>{const f=hz(v);if(f===null||(k===6?!can(f):f<x||f>y)){say(k===6?'Outside what this radio can receive.':`This VFO is for ${mhz(x)} to ${mhz(y)} MHz.`);return false}pbcd(a,4,f);done()},{inputMode:'decimal'})},off=a=>num((bcd(a,4)||0)/1e5,0,99.99,n=>pbcd(a,4,Math.round(n*1e5)),'Enter MHz, such as 0.6 or 5.');
+ const tone=a=>inp(tin(b16(a)),v=>{const t=tenc(v)===null?null:tout(v);if(t===null){say('A tone is 60.0 to 260.0 Hz, or a DCS code such as D023N.');return false}p16(a,t);done()},{list:'tones',placeholder:'none'});
+ page(m,...VFO.flatMap(([t,a,k])=>{const f=(n,e)=>{const r=field(n,e);e.setAttribute('aria-label',`${t}: ${n}`);return r},send=k<4||k===6;return[el('h2',{textContent:t}),el('fieldset',{},...f('Frequency',fr(a,k)),...(send?[...f('Shift',bits(a+14,0,2,L(['None','+','−']))),...f('Shift by, MHz',off(a+4)),...f('TX tone',tone(a+8)),...f('Power',bits(a+13,3,2,[[0,'Low'],[1,'Medium'],[2,'Medium, the second one'],[3,'High']]))]:[]),
+  ...f('RX tone',tone(a+10)),...f('Width',bits(a+13,0,1,L(['25 kHz','12.5 kHz']))),...f('AM',bits(a+13,2,1)),...f('Opens with',bits(a+12,3,2,OPENS)),...f('Compander',bits(a+15,4,1)),...f('Scrambler',bits(a+15,0,4,SCR)))]}),
+  el('p',{className:'note',textContent:'What each side starts with in frequency mode. Side A keeps one for each band. The radio changes these itself while you tune.'}),dl)}
+/* ---------- cable ---------- */
+// A packet: DA, command, FF to the radio or 00 from it, length, data, and the low 4 bits of the sum. Data and sum travel scrambled, each byte with the one sent before it
+const ID=0x80,END=0x81,RD=0x82,WR=0x83,HEAD=0xda,SEED=0x57;
+function pack(c,d){const s=c+255+d.length+d.reduce((a,x)=>a+x,0)&15,r=[HEAD,c,255,d.length];let k=SEED;for(const x of[...d,s])r.push(k^=x);return r}
+function unpack(c,r){if(r.length<5||r[0]!==HEAD||r[1]!==c||r[2]!==0||r.length!==r[3]+5)return null;let k=SEED,s=c+r[3];const d=[];for(const x of r.slice(4)){d.push(k^x);k=x}const e=d.pop();return((s+d.reduce((a,x)=>a+x,0))&15)===e?d:null}
+const talk=async(c,d,n,ms)=>unpack(c,await xf(pack(c,d),n+5,ms,true));
+const LOST='No answer from the radio. Switch it off, push the plug all the way in, switch it on and wait until it shows its frequencies.';
+let other='';
+// How long the first answer is isn't known: its fourth byte says it. The sum of the very first one can be wrong, then it is asked again
+async function knock(){other='';for(let t=0;t<3;t++){const h=await xf(pack(ID,[]),4,900,true);if(h.length<4||h[0]!==HEAD||h[1]!==ID)return false;const b=await xf([],h[3]+1,900),r=unpack(ID,[...h,...b]);if(!r){await nap(100);continue}
+ const n=String.fromCharCode(...r.slice(0,10)).replace(/[^ -~].*$/s,'').trim();if(!n.startsWith('KG-UV950')){other=n||'?';throw new Err(`This radio calls itself “${other}”, and not KG-UV950R2 as the KG-UV980P does. It is left alone. Nothing was changed.`)}return true}return false}
+async function blk(a){for(let t=0;t<4;t++){const r=await talk(RD,[a>>8,a&255,BL],BL+2,900);if(r&&r.length===BL+2&&r[0]===a>>8&&r[1]===(a&255))return r.slice(2);await nap(300);if(t>0)await knock()}
+ throw new Err('The radio stopped answering. Switch it off and on, push the plug all the way in and try again.')}
+async function right(){const d=new Uint8Array(SIZE).fill(255);d.set(await blk(0x40),0x40);d.set(await blk(0x80),0x80);if(isIt(d))return true;other='?';return false}
+const open=p=>api('/open?baud=19200&port='+encodeURIComponent(p));
+const bye=async()=>{try{await xf(pack(END,[]),0,1);await nap(60)}catch(e){}try{await api('/close')}catch(e){}};
+async function hello(p){await open(p);for(let t=0;;t++){if(stop)throw new Err('');if(await knock())break;if(t>7)throw new Err(LOST);await nap(300)}
+ if(!await right())throw new Err('This radio answers like a KG-UV980P, but its memory has no 10 m band like one. It may be a KG-1000G or another relative, so it is left alone. Nothing was changed.')}
+async function who(p){await open(p);for(let t=0;t<3;t++){if(stop)throw new Err('');try{if(await knock()){const y=await right();await bye();return y?{fw:''}:null}}catch(e){if(other)return null;throw e}await nap(250)}return null}
+async function readAll(name,f0,f1){const d=new Uint8Array(SIZE);for(let a=0;a<SIZE;a+=BL){if(stop)throw new Err('');if(!(a&0x1ff))step(name,f0+(f1-f0)*a/SIZE);d.set(await blk(a),a)}
+ if(!looks(d)||!isIt(d))throw new Err('What the radio sent doesn’t look like a KG-UV980P’s memory, so it is left alone.');return d}
+// Where CHIRP writes, in the same pieces: address, size, how many. Nothing else is ever written
+const MAP=[[0x4c,12,1],[0x60,16,3],[FM,40,1],[0x830,16,13],[0x900,8,1],[GRP,64,2],[CH,64,249],[0x4840,48,1],[NM,64,124],[0x6800,8,7],[VAL,64,15],[0x73c0,39,1]].flatMap(([a,n,k])=>[...Array(k).keys()].map(i=>[a+i*n,n]));
+async function put(d,todo,f0,f1){for(let k=0;k<todo.length;k++){const[a,n]=todo[k];if(!(k&7))step('Writing… Don’t touch the cable.',f0+(f1-f0)*k/todo.length);let ok=false;
+  for(let t=0;t<3&&!ok;t++){const r=await talk(WR,[a>>8,a&255,...d.slice(a,a+n)],2,2500);ok=!!r&&r[0]===a>>8&&r[1]===(a&255);if(!ok)await nap(300)}
+  if(!ok)throw new Err('The radio didn’t confirm a block, so its memory is incomplete now. Switch it off and on and choose Write radio again. Backups… at the top has the copy from just before.')}}
+const KNOWN=[...SETS.flatMap(([,R])=>R).filter(r=>r[1]!==null).map(r=>[r[1],len(r[2])]),...KEYS.map(k=>[k[1],1]),[GRP,40],[GNM,80],...VFO.map(v=>[v[1],16])],CHANS=[[CH,16*NCH],[NM,8*NCH],[VAL,NCH]];
+// Everything the pages show comes from the file. What isn't known stays as it is on the radio. A radio in channel mode has to have the channel it is on
+function plan(old){const want=old.slice(),take=[...CHANS],from=img.slice();if(hasSet())take.push(...KNOWN.filter(([a,n])=>!blank(a,n)));if(fmFill(from))take.push([FM,2*NFM]);for(const[a,n]of take)want.set(from.subarray(a,a+n),a);
+ const first=all(NCH,hasCh)[0]+1;for(const w of USE){const n=chn(w,want);if(!(n>0&&n<=NCH&&hasCh(n-1)))pchn(w,first,want);take.push([w,2])}
+ const same=(d,a,n)=>{for(let i=a;i<a+n;i++)if(d[i]!==want[i])return false;return true},todo=MAP.filter(([a,n])=>!same(old,a,n));
+ return todo.length?[{name:'Channels and settings',size:SIZE,write:(a,b)=>put(want,todo,a,b),good:now=>take.every(([a,n])=>same(now,a,n))}]:[]}
+const mayTx=f=>BANDS.some(([,,,,a],k)=>{if(!a)return false;const[x,y]=range(a)||(k?DEF[k]:DEF[6]);return f>=x&&f<=y});
+addRadio({id:'uv980p',name:'Wouxun KG-UV980P',short:'KG-UV980P',nch:NCH,nameLen:8,ext:'.img',accept:'.img,.bin',setWord:'',modes:[['FM','FM'],['AM','AM']],tabs:{'FM memory':fmradio,Settings:settings,Buttons:buttons,'Scan groups':scangroups,VFO:vfos},
+ startText:'For the KG-UV980P mobile radio with the firmware it came with. Opens the .img files CHIRP saves for it. Files saved here open in CHIRP too.',
+ startNote:'Switch the radio on normally and plug in the cable. No keys to hold.',fileHint:'A KG-UV980P .img file starts at 32,768 bytes. The .kg files of Wouxun’s own program can’t be opened.',
+ how:'Switch the radio on normally and push the plug of the programming cable all the way in. No keys to hold.',after:'If the radio doesn’t show the changes, switch it off and on.',
+ blank:blankImg,parse,build,summary:()=>`${all(NCH,hasCh).length} channels.`,
+ hasCh,getCh,setCh,delCh,swapCh,dupCh,sets:()=>[],names:()=>['',''],byName(){},dmrRows:()=>[],
+ side(c,up){return[el('fieldset',{},...field('Opens with',pickOf(c.opens||1,OPENS,v=>{c.opens=+v;up()})),...field('Compander',el('input',{type:'checkbox',checked:!!c.comp,onchange(e){c.comp=e.target.checked;up()}})),...field('Scrambler',pickOf(c.scr||0,SCR,v=>{c.scr=+v;up()})))]},
+ notes(c){const n=[],t=c.perm===1?0:c.tx;if(tout(c.rxt)===null||tout(c.txt)===null)n.push('This radio doesn’t have that DCS code.');if(!can(c.rx))n.push('Outside what this radio receives with its limits on the Settings page.');
+  if(air(c.rx)&&c.mode!=='AM')n.push('The air band is AM.');if(c.mode==='AM'&&t)n.push('This AM channel still has a transmit frequency: set Allow to Receive only.');
+  if(t&&!mayTx(t))n.push('Outside the radio’s transmit limits: it won’t transmit here. They are on the Settings page, for 10 m, 6 m, 2 m and 70 cm.');
+  if(c.scr&&t)n.push('Scrambled speech isn’t allowed on the ham bands and GMRS.');
+  if(t>46755000&&t<46772500&&t%2500===1250)n.push('GMRS 8 to 14 allows half a watt and narrow only, and no mobile radio may transmit there. The maker’s firmware doesn’t see to that, also not with Low: set Allow to Receive only.');return n},
+ fit(c){if(!['FM','AM'].includes(c.mode))return c.mode+', which this radio can’t do';if(!can(c.rx))return'outside this radio’s range';if(tout(c.rxt)===null||tout(c.txt)===null)return'a tone this radio doesn’t have';return{...c,name:plain(c.name).slice(0,8).trimEnd()}},
+ picker:()=>({el:null,say:'Names are cut to 8 characters.',done(){}}),
+ problems:()=>[],askWrite:async()=>'all',who,hello,bye,readAll,plan,
+ memory:{size:SIZE,unit:BL,read:i=>blk(i*BL),why:'Do this once, before you change anything.',say:'This reads the whole 32 KB: channels, all settings, and what else the radio keeps there. The firmware isn’t in it.'},
+ noFw:'This radio keeps the firmware it came with. There is no MIKA firmware for it, and nothing here installs one. No firmware file or way to update it is known.',
+ help:[['Changing channels and settings on a KG-UV980P','Switch the radio on normally, then Read radio, edit, Write radio. Only what differs is sent, and then everything is read back and compared. Reading takes about half a minute.','The radio keeps its maker’s firmware, so the menus and buttons of MIKA and KITSUNE are not on it. All its settings are here, on the pages Settings, Buttons, FM memory, Scan groups and VFO.','The program asks the radio which one it is first. The KG-1000G gives the same answer, so it looks at the radio’s frequency limits too, and leaves a radio without a 10 m band alone.','What isn’t known in the radio’s memory is in the backup, but it is never changed.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP as Wouxun KG-UV980P.']],
 });
 })();
 // SPDX-License-Identifier: MIT

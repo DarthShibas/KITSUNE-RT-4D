@@ -11,6 +11,8 @@ with sync_playwright() as P:
         G('Add channels'); pg.click('dialog button:text-is("Add")', timeout=4000); pg.wait_for_timeout(200)
         g = pg.evaluate("all(R.nch,hasCh).map(i=>getCh(i)).map(c=>[c.name,c.rx,c.tx,rxOnly(c),c.high,c.narrow])")
         N = min(30, pg.evaluate('R.nch')); ok = len(g) == N and not any(x[3] for x in g) and g[0][1:3] == [46256250, 46256250] and g[-1][1:3] == [46272500, 46772500 if N == 30 else 46272500] and g[-1][0] == ('GMRS 22R' if N == 30 else 'FRS 22') and not g[7][4]
+        if pg.evaluate('!!R.fixed'):  # the FT5D has no receive only for a channel, so there is nothing to set
+            bad += not ok; print('ok  ' if ok else 'FAIL', r, len(g), 'no receive only', '' if ok else g); continue
         # set to receive only, then let transmit again; another service stays receive only
         pg.evaluate("()=>{for(const i of all(R.nch,hasCh)){const c=getCh(i);c.perm=1;setCh(i,c)}touch();draw()}"); n1 = pg.evaluate("all(R.nch,hasCh).filter(i=>rxOnly(getCh(i))).length")
         G(' transmit'); n2 = pg.evaluate("all(R.nch,hasCh).filter(i=>rxOnly(getCh(i))).length")

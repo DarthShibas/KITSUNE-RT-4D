@@ -2,6 +2,17 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.59
+
+- **New radio: Yaesu FT5DR**, with its maker's firmware, by way of its microSD card and without a cable: make a backup on the radio, put the card into the
+  Mac, and Read SD card and Write SD card do the rest
+- **FT5D:** its 900 channels with C4FM and AMS, 24 banks, home channels, scan limits, skipped frequencies, the VFO of each band, WIRES-X rooms, and more than
+  180 settings, APRS among them. The Settings page lists the ones that can only be changed on the radio
+- **FT5D:** opens files from RT Systems (.FT5D), CHIRP (.img) and ADMS-14 (.ft5d), and takes channels from the other radios and gives them its own
+- **FT5D:** every write keeps a copy of the card's backup first, changes only what the pages show, and reads the file back
+- **CSV files** may have wide FM and C4FM channels. Radios that can't do them leave them out and say so
+- Tried with a simulated card, a real FT5D's file and against CHIRP, but nothing has been loaded into a real FT5D yet
+
 ## CPS 2.58
 
 - **New radio: Wouxun KG-UV980P**, the mobile radio, with the firmware it came with: its 999 channels, all its settings, CSV files, a backup before every

@@ -23,6 +23,11 @@ page's menu lists what they register. The file calls addRadio({...}) once, with:
                          instead of the three standard ones. news is what is new in this version: ../release_firmware.py writes it.
                          about says what the firmware is, without a history: that is in its CHANGELOG.md
 
+A radio with a memory card instead of a cable has card {pick, none, saved}: hello() then gets the file's path on the card, or pick when it is
+chosen by hand, readAll() and write() go through /card and /cardput (which files: cards() in ../server.pl), and who isn't needed. ft5d.js is
+the example. fixed(c) is for a radio that has no receive only: what to say in its place. low is the lowest frequency if it is under 10 MHz, backExt
+the extension of backups if it isn't always ext.
+
 A channel is {name, rx, tx, mode, narrow, rxt, txt, high, mid, scan, perm, ...}: frequencies in 10 Hz units, tones as text
 ('', '100.0', 'D023N'), perm 1 for receive only. Power is Low, Medium (mid) or High on every radio, and nothing else: 1 W, half
 of High, and all the radio has. Copying between radios and CSV files work from that alone.

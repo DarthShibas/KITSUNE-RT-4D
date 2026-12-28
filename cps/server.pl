@@ -8,6 +8,7 @@ use strict;
 use warnings;
 use IO::Socket::INET;
 use IO::Select;
+use IO::Handle;
 use POSIX ();
 use Fcntl qw(O_RDWR O_NOCTTY O_NONBLOCK);
 use File::Basename qw(dirname);
@@ -149,6 +150,26 @@ sub ports {
 	return sort { ($b =~ /usb|wch|SLAB|serial/i) <=> ($a =~ /usb|wch|SLAB|serial/i) || $a cmp $b } @p;
 }
 
+# Memory cards of radios that keep a backup of themselves on one: the file, in its place on the card. Only these files are ever read or changed
+my $cardroot = $mac ? '/Volumes' : ($ENV{KITSUNE_CARDS} || '/tmp/kitsune-cards');
+sub cards {
+	opendir my $d, $cardroot or return ();
+	my @c = grep { -f $_ } map { "$cardroot/$_/FT5D/BACKUP/BACKUP.dat" } sort grep { !/^\./ && !-l "$cardroot/$_" } readdir $d;
+	closedir $d;
+	return @c;
+}
+my $denied = "macOS didn't let KITSUNE CPS use the card. In System Settings, open Privacy & Security, Files and Folders, and allow Removable Volumes for KITSUNE CPS, or start again and choose the file yourself.";
+sub cardput {	# over the old one, in its place, and read back. Gives back an error, or nothing
+	my ($f, $b) = @_;
+	open my $h, '+<:raw', $f or return $!{EROFS} ? 'The card is write protected. Slide the lock on its adapter back.' : $!{EPERM} || $!{EACCES} ? $denied : "Couldn't change the file on the card: $!";
+	return 'The file on the card has another size than what should go there. Nothing was changed.' if -s $h != length $b;
+	my $ok = print {$h} $b;
+	$ok &&= $h->flush && $h->sync;
+	my $e = "$!";
+	close $h or $ok = 0;
+	return $ok && (slurp($f) // '') eq $b ? '' : "The card didn't take the file ($e), so BACKUP.dat on it can't be used now. Make a new backup on the radio. The radio itself wasn't changed.";
+}
+
 sub ser_close { if (defined $fd) { POSIX::close($fd); undef $fd; $openname = '' } }
 
 sub ser_open {
@@ -268,6 +289,15 @@ sub handle {
 		exec { $^X } $^X, "$support/$n/server.pl";
 	}
 	if ($path eq '/ports') { return reply($c, '200 OK', 'text/plain', join("\n", ports())) }
+	if ($path eq '/cards') { return reply($c, '200 OK', 'text/plain; charset=utf-8', join("\n", cards())) }
+	if ($path eq '/card' || $path eq '/cardput') {
+		my ($f) = grep { $_ eq arg($q, 'name') } cards();
+		return fail($c, "The card isn't there any more. Put it in again and start over.") unless defined $f;
+		if ($path eq '/cardput') { my $e = cardput($f, $body); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
+		return fail($c, 'That file is too long.') if -s $f > 5_000_000;
+		my $b = slurp($f);
+		return defined $b ? reply($c, '200 OK', 'application/octet-stream', $b) : fail($c, $denied);
+	}
 	if ($path eq '/open') { my $b = arg($q, 'baud') =~ /^(9600|19200|38400|57600)$/ ? $1 : 115200; my $e = ser_open(arg($q, 'port'), $b); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/close') { ser_close(); return reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/xfer') {
