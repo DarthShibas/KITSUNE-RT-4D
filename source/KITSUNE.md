@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.26 for the Radtel RT-4D
+# KITSUNE v2.27 for the Radtel RT-4D
 
 How the firmware works, for people who want to change it. How to use it is on the
 [front page](https://github.com/DarthShibas/KITSUNE-RT-4D); what each version changed is in `source/HISTORY.md` there.
@@ -12,7 +12,7 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 | On real radios (two RT-4D, DMR module 1.2.0.32) | In the emulator only |
 |---|---|
-| FM on the air and DMR through a hotspot, both ways and with clear audio; caller names from the packed user list; FM broadcast; squelch on FM and AM; scanning; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater |
+| FM on the air and DMR through a hotspot, both ways and with clear audio; caller names from the packed user list; FM broadcast; squelch on FM and AM; scanning; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater; the contrast setting |
 
 ## Where things are
 
@@ -113,6 +113,12 @@ while switching on. If 0x280000 holds something KITSUNE didn't write, the start 
 records of 80 marked with 0x01 in the name of each further one; there is room for 68 records. A zone of more than 80 can't be changed on the
 radio.
 
+## The screen
+
+A UC1701 or ST7565 kind of panel, 128 x 64 (`boards/rt4d/display_rt4d.c`), resistor ratio 0x25, bias 1/9. Its voltage, command 0x81, is 12 + the contrast of 1 to 15; 8 is the
+standard. Panels differ: with too much, the dots that are off show too. The original firmware sends its own contrast setting + 13, Dual Tachyon the same setting + 5. The menu
+shows a contrast while it is being changed. Panel commands and pictures come from the same task, so they never mix.
+
 ## The cable
 
 115200 baud, blocks of 1 KB; `boards/rt4d/kitsune_link.c` describes the packets. The radio only has to be on: a program's first request restarts it
@@ -120,7 +126,7 @@ into the link, with the transmitter off. PTT shares the pin with the cable and c
 
 Settings: read block `52 4B 53`, write region `A5 00 00`: `KSET`, version 1, the count, two spare bytes, then four bytes a setting: number, 0,
 value (signed, least significant byte first). `boards/rt4d/kitsune_set.c` has the numbers and ranges. 43 is the zone the radio
-starts in: 0 All Channels, then the zones that have a channel, in their order. Another one than the radio is in puts it on that zone's first channel. Stations: `52 4B 46`, and region `A7`.
+starts in: 0 All Channels, then the zones that have a channel, in their order. Another one than the radio is in puts it on that zone's first channel. 44 is the contrast. Stations: `52 4B 46`, and region `A7`.
 
 In the codeplug a medium channel is a low one with `M` in its byte 31, so other programs see low.
 

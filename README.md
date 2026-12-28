@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE v2.26 for the Radtel RT-4D
+# KITSUNE v2.27 for the Radtel RT-4D
 
 Free, open-source firmware for the Radtel RT-4D, based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry). Independent and unofficial: not made or
 endorsed by Radtel, RadioFoundry or REFW.
@@ -11,7 +11,7 @@ endorsed by Radtel, RadioFoundry or REFW.
 > A copy you have already gets there by itself with its next update.
 
 > **How far it is tested.** It runs on two real radios: FM on the air and DMR through a hotspot, both ways and with clear audio, FM broadcast, squelch, scanning, zones, reading, writing
-> and updating. What is new in v2.26 works there too, with KITSUNE CPS 2.72. DMR through a repeater hasn't been tried. Make the full backup first. Try receiving first, then transmit briefly on low
+> and updating. The contrast setting, new in v2.27, was tried in an emulator only. DMR through a repeater hasn't been tried. Make the full backup first. Try receiving first, then transmit briefly on low
 > power into a dummy load or a good antenna.
 
 ![KITSUNE on the RT-4D: receiving, a DMR channel, spectrum, weather radio, FM broadcast, menu](images/screens.png)
@@ -19,7 +19,7 @@ endorsed by Radtel, RadioFoundry or REFW.
 ## Highlights
 
 - **DMR** through repeaters and simplex, with caller names, talkgroups, private and all calls, a digital monitor, and DMR in the VFO
-- **Large, clear screens** in a typeface drawn for this panel
+- **Large, clear screens** in a typeface drawn for this panel, with adjustable brightness and contrast
 - **1024 channels.** All Channels is always the first zone, so no channel needs one. Your own zones come after it
 - **Spectrum**, a **weather radio** for the seven NOAA channels, and **FM broadcast** with 40 stations with names
 - **All DMR users** from RadioID.net fit into the radio, so a call shows who it is
@@ -27,21 +27,26 @@ endorsed by Radtel, RadioFoundry or REFW.
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in v2.26
+## New in v2.27
 
-- **KITSUNE CPS can choose the zone the radio starts in:** Settings, Receiving, Zone. After Write radio it is on the first channel of that zone
-- It works on a real radio, tried with the 200 channels of SHTF 200 as a zone
+- **Lighter screen background:** the panel got too much voltage, so dots that should be off showed as gray. The new standard is lower
+- **Contrast** is a setting now, 1 to 15: Menu, Screen, Contrast. The screen changes while you press UP and DOWN; the menu button keeps it, EXIT leaves it as it was. 8 is the standard,
+  14 is how it was before. If gray dots still show, go lower; if the letters are pale, go higher
+- KITSUNE CPS 2.80 has Contrast too: Settings, Screen
+- Tried in an emulator only. How it looks on a real screen is still to be seen
 
 All versions are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
 
 1. Get [KITSUNE CPS](https://github.com/DarthShibas/KITSUNE-Amateur-Radio-CPS) for the Mac and choose **Radtel RT-4D**. The firmware is in it; the file alone is
-   [KITSUNE_v2.26_RT-4D.bin](firmware/KITSUNE_v2.26_RT-4D.bin).
+   [KITSUNE_v2.27_RT-4D.bin](firmware/KITSUNE_v2.27_RT-4D.bin).
 2. Open **Firmware** and make the full backup, with the radio switched on normally.
 3. **Update mode:** switch off, hold **PTT**, and switch on. The screen stays dark or blank: that is Radtel's own loader.
-4. Choose **Install KITSUNE v2.26**.
+4. Choose **Install KITSUNE v2.27**.
 5. Switch the radio off and on. The first start takes a few seconds longer, while it copies your channels.
+
+If gray dots show in the background, or the letters are pale, change **Contrast** in Menu, Screen. These screens differ a little from radio to radio.
 
 If the first start says **"Memory in use"**, another firmware has left data in the area KITSUNE needs. Make the full backup if you haven't yet, then hold 1 to clear it. EXIT starts
 without it, and then nothing is saved.
@@ -101,7 +106,7 @@ Transmit only where you are licensed to.
 
 ## Build
 
-`source/build.sh` fetches RadioFoundry, applies `kitsune-2.26.patch` and builds the firmware. With clang 18 the result is the same file as the download, byte for byte. Checksums are in
+`source/build.sh` fetches RadioFoundry, applies `kitsune-2.27.patch` and builds the firmware. With clang 18 the result is the same file as the download, byte for byte. Checksums are in
 `SHA256SUMS`. `source/tools-kitsune/emu4d.c` runs a firmware image on the computer.
 
 [source/KITSUNE.md](source/KITSUNE.md) describes how the firmware works, and [source/HISTORY.md](source/HISTORY.md) how it got there.

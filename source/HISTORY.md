@@ -4,6 +4,15 @@
 What each version changed inside, and what was measured or found out on the way, newest first. Each part describes its own version and may
 be out of date since. How the firmware works now is in [KITSUNE.md](KITSUNE.md); the short list for users is [CHANGELOG.md](../CHANGELOG.md).
 
+## v2.27
+
+**Contrast.** A photo of a real radio showed the dots that are off as gray. The port sent the panel a fixed voltage, 0x1A, and called it the panel's own standard. In the emulator, Dual
+Tachyon sends its LCD Contrast setting + 5 with the same resistor ratio and bias, where the original firmware sends + 13: with one stored value it drives the panel 8 steps lower. The
+voltage is now 12 + `settings_t.contrast` (new at the end, 1 to 15, 0 for the standard of 8), so 0x14 instead of 0x1A, and 14 is what it was. `hal_display_t.set_contrast` is new.
+The UI task sends it, with the value being tried in the menu (`ui_setting_edited()`), and never during a picture. The computer's restart keeps the contrast in memory like the brightness, so
+its screen looks the same. Over the cable it is setting 44. The value the other firmware stored isn't taken over: which of the two wrote it can't be told, and they mean different
+voltages by it.
+
 ## v2.26
 
 **The zone over the cable.** Setting 43 is the zone the radio is in, which is also the one it starts in: 0 All Channels, then the zones with a channel, as

@@ -4,6 +4,14 @@ Newest first. What the current version does as a whole is on the [front page](RE
 v2.8 are described only there. The Mac program has its own list, in
 [KITSUNE-Amateur-Radio-CPS](https://github.com/DarthShibas/KITSUNE-Amateur-Radio-CPS/blob/main/CHANGELOG.md).
 
+## v2.27
+
+- **Lighter screen background:** the panel got too much voltage, so dots that should be off showed as gray. The new standard is lower
+- **Contrast** is a setting now, 1 to 15: Menu, Screen, Contrast. The screen changes while you press UP and DOWN; the menu button keeps it, EXIT leaves it as it was. 8 is the standard,
+  14 is how it was before. If gray dots still show, go lower; if the letters are pale, go higher
+- KITSUNE CPS 2.80 has Contrast too: Settings, Screen
+- Tried in an emulator only. How it looks on a real screen is still to be seen
+
 ## v2.26
 
 - **KITSUNE CPS can choose the zone the radio starts in:** Settings, Receiving, Zone. After Write radio it is on the first channel of that zone
