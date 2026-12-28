@@ -48,7 +48,7 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
   takes .img files for disks
 - **Copy from another radio** has the same list, for the backups of the other radios
 - **An empty radio after a write that broke off:** Read radio leads straight to that list
-- Tried with emulated radios
+- Backups… brought the channels of a real RT-890 back. The rest was tried with emulated radios
 
 Firmware since then, on the Firmware page of the program:
 
