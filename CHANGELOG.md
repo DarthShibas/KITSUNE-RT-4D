@@ -9,6 +9,14 @@ Newest first. What the current version does as a whole is on the [front page](RE
 - **UV60D:** when an update breaks off, the message says what to choose for the next try
 - Tried with an emulated radio in its update mode
 
+Firmware since then, on the Firmware page of the program:
+
+- **RT-4D, KITSUNE v2.20:** Low can be set with a watt meter for each radio, on its Radio Test page: hold PTT, Up or Down, and MENU saves it. Two radios gave
+  0.86 and 2.9 W with the same setting
+- **RT-4D:** GMRS channels 8 to 14 start with next to nothing until they are set that way, because a second radio gave 2 W there and half a
+  watt is allowed
+- **RT-4D:** the channel's number is under the A or B, so its name has the whole line
+
 ## CPS 2.48
 
 - **RT-890:** Write radio doesn't break off any more with "The radio didn't confirm a block". The program left the radio alone for a moment before
