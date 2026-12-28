@@ -2,6 +2,16 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.64
+
+- **New radio: Baofeng UV-5RX3**, the UV-5R with 1.25 m from Radioddity, with the firmware it came with: its 128 channels, all its settings, both VFOs,
+  DTMF codes, CSV files, a backup before every write, and copying from and to the other radios
+- **UV-5RX3, 1.25 m:** writing to this radio with CHIRP can damage the band limits, and then 222 to 225 MHz no longer transmits. The Settings page
+  shows the limits and puts them back. This program writes that part only when you change it
+- **UV-5RX3:** opens and saves CHIRP's .img files. Only what differs is sent to the radio, and everything the program doesn't know stays as it is
+- **UV-5RX3, firmware:** it can't be updated. The processor in this family of radios can be programmed only once, in the factory
+- Compared with CHIRP, channel by channel and setting by setting, and tried with a simulated UV-5RX3. Not on a real one yet
+
 ## CPS 2.63
 
 - **New page FCC rules:** the newest changes for Technician, General, Extra and GMRS in plain words, each with the date it was made and the date it

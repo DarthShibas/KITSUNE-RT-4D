@@ -1,5 +1,5 @@
 # Low, Medium and High on every radio: written and read back, copied to the others, through a CSV file. power.py CPS_DIR
-# The TD-M8S has two powers: there Medium is High, and isn't offered
+# The TD-M8S and the UV-5RX3 have two powers: there Medium is High, and isn't offered
 import subprocess, os, sys
 from playwright.sync_api import sync_playwright
 C = os.path.abspath(sys.argv[1]); s = subprocess.Popen(['perl', 'server.pl'], cwd=C, env={**os.environ, 'KITSUNE_NO_OPEN': '1', 'KITSUNE_PORTS': '', 'KITSUNE_CHILD': '1'}, stdout=subprocess.PIPE, text=True); url = s.stdout.readline().strip(); bad = 0

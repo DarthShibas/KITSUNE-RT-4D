@@ -1,13 +1,12 @@
 KITSUNE-CPS-UPDATE 1
-version 2.63
-bundle KITSUNE-CPS-2.63.bundle 914084 56b4db59d9b522ddf360ee2376e5256b0d8972bed40e037fa4d48523f6fe048c
+version 2.64
+bundle KITSUNE-CPS-2.64.bundle 935752 ae224e78595cfc2b44fefe950eae790972b58412f68a2843d80140594d79c6d6
 fw rt4d KITSUNE v2.25
 fw rt752 MIKA v2.6
 fw rt890 MIKA v3.13
 fw uv60d KITSUNE v2.21
-note New page FCC rules: the newest changes for Technician, General, Extra and GMRS in plain words, each with the date it was made and the date it starts. What is coming is on top, and what is only proposed is kept apart. The license fee goes to $45 on January 27, 2027
-note New page Band plan: choose your license and see your part of every ham band as a picture, with the usual places for calling, repeaters and FT8. Also the channels of GMRS, FRS and MURS
-note May I transmit on …? Type a frequency on the Band plan page, and it says who may use it and for what
-note Both pages come from lists on GitHub, so they change without a new version of the program. Without internet they show the lists that came with it
-note They are summaries, with links to the FCC, the Federal Register and the ARRL. What counts is the text there
-note Tried in a browser on a computer, not yet on a Mac
+note New radio: Baofeng UV-5RX3, the UV-5R with 1.25 m from Radioddity, with the firmware it came with: its 128 channels, all its settings, both VFOs, DTMF codes, CSV files, a backup before every write, and copying from and to the other radios
+note UV-5RX3, 1.25 m: writing to this radio with CHIRP can damage the band limits, and then 222 to 225 MHz no longer transmits. The Settings page shows the limits and puts them back. This program writes that part only when you change it
+note UV-5RX3: opens and saves CHIRP's .img files. Only what differs is sent to the radio, and everything the program doesn't know stays as it is
+note UV-5RX3, firmware: it can't be updated. The processor in this family of radios can be programmed only once, in the factory
+note Compared with CHIRP, channel by channel and setting by setting, and tried with a simulated UV-5RX3. Not on a real one yet

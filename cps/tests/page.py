@@ -15,7 +15,7 @@ FILE = "(async()=>new Uint8Array(await new Blob(R.build(img)).arrayBuffer()))()"
 try:
     with sync_playwright() as P:
         b = P.chromium.launch(executable_path='/usr/bin/google-chrome'); p = b.new_page(viewport={'width': 1300, 'height': 800}); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.goto(url); p.wait_for_selector('.empty')
-        n = lambda *l: p.evaluate('l=>l.map(i=>hasCh(i)?R.nameLen?getCh(i).name.replace("Test ",""):(getCh(i).rx-44600000)/10000+1:"-").join(" ")', list(l)); row = lambda i: p.locator(f'tr[data-i="{i}"]')
+        n = lambda *l: p.evaluate('l=>l.map(i=>hasCh(i)?R.nameLen?getCh(i).name.replace(/test /i,""):(getCh(i).rx-44600000)/10000+1:"-").join(" ")', list(l)); row = lambda i: p.locator(f'tr[data-i="{i}"]')
         for r in p.evaluate('RADIOS.map(r=>r.id)'):
             print(r); p.select_option('#radio', r); p.evaluate(MADE); T = p.evaluate('TABS()'); shown = []
             for t in T: p.click(f'nav >> text="{t}"'); shown.append(len(p.inner_text('#main')) > 40)

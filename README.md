@@ -1,11 +1,11 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.63, and KITSUNE v2.25 for the Radtel RT-4D
+# KITSUNE CPS 2.64, and KITSUNE v2.25 for the Radtel RT-4D
 
 Two things, both free and open source:
 
 - **KITSUNE CPS**, a Mac program that edits channels and settings, backs up and installs firmware on the **RT-4D**, the **RT-890**, the
-  **RT-752** and the **KSUN UV60D**. It also edits the channels and settings of the **Baofeng UV-13 Pro V2**, the
+  **RT-752** and the **KSUN UV60D**. It also edits the channels and settings of the **Baofeng UV-13 Pro V2** and **UV-5RX3**, the
   **Radtel RT-900 BT**, the **Wouxun KG-UV9PX+** and **KG-UV980P**, the
   **TIDRADIO TD-M8S**, the **Explorer QRZ-1** and the **Yaesu FT5DR**, which keep their maker's firmware
 - **KITSUNE**, firmware for the **RT-4D**
@@ -19,13 +19,14 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 
 ## Highlights
 
-### KITSUNE CPS, for eleven radios
+### KITSUNE CPS, for twelve radios
 
 - **Every setting and every button of the radio**, with the same names, groups and order for the four with our firmware
 - The **UV-13 Pro V2** and the **RT-900 BT** too, with their maker's firmware: channels and settings, and the side keys of the RT-900 BT, but not
   their FM stations
 - The **KG-UV9PX+** with its maker's firmware: channels and all settings, its 20 FM stations, side keys, scan groups, call list and VFO
 - The **KG-UV980P**, a mobile radio for 10 m, 6 m, 2 m and 70 cm, the same way: channels and all settings, 20 FM stations, keys, scan groups and VFO
+- The **UV-5RX3** for 2 m, 1.25 m and 70 cm, with its maker's firmware: channels, all settings, DTMF codes, band limits and VFO
 - The **TD-M8S** with its maker's firmware: its 22 channels, all settings and its side key
 - The **QRZ-1** with its maker's firmware: its 200 channels, settings, 24 FM stations and VFO, and files from RT Systems
 - The **FT5DR** through its SD card: channels, banks, home channels, scan limits, APRS, WIRES-X and most settings
@@ -50,16 +51,15 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.63
+## New in CPS 2.64
 
-- **New page FCC rules:** the newest changes for Technician, General, Extra and GMRS in plain words, each with the date it was made and the date it
-  starts. What is coming is on top, and what is only proposed is kept apart. The license fee goes to $45 on January 27, 2027
-- **New page Band plan:** choose your license and see your part of every ham band as a picture, with the usual places for calling, repeaters and FT8.
-  Also the channels of GMRS, FRS and MURS
-- **May I transmit on …?** Type a frequency on the Band plan page, and it says who may use it and for what
-- Both pages come from lists on GitHub, so they change without a new version of the program. Without internet they show the lists that came with it
-- They are summaries, with links to the FCC, the Federal Register and the ARRL. What counts is the text there
-- Tried in a browser on a computer, not yet on a Mac
+- **New radio: Baofeng UV-5RX3**, the UV-5R with 1.25 m from Radioddity, with the firmware it came with: its 128 channels, all its settings, both VFOs,
+  DTMF codes, CSV files, a backup before every write, and copying from and to the other radios
+- **UV-5RX3, 1.25 m:** writing to this radio with CHIRP can damage the band limits, and then 222 to 225 MHz no longer transmits. The Settings page
+  shows the limits and puts them back. This program writes that part only when you change it
+- **UV-5RX3:** opens and saves CHIRP's .img files. Only what differs is sent to the radio, and everything the program doesn't know stays as it is
+- **UV-5RX3, firmware:** it can't be updated. The processor in this family of radios can be programmed only once, in the factory
+- Compared with CHIRP, channel by channel and setting by setting, and tried with a simulated UV-5RX3. Not on a real one yet
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) describes the RT-4D firmware.
 
@@ -67,8 +67,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.63.dmg](downloads/KITSUNE-CPS-2.63.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.63-mac.zip](downloads/KITSUNE-CPS-2.63-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.64.dmg](downloads/KITSUNE-CPS-2.64.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.64-mac.zip](downloads/KITSUNE-CPS-2.64-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.25_RT-4D.bin](firmware/KITSUNE_v2.25_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -110,7 +110,7 @@ yet, then hold 1 to clear it. EXIT starts without it, and then nothing is saved.
 | Lamp during the update | Up to the maker's loader | Flashes | Up to the maker's loader | On: the maker's loader |
 | Reading and writing channels | Switch on normally. KITSUNE v1.5 and older: hold DOWN while switching on | Switch on normally | Switch on normally | Switch on normally |
 
-The UV-13 Pro V2, the RT-900 BT, the KG-UV9PX+, the KG-UV980P, the TD-M8S, the QRZ-1 and the FT5DR aren't in the table: there is no firmware of ours for them, and the program installs none. For
+The UV-13 Pro V2, the UV-5RX3, the RT-900 BT, the KG-UV9PX+, the KG-UV980P, the TD-M8S, the QRZ-1 and the FT5DR aren't in the table: there is no firmware of ours for them, and the program installs none. For
 their channels, switch them on normally. The FT5DR goes another way:
 
 **FT5DR:** hold F MENU, touch SD CARD, choose 1 BACKUP and Write to SD. Put the card into the Mac, choose Read SD card, edit, and Write SD card. Back in the
@@ -124,7 +124,7 @@ during an update wherever our firmware does the update itself.
 Every MIKA and KITSUNE firmware comes with the same buttons and settings. This is the rule for new versions and new radios too. The
 Buttons page of the CPS changes them. The KG-UV9PX+ keeps its maker's buttons; there the page changes PF1 pressed, PF2 held and PF3 held, and on
 the KG-UV980P the keys A, B, C and PF1. The TD-M8S
-has one side key: monitor, power, alarm or nothing. The QRZ-1's and the FT5DR's buttons stay as they are.
+has one side key: monitor, power, alarm or nothing. The buttons of the UV-5RX3, the QRZ-1 and the FT5DR stay as they are.
 
 | Button | Press | Hold |
 |---|---|---|
@@ -166,6 +166,7 @@ because its DMR module knows only these: 1.65 and 5.4 W, measured on one radio. 
 
 The FT5DR keeps its maker's four powers. The program uses three of them: Low 1 W (its L2), Medium 2.5 W (L3) and High 5 W, as Yaesu gives them.
 The QRZ-1 keeps its maker's powers: 1, 2 and 5 W by its manual.
+The UV-5RX3 has High and Low only: 5 W on 2 m, 4 W on 1.25 m and 70 cm, and 1 W, by its manual.
 The KG-UV980P keeps its maker's powers. Its Medium is 20 or 10 W, on the Settings page.
 
 The powers of our firmware are fixed, there is nothing to set. Radios of one kind differ, though: a second RT-4D made 2.9 W on 2 m on Low and
@@ -181,7 +182,7 @@ The powers of our firmware are fixed, there is nothing to set. Radios of one kin
 - The FT5DR transmits on 144 to 148 and 430 to 450 MHz, and can't lock a channel there against transmitting
 - The QRZ-1 transmits on 144 to 148 and 420 to 450 MHz as sold. If it was unlocked with the code of its seller, it transmits on 136 to 174 and 400 to 480 MHz.
   The program reads which it is, and never changes it
-- What the other radios allow is on their pages. The UV-13 Pro V2, the RT-900 BT, the KG-UV9PX+, the KG-UV980P, the TD-M8S and the QRZ-1 do what their maker's firmware does, so there GMRS 8 to 14 isn't limited to
+- What the other radios allow is on their pages. The UV-13 Pro V2, the UV-5RX3, the RT-900 BT, the KG-UV9PX+, the KG-UV980P, the TD-M8S and the QRZ-1 do what their maker's firmware does, so there GMRS 8 to 14 isn't limited to
   half a watt
 
 Transmit only where you are licensed to.
@@ -214,6 +215,7 @@ On the RT-4D:
 | Radtel RT-4D, and the Mac program for all of them | [KITSUNE-RT-4D](https://github.com/DarthShibas/KITSUNE-RT-4D) |
 | KSUN UV60D (Quansheng UV-K5) | [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D) |
 | Baofeng UV-13 Pro V2 (board UV13S) | None, its maker's firmware stays. Channels and settings in KITSUNE CPS |
+| Baofeng UV-5RX3, with 1.25 m | None: it can't be updated. Channels and all settings in KITSUNE CPS |
 | Radtel RT-900 BT | None so far, its maker's firmware stays. Channels, settings and side keys in KITSUNE CPS. [MIKA-RT-900-BT](https://github.com/DarthShibas/MIKA-RT-900-BT) |
 | Wouxun KG-UV9PX+ | None, its maker's firmware stays. Channels and all settings in KITSUNE CPS |
 | Wouxun KG-UV980P, a mobile radio | None, its maker's firmware stays. Channels and all settings in KITSUNE CPS |

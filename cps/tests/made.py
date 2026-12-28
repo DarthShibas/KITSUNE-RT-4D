@@ -1,4 +1,4 @@
-# Made-up radio memories for the emulators, without anybody's data: made.py rt4d|rt890|uv13pro|rt900bt|uv9px|uv980p|tdm8s|qrz1|ft5d out.bin. A few channels, a zone, plausible settings.
+# Made-up radio memories for the emulators, without anybody's data: made.py rt4d|rt890|uv13pro|uv5rx3|rt900bt|uv9px|uv980p|tdm8s|qrz1|ft5d out.bin. A few channels, a zone, plausible settings.
 # The RT-752's is fixture.py in MIKA-RT-752, the UV60D's comes from uv60d_keys.py. Start the firmware once with it before other tests
 import base64, os, subprocess, sys
 from playwright.sync_api import sync_playwright
@@ -27,14 +27,16 @@ JS = """async k=>{use(RADIOS.find(r=>r.id===k));empty();[14652000,14694000,44600
   T(0xcec6,'YAESU');P(0xcf2d,14);img.fill(0,0xcf70,0xcf84);P(0xcf74,1);P(0xcf7c,1);T(0x1ddc0,'HOME'.padEnd(16));T(0x1de10,'00001'+'A made-up room'.padEnd(16));P(0x1de25,1,1,0);
   // a bank with two of the channels and two weather channels of the radio's own
   [0,2,3<<11,3<<11|1].forEach((v,i)=>P(0x1540+2*i,v>>8,v&255));T(0xef6,'MADE UP');P(0x540,0,0);P(0x588,0,0)}
- const f=k==='ft5d'||k==='uv13pro'||k==='rt900bt'||k==='uv9px'||k==='uv980p'||k==='tdm8s'||k==='qrz1'?new Uint8Array(await new Blob(R.build(img)).arrayBuffer()):img;
+ if(k==='uv5rx3'){const T=(a,t)=>[...t].forEach((c,i)=>img[a+i]=c.charCodeAt(0));img.set([0xaa,0x30,0x76,4,0,5,0x20,0xdd]);setCh(6,{...newCh(),name:'Test 7',rx:22350000,tx:22350000});for(let i=0;i<15;i++)img.fill(i%10,0xb08+16*i,0xb0d+16*i);img.fill(255,0xc88,0xcc8);img.set([1,1,9],0xc92);img[0xc97]=0;img.set([8,0,8,0,8,0xfe,255,255,3,3],0xcb2);
+  img.set([3,1,0,4,0,0,24,1,0,3,0,0,0,0,0,0,3,0,1,0,5,1,1,0,0,0,0,0,0,1,3,2,0,0,0,1,5,0,1,0,1,0,0x1f,0,1,0,8,0],0xe28);img.fill(0,0xf08,0xf48);img.set([1,3,6,0,2,5,0,0],0xf10);img.set([4,7,0,6,2,5,0,0],0xf30);img[0xf42]=1;T(0x1818,'MADEUP 000000 ');T(0x1828,'KITSUNE  TEST ');T(0x1838,'HN5RV011');for(let a=0x1848;a<0x1908;a++)img[a]=a*7&127;img.set([1,1,0x36,2,0x60,1,4,0,5,0x20,0,14,15,16,17,21],0x1908)}
+ const f=k==='ft5d'||k==='uv13pro'||k==='uv5rx3'||k==='rt900bt'||k==='uv9px'||k==='uv980p'||k==='tdm8s'||k==='qrz1'?new Uint8Array(await new Blob(R.build(img)).arrayBuffer()):img;
  let s='';for(const x of f)s+=String.fromCharCode(x);dirty=false;return btoa(s)}"""
 try:
     with sync_playwright() as P: b = P.chromium.launch(executable_path='/usr/bin/google-chrome'); g = b.new_page(); g.goto(url); g.wait_for_selector('.empty'); d = bytearray(base64.b64decode(g.evaluate(JS, K))); b.close()
 finally: S.kill()
 if K == 'rt4d':  # where the radio has what a file has: see fromDump in rt4d.js. DTCN marks the settings page
     m = bytearray(b'\xff' * (16 << 20)); m[0x4000:0x10000] = d[0x1000:0xd000]; m[0x5c000:0x6c000] = d[0xd000:0x1d000]; m[0x7c000:0x7f000] = d[0x1d000:0x20000]; m[0x1c000:0x3c000] = d[0x23000:0x43000]; m[0x2ffc:0x3000] = b'DTCN'
-elif K in ('uv13pro', 'rt900bt', 'uv9px', 'uv980p', 'tdm8s', 'qrz1', 'ft5d'): m = d  # a CHIRP file, notes included, or the FT5D's BACKUP.dat
+elif K in ('uv13pro', 'uv5rx3', 'rt900bt', 'uv9px', 'uv980p', 'tdm8s', 'qrz1', 'ft5d'): m = d  # a CHIRP file, notes included, or the FT5D's BACKUP.dat
 else:
     d[:0x60] = b'MADE UP'.ljust(16) + b'\0' * 16 + b'TEST'.ljust(16) + bytes([0x82, 0x32, 0x40, 6, 0, 12, 0x33, 0xe8, 3, 0, 0, 0x06, 0, 0, 2, 0]) + b'\0' * 32; d[0x37:0x39] = (1000).to_bytes(2, 'little')
     m = bytearray(b'\xff' * (4 << 20)); m[0x3bf000:0x3c0000] = b'\x9a' + b'\x40' * 0xfff; m[0x3c1000:0x3cb000] = d
