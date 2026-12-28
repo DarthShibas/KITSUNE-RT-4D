@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.59, and KITSUNE v2.25 for the Radtel RT-4D
+# KITSUNE CPS 2.60, and KITSUNE v2.25 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -32,7 +32,7 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - **CSV files** for channels, also from CHIRP, and for FM stations, to take a list from one radio to the others
 - **Backups… at the top:** every write saves what was on the radio first, and one click brings it back
 - **Full backup and firmware install**, with the steps for the radio you chose. Before it installs, it asks the radio which one it is, and
-  stops when it is another one
+  stops when it is another one. A firmware file from elsewhere is compared with every version we published
 - **Newer firmware for each radio** with one button on its Firmware page, and an Update button for the program itself
 - All DMR users from RadioID.net, packed so that every one fits into the RT-4D
 - Everything stays on your Mac
@@ -48,16 +48,15 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.59
+## New in CPS 2.60
 
-- **New radio: Yaesu FT5DR**, with its maker's firmware, by way of its microSD card and without a cable: make a backup on the radio, put the card into the
-  Mac, and Read SD card and Write SD card do the rest
-- **FT5D:** its 900 channels with C4FM and AMS, 24 banks, home channels, scan limits, skipped frequencies, the VFO of each band, WIRES-X rooms, and more than
-  180 settings, APRS among them. The Settings page lists the ones that can only be changed on the radio
-- **FT5D:** opens files from RT Systems (.FT5D), CHIRP (.img) and ADMS-14 (.ft5d), and takes channels from the other radios and gives them its own
-- **FT5D:** every write keeps a copy of the card's backup first, changes only what the pages show, and reads the file back
-- **CSV files** may have wide FM and C4FM channels. Radios that can't do them leave them out and say so
-- Tried with a simulated card, a real FT5D's file and against CHIRP, but nothing has been loaded into a real FT5D yet
+- **Install another .bin** compares the file with every MIKA and KITSUNE version that was ever published, and says which one it is, unchanged, or that it is
+  not one of them. An older version is named as such
+- **A file that calls itself MIKA or KITSUNE but isn't the same as any published version** gets a warning: it may be damaged or changed
+- This isn't a virus scan. For other firmware, such as the maker's, the program can't tell whether it is safe, and says so
+- **A damaged file for one radio** isn't taken for firmware of the RT-4D any more
+- It works without internet too, except for versions newer than the program
+- Tried in a browser with real, changed and foreign files
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) describes the RT-4D firmware.
 
@@ -65,8 +64,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.59.dmg](downloads/KITSUNE-CPS-2.59.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.59-mac.zip](downloads/KITSUNE-CPS-2.59-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.60.dmg](downloads/KITSUNE-CPS-2.60.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.60-mac.zip](downloads/KITSUNE-CPS-2.60-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.25_RT-4D.bin](firmware/KITSUNE_v2.25_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.

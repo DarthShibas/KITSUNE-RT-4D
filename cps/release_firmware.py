@@ -32,6 +32,9 @@ def put(i, src, name, cps, notes):
     tail = "_" + f.split("_")[-1]; keep = {f, was[2] if was else f}
     for p in glob.glob(D + "/*" + tail):
         if os.path.basename(p) not in keep: os.remove(p)
+    P = D + "/published.txt"; t = rd(P).decode(); l = f"{sha(b)} {f}\n"  # every version ever, so that the program knows its own files. Lines are only added
+    if l not in t: t += l; open(P, "w").write(t)
+    open(HERE + "/firmware/published.txt", "w").write(t)
     open(D + "/latest.txt", "w").write("KITSUNE-FIRMWARE 1\n" + "".join("\n".join(L[k]) + "\n" for k in sorted(L)))
 def sums():
     os.chdir(ROOT); S = sorted(glob.glob("downloads/*") + glob.glob("firmware/*.bin") + glob.glob("cps/firmware/*.bin") + glob.glob("update/*.bundle") + glob.glob("update/firmware/*.bin"))

@@ -100,6 +100,16 @@ sub fwhave {	# what was fetched, if it is still whole
 	return join '', grep { /^$fwline$/m && Digest::SHA::sha256_hex(slurp("$fwdir/$2") // '') eq $4 } @t;
 }
 
+# Is a firmware file one that was published? By its checksum, in the list that came with the program, then in the newest one on GitHub.
+# Gives back its name, nothing, or ? when it isn't in the first and the second couldn't be had
+sub published {
+	my $h = Digest::SHA::sha256_hex($_[0]);
+	my $t = slurp("$dir/firmware/published.txt") // '';
+	return $1 if $t =~ /^$h ([A-Za-z0-9][\w.-]*\.bin)$/m;
+	$t = fetch('firmware/published.txt', 200_000, 8) // return '?';
+	return $t !~ /\AKITSUNE-PUBLISHED 1\n/ ? '?' : $t =~ /^$h ([A-Za-z0-9][\w.-]*\.bin)$/m ? $1 : '';
+}
+
 # Gets the new version, checks every file, and puts it in place in one step. Gives back an error, or nothing.
 sub update {
 	my $t = news(20) // return "Couldn't reach GitHub, or it had no update information. Check the internet connection and try again.";
@@ -278,6 +288,7 @@ sub handle {
 	if ($path eq '/fwnews') { my $t = fwnews(8); return defined $t ? reply($c, '200 OK', 'text/plain; charset=utf-8', $t) : fail($c, "Couldn't reach GitHub. Check the internet connection and try again.") }
 	if ($path eq '/fwhave') { return reply($c, '200 OK', 'text/plain; charset=utf-8', fwhave()) }
 	if ($path eq '/fwget') { my $e = fwget(arg($q, 'id')); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
+	if ($path eq '/published') { my $n = published($body); $last = time; return reply($c, '200 OK', 'text/plain', $n) }
 	if ($path eq '/restart') {
 		return fail($c, 'The cable is in use.') if defined $fd;
 		reply($c, '200 OK', 'text/plain', '');

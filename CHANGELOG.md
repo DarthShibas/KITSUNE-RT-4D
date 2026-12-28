@@ -2,6 +2,16 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.60
+
+- **Install another .bin** compares the file with every MIKA and KITSUNE version that was ever published, and says which one it is, unchanged, or that it is
+  not one of them. An older version is named as such
+- **A file that calls itself MIKA or KITSUNE but isn't the same as any published version** gets a warning: it may be damaged or changed
+- This isn't a virus scan. For other firmware, such as the maker's, the program can't tell whether it is safe, and says so
+- **A damaged file for one radio** isn't taken for firmware of the RT-4D any more
+- It works without internet too, except for versions newer than the program
+- Tried in a browser with real, changed and foreign files
+
 ## CPS 2.59
 
 - **New radio: Yaesu FT5DR**, with its maker's firmware, by way of its microSD card and without a cable: make a backup on the radio, put the card into the

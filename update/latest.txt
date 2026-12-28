@@ -1,13 +1,13 @@
 KITSUNE-CPS-UPDATE 1
-version 2.59
-bundle KITSUNE-CPS-2.59.bundle 849168 58b27048150b485d97107ae589e6247baa2c055635b1ac21caf1daae06559eb6
+version 2.60
+bundle KITSUNE-CPS-2.60.bundle 861294 e478af47995ff62d1085283dd1589544630d2a1dde907543a0ab0d1181f34dde
 fw rt4d KITSUNE v2.25
 fw rt752 MIKA v2.5
 fw rt890 MIKA v3.13
 fw uv60d KITSUNE v2.21
-note New radio: Yaesu FT5DR, with its maker's firmware, by way of its microSD card and without a cable: make a backup on the radio, put the card into the Mac, and Read SD card and Write SD card do the rest
-note FT5D: its 900 channels with C4FM and AMS, 24 banks, home channels, scan limits, skipped frequencies, the VFO of each band, WIRES-X rooms, and more than 180 settings, APRS among them. The Settings page lists the ones that can only be changed on the radio
-note FT5D: opens files from RT Systems (.FT5D), CHIRP (.img) and ADMS-14 (.ft5d), and takes channels from the other radios and gives them its own
-note FT5D: every write keeps a copy of the card's backup first, changes only what the pages show, and reads the file back
-note CSV files may have wide FM and C4FM channels. Radios that can't do them leave them out and say so
-note Tried with a simulated card, a real FT5D's file and against CHIRP, but nothing has been loaded into a real FT5D yet
+note Install another .bin compares the file with every MIKA and KITSUNE version that was ever published, and says which one it is, unchanged, or that it is not one of them. An older version is named as such
+note A file that calls itself MIKA or KITSUNE but isn't the same as any published version gets a warning: it may be damaged or changed
+note This isn't a virus scan. For other firmware, such as the maker's, the program can't tell whether it is safe, and says so
+note A damaged file for one radio isn't taken for firmware of the RT-4D any more
+note It works without internet too, except for versions newer than the program
+note Tried in a browser with real, changed and foreign files

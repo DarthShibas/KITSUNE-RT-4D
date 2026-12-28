@@ -22,7 +22,7 @@ with sync_playwright() as P:
     p.click('text=Check for newer firmware'); ok('nothing newer: says so', 'is the newest for the RT-890' in dlg(p)); p.click('dialog button.go')
     r = release('rt890', T + '/MIKA_v9.9_RT-4D.bin', 'x'); ok('the script refuses another radio’s file', r.returncode and "isn't for this radio" in r.stderr, r.stderr)
     r = release('rt890', new, 'Longer range', 'A `quieter` beep'); ok('the script releases it', r.returncode == 0, r.stderr); js = rd(T + '/repo/cps/radios/rt890.js').decode()
-    ok('   the source of the program has it too', "name:'MIKA v9.9',file:'MIKA_v9.9_RT-890.bin'" in js and os.path.exists(T + '/repo/cps/firmware/MIKA_v9.9_RT-890.bin') and len(os.listdir(T + '/repo/cps/firmware')) == 4)
+    ok('   the source of the program has it too', "name:'MIKA v9.9',file:'MIKA_v9.9_RT-890.bin'" in js and os.path.exists(T + '/repo/cps/firmware/MIKA_v9.9_RT-890.bin') and len([f for f in os.listdir(T + '/repo/cps/firmware') if f.endswith('.bin')]) == 4)
     ok('   the program version is the same', rd(T + '/repo/cps/index.html') == rd(ROOT + '/cps/index.html')); good = rd(F).decode(); ok('   the older file stays for a while', len([x for x in os.listdir(W + '/firmware') if x.endswith('_RT-890.bin')]) == 2, os.listdir(W + '/firmware'))
     p.close(); p = page(u); ok('the page sees it by itself', 'MIKA v9.9 is out for the RT-890' in p.inner_text('#fwis')); ok('   other radios stay as they are', p.evaluate("RADIOS.filter(r=>r.fwNew).map(r=>r.id).join()") == 'rt890'); p.screenshot(path='/tmp/fwfeed1.png')
     def attempt(t, want):
@@ -44,6 +44,24 @@ with sync_playwright() as P:
         for r in bins: m = p.evaluate("async([a,r])=>{const o=RADIOS.find(x=>x.id===a);return RADIOS.find(x=>x.id===r).fw.check(new Uint8Array(await(await api('/firmware?f='+o.fw.file)).arrayBuffer()))}", [a, r]); ok(f'   {a} file on the {r} page', bool(m) == (a != r), m) if bool(m) != (a != r) else None
     ok('every radio’s own file is accepted, every other one refused', bad == 0)
     open(T + '/Updates/firmware/MIKA_v9.9_RT-890.bin', 'ab').write(b'x'); s.kill(); s.wait(); p.close(); s, u = launch(); p = page(u); ok('a damaged copy is not used', h2() == first, h2()); p.evaluate("api('/quit').catch(()=>{})"); s.wait(5); p.close()
+    # a file from elsewhere: published or not
+    s, u = launch(); p = page(u); ok('the script put the new version on the list of published files', sha(b9) + ' MIKA_v9.9_RT-890.bin' in rd(W + '/firmware/published.txt').decode() and rd(W + '/firmware/published.txt') == rd(T + '/repo/cps/firmware/published.txt'))
+    def other(name, data):
+        open(T + '/' + name, 'wb').write(data)
+        with p.expect_file_chooser() as c: p.click('.page button:has-text("Install another .bin")')
+        c.value.set_files(T + '/' + name); d = dlg(p); main = p.inner_text('#db button.go'); p.click('dialog >> text=/^(Cancel|OK)$/'); return d, main
+    cur = rd(bins['rt890']); vv = os.path.basename(bins['rt890']).split('_')[1]; d, m = other('x.bin', cur); ok('a published file is known, whatever its name', f'✓ This is MIKA {vv} for the RT-890' in d and 'older' not in d and m == 'Go on', d)
+    olds = [f for f in os.listdir(ROOT + '/update/firmware') if f.startswith('MIKA') and f.endswith('_RT-890.bin') and vv not in f]
+    if olds: d, m = other('old.bin', rd(ROOT + '/update/firmware/' + olds[0])); ok('an older one too, and it says so', '✓ This is MIKA' in d and 'It is an older version' in d, d)
+    d, m = other('MIKA_v9.9_RT-890.bin', bytes(b9)); ok('one newer than the program: known from GitHub', '✓ This is MIKA v9.9' in d, d)
+    bx = bytearray(cur); bx[-2] ^= 1; d, m = other(f'MIKA_{vv}_RT-890.bin', bytes(bx)); ok('changed in one place: says so', 'not the same as any version' in d and 'Not one of ours' in d and m == 'Cancel', d)
+    d, m = other('maker.bin', bytes(bx)); ok('other firmware: normal for the maker’s, no promise', 'normal for the maker' in d and 'can’t tell whether such a file is safe' in d and 'couldn’t be reached' not in d, d)
+    os.rename(W + '/firmware/published.txt', T + '/pub'); d, m = other('maker.bin', bytes(bx)); ok('without internet: says that too', 'GitHub couldn’t be reached' in d, d); d, m = other('x.bin', cur); ok('   and published files are still known', '✓ This is MIKA' in d, d); os.rename(T + '/pub', W + '/firmware/published.txt')
+    d, m = other('y.bin', rd(bins['rt752'])); ok('another radio’s file is still refused', 'This is firmware for the RT-752' in d and m == 'OK', d)
+    for k in ('rt4d', 'uv60d'): d, m = other('y.bin', rd(bins[k])); ok(f'   {k} file: says for which radio it is', 'This is firmware for the ' + {'rt4d': 'RT-4D', 'uv60d': 'UV60D'}[k] in d, d)
+    p.select_option('#radio', 'rt752'); p.click('nav >> text=Firmware'); bx = bytearray(rd(bins['rt752'])); bx[-900] ^= 1; d, m = other('z.bin', bytes(bx)); ok('a damaged RT-752 file is not taken for another radio’s', 'file is damaged' in d and 'This is firmware for' not in d and m == 'OK', d); p.select_option('#radio', 'rt890'); p.click('nav >> text=Firmware')
+    with p.expect_file_chooser() as c: p.click('.page button:has-text("Install another .bin")')
+    c.value.set_files(T + '/x.bin'); p.click('dialog >> text=/^Go on$/'); p.wait_for_timeout(300); ok('Go on leads to the check of the radio', 'First a check that this is the right radio' in p.inner_text('#dlg'), p.inner_text('#dlg')); p.keyboard.press('Escape'); p.evaluate("api('/quit').catch(()=>{})"); s.wait(5); p.close()
     if A:
         subprocess.run([sys.executable, A[0], T + '/mcu.bin', T + '/spi.bin', bins['rt752']], check=True); mcu = bytearray(rd(T + '/mcu.bin')); mcu[0x1fc10] ^= 0xff; mcu[0x1f000] ^= 0; open(T + '/mcu.bin', 'wb').write(mcu)	# something else than the released file
         e = subprocess.Popen([sys.executable, ROOT + '/cps/tests/loader752.py', T + '/spi.bin', T + '/mcu.bin', ROOT + '/cps/radios/rt752.js', T + '/pty.name'], stdout=open(T + '/log', 'w'))
