@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.25 for the Radtel RT-4D
+# KITSUNE v2.26 for the Radtel RT-4D
 
 How the firmware works, for people who want to change it. How to use it is on the
 [front page](https://github.com/DarthShibas/KITSUNE-RT-4D); what each version changed is in `source/HISTORY.md` there.
@@ -119,7 +119,8 @@ radio.
 into the link, with the transmitter off. PTT shares the pin with the cable and counts only when the line is low without a break that a byte has.
 
 Settings: read block `52 4B 53`, write region `A5 00 00`: `KSET`, version 1, the count, two spare bytes, then four bytes a setting: number, 0,
-value (signed, least significant byte first). `boards/rt4d/kitsune_set.c` has the numbers and ranges. Stations: `52 4B 46`, and region `A7`.
+value (signed, least significant byte first). `boards/rt4d/kitsune_set.c` has the numbers and ranges. 43 is the zone the radio
+starts in: 0 All Channels, then the zones that have a channel, in their order. Another one than the radio is in puts it on that zone's first channel. Stations: `52 4B 46`, and region `A7`.
 
 In the codeplug a medium channel is a low one with `M` in its byte 31, so other programs see low.
 

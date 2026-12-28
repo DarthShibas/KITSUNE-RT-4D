@@ -2,6 +2,16 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.68
+
+- **RT-752, MIKA v2.7: a channel can be in two zones**, such as Local and SHTF. It is on the Zones page and beside each channel. Before, putting
+  a channel in a zone took it out of the other one
+- **RT-4D, KITSUNE v2.26: choose the zone the radio starts in**, under Receiving on the Settings page. The RT-752 has the same line
+- Both radios start on a channel of the chosen zone after Write radio, also when the channels in it have changed. On the RT-752 the main screen
+  shows the zone's name instead of its number
+- **RT-4D:** deleting or adding a zone doesn't change which one the radio starts in. If that one is deleted, it is All Channels
+- Tried with all 200 channels of SHTF 200, with the real firmware in emulators, not on real radios yet
+
 ## CPS 2.67
 
 - **SHTF 200 takes over channels you have already.** The same frequency, shift, mode and tones with another name is one channel: it gets the name

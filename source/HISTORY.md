@@ -4,6 +4,12 @@
 What each version changed inside, and what was measured or found out on the way, newest first. Each part describes its own version and may
 be out of date since. How the firmware works now is in [KITSUNE.md](KITSUNE.md); the short list for users is [CHANGELOG.md](../CHANGELOG.md).
 
+## v2.26
+
+**The zone over the cable.** Setting 43 is the zone the radio is in, which is also the one it starts in: 0 All Channels, then the zones with a channel, as
+`codeplug_zone()` counts them. Until now the program could write zones but not choose one. The same number changes nothing. Another one puts the
+selected side on the first channel of that zone, out of the VFO. A number without a zone ends in All Channels (`select_position()`).
+
 ## v2.25
 
 **Scanning keeps the A and B halves.** A scan ended dual watch, so Home went to one large channel. Now the scan runs in the selected half

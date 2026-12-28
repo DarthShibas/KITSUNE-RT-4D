@@ -1,13 +1,12 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.25_RT-4D.bin 219448 0e367f1a34a7fb51af4389a2eb62b4fd99f5b2249984a287b86edc5e919dc4a2 2.47 KITSUNE v2.25
-note rt4d The screen keeps A and B while it scans, and dual watch goes on afterwards
-note rt4d Up and Down while scanning go on in that direction instead of stopping the scan
-note rt4d The squelch works on AM. Before, noise in the air band opened it and held the scan. Confirmed on a real radio
-fw rt752 MIKA_v2.6_RT-752.bin 122880 276a8b85a5eccb5bcfbcf8a5f4ffd3333932530cc5503a1468a9683ab405c8a7 2.61 MIKA v2.6
-note rt752 Firmware updates need PTT: hold PTT and switch on. Switched on normally, the radio refuses, changes nothing, and says what to do
-note rt752 “Update mode” is gone from the menu, because it worked without PTT. About is number 65 now
-note rt752 Reading and writing channels, and the full backup, still work with the radio switched on normally
-note rt752 Tested in an emulator, not on a real radio yet
+fw rt4d KITSUNE_v2.26_RT-4D.bin 219520 0493261902bf774d4aebf42e82470d64628f06f6b4d03c9adb254dca98c2b77e 2.68 KITSUNE v2.26
+note rt4d KITSUNE CPS can choose the zone the radio starts in: Settings, Receiving, Zone. After Write radio it is on the first channel of that zone
+note rt4d Tried in an emulator with the 200 channels of SHTF 200, not on a real radio yet
+fw rt752 MIKA_v2.7_RT-752.bin 122880 b27985cda3803ed6ca289229024d6ed843aff4408220980fb2a91b6f447555fe 2.68 MIKA v2.7
+note rt752 A channel can be in two zones, such as Local and SHTF. Menu 14 puts it in or takes it out
+note rt752 Switched on, the radio starts on a channel of the zone you chose. An empty zone changes to All channels
+note rt752 The main screen shows the zone's name instead of its number
+note rt752 Tried in an emulator with the 200 channels of SHTF 200, not on a real radio yet
 fw rt890 MIKA_v3.13_RT-890.bin 60416 3f7e6f5ebf1a89a0a9047fb08557cedbbd2a4337dbebab010847001e2b7a5de3 2.41 MIKA v3.13
 note rt890 Tidied up: a message that was never shown is gone. Nothing else changed, so nobody has to update from v3.12
 note rt890 Medium on 70 cm is half of High since v3.12: 1.88 W instead of 2.8 W, measured on a real radio

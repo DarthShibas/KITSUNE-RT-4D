@@ -18,24 +18,29 @@ const tout=s=>{const v=tenc(s);if(!v)return 0xffff;const k=v>>12,x=v&4095;return
 const wx=f=>f>=16237500&&f<=16257500,can=f=>(f>=13600000&&f<17400000||f>=22200000&&f<=22500000||f>=40000000&&f<48000000)&&!wx(f),tunes=f=>f>=1800000&&f<=66000000||f>=84000000&&f<=130000000;
 const air=f=>f>=10800000&&f<13700000;
 function getCh(i){const a=o(i),x=img[a+19],own=(x&0xf0)===0xa0,tx=bcd(a+4),rx=bcd(a),am=own?x>>1&3:0,p=img[a+13]&0x60;
- return{name:gname(a+20,12),rx,tx,perm:(own?x&1:!old25()&&!ham(tx))||!can(tx)?1:0,mode:am===2||!am&&air(rx)?'AM':'FM',narrow:!(img[a+13]&16),rxt:tin(rd16(a+8)),txt:tin(rd16(a+10)),high:!!(p&0x20),mid:p===0x40,scan:!!(img[a+14]&8),zone:own&&img[a+17]<=NZ?img[a+17]:0}}
+ return{name:gname(a+20,12),rx,tx,perm:(own?x&1:!old25()&&!ham(tx))||!can(tx)?1:0,mode:am===2||!am&&air(rx)?'AM':'FM',narrow:!(img[a+13]&16),rxt:tin(rd16(a+8)),txt:tin(rd16(a+10)),high:!!(p&0x20),mid:p===0x40,scan:!!(img[a+14]&8),...(own?two(img[a+17]):{zone:0,zone2:0})}}
+// A channel's zones are in one byte: up to v2.6 one, since v2.7 a second one in its upper half
+const two=b=>{const x=b&15,y=b>>4,p=x<=NZ?x:0,q=y<=NZ&&y!==p?y:0;return{zone:p||q,zone2:p?q:0}};
+const inZone=(c,z)=>c.zone===z||c.zone2===z,leave=(c,z)=>{if(c.zone===z){c.zone=c.zone2||0;c.zone2=0}else if(c.zone2===z)c.zone2=0};
+// false: it is in two others already. Before v2.7 the new zone takes the place of the old one
+const enter=(c,z)=>{if(inZone(c,z))return true;if(!c.zone||!has27())c.zone=z;else if(!c.zone2)c.zone2=z;else return false;return true};
 function setCh(i,c){const a=o(i);if(!hasCh(i)){img.fill(0,a,a+20);img[a+12]=0x80}
  wbcd(a,c.rx);wbcd(a+4,c.tx||c.rx);wr16(a+8,tout(c.rxt));wr16(a+10,tout(c.txt));
  img[a+13]=img[a+13]&0x8f|(c.high?0x20:c.mid?0x40:0)|(c.narrow?0:16);img[a+14]=img[a+14]&0xf7|(c.scan?8:0);
- const auto=air(c.rx)?'AM':'FM';img[a+17]=c.zone>0&&c.zone<=NZ?c.zone:0;img[a+19]=0xa0|(c.perm===1||!c.tx?1:0)|(c.mode===auto?0:c.mode==='AM'?4:2);pname(a+20,12,c.name||'',32)}
+ const auto=air(c.rx)?'AM':'FM';{const z=c.zone>0&&c.zone<=NZ?c.zone:0,y=c.zone2>0&&c.zone2<=NZ&&c.zone2!==z&&has27()?c.zone2:0;img[a+17]=z?z|y<<4:y}img[a+19]=0xa0|(c.perm===1||!c.tx?1:0)|(c.mode===auto?0:c.mode==='AM'?4:2);pname(a+20,12,c.name||'',32)}
 const delCh=i=>img.fill(255,o(i),o(i)+32);
 const own=i=>{const a=o(i);if(i>=OLD&&img[a]!==255&&!mine(a))img[a+19]=0xa0};	// up there a channel needs MIKA's mark
 const swapCh=(a,b)=>{const t=img.slice(o(a),o(a)+32);img.copyWithin(o(a),o(b),o(b)+32);img.set(t,o(b));own(a);own(b)};
 const strange=d=>{for(let i=0;i<12;i++){const e=d.subarray(BASE+32*i,BASE+32*i+32);if((e[19]&0xf0)!==0xa0&&!e.every(x=>x===255)&&!e.every(x=>x===0))return true}return false};	// something of the factory's is there
 /* ---------- zones ---------- */
 const isNew=d=>ZMARK.every((x,i)=>d[ZN+i]===x)&&d[ZN+7]===0,mark9=d=>{if(!isNew(d)){d.fill(0,ZN,ZN+ZLEN);d.set(ZMARK,ZN)}return d};
-const zname=z=>gname(ZN+8+12*(z-1),12)||'Zone '+z,inZ=z=>all(NCH,i=>hasCh(i)&&getCh(i).zone===z);
+const zname=z=>gname(ZN+8+12*(z-1),12)||'Zone '+z,inZ=z=>all(NCH,i=>hasCh(i)&&inZone(getCh(i),z));
 function zones(m){mark9(img);
  page(m,el('h2',{textContent:'Zones'}),
-  el('p',{textContent:'A zone is a group of channels, such as Local, Travel or Air. Choose a zone on the radio, and the round pad, the knob, the channel list and the scan stay inside it. Typing a channel number always works. A channel can be in one zone.'}),
+  el('p',{textContent:'A zone is a group of channels, such as Local, Travel or Air. Choose a zone on the radio, and the round pad, the knob, the channel list and the scan stay inside it. Typing a channel number always works. '+(has27()?'A channel can be in two zones.':'A channel can be in one zone; with MIKA v2.7 in two.')}),
   ...[...Array(NZ).keys()].map(k=>k+1).flatMap(z=>{const L=inZ(z);return[el('h2',{textContent:`${z}  ${zname(z)}  (${L.length})`}),el('fieldset',{},...field('Name',inp(gname(ZN+8+12*(z-1),12),v=>{pname(ZN+8+12*(z-1),12,v,0);touch();draw()},{maxLength:12,placeholder:'Zone '+z})),
    ...field('Channels, such as 1-20, 35',inp(ranges(L),v=>{const S=slots(v,NCH);if(!S)return false;
-    for(const i of all(NCH,hasCh)){const c=getCh(i);if(S.has(i)!==(c.zone===z)&&(S.has(i)||c.zone===z)){c.zone=S.has(i)?z:0;setCh(i,c)}}touch();draw()})))]}),
+    let full=0;for(const i of all(NCH,hasCh)){const c=getCh(i),is=inZone(c,z);if(S.has(i)===is)continue;if(is)leave(c,z);else if(!enter(c,z)){full++;continue}setCh(i,c)}touch();draw();if(full)say(`${full} channel${full>1?'s are':' is'} in two other zones already.`)})))]}),
   el('p',{className:'note',textContent:'No channel needs a zone. On the radio, hold the right yellow key for the list of zones: All channels is always at the top.'}))}
 /* ---------- MIKA's settings ---------- */
 // Kept in two copies that MIKA writes in turn, with a checksum. In the image: the newer one, behind the channels.
@@ -45,7 +50,7 @@ const send=d=>word(d,0)===MAG?148:word(d,0)===MAG4?120:word(d,0)===MAG3?102:0;	/
 const msum=d=>{let c=0x5aa5;for(let i=0,n=send(d);i<n;i++)c=((c<<1|c>>15)&0xffff)+d[i]&0xffff;return c},seal=d=>{const c=msum(d),n=send(d);d[n]=c&255;d[n+1]=c>>8};
 const mok=d=>d.length===MLEN&&send(d)>0&&msum(d)===(d[send(d)]|d[send(d)+1]<<8),mseq=d=>d[4]|d[5]<<8;
 const newest=(a,b)=>mok(a)&&mok(b)?((mseq(b)-mseq(a)&0xffff)-1<0x7fff&&mseq(a)!==mseq(b)?b:a):mok(a)?a:mok(b)?b:new Uint8Array(MLEN).fill(255);
-const hasSet=()=>img.length===IMG&&send(ms(img))>0,hasBtn=()=>hasSet()&&rd32(MS)===MAG,has6=()=>hasBtn()&&img[MS+REV]>0,has8=()=>hasBtn()&&img[MS+REV]>1,has14=()=>hasBtn()&&img[MS+REV]>2,has15=()=>hasBtn()&&img[MS+REV]>3,has19=()=>hasBtn()&&img[MS+REV]>4,has20=()=>hasBtn()&&img[MS+REV]>5,has22=()=>hasBtn()&&img[MS+REV]>6,has25=()=>hasBtn()&&img[MS+REV]>7;
+const hasSet=()=>img.length===IMG&&send(ms(img))>0,hasBtn=()=>hasSet()&&rd32(MS)===MAG,has6=()=>hasBtn()&&img[MS+REV]>0,has8=()=>hasBtn()&&img[MS+REV]>1,has14=()=>hasBtn()&&img[MS+REV]>2,has15=()=>hasBtn()&&img[MS+REV]>3,has19=()=>hasBtn()&&img[MS+REV]>4,has20=()=>hasBtn()&&img[MS+REV]>5,has22=()=>hasBtn()&&img[MS+REV]>6,has25=()=>hasBtn()&&img[MS+REV]>7,has27=()=>hasBtn()&&img[MS+REV]>8;
 // A channel nobody has chosen for: up to v2.4 it transmits, since v2.5 only inside the ham bands and GMRS
 const old25=()=>hasSet()&&!has25();
 const ms=d=>d.slice(MS,FMA);
@@ -131,12 +136,16 @@ function setPlan(old){const o=ms(old);if(!hasSet()||!mok(o))return[];const w=o.s
  const six=o[REV]>0,rev=o[REV]<200?o[REV]:0,top=rev>2?23:18+rev;
  if(full&&hasBtn()){L.push([6,28],[BT,BT+NB]);if(six&&has6())L.push([28,32]);if(o[REV]>1&&has8())L.push([FMP,FMP+20]);if(rev>2&&has14())L.push([BT+NB,BT+NB+(rev>5&&has20()?4:3)])}else L.push([6,26]);	// older ones have other buttons and fewer choices for the side keys
  for(const[a,b]of L)for(let i=a;i<b;i++){let v=mine[i];if(i===BT+NB+3&&(rev<7||!has22()))v=v&1|o[i]&2;const max=i<32?(i===14||i===15)?full?top:14:LIMITS[i-6]:i>=BT&&i<BT+NB?top:i>=BT+NB&&i<BT+NB+4?LIMEX[i-BT-NB]:255;if(v<=max)w[i]=v}
+ // Another zone chosen here: the side in use goes to channels, and MIKA v2.7 starts on one of that zone
+ if(six&&has6()&&rev>8&&w[28]&&w[28]!==o[28])w[36+(o[38]&1)]=1;
  const same=d=>L.every(([a,b])=>eq(w.subarray(a,b),d.subarray(a,b)));if(same(o))return[];
  let q=mseq(o);return[{name:'Settings and buttons',size:1024,write:async()=>{q=q+1&0xffff;w[4]=q&255;w[5]=q>>8;seal(w);const b=new Uint8Array(1024).fill(255);b.set(w.subarray(0,send(w)+2));await wr(0x40000+MADR+(q&1)*0x1000,b)},good:now=>same(ms(now))}]}
 const sector=(m,q)=>{const w=new Uint8Array(4096).fill(255);for(let i=0;i<128&&q*128+i<NCH;i++){const a=o(q*128+i);w.set(m.subarray(a,a+32),32*i)}return w};
 const put=(at,w,a,b)=>(async()=>{for(let i=0;i<w.length;i+=1024){step('Writing…',a+(b-a)*i/w.length);await wr(0x40000+at+i,w.subarray(i,i+1024))}})();
-function plan(old){if(isNew(old)){const zn=new Uint8Array(1024).fill(255);zn.set((isNew(img)?img:old).subarray(ZN,ZN+ZLEN));zn.set((has15()?img:old).subarray(FMA,IMG),ZLEN);const zw=m=>eq(zn.subarray(0,ZLEN),m.subarray(ZN,ZN+ZLEN))&&eq(zn.subarray(ZLEN,ZLEN+FLEN),m.subarray(FMA,IMG));
-  return[...[...[...Array(8).keys()].map(q=>{const w=sector(img,q);return{name:`Channels ${q*128+1} to ${Math.min(NCH,q*128+128)}`,size:4096,same:eq(w,sector(old,q)),write:(a,b)=>put(LIST+q*4096,w,a,b),good:now=>eq(w,sector(now,q))}}),
+function plan(old){if(isNew(old)){
+  const src=img.slice();if(!(old[MS+REV]>8&&old[MS+REV]<200))for(let i=0;i<NCH;i++){const a=o(i)+17;if(mine(o(i))&&src[a]>15)src[a]&=15}	// before v2.7 a channel has one zone
+  const zn=new Uint8Array(1024).fill(255);zn.set((isNew(img)?img:old).subarray(ZN,ZN+ZLEN));zn.set((has15()?img:old).subarray(FMA,IMG),ZLEN);const zw=m=>eq(zn.subarray(0,ZLEN),m.subarray(ZN,ZN+ZLEN))&&eq(zn.subarray(ZLEN,ZLEN+FLEN),m.subarray(FMA,IMG));
+  return[...[...[...Array(8).keys()].map(q=>{const w=sector(src,q);return{name:`Channels ${q*128+1} to ${Math.min(NCH,q*128+128)}`,size:4096,same:eq(w,sector(old,q)),write:(a,b)=>put(LIST+q*4096,w,a,b),good:now=>eq(w,sector(now,q))}}),
    {name:'Zone names and FM stations',size:1024,same:zw(old),write:(a,b)=>put(LZ,zn,a,b),good:zw}].filter(t=>!t.same),...setPlan(old)]}
  if(all(NCH,hasCh).some(i=>i>=WAS))throw new Err('The firmware on this radio has 512 channels. Install MIKA v0.6 first (Firmware page), then there is room for 999. Nothing was changed.');
  const want=img.slice();want.set(old.subarray(SET,BASE),SET);
@@ -164,13 +173,14 @@ addRadio({id:'rt752',name:'Radtel RT-752',short:'RT-752',nch:NCH,nameLen:12,ext:
  blank(){return mark9(new Uint8Array(IMG).fill(255))},parse,build,summary:()=>`${all(NCH,hasCh).length} channels.`,
  hasCh,getCh,setCh,delCh,swapCh,dupCh(i,j){img.copyWithin(o(j),o(i),o(i)+32);own(j)},
  sets:()=>[...Array(NZ).keys()].map(z=>({name:zname(z+1),m:inZ(z+1)})).filter(z=>z.m.length),names:()=>['',''],byName(){},dmrRows:()=>[],
- side(c,up){return[el('fieldset',{},...field('Zone',sl(c.zone||0,[[0,'None'],...[...Array(NZ).keys()].map(z=>[z+1,`${z+1}  ${zname(z+1)}`])],v=>{c.zone=+v;up()})))]},
+ side(c,up){return[el('fieldset',{},...field('Zone',sl(c.zone||0,[[0,'None'],...[...Array(NZ).keys()].map(z=>[z+1,`${z+1}  ${zname(z+1)}`])],v=>{const n=+v;if(!n){c.zone=c.zone2||0;c.zone2=0}else{if(c.zone2===n)c.zone2=0;c.zone=n}up()})),
+  ...(has27()&&c.zone?field('Second zone',sl(c.zone2||0,[[0,'None'],...[...Array(NZ).keys()].map(z=>z+1).filter(z=>z!==c.zone).map(z=>[z,`${z}  ${zname(z)}`])],v=>{c.zone2=+v;up()})):[]))]},
  notes(c){const n=[];if(!tunes(c.rx))n.push('This radio receives 18 to 660 and 840 to 1300 MHz.');if(c.tx&&!can(c.tx))n.push(wx(c.tx)?'Weather channels are receive only.':'MIKA transmits on 136 to 174, 222 to 225 and 400 to 480 MHz only, so this one is receive only.');if(c.mode==='AM')n.push('AM is receive only.');if(c.perm===1&&can(c.tx||0))n.push('“Receive only” is kept in a byte that MIKA reads. Radtel’s own firmware ignores it and would transmit.');return n},
  fit(c){if(!['FM','AM'].includes(c.mode))return c.mode+', which this radio can’t do';if(!tunes(c.rx))return'outside this radio’s range';return{...c,name:plain(c.name).slice(0,12).trimEnd()}},
- picker(){let z=0;return{el:el('fieldset',{},...field('Zone',sl(0,[[0,'None'],...[...Array(NZ).keys()].map(k=>[k+1,`${k+1}  ${zname(k+1)}`])],v=>{z=+v}))),say:'Choose a zone for them if you like.',done(L){if(z)for(const i of L){const c=getCh(i);c.zone=z;setCh(i,c)}}}},problems:()=>[],askWrite:async()=>'channels',hello,bye,readAll,plan,
+ picker(){let z=0;return{el:el('fieldset',{},...field('Zone',sl(0,[[0,'None'],...[...Array(NZ).keys()].map(k=>[k+1,`${k+1}  ${zname(k+1)}`])],v=>{z=+v}))),say:'Choose a zone for them if you like.',done(L){if(z)for(const i of L){const c=getCh(i);if(enter(c,z))setCh(i,c)}}}},problems:()=>[],askWrite:async()=>'channels',hello,bye,readAll,plan,
  memory:{size:0x440000,unit:1024,/* nothing is between the program memory and the flash chip */read:async i=>i>=128&&i<256?new Uint8Array(1024).fill(255):rd(i*1024,1024),say:'This reads everything: the firmware that is on the radio now, calibration, settings, channels, pictures and voice. It takes about 10 minutes. The same file brings the old firmware back.'},
  who,
- fw:{name:'MIKA v2.6',file:'MIKA_v2.6_RT-752.bin',news:["Firmware updates need PTT: hold PTT and switch on. Switched on normally, the radio refuses, changes nothing, and says what to do", "“Update mode” is gone from the menu, because it worked without PTT. About is number 65 now", "Reading and writing channels, and the full backup, still work with the radio switched on normally", "Tested in an emulator, not on a real radio yet"],check,write,enter:'Switch the radio off, hold PTT and switch it on, as on all MIKA and KITSUNE radios. The screen says FIRMWARE UPDATE (v2.2 and older: UPDATE MODE). Then let go and install; the screen goes dark once the update begins. Switched on normally, MIKA refuses an update (since v2.6). With MIKA v1.9 or older, or Radtel’s firmware, just switch it on normally. Only if the radio doesn’t start or doesn’t answer: hold PTT and both side keys while switching on. The screen stays dark.',
+ fw:{name:'MIKA v2.7',file:'MIKA_v2.7_RT-752.bin',news:["A channel can be in two zones, such as Local and SHTF. Menu 14 puts it in or takes it out", "Switched on, the radio starts on a channel of the zone you chose. An empty zone changes to All channels", "The main screen shows the zone's name instead of its number", "Tried in an emulator with the 200 channels of SHTF 200, not on a real radio yet"],check,write,enter:'Switch the radio off, hold PTT and switch it on, as on all MIKA and KITSUNE radios. The screen says FIRMWARE UPDATE (v2.2 and older: UPDATE MODE). Then let go and install; the screen goes dark once the update begins. Switched on normally, MIKA refuses an update (since v2.6). With MIKA v1.9 or older, or Radtel’s firmware, just switch it on normally. Only if the radio doesn’t start or doesn’t answer: hold PTT and both side keys while switching on. The screen stays dark.',
   about:['MIKA is a firmware for the RT-752 written from scratch. It doesn’t change Radtel’s channel lists or settings, nor the calibration.',
    'It has one list of 999 channels for both sides, zones, a spectrum by band where Up and Down go from signal to signal, FM radio with RDS and 40 stations, weather radio with alert, a recorder for the calls you receive, VOX, frequency copy, DTMF codes and twelve color themes. Low is 1 W, Medium half of High, High all the radio has.',
    'Hold MENU on the radio to see what each key does when it is held.',

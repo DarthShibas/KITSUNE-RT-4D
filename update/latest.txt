@@ -1,13 +1,12 @@
 KITSUNE-CPS-UPDATE 1
-version 2.67
-bundle KITSUNE-CPS-2.67.bundle 1273402 c0acb330c289bb8a433c55b5de0914ca94b370132dcea3acee98be7aa3a09387
-fw rt4d KITSUNE v2.25
-fw rt752 MIKA v2.6
+version 2.68
+bundle KITSUNE-CPS-2.68.bundle 1275811 5043b350e409ed331aa79be84858d674d49fdc09eba247f0483b0115b1bfdec7
+fw rt4d KITSUNE v2.26
+fw rt752 MIKA v2.7
 fw rt890 MIKA v3.13
 fw uv60d KITSUNE v2.21
-note SHTF 200 takes over channels you have already. The same frequency, shift, mode and tones with another name is one channel: it gets the name and the rest from the list, so that the radio matches the PDF, and nothing is in it twice
-note Such a channel keeps its slot, zone, scan setting and power. Only GMRS channels get the power of the list. A channel you allowed to transmit may still do so if the list has a transmit frequency, and becomes receive only if the list says "listen only"
-note Before it adds anything it shows what changes: which name becomes which. Undo takes it all back
-note Adding SHTF 200 again after the list was updated brings the radio up to date
-note Channels with another tone are other channels and stay as they are. The other ready-made lists leave out what is in the radio, as before
-note Tried in the program with all twelve radios, not on a real one
+note RT-752, MIKA v2.7: a channel can be in two zones, such as Local and SHTF. It is on the Zones page and beside each channel. Before, putting a channel in a zone took it out of the other one
+note RT-4D, KITSUNE v2.26: choose the zone the radio starts in, under Receiving on the Settings page. The RT-752 has the same line
+note Both radios start on a channel of the chosen zone after Write radio, also when the channels in it have changed. On the RT-752 the main screen shows the zone's name instead of its number
+note RT-4D: deleting or adding a zone doesn't change which one the radio starts in. If that one is deleted, it is All Channels
+note Tried with all 200 channels of SHTF 200, with the real firmware in emulators, not on real radios yet
