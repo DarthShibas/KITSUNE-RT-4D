@@ -35,6 +35,7 @@ try:
             ok('  a file gives everything back', G[0]); ok('  a CSV gives everything back', G[1]); ok('  no other radio takes the file', G[2] == '', G[2])
             if r != 'rt4d': ok('  a file of zeros is refused', G[3] == 'false,false', G[3])	# .4rdmf has nothing to know it by
             p.evaluate('dirty=false')
+        a = p.locator('header a'); ok('Buy me a Coffee: the owner’s page, in a tab of its own', a.count() == 1 and a.get_attribute('href') == 'https://buymeacoffee.com/hYv08Ux8lV' and a.get_attribute('target') == '_blank' and 'noopener' in a.get_attribute('rel'))
         ok('no errors on the page', not errs, errs); b.close()
 finally: S.kill()
 sys.exit(bad > 0)

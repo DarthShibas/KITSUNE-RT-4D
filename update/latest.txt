@@ -1,13 +1,8 @@
 KITSUNE-CPS-UPDATE 1
-version 2.70
-bundle KITSUNE-CPS-2.70.bundle 1326337 6b5325b67495286410f0d30f660ec63d9ef91411aae6da41a131c956fda2a130
+version 2.71
+bundle KITSUNE-CPS-2.71.bundle 1326650 c7cc5b52f025a59854b16213037f03f8e84ebf952022809a67d2669dea299659
 fw rt4d KITSUNE v2.26
 fw rt752 MIKA v2.7
 fw rt890 MIKA v3.13
 fw uv60d KITSUNE v2.21
-note A firmware update shows as soon as you choose the radio. The menu of radios names it, such as "Radtel RT-752: update to MIKA v2.7", and a line under the pages says which version is out and which one your radio has. Show the update opens the Firmware page
-note The Firmware page starts with the answer: "Update available" with what is new and one button that gets the file and installs it, or "Your radio is up to date"
-note The program remembers which firmware is on each radio: what it installed, what the radio tells, and what you say. The UV60D tells its version when it is connected, the RT-752 with Check radio. The RT-4D and the RT-890 can't tell it, so the program asks once and says where the radio shows it
-note New button Call Sign Lookup at the top right: name, license, address and grid square of a ham, from the free callbook HamDB.org. Only the call sign is sent. GMRS call signs aren't in it, and the program says where to find those
-note Check radio is quicker when the RT-4D is on the RT-890's page or the other way round, and names the right radio. Before, the RT-4D got no answer there
-note The firmware versions were read from the four real firmware files in emulators, and a whole update was tried there. The lookup was tried with a stand-in for HamDB.org. Neither was tried on a real radio or with the real site yet
+note New link Buy me a Coffee at the top right, for everybody who would like to support this work. It opens the owner's page on buymeacoffee.com in a tab of its own

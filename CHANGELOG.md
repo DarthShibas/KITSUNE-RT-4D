@@ -2,6 +2,10 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.71
+
+- **New link Buy me a Coffee** at the top right, for everybody who would like to support this work. It opens the owner's page on buymeacoffee.com in a tab of its own
+
 ## CPS 2.70
 
 - **A firmware update shows as soon as you choose the radio.** The menu of radios names it, such as "Radtel RT-752: update to MIKA v2.7", and a line under the pages says which version

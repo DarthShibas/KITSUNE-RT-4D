@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.70, and KITSUNE v2.26 for the Radtel RT-4D
+# KITSUNE CPS 2.71, and KITSUNE v2.26 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -53,17 +53,9 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.70
+## New in CPS 2.71
 
-- **A firmware update shows as soon as you choose the radio.** The menu of radios names it, such as "Radtel RT-752: update to MIKA v2.7", and a line under the pages says which version
-  is out and which one your radio has. **Show the update** opens the Firmware page
-- **The Firmware page starts with the answer:** "Update available" with what is new and one button that gets the file and installs it, or "Your radio is up to date"
-- The program remembers which firmware is on each radio: what it installed, what the radio tells, and what you say. The UV60D tells its version when it is connected, the RT-752 with
-  Check radio. The RT-4D and the RT-890 can't tell it, so the program asks once and says where the radio shows it
-- **New button Call Sign Lookup** at the top right: name, license, address and grid square of a ham, from the free callbook HamDB.org. Only the call sign is sent.
-  GMRS call signs aren't in it, and the program says where to find those
-- **Check radio is quicker** when the RT-4D is on the RT-890's page or the other way round, and names the right radio. Before, the RT-4D got no answer there
-- The firmware versions were read from the four real firmware files in emulators, and a whole update was tried there. The lookup was tried with a stand-in for HamDB.org. Neither was tried on a real radio or with the real site yet
+- **New link Buy me a Coffee** at the top right, for everybody who would like to support this work. It opens the owner's page on buymeacoffee.com in a tab of its own
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) describes the RT-4D firmware.
 
@@ -71,8 +63,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.70.dmg](downloads/KITSUNE-CPS-2.70.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.70-mac.zip](downloads/KITSUNE-CPS-2.70-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.71.dmg](downloads/KITSUNE-CPS-2.71.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.71-mac.zip](downloads/KITSUNE-CPS-2.71-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.26_RT-4D.bin](firmware/KITSUNE_v2.26_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
