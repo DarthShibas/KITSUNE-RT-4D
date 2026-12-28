@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.50, and KITSUNE v2.21 for the Radtel RT-4D
+# KITSUNE CPS 2.51, and KITSUNE v2.21 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -23,6 +23,7 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - The **UV-13 Pro V2** too, with its maker's firmware: channels and settings, not its buttons and FM stations
 - Channels, zones, 40 FM stations with names, and for DMR the talkgroups and contacts
 - **CSV files** for channels, also from CHIRP, and for FM stations, to take a list from one radio to the others
+- **Backups… at the top:** every write saves what was on the radio first, and one click brings it back
 - **Full backup and firmware install**, with the steps for the radio you chose. Before it installs, it asks the radio which one it is, and
   stops when it is another one
 - **Newer firmware for each radio** with one button on its Firmware page, and an Update button for the program itself
@@ -40,18 +41,14 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.50
+## New in CPS 2.51
 
-- **RT-890, MIKA v3.11:** the green flash every 5 seconds in standby can be switched off, on the Settings page or in menu 84 of the radio
-- **Copy from another radio:** the button is always there now. Without the other radio's channels open, as after a start, it takes them from a
-  file or a backup
-- **An empty radio after a write that broke off:** when Read radio finds no channels, the program says where the copy from before the write is
+- **Backups… at the top** lists the copies this program made of the radio, the newest first, with the number of channels in each. Open one and
+  choose Write radio, and it is back on the radio. No Finder needed: a double click there says that the disk image is damaged, because macOS
+  takes .img files for disks
+- **Copy from another radio** has the same list, for the backups of the other radios
+- **An empty radio after a write that broke off:** Read radio leads straight to that list
 - Tried with emulated radios
-
-Firmware since then, on the Firmware page of the program:
-
-- **RT-4D, KITSUNE v2.21:** finer steps for Low on 70 cm and GMRS, and a second range with EXIT, because one step could jump from 0.11 to 1.58 W.
-  What was saved with v2.20 stays
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -59,8 +56,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.50.dmg](downloads/KITSUNE-CPS-2.50.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.50-mac.zip](downloads/KITSUNE-CPS-2.50-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.51.dmg](downloads/KITSUNE-CPS-2.51.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.51-mac.zip](downloads/KITSUNE-CPS-2.51-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.21_RT-4D.bin](firmware/KITSUNE_v2.21_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.

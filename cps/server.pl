@@ -284,6 +284,17 @@ sub handle {
 		print {$h} $body; close $h or return fail($c, "Couldn't save the backup: $!");
 		return reply($c, '200 OK', 'text/plain', "$store/$name");
 	}
+	if ($path eq '/backups') {	# their names, the newest first
+		opendir my $d, $store or return reply($c, '200 OK', 'text/plain', '');
+		my %t = map { $_ => (stat "$store/$_")[9] // 0 } grep { /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,79}$/ && -f "$store/$_" } readdir $d;
+		return reply($c, '200 OK', 'text/plain', join("\n", map { (-s "$store/$_" || 0) . " $_" } sort { $t{$b} <=> $t{$a} || $b cmp $a } keys %t));
+	}
+	if ($path eq '/restore') {	# one of them, for the page to open
+		my $name = arg($q, 'name');
+		return fail($c, 'bad name') unless $name =~ /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,79}$/ && -f "$store/$name";
+		my $b = slurp("$store/$name") // return fail($c, "Couldn't open the backup.");
+		return reply($c, '200 OK', 'application/octet-stream', $b);
+	}
 	if ($path eq '/folder') { make_path($store); system('/usr/bin/open', $store) if $mac; return reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/quit') { reply($c, '200 OK', 'text/plain', ''); ser_close(); exit 0 }
 	return reply($c, '404 Not Found', 'text/plain', '');

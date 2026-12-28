@@ -2,6 +2,15 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.51
+
+- **Backups… at the top** lists the copies this program made of the radio, the newest first, with the number of channels in each. Open one and
+  choose Write radio, and it is back on the radio. No Finder needed: a double click there says that the disk image is damaged, because macOS
+  takes .img files for disks
+- **Copy from another radio** has the same list, for the backups of the other radios
+- **An empty radio after a write that broke off:** Read radio leads straight to that list
+- Tried with emulated radios
+
 ## CPS 2.50
 
 - **RT-890, MIKA v3.11:** the green flash every 5 seconds in standby can be switched off, on the Settings page or in menu 84 of the radio
