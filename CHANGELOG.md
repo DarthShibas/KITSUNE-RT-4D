@@ -2,6 +2,14 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.50
+
+- **RT-890, MIKA v3.11:** the green flash every 5 seconds in standby can be switched off, on the Settings page or in menu 84 of the radio
+- **Copy from another radio:** the button is always there now. Without the other radio's channels open, as after a start, it takes them from a
+  file or a backup
+- **An empty radio after a write that broke off:** when Read radio finds no channels, the program says where the copy from before the write is
+- Tried with emulated radios
+
 ## CPS 2.49
 
 - **After a broken-off update:** when the radio waits in its update mode, Install now offers "An update broke off" and goes on from there.

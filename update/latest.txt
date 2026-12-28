@@ -1,10 +1,11 @@
 KITSUNE-CPS-UPDATE 1
-version 2.49
-bundle KITSUNE-CPS-2.49.bundle 730485 97a77087c384f45739c04394a73edeb8623c4871e7c98d183e92c97b4956a8d2
-fw rt4d KITSUNE v2.19
+version 2.50
+bundle KITSUNE-CPS-2.50.bundle 733543 c722fe317299167e697dd4000141b0bb5b4b35d851d8ce8f7ff511e531e161d3
+fw rt4d KITSUNE v2.20
 fw rt752 MIKA v2.3
-fw rt890 MIKA v3.10
-fw uv60d KITSUNE v2.18
-note After a broken-off update: when the radio waits in its update mode, Install now offers "An update broke off" and goes on from there. Before, it only said to switch the radio off and on normally, which a radio with half a firmware can't do
-note UV60D: when an update breaks off, the message says what to choose for the next try
-note Tried with an emulated radio in its update mode
+fw rt890 MIKA v3.11
+fw uv60d KITSUNE v2.19
+note RT-890, MIKA v3.11: the green flash every 5 seconds in standby can be switched off, on the Settings page or in menu 84 of the radio
+note Copy from another radio: the button is always there now. Without the other radio's channels open, as after a start, it takes them from a file or a backup
+note An empty radio after a write that broke off: when Read radio finds no channels, the program says where the copy from before the write is
+note Tried with emulated radios

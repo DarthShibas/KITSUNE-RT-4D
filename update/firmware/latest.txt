@@ -7,9 +7,8 @@ fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb87
 note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
 note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE
 note rt752 Tried in an emulator, not on a real radio yet
-fw rt890 MIKA_v3.10_RT-890.bin 60416 087ddd00a36d64d6ca8fbfa18a1f4dd0c4665630d5e65bdd28facccba37dd278 2.41 MIKA v3.10
-note rt890 Repaired: Write radio could break off with "The radio didn't confirm a block". The radio lost bytes while it drew the PC LINK screen again
-note rt890 A byte lost on the way no longer spoils the write
-note rt890 Tried in an emulator that loses bytes the same way, not on a real radio yet
+fw rt890 MIKA_v3.11_RT-890.bin 60416 33082d2a13ade55dccb1d8a888cc49a10573b13aa8084c462c215419e24a2317 2.41 MIKA v3.11
+note rt890 The green flash every 5 seconds in standby can be switched off: menu 84, Standby lamp
+note rt890 Tried in an emulator, not on a real radio yet
 fw uv60d KITSUNE_v2.19_UV60D.bin 60630 7eb5cbd70609dc6b77e1ac8ffc2d0f932a349cb21696ee462c023a77270d8f89 2.44 KITSUNE v2.19
 note uv60d EXIT leaves the weather channels. EXIT and the weather button go back to the channel or VFO from before

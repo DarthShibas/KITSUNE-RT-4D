@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.49, and KITSUNE v2.20 for the Radtel RT-4D
+# KITSUNE CPS 2.50, and KITSUNE v2.20 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -40,20 +40,13 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.49
+## New in CPS 2.50
 
-- **After a broken-off update:** when the radio waits in its update mode, Install now offers "An update broke off" and goes on from there.
-  Before, it only said to switch the radio off and on normally, which a radio with half a firmware can't do
-- **UV60D:** when an update breaks off, the message says what to choose for the next try
-- Tried with an emulated radio in its update mode
-
-Firmware since then, on the Firmware page of the program:
-
-- **RT-4D, KITSUNE v2.20:** Low can be set with a watt meter for each radio, on its Radio Test page: hold PTT, Up or Down, and MENU saves it. Two radios gave
-  0.86 and 2.9 W with the same setting
-- **RT-4D:** GMRS channels 8 to 14 start with next to nothing until they are set that way, because a second radio gave 2 W there and half a
-  watt is allowed
-- **RT-4D:** the channel's number is under the A or B, so its name has the whole line
+- **RT-890, MIKA v3.11:** the green flash every 5 seconds in standby can be switched off, on the Settings page or in menu 84 of the radio
+- **Copy from another radio:** the button is always there now. Without the other radio's channels open, as after a start, it takes them from a
+  file or a backup
+- **An empty radio after a write that broke off:** when Read radio finds no channels, the program says where the copy from before the write is
+- Tried with emulated radios
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -61,8 +54,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.49.dmg](downloads/KITSUNE-CPS-2.49.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.49-mac.zip](downloads/KITSUNE-CPS-2.49-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.50.dmg](downloads/KITSUNE-CPS-2.50.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.50-mac.zip](downloads/KITSUNE-CPS-2.50-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.20_RT-4D.bin](firmware/KITSUNE_v2.20_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -134,7 +127,7 @@ Buttons page of the CPS changes them.
 | Transmit time limit, light | 3 minutes, 30 seconds |
 | Dual watch, key beep, quiet tail, battery saver | On, where the radio has them |
 | Startup beep, key beep, voice prompts | A switch for each. RT-890: all three. RT-752 and UV60D: both beeps, no voice. RT-4D: makes none of them yet |
-| Scan | Goes on when the signal ends. The lamp flashes meanwhile; "Scan lamp" switches that off |
+| Scan | Goes on when the signal ends. The lamp flashes meanwhile; "Scan lamp" switches that off. RT-890: "Standby lamp" for the flash in standby |
 | VOX, roger beep, weather alert, automatic key lock | Off |
 | FM broadcast | 40 stations with names, 87.5 to 108 MHz. RDS on the RT-752; the FM chips of the other three have none |
 
