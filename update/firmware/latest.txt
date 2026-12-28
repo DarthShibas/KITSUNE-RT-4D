@@ -1,8 +1,8 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.20_RT-4D.bin 218600 f2f60b4fcc92286b02666b8e62a264fee860adace56c7f1778dd8227a02e77e0 2.47 KITSUNE v2.20
-note rt4d Low can be set with a watt meter for each radio: Menu, Radio Test, hold PTT, Up or Down, and MENU saves it. Two radios gave 0.86 and 2.9 W with the same setting
-note rt4d GMRS channels 8 to 14 send next to nothing until they are set that way, because half a watt is the limit and a second radio gave 2 W
-note rt4d The channel's number is under the A or B, so its name has the whole line
+fw rt4d KITSUNE_v2.21_RT-4D.bin 218820 bdfe9ea1f07c283e44063056bf9a1d51b66b6e4d69cec33c559d54bc8bb22284 2.47 KITSUNE v2.21
+note rt4d Finer steps for Low on 70 cm and GMRS, on the Radio Test page, because one step could jump from 0.11 to 1.58 W
+note rt4d EXIT, while PTT is held there, changes to a second range that should rise more gently. Not measured yet
+note rt4d What was saved with v2.20 stays
 fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb872516bf01b9f1f204d337f 2.45 MIKA v2.3
 note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
 note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE

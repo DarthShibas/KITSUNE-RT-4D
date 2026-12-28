@@ -19,6 +19,8 @@ Newest first. What the current version does as a whole is on the [front page](RE
 
 Firmware since then, on the Firmware page of the program:
 
+- **RT-4D, KITSUNE v2.21:** finer steps for Low on 70 cm and GMRS, and a second range with EXIT, because one step could jump from 0.11 to 1.58 W.
+  What was saved with v2.20 stays
 - **RT-4D, KITSUNE v2.20:** Low can be set with a watt meter for each radio, on its Radio Test page: hold PTT, Up or Down, and MENU saves it. Two radios gave
   0.86 and 2.9 W with the same setting
 - **RT-4D:** GMRS channels 8 to 14 start with next to nothing until they are set that way, because a second radio gave 2 W there and half a

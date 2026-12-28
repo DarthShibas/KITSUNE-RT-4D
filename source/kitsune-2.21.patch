@@ -1,11 +1,11 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..67e80cfa5
+index 000000000..6eef31d3a
 --- /dev/null
 +++ b/KITSUNE.md
-@@ -0,0 +1,442 @@
+@@ -0,0 +1,448 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.20 for the Radtel RT-4D
++# KITSUNE v2.21 for the Radtel RT-4D
 +
 +Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 +RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -13,6 +13,12 @@ index 000000000..67e80cfa5
 +
 +**Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 +transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
++
++## New in v2.21
++
++**Finer steps for Low.** On the second radio v2.20 gave 0.11 W with step 19 and 1.58 W with step 20 at 467.6125 MHz: the amplifier starts all at once
++there. The steps on 70 cm and GMRS are half as far apart now, and EXIT, while PTT is held on Radio Test, changes to a second range, B1 to B25, with less
++from the chip and more bias, which should rise more gently. Not measured yet. A step saved with v2.20 is carried over: 19 is 37 now, and 29 is 57.
 +
 +## New in v2.20
 +
@@ -441,7 +447,7 @@ index 000000000..67e80cfa5
 +make BOARD=rt4d
 +```
 +
-+v1.4 to v2.20 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
++v1.4 to v2.21 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 +
 +## Third-party parts
 +
@@ -3030,7 +3036,7 @@ index 000000000..5e59f650d
 +
 +#endif
 diff --git a/boards/rt4d/board.c b/boards/rt4d/board.c
-index c94c3f05d..7ab79162a 100644
+index c94c3f05d..b1e18d085 100644
 --- a/boards/rt4d/board.c
 +++ b/boards/rt4d/board.c
 @@ -1,16 +1,33 @@
@@ -3072,7 +3078,7 @@ index c94c3f05d..7ab79162a 100644
  #include "platform.h"
  
  
-@@ -29,26 +46,171 @@ static const keymap_entry_t keymap[] = {
+@@ -29,26 +46,180 @@ static const keymap_entry_t keymap[] = {
  	{ KEY_9, ACT_DIGIT_9, ACT_DIGIT_9, false, false, '9' },
  	{ KEY_0, ACT_DIGIT_0, ACT_DIGIT_0, false, false, '0' },
  	{ KEY_STAR, ACT_QUICK, ACT_QUICK, false, false, '*' },
@@ -3121,6 +3127,15 @@ index c94c3f05d..7ab79162a 100644
 +	return c.power;
 +}
 +
++static void sb_step(sbuf_t *b, uint8_t step)
++{
++	if (step > 100u) {
++		sb_chr(b, 'B');
++		step = (uint8_t)(step - 100u);
++	}
++	sb_u32(b, step, 1);
++}
++
 +// Menu > Radio Test: each part of the radio in a line, for telling what doesn't answer
 +static bool diag_line(uint8_t i, char *buf, uint8_t len)
 +{
@@ -3155,10 +3170,10 @@ index c94c3f05d..7ab79162a 100644
 +		if (rt4d_power_trial(0, &t)) {
 +			static const char *const group[3] = { "2 m", "70 cm", "GMRS" };
 +			sb_str(&b, group[t.group]);
-+			sb_str(&b, " Low ");
++			sb_str(&b, t.group == 2u ? " <.5W " : " 1W ");
 +			if (t.step != 0u) {
 +				sb_str(&b, "step ");
-+				sb_u32(&b, t.step, 1);
++				sb_step(&b, t.step);
 +			} else {
 +				sb_str(&b, "Up/Down");
 +			}
@@ -3182,12 +3197,12 @@ index c94c3f05d..7ab79162a 100644
 +			if (t.step == 0u) {
 +				sb_str(&b, t.saved != 0u ? "Set: step " : "Not set by meter");
 +				if (t.saved != 0u) {
-+					sb_u32(&b, t.saved, 1);
++					sb_step(&b, t.saved);
 +				}
 +			} else if (t.step == t.saved) {
 +				sb_str(&b, "Saved");
 +			} else {
-+				sb_str(&b, t.group == 2u ? "MENU saves, max 0.5W" : "MENU saves, 1 W");
++				sb_str(&b, t.group != 0u ? "MENU save  EXIT A/B" : "MENU save");
 +			}
 +			return true;
 +		}
@@ -3251,7 +3266,7 @@ index c94c3f05d..7ab79162a 100644
  	.default_brightness = 10,	// the panel is already bright at 10 %
  	.bands = bands,
  	.band_count = sizeof(bands) / sizeof(bands[0]),
-@@ -57,11 +219,16 @@ const board_t board = {
+@@ -57,11 +228,16 @@ const board_t board = {
  	.flash = &rt4d_flash,
  	.power = &rt4d_power,
  	.radio = &rt4d_radio,
@@ -3272,7 +3287,7 @@ index c94c3f05d..7ab79162a 100644
  	.keymap = keymap,
  	.keymap_len = sizeof(keymap) / sizeof(keymap[0]),
  };
-@@ -82,49 +249,210 @@ void board_init(void)
+@@ -82,49 +258,215 @@ void board_init(void)
  {
  	at32_pin_out(GPIOA, AT32_PIN(13), false, false);
  	at32_pin_out(GPIOA, AT32_PIN(14), false, false);
@@ -3460,8 +3475,13 @@ index c94c3f05d..7ab79162a 100644
 +{
 +	kstore_keys_apply();
 +	share_settings();
-+	uint8_t step[4];
-+	memcpy(step, settings_begin()->low_step, sizeof(step));
++	// The last byte says how fine the steps are: 0, from v2.20, half as many up to 29 on 70 cm and GMRS
++	uint8_t step[4], *low = settings_begin()->low_step;
++	for (int g = 1; low[3] == 0u && g < 3; g++) {
++		low[g] = (uint8_t)(low[g] == 0u ? 0u : low[g] <= 29u ? 2u * low[g] - 1u : low[g] + 28u);
++	}
++	low[3] = 1u;
++	memcpy(step, low, sizeof(step));
 +	settings_end(hal_millis());
 +	rt4d_low_steps(step);
 +}
@@ -3711,7 +3731,7 @@ index 000000000..b448c0599
 +}
 diff --git a/boards/rt4d/cal_rt4d.h b/boards/rt4d/cal_rt4d.h
 new file mode 100644
-index 000000000..1bb51f887
+index 000000000..2334f0b0f
 --- /dev/null
 +++ b/boards/rt4d/cal_rt4d.h
 @@ -0,0 +1,26 @@
@@ -3728,11 +3748,11 @@ index 000000000..1bb51f887
 +uint8_t rt4d_cal_level(uint32_t hz, bool high);
 +// The amplifier's bias for low (0), medium (1) and high (2), or for the channels that allow half a watt
 +uint8_t rt4d_cal_drive(uint32_t hz, uint8_t power, bool half_watt);
-+// Radio Test, in radio_rt4d.c: low power by watt meter. dir: a step up (1), down (-1) or none (0), which only says where it is.
++// Radio Test, in radio_rt4d.c: low power by watt meter. dir: a step up (1), down (-1), the other range (3) or none (0), which only says where it is.
 +// False: not transmitting on FM
 +typedef struct {
 +	uint8_t group;		// 0: 2 m, 1: 70 cm, 2: GMRS 8 to 14, half a watt at most
-+	uint8_t step;		// on the air now; 0: the channel's own power
++	uint8_t step;		// on the air now; 0: the channel's own power; from 101: range B
 +	uint8_t saved;		// the one low has; 0: none yet
 +} rt4d_trial_t;
 +bool rt4d_power_trial(int8_t dir, rt4d_trial_t *now);
@@ -10522,7 +10542,7 @@ index 1efb93282..a7843fdd4 100644
  	.battery_pct = battery_pct,
  	.volume = volume,
 diff --git a/boards/rt4d/radio_rt4d.c b/boards/rt4d/radio_rt4d.c
-index f427690c7..3ea69a6e2 100644
+index f427690c7..6526dad02 100644
 --- a/boards/rt4d/radio_rt4d.c
 +++ b/boards/rt4d/radio_rt4d.c
 @@ -1,10 +1,10 @@
@@ -10640,7 +10660,7 @@ index f427690c7..3ea69a6e2 100644
  // The RT-4D's analog front end, as the stock's analog-mode entry writes it. The generic BK4819 power-on table
  // carries the filter set and some of these, but not the VCO/PA bias words this board uses (0x1E, 0x1F, 0x26) and
  // not its front-end switch word (0x33). Without them the receiver is deaf and the PA stays cold.
-@@ -75,583 +109,289 @@ static void analog_setup(void)
+@@ -75,583 +109,307 @@ static void analog_setup(void)
  	bk4819_write(&dev, 0x26, 0x13A0);
  }
  
@@ -10664,7 +10684,9 @@ index f427690c7..3ea69a6e2 100644
 +// at 467.6125 MHz, on two radios: only a meter can tell. On Radio Test, while transmitting, Up and Down go through the steps from
 +// the one in use, and the step is saved for its group: 2 m, 70 cm or the half watt channels. Letting go of PTT without saving
 +// changes nothing. A step means the same on every radio: on 2 m the bias goes from 60 (1) to 152 (24) with the chip's own output
-+// full; on 70 cm from 40 (1) to 96 (29) with the output at 3 of 7, then the output from 4 (30) to 7 (33)
++// full; on 70 cm from 40 (1) to 96 (57) with the output at 3 of 7, then the output from 4 (58) to 7 (61). There the amplifier may start all
++// at once: 0.11 W at a bias of 76 and 1.58 W at 78, on one radio at 467.6125 MHz. So there is a second range, B, with the chip's output
++// at 2 and the bias from 68 (B1) to 164 (B25): less to amplify, and more bias, which should rise more gently
 +enum { LOW_2M, LOW_70CM, LOW_HALF, LOW_GROUPS };
 +static volatile uint8_t low_step[LOW_GROUPS];	// 0: from the factory's table
 +static volatile uint8_t trial;			// 0: the ordinary power
@@ -10700,12 +10722,13 @@ index f427690c7..3ea69a6e2 100644
 +static uint8_t steps_of(uint8_t group)
  {
 -	return rt4d_baseband_audio_pop(ulaw);
-+	return group == LOW_2M ? 24u : group == LOW_70CM ? 33u : 29u;
++	return group == LOW_2M ? 24u : group == LOW_70CM ? 61u : 57u;
  }
++#define RANGE_B		100u		// B1 is 101
++#define RANGE_B_STEPS	25u
  
 -static bool audio_send(const uint8_t *ulaw, uint8_t len, uint8_t *free_out)
-+// The chip's own output, 0 to 7: the same step for both of its stages (0x36 bits 5:3 and 2:0), with the output on
-+static uint16_t chip_output(uint8_t step)
++static bool step_ok(uint8_t group, uint8_t step)
  {
 -	if (rt4d_sim_active()) {
 -		if (free_out != NULL) {
@@ -10716,27 +10739,21 @@ index f427690c7..3ea69a6e2 100644
 -		return true;
 -	}
 -	return rt4d_dmr_audio_send_ex(ulaw, len, free_out);
-+	return (uint16_t)(0x00C0u | (uint16_t)step << 3 | step);
++	return step <= steps_of(group) || (group != LOW_2M && step > RANGE_B && step <= RANGE_B + RANGE_B_STEPS);
  }
  
 -static bool audio_query(bool mode2400, uint8_t *free_out)
-+// The transmitter's level (0x36): the amplifier's bias in the high byte, four times the factory's level for high, and the
-+// chip's own output on in the low one: full, but 3 of 7 for low on 70 cm and for the half watt, where the bias alone can't go
-+// down far enough. Without the factory's table: a level about half of what it usually has for low power, on every setting
-+#define WEAK_OUTPUT	3u
-+static uint16_t step_word(uint8_t group, uint8_t step)
++// The chip's own output, 0 to 7: the same step for both of its stages (0x36 bits 5:3 and 2:0), with the output on
++static uint16_t chip_output(uint8_t step)
  {
 -	if (rt4d_sim_active()) {
 -		if (free_out != NULL) {
 -			*free_out = 127u;
 -		}
 -		return true;
-+	if (group == LOW_2M) {
-+		return (uint16_t)((56u + 4u * step) << 8 | chip_output(7u));
- 	}
+-	}
 -	return rt4d_dmr_audio_query_free(mode2400, free_out);
-+	return step <= 29u ? (uint16_t)((38u + 2u * step) << 8 | chip_output(WEAK_OUTPUT))
-+			   : (uint16_t)(96u << 8 | chip_output((uint8_t)(WEAK_OUTPUT + step - 29u)));
++	return (uint16_t)(0x00C0u | (uint16_t)step << 3 | step);
  }
  
 -static const rt4d_audio_hal_ops_t audio_hal_ops = {
@@ -10749,33 +10766,29 @@ index f427690c7..3ea69a6e2 100644
 -// SRAM has no room for the IMBE state beside the rest of the radio. Storage jobs and writes that need the buffer
 -// wait (storage_buffer_busy) until P25 ends and releases it.
 -static void *p25_voice_acquire(size_t *len)
-+static uint16_t level_word(uint32_t hz, uint8_t power)
++// The transmitter's level (0x36): the amplifier's bias in the high byte, four times the factory's level for high, and the
++// chip's own output on in the low one: full, but 3 of 7 for low on 70 cm and for the half watt, where the bias alone can't go
++// down far enough. Without the factory's table: a level about half of what it usually has for low power, on every setting
++#define WEAK_OUTPUT	3u
++static uint16_t step_word(uint8_t group, uint8_t step)
  {
 -	uint8_t *mem = storage_buffer_acquire();
 -
 -	if (mem != NULL && len != NULL) {
 -		*len = STORAGE_SECTOR;
-+	uint8_t g = low_group(hz);
-+	bool low = power == 0u || g == LOW_HALF;
-+	if (low && low_step[g] != 0u) {
-+		return step_word(g, low_step[g]);
++	if (group == LOW_2M) {
++		return (uint16_t)((56u + 4u * step) << 8 | chip_output(7u));
  	}
 -	return mem;
-+	return (uint16_t)((uint16_t)rt4d_cal_drive(hz, power, g == LOW_HALF) << 8 | chip_output(low && g != LOW_2M ? WEAK_OUTPUT : 7u));
- }
- 
+-}
+-
 -static void p25_voice_release(void)
-+void rt4d_low_steps(const uint8_t *step)
- {
+-{
 -	storage_buffer_release();
-+	for (uint8_t g = 0; g < LOW_GROUPS; g++) {
-+		low_step[g] = step[g] <= steps_of(g) ? step[g] : 0u;
-+	}
- }
- 
+-}
+-
 -static void init(void)
-+static void amp_on(uint32_t hz, uint8_t power)
- {
+-{
 -	rt4d_audio_hal_bind(&audio_hal_ops);
 -#if CONFIG_AIR && (CONFIG_P25 || CONFIG_NXDN)
 -	rt4d_air_set_rx_tap(vfo_air_tap, NULL);
@@ -10811,17 +10824,8 @@ index f427690c7..3ea69a6e2 100644
 -#if defined(RT4D_BB_PROBE)
 -	probe_at_ms = hal_millis() - 25000u;	// first probe ~5 s after boot, then every 30 s
 -#endif
-+	uint16_t path = FRONT_NONE | (hz < FRONT_BORDER ? FRONT_TX_VHF : FRONT_TX_UHF);
-+	rt4d_tx_band(hz);
-+	bk4819_write(&dev, 0x33, path);
-+	bk4819_write(&dev, 0x33, path | FRONT_AMP);
-+	bk4819_write(&dev, 0x36, level_word(hz, power));
-+	air_hz = hz;
-+	air_power = power;
-+	trial = 0u;
-+	trial_on_air = 0u;
- }
- 
+-}
+-
 -static bool dmr_on;
 -
 -// ---------------------------------------------------------------------------------------------------------------
@@ -10842,47 +10846,37 @@ index f427690c7..3ea69a6e2 100644
 -static uint32_t vfo_notice_ms;
 -
 -static uint8_t vfo_notice_code(uint8_t mode)
-+static uint16_t air_word(uint8_t t)
- {
+-{
 -	switch (mode) {
 -	case RT4D_VFO_MODE_YSF: return RADIO_VFO_DETECT_YSF;
 -	case RT4D_VFO_MODE_M17: return RADIO_VFO_DETECT_M17;
 -	case RT4D_VFO_MODE_DSTAR: return RADIO_VFO_DETECT_DSTAR;
 -	default: return RADIO_VFO_DETECT_NONE;
--	}
-+	return t == 0u ? level_word(air_hz, air_power) : step_word(low_group(air_hz), t);
++	if (step > RANGE_B) {
++		return (uint16_t)((64u + 4u * (step - RANGE_B)) << 8 | chip_output(WEAK_OUTPUT - 1u));
+ 	}
++	return step <= 57u ? (uint16_t)((39u + step) << 8 | chip_output(WEAK_OUTPUT))
++			   : (uint16_t)(96u << 8 | chip_output((uint8_t)(WEAK_OUTPUT + step - 57u)));
  }
  
 -static void vfo_notice_note(uint8_t mode, uint32_t now)
-+bool rt4d_power_trial(int8_t dir, rt4d_trial_t *now)
++static uint16_t level_word(uint32_t hz, uint8_t power)
  {
 -	uint8_t code = vfo_notice_code(mode);
 -	if (code != RADIO_VFO_DETECT_NONE) {
 -		vfo_notice_mode = code;
 -		vfo_notice_ms = now != 0u ? now : 1u;
-+	uint8_t g = low_group(air_hz), t = trial;
-+	now->group = g;
-+	now->saved = low_step[g];
-+	now->step = 0u;
-+	if (!on_air) {
-+		return false;
-+	}
-+	if (dir != 0 && t == 0u) {		// from what low is now
-+		uint16_t w = level_word(air_hz, 0u);
-+		for (t = 1; t < steps_of(g) && step_word(g, t) < w; t++) {
-+		}
-+	} else if (dir > 0 && t < steps_of(g)) {
-+		t++;
-+	} else if (dir < 0 && t > 1u) {
-+		t--;
++	uint8_t g = low_group(hz);
++	bool low = power == 0u || g == LOW_HALF;
++	if (low && low_step[g] != 0u) {
++		return step_word(g, low_step[g]);
  	}
-+	trial = t;
-+	now->step = t;
-+	return true;
++	return (uint16_t)((uint16_t)rt4d_cal_drive(hz, power, g == LOW_HALF) << 8 | chip_output(low && g != LOW_2M ? WEAK_OUTPUT : 7u));
  }
  
 -static void vfo_notice_clear(void)
--{
++void rt4d_low_steps(const uint8_t *step)
+ {
 -	vfo_notice_mode = RADIO_VFO_DETECT_NONE;
 -	vfo_notice_ms = 0u;
 -}
@@ -10896,20 +10890,16 @@ index f427690c7..3ea69a6e2 100644
 -static uint32_t vfo_air_hz;
 -#if CONFIG_P25 || CONFIG_NXDN
 -static void vfo_air_tap(const uint8_t *frame, uint16_t nsyms, void *ctx)
-+// In the radio's own task, as everything that talks to the chip
-+static void trial_poll(void)
- {
+-{
 -	rt4d_vfo_auto_event_t ev;
 -
 -	(void)ctx;
 -	if (!vfo_air_auto || !vfo_auto_started) {
-+	uint8_t t = trial;
-+	if (t == trial_on_air) {
- 		return;
+-		return;
++	for (uint8_t g = 0; g < LOW_GROUPS; g++) {
++		low_step[g] = step_ok(g, step[g]) ? step[g] : 0u;
  	}
 -	(void)rt4d_vfo_auto_feed(&vfo_auto, frame, nsyms, hal_millis(), &ev);
-+	trial_on_air = t;
-+	bk4819_write(&dev, 0x36, air_word(t));
  }
 -#endif
 -#endif
@@ -10925,41 +10915,48 @@ index f427690c7..3ea69a6e2 100644
  
 -// K1 bench hook: queue a VFO auto-detect start/stop for the radio task (status()).
 -void rt4d_diag_vfo_test(bool on, uint32_t hz)
-+static void amp_off(void)
++static void amp_on(uint32_t hz, uint8_t power)
  {
 -	diag_vfo_hz = hz;
 -	diag_vfo_on = on;
 -	diag_vfo_req = true;
-+	bk4819_write(&dev, 0x36, 0u);
-+	bk4819_write(&dev, 0x33, FRONT_NONE | FRONT_AMP);
-+	bk4819_write(&dev, 0x33, FRONT_NONE);
-+	rt4d_tx_band(0u);
++	uint16_t path = FRONT_NONE | (hz < FRONT_BORDER ? FRONT_TX_VHF : FRONT_TX_UHF);
++	rt4d_tx_band(hz);
++	bk4819_write(&dev, 0x33, path);
++	bk4819_write(&dev, 0x33, path | FRONT_AMP);
++	bk4819_write(&dev, 0x36, level_word(hz, power));
++	air_hz = hz;
++	air_power = power;
++	trial = 0u;
++	trial_on_air = 0u;
  }
  
 -// K1 bench hook: queue an on-chip receive-simulation start/stop for the radio task.
 -void rt4d_diag_sim(uint8_t mode, uint8_t flags, uint32_t hz)
-+// The BK4819 from nothing: at start-up, and whenever the module gives it back
-+static void chip_setup(void)
++static uint16_t air_word(uint8_t t)
  {
 -	diag_sim_mode = mode;
 -	diag_sim_flags = flags;
 -	diag_sim_hz = hz;
 -	diag_sim_req = true;
-+	bk4819_attach(&dev, rt4d_bk4819_bus());
-+	bk4819_init_main(&dev);
-+	analog_setup();
-+	bk4819_write(&dev, 0x36, 0u);		// no transmit level until PTT: amp_on()
++	return t == 0u ? level_word(air_hz, air_power) : step_word(low_group(air_hz), t);
  }
  
 -static uint8_t sim_out[128];
 -
 -static void diag_sim_apply(uint8_t mode, uint8_t flags, uint32_t hz)
-+static void init(void)
++bool rt4d_power_trial(int8_t dir, rt4d_trial_t *now)
  {
 -	// Stop whatever simulation/VFO-auto lock was running before changing the synthetic source or rate.
 -	if (vfo_auto_started) {
 -		vfo_auto_stop(true);
--	}
++	uint8_t g = low_group(air_hz), t = trial;
++	now->group = g;
++	now->saved = low_step[g];
++	now->step = 0u;
++	if (!on_air) {
++		return false;
+ 	}
 -	rt4d_sim_stop();
 -	rt4d_sim_holdoff(hal_millis() + 5000u);
 -	vfo_auto_cfg.rate_hz = mode == RT4D_SIM_NXDN48 ? 2400u : RT4D_VFO_AUTO_RATE_DEFAULT;
@@ -10967,22 +10964,37 @@ index f427690c7..3ea69a6e2 100644
 -	if (mode == RT4D_SIM_OFF) {
 -		radio_req_vfo(false);	// return to the programmed channel if there is one
 -		return;
--	}
++	if (dir == 3) {				// the other range, from its weakest step
++		t = g == LOW_2M ? t : t > RANGE_B ? 1u : RANGE_B + 1u;
++	} else if (dir != 0 && t == 0u && low_step[g] != 0u) {
++		t = low_step[g];
++	} else if (t > RANGE_B) {
++		t = (uint8_t)(dir > 0 && t < RANGE_B + RANGE_B_STEPS ? t + 1u : dir < 0 && t > RANGE_B + 1u ? t - 1u : t);
++	} else if (dir != 0 && t == 0u) {	// from what low is now
++		uint16_t w = level_word(air_hz, 0u);
++		for (t = 1; t < steps_of(g) && step_word(g, t) < w; t++) {
++		}
++	} else if (dir > 0 && t < steps_of(g)) {
++		t++;
++	} else if (dir < 0 && t > 1u) {
++		t--;
+ 	}
 -	rt4d_sim_start(mode, flags);
 -	radio_req_vfo(true);
 -	radio_req_vfo_set(hz != 0u ? hz : 145500000u);
 -	radio_req_retune();
-+	rt4d_rf_init();
-+	chip_setup();
-+	rt4d_af_mute(true);
-+	ready = true;
++	trial = t;
++	now->step = t;
++	return true;
  }
  
 -static void sim_service(void)
-+static void set_mode(radio_mode_t mode)
++// In the radio's own task, as everything that talks to the chip
++static void trial_poll(void)
  {
 -	if (!rt4d_sim_active() || !vfo_auto_started) {
-+	if (!ready || (mode == RADIO_MODE_DMR) == dmr_on) {
++	uint8_t t = trial;
++	if (t == trial_on_air) {
  		return;
  	}
 -	uint32_t now = hal_millis();
@@ -10993,11 +11005,14 @@ index f427690c7..3ea69a6e2 100644
 -		}
 -		rt4d_baseband_sim_feed(sim_out, len);
 -	}
--}
++	trial_on_air = t;
++	bk4819_write(&dev, 0x36, air_word(t));
+ }
 -#endif
--
+ 
 -static bool vfo_start_cal_rx(void *ctx)
--{
++static void amp_off(void)
+ {
 -	(void)ctx;
 -	if (rt4d_baseband_passthrough_active()) {
 -		return false;
@@ -11010,40 +11025,40 @@ index f427690c7..3ea69a6e2 100644
 -#if defined(RT4D_DIAG)
 -	if (ok) {
 -		diag_cal_ok++;
-+	rt4d_af_mute(true);
-+	if (mode == RADIO_MODE_DMR) {
-+		bk4819_write(&dev, 0x00, 0x8000);	// the chip reset and quiet, then the bus is the module's
-+		hal_delay_ms(10);
-+		rt4d_rf_release();
-+		dmr_on = true;
-+		rx_on = false;
-+		speaker_apply();
-+		rt4d_module_wake();
- 	} else {
+-	} else {
 -		diag_cal_fail++;
 -	}
 -#endif
 -	return ok;
--}
--
++	bk4819_write(&dev, 0x36, 0u);
++	bk4819_write(&dev, 0x33, FRONT_NONE | FRONT_AMP);
++	bk4819_write(&dev, 0x33, FRONT_NONE);
++	rt4d_tx_band(0u);
+ }
+ 
 -static void vfo_stop_cal_rx(void *ctx)
--{
++// The BK4819 from nothing: at start-up, and whenever the module gives it back
++static void chip_setup(void)
+ {
 -	(void)ctx;
 -#if CONFIG_AIR
 -	rt4d_air_calibration_stop();
 -#endif
--}
--
++	bk4819_attach(&dev, rt4d_bk4819_bus());
++	bk4819_init_main(&dev);
++	analog_setup();
++	bk4819_write(&dev, 0x36, 0u);		// no transmit level until PTT: amp_on()
+ }
+ 
 -static bool vfo_enter_dmr(uint32_t hz, const rt4d_vfo_dmr_hint_t *hint, void *ctx)
--{
++static void init(void)
+ {
 -	(void)ctx;
 -	if (rt4d_sim_active()) {
 -		// On-chip simulator: the synthetic DMR stream detected the lock; keep the real HF6853 quiet
 -		// instead of sending stock-DMR 0x25/0x45/0x48/0x4C/B5 commands (which block status() for
 -		// 100 ms each when the module is quiet and fail the handoff in a lock/rearm loop).
-+		rt4d_audio_path(true, false);
-+		rt4d_module_sleep();
- 		dmr_on = false;
+-		dmr_on = false;
 -		return true;
 -	}
 -	uint8_t cc = hint != NULL && hint->cc != 0u ? hint->cc : vfo_dmr_hint.cc;
@@ -11070,27 +11085,44 @@ index f427690c7..3ea69a6e2 100644
 -	if (!rt4d_dmr_apply_channel(&ch)) {
 -		(void)rt4d_dmr_leave();
 -		return false;
-+		rt4d_rf_claim();
-+		rt4d_audio_path(false, false);
-+		chip_setup();
- 	}
+-	}
 -	dmr_on = true;
 -	rt4d_audio_set(true);
 -	return true;
++	rt4d_rf_init();
++	chip_setup();
++	rt4d_af_mute(true);
++	ready = true;
  }
  
 -static void vfo_leave_dmr(void *ctx)
-+// What the receiver may tune to: the synthesizer's two ranges, as board.c's bands. Transmitting asks in_band, always
-+static bool rx_range(uint32_t hz)
++static void set_mode(radio_mode_t mode)
  {
 -	(void)ctx;
 -	if (dmr_on) {
 -		if (!rt4d_sim_active()) {
 -			(void)rt4d_dmr_leave();
 -		}
--		dmr_on = false;
--	}
-+	return (hz >= 108000000u && hz <= 600000000u) || (hz >= 840000000u && hz <= 960000000u);
++	if (!ready || (mode == RADIO_MODE_DMR) == dmr_on) {
++		return;
++	}
++	rt4d_af_mute(true);
++	if (mode == RADIO_MODE_DMR) {
++		bk4819_write(&dev, 0x00, 0x8000);	// the chip reset and quiet, then the bus is the module's
++		hal_delay_ms(10);
++		rt4d_rf_release();
++		dmr_on = true;
++		rx_on = false;
++		speaker_apply();
++		rt4d_module_wake();
++	} else {
++		rt4d_audio_path(true, false);
++		rt4d_module_sleep();
+ 		dmr_on = false;
++		rt4d_rf_claim();
++		rt4d_audio_path(false, false);
++		chip_setup();
+ 	}
  }
  
 -// Task 16b: P25 Phase 1 / NXDN auto-start. The core's VFO mode is switched (radio_req_mode); while the air mode runs
@@ -11098,7 +11130,9 @@ index f427690c7..3ea69a6e2 100644
 -// the voice path (P25 IMBE from the HF6853 audio bridge / NXDN frames) on the AT32. The request is asynchronous: the
 -// core processes it at its next loop turn (mode_request -> tune -> air_begin), while the controller remains locked.
 -static bool vfo_enter_p25(uint32_t hz, uint32_t rate_hz, void *ctx)
--{
++// What the receiver may tune to: the synthesizer's two ranges, as board.c's bands. Transmitting asks in_band, always
++static bool rx_range(uint32_t hz)
+ {
 -	(void)rate_hz;
 -	(void)ctx;
 -#if CONFIG_P25
@@ -11112,15 +11146,11 @@ index f427690c7..3ea69a6e2 100644
 -	(void)hz;
 -	return false;
 -#endif
--}
-+#define AF_FM	0x6140u		// 0x47: audio select 1 in bits 11:8, FM
-+#define AF_AM	0x6740u		// audio select 7, AM
-+static uint16_t af_word = AF_FM;
++	return (hz >= 108000000u && hz <= 600000000u) || (hz >= 840000000u && hz <= 960000000u);
+ }
  
 -static bool vfo_enter_nxdn(uint32_t hz, uint32_t rate_hz, void *ctx)
-+// 0x73 bit 4 stops the automatic frequency control, which chases an AM carrier's sidebands
-+static void set_am(bool on)
- {
+-{
 -	(void)ctx;
 -#if CONFIG_NXDN
 -#if CONFIG_AIR
@@ -11146,33 +11176,39 @@ index f427690c7..3ea69a6e2 100644
 -	(void)rate_hz;
 -	return false;
 -#endif
-+	uint16_t r = bk4819_read(&dev, 0x73);
-+	bk4819_write(&dev, 0x73, (uint16_t)(on ? r | 0x0010u : r & ~0x0010u));
-+	af_word = on ? AF_AM : AF_FM;
- }
+-}
++#define AF_FM	0x6140u		// 0x47: audio select 1 in bits 11:8, FM
++#define AF_AM	0x6740u		// audio select 7, AM
++static uint16_t af_word = AF_FM;
  
 -static void vfo_leave_digital(void *ctx)
-+static void volume(uint8_t percent)
++// 0x73 bit 4 stops the automatic frequency control, which chases an AM carrier's sidebands
++static void set_am(bool on)
  {
 -	(void)ctx;
 -#if CONFIG_AIR
 -	if (vfo_air_auto) {
 -		vfo_air_auto = false;
 -		radio_req_mode(RADIO_MODE_FM);	// hold expired or leaving: core returns the VFO to FM (auto-detect restarts)
-+	volume_pc = percent;
-+	if (!ready || dmr_on) {
-+		return;		// a call's loudness is the knob's; FM gets this when it is tuned again
- 	}
+-	}
 -#endif
--}
--
++	uint16_t r = bk4819_read(&dev, 0x73);
++	bk4819_write(&dev, 0x73, (uint16_t)(on ? r | 0x0010u : r & ~0x0010u));
++	af_word = on ? AF_AM : AF_FM;
+ }
+ 
 -static void vfo_fm_listen(bool on, void *ctx)
--{
++static void volume(uint8_t percent)
+ {
 -	(void)ctx;
 -	if (on) {
 -		rt4d_rx_audio();
 -	} else {
 -		rt4d_audio_set(true);
++	volume_pc = percent;
++	if (!ready || dmr_on) {
++		return;		// a call's loudness is the knob's; FM gets this when it is tuned again
++	}
 +	// The stock audio curve for this BK4819: 16 steps, 3 dB each, step 16 the
 +	// stock top (0 dB, 0xB3FF) and step 1 -45 dB; step 0 mute. The RT-4D's
 +	// amplifier is quieter than the reference board's and the core defaults to step 8
@@ -11412,7 +11448,7 @@ index f427690c7..3ea69a6e2 100644
  		bk4819_set_rx_tone(&dev, BK4819_TONE_NONE, 0);
  	}
  	bk4819_set_bandwidth(&dev, bw == RADIO_BW_25K ? BK4819_BW_25K : BK4819_BW_12K5);
-@@ -661,10 +401,15 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
+@@ -661,10 +419,15 @@ static bool rx(uint32_t hz, radio_bw_t bw, const subtone_t *rx_tone)
  	// The chip drops the AF word across the RX transition on the first entry;
  	// writing it again after the state change is what a second tune was doing.
  	hal_delay_ms(5);
@@ -11430,7 +11466,7 @@ index f427690c7..3ea69a6e2 100644
  	return true;
  }
  
-@@ -673,91 +418,175 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
+@@ -673,91 +436,175 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tx_to
  	if (!ready || !in_band(hz)) {
  		return false;
  	}
@@ -11650,7 +11686,7 @@ index f427690c7..3ea69a6e2 100644
  }
  
  static bool tx_dtmf(char digit)
-@@ -774,241 +603,93 @@ static bool tx_tail(bool on)
+@@ -774,241 +621,93 @@ static bool tx_tail(bool on)
  
  static void audio(bool on)
  {
@@ -11960,7 +11996,7 @@ index f427690c7..3ea69a6e2 100644
  const hal_radio_t rt4d_radio = {
  	.init = init,
  	.set_mode = set_mode,
-@@ -1017,18 +698,14 @@ const hal_radio_t rt4d_radio = {
+@@ -1017,18 +716,14 @@ const hal_radio_t rt4d_radio = {
  	.tx_off = tx_off,
  	.audio = audio,
  	.volume = volume,
@@ -21009,7 +21045,7 @@ index 34e724847..3356a4ebe 100644
  #define SETTINGS_RPT_BEACON		0x01u	// our repeater roles key an idle beacon
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..6fec72147
+index 000000000..d2432f71d
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -21020,7 +21056,7 @@ index 000000000..6fec72147
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.20"
++#define FIRMWARE_VERSION	"v2.21"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
@@ -21448,7 +21484,7 @@ index 521231f45..f9b4d81d3 100644
  const char *ui_screen_name(void);
  // What is on screen (screen, depth, focus, banner, lock, Find query), as of the UI task's last pass (any task)
 diff --git a/core/ui/ui_app.c b/core/ui/ui_app.c
-index 17e94769d..0d3eb95df 100644
+index 17e94769d..7b966817c 100644
 --- a/core/ui/ui_app.c
 +++ b/core/ui/ui_app.c
 @@ -18,6 +18,7 @@
@@ -21628,21 +21664,22 @@ index 17e94769d..0d3eb95df 100644
  		} else if (press) {
  			ui_toast(TR(TOAST_NO_ACTIONS_HERE, "No actions here"));
  		}
-@@ -1762,6 +1796,13 @@ bool ui_diag_key(const input_event_t *ev)
+@@ -1762,6 +1796,14 @@ bool ui_diag_key(const input_event_t *ev)
  		ui_st.diag_first = ui_diag_next_page(ui_st.diag_first);	// * pages through the board's lines
  		return true;
  	}
 +	if (ptt_held && board.diag_step != NULL &&
-+	    (ev->action == ACT_NAV_UP || ev->action == ACT_NAV_DOWN || ev->action == ACT_SELECT)) {
-+		if (ev->gesture == GESTURE_PRESS || (ev->gesture == GESTURE_REPEAT && ev->action != ACT_SELECT))
-+			board.diag_step(ev->action == ACT_SELECT ? 2 : ev->action == ACT_NAV_UP ? 1 : -1);
++	    (ev->action == ACT_NAV_UP || ev->action == ACT_NAV_DOWN || ev->action == ACT_SELECT ||
++	     ev->action == ACT_BACK)) {
++		if (ev->gesture == GESTURE_PRESS || (ev->gesture == GESTURE_REPEAT && ev->action != ACT_SELECT && ev->action != ACT_BACK))
++			board.diag_step(ev->action == ACT_BACK ? 3 : ev->action == ACT_SELECT ? 2 : ev->action == ACT_NAV_UP ? 1 : -1);
 +		dirty = true;
 +		return true;
 +	}
  	if (ev->action == ACT_BACK || ev->action == ACT_SELECT)
  		return false;
  	if (ev->action >= ACT_DIGIT_0 && ev->action <= ACT_DIGIT_9 && !view->vfo)
-@@ -2012,6 +2053,13 @@ static void list_draw(const ui_scr_def_t *d)
+@@ -2012,6 +2054,13 @@ static void list_draw(const ui_scr_def_t *d)
  		sb_chr(&b, '_');
  		l.header = header;
  	}
@@ -21656,7 +21693,7 @@ index 17e94769d..0d3eb95df 100644
  	ui_draw_list(view, &ui_st, &l);
  }
  
-@@ -2052,7 +2100,7 @@ void ui_app_init(void)
+@@ -2052,7 +2101,7 @@ void ui_app_init(void)
  	stack[0].scr = SCR_HOME;
  	for (uint8_t id = 0; id < UI_SET_COUNT; id++)
  		ui_svc_apply(id, ui_svc_setting_get(id));
@@ -21665,7 +21702,7 @@ index 17e94769d..0d3eb95df 100644
  					  UI_SET_ALIAS_SHOW, UI_SET_PTT_LOCKED, UI_SET_HEAR_ALL_DEFAULT, UI_SET_MESSAGE_TONE,
  					  UI_SET_UPDOWN_HOME, UI_SET_LABEL_FIRST, UI_SET_LOW_BATTERY, UI_SET_AUTO_OFF_MIN, UI_SET_THEME, UI_SET_ACCENT,
  					  UI_SET_STRIP, UI_SET_VIBRATE, UI_SET_VOLUME, UI_SET_LANGUAGE,
-@@ -2128,6 +2176,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
+@@ -2128,6 +2177,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
  		break;
  	case UI_SET_HINTS: ui_st.hints = v != 0; break;
  	case UI_SET_LARGE_TEXT: ui_st.large_text = v != 0; break;
@@ -21673,7 +21710,7 @@ index 17e94769d..0d3eb95df 100644
  	case UI_SET_AUTO_LOCK_S: ui_st.auto_lock_s = clamp_u16(v); break;
  	case UI_SET_ALIAS_SHOW: ui_st.alias_show = v != 0; break;
  	case UI_SET_HEAR_ALL_DEFAULT:
-@@ -2152,7 +2201,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
+@@ -2152,7 +2202,7 @@ void ui_apply_setting(uint8_t id, int32_t v)
  	case UI_SET_AUTO_OFF_MIN: ui_st.auto_off_min = clamp_u16(v); off_warned = false; break;
  	case UI_SET_PTT_LOCKED:
  		ui_st.ptt_locked = v != 0;
@@ -21682,7 +21719,7 @@ index 17e94769d..0d3eb95df 100644
  		break;
  	case UI_SET_THEME:
  		ui_theme_set((uint8_t)v);
-@@ -2179,6 +2228,11 @@ void ui_apply_setting(uint8_t id, int32_t v)
+@@ -2179,6 +2229,11 @@ void ui_apply_setting(uint8_t id, int32_t v)
  bool ui_app_key_while_dark(const input_event_t *ev)
  {
  	// PTT and Monitor are live keys; Emergency sends only its long press, so a dark screen must not eat it
@@ -21694,7 +21731,7 @@ index 17e94769d..0d3eb95df 100644
  	return ev->action == ACT_PTT || ev->action == ACT_MONITOR || ev->action == ACT_EMERGENCY;
  }
  
-@@ -2242,10 +2296,52 @@ void ui_app_key(const input_event_t *ev)
+@@ -2242,10 +2297,52 @@ void ui_app_key(const input_event_t *ev)
  			return;
  		ev = &home_ev;
  	}
@@ -21747,7 +21784,7 @@ index 17e94769d..0d3eb95df 100644
  	if (ev->action == ACT_PTT && ev->gesture == GESTURE_DOWN && ui_st.locked && !ui_st.ptt_locked) {
  		// The input layer kept this press from the radio (Settings > Key lock > PTT when locked)
  		ui_svc_beep(UI_BEEP_ERROR);
-@@ -2351,7 +2447,14 @@ void ui_app_key(const input_event_t *ev)
+@@ -2351,7 +2448,14 @@ void ui_app_key(const input_event_t *ev)
  		ui_go_home();
  		return;
  	}
@@ -21763,7 +21800,7 @@ index 17e94769d..0d3eb95df 100644
  		if (!CONFIG_DMR || view->ch.mode != RADIO_MODE_DMR)
  			ui_toast(TR(TALK_WHY_DMR_CHANNELS_ONLY, "Talk target: DMR channels only"));
  		else if (stack[sp].scr != SCR_PICKER)
-@@ -2387,12 +2490,31 @@ void ui_app_key(const input_event_t *ev)
+@@ -2387,12 +2491,31 @@ void ui_app_key(const input_event_t *ev)
  		case ACT_SPLIT:
  			ui_split_key();
  			return;
@@ -21796,7 +21833,7 @@ index 17e94769d..0d3eb95df 100644
  			if (ab)
  				ui_svc_beep(UI_BEEP_KEY);
  			return;
-@@ -2433,12 +2555,14 @@ void ui_app_key(const input_event_t *ev)
+@@ -2433,12 +2556,14 @@ void ui_app_key(const input_event_t *ev)
  		}
  	}
  	// Lower side key quick press: cycle FM / DMR / P25 / NXDN while in the VFO
@@ -21812,7 +21849,7 @@ index 17e94769d..0d3eb95df 100644
  		vfo_key();
  		return;
  	}
-@@ -2480,7 +2604,7 @@ void ui_app_key(const input_event_t *ev)
+@@ -2480,7 +2605,7 @@ void ui_app_key(const input_event_t *ev)
  	}
  	// QUICK opens quick settings from any screen; BACK returns to where the user was
  	const ui_scr_def_t *d = ui_scr[stack[sp].scr];
@@ -21821,7 +21858,7 @@ index 17e94769d..0d3eb95df 100644
  			stack[sp].scr != SCR_DIAG && stack[sp].scr != SCR_HOME && !typing &&
  			!ON_BL_TEST()) {	// * steps the rate in the backlight tests
  		ui_push(SCR_QUICK, 0);
-@@ -2811,6 +2935,9 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
+@@ -2811,6 +2936,9 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
  #endif
  	if (ui_st.entry && (now - entry_last >= ENTRY_TIMEOUT_MS || !view->vfo))
  		entry_cancel();
@@ -21831,7 +21868,7 @@ index 17e94769d..0d3eb95df 100644
  	uint16_t unread = ui_svc_msg_unread();
  	unread += aprs_unread();
  	if (unread != ui_st.unread) {
-@@ -2904,6 +3031,11 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
+@@ -2904,6 +3032,11 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
  		serial_seen = serial;
  		dirty = true;
  	}
@@ -21843,7 +21880,7 @@ index 17e94769d..0d3eb95df 100644
  	bool has_batt = board_has_battery();
  	uint8_t bat = has_batt && board.power != NULL && board.power->battery_pct != NULL ? board.power->battery_pct() : 0;
  	ui_st.no_battery = !has_batt;
-@@ -2914,7 +3046,11 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
+@@ -2914,7 +3047,11 @@ __attribute__((noinline)) bool ui_app_tick(const radio_view_t *v, uint32_t now_m
  	ui_st.battery_pct = bat;
  	battery_tick(v);
  	// A banner's countdown ticks; one that waits for the user has none
@@ -25174,7 +25211,7 @@ index 31b4b34a1..69b583119 100644
  | USART6 TX | PA11 | 11 | programming / host link |
  | USART6 RX | PA12 | 12 | shared with PTT |
 diff --git a/hal/board.h b/hal/board.h
-index 16543a4af..5e4255a43 100644
+index 16543a4af..7e8c17483 100644
 --- a/hal/board.h
 +++ b/hal/board.h
 @@ -13,6 +13,7 @@
@@ -25211,8 +25248,8 @@ index 16543a4af..5e4255a43 100644
  	const hal_stream_t *host_port;	// the link to a host computer (MMDVM hotspot, CPS); NULL if none
  	// Optional: line i of a board diagnostics page (raw readings for bench checks); false past the last line
  	bool (*diag_line)(uint8_t i, char *buf, uint8_t len);
-+	// Optional: on the diagnostics page while PTT is held: Up (1) or Down (-1), another transmit level for a watt meter, or OK (2),
-+	// keep it
++	// Optional: on the diagnostics page while PTT is held: Up (1) or Down (-1), another transmit level for a watt meter, OK (2),
++	// keep it, or Exit (3), another range of levels
 +	void (*diag_step)(int8_t dir);
  	// Optional: zero the counters behind diag_line (the debug link's RESET_COUNTERS)
  	void (*diag_reset)(void);
