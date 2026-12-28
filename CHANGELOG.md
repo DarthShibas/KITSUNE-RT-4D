@@ -2,6 +2,18 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.70
+
+- **A firmware update shows as soon as you choose the radio.** The menu of radios names it, such as "Radtel RT-752: update to MIKA v2.7", and a line under the pages says which version
+  is out and which one your radio has. **Show the update** opens the Firmware page
+- **The Firmware page starts with the answer:** "Update available" with what is new and one button that gets the file and installs it, or "Your radio is up to date"
+- The program remembers which firmware is on each radio: what it installed, what the radio tells, and what you say. The UV60D tells its version when it is connected, the RT-752 with
+  Check radio. The RT-4D and the RT-890 can't tell it, so the program asks once and says where the radio shows it
+- **New button Call Sign Lookup** at the top right: name, license, address and grid square of a ham, from the free callbook HamDB.org. Only the call sign is sent.
+  GMRS call signs aren't in it, and the program says where to find those
+- **Check radio is quicker** when the RT-4D is on the RT-890's page or the other way round, and names the right radio. Before, the RT-4D got no answer there
+- The firmware versions were read from the four real firmware files in emulators, and a whole update was tried there. The lookup was tried with a stand-in for HamDB.org. Neither was tried on a real radio or with the real site yet
+
 ## CPS 2.69
 
 - **Choose how many channels of SHTF 200 you want:** the top 10, 20, 30, 40, 50, 75, 100, 125 or 150, or all 200. The program takes the most important ones that

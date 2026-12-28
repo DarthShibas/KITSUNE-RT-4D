@@ -121,14 +121,16 @@ sub list {
 # line other programs could see it. Never a redirect: it could take the login to another place. Nothing that comes back is kept
 my $rburl = !$mac && $ENV{KITSUNE_RB} || 'https://www.repeaterbook.com/api/export.php';	# tests
 my $rrurl = !$mac && $ENV{KITSUNE_RR} || 'https://api.radioreference.com/soap2/index.php';
+my $hamurl = !$mac && $ENV{KITSUNE_HAM} || 'https://api.hamdb.org';
 my $keys = "$support/logins.txt";
+our $hop = 0;	# only for a question without a login: follow the site if it has moved
 sub site {	# gives back the status and the answer
 	my ($url, $post, @head) = @_;
 	my $q = sub { my $s = $_[0]; $s =~ s/([\\"])/\\$1/g; $s =~ s/\n/\\n/g; $s =~ s/[\x00-\x1f]//g; return qq("$s") };
 	my $cfg = 'url = ' . $q->($url) . "\n" . join('', map { 'header = ' . $q->($_) . "\n" } @head) . (defined $post ? 'data-raw = ' . $q->($post) . "\n" : '');
 	my ($in, $out);
 	my $pid = eval { open2($out, $in, $mac ? '/usr/bin/curl' : 'curl', '--disable', qw(--silent --connect-timeout 10 --max-time 60 --max-filesize 20000000),
-		'--proto', $url =~ /^https:/ ? '=https' : '=http', '--write-out', '\n%{http_code}', '--config', '-') } or return (0, '');
+		'--proto', $url =~ /^https:/ ? '=https' : '=http', ($hop ? ('--location', '--max-redirs', 3) : ()), '--write-out', '\n%{http_code}', '--config', '-') } or return (0, '');
 	print {$in} $cfg;
 	close $in;
 	binmode $out;
@@ -137,6 +139,15 @@ sub site {	# gives back the status and the answer
 	waitpid $pid, 0;
 	return (0, '') unless $cfg =~ s/\n(\d{3})\z//;
 	return ($1 + 0, $cfg);
+}
+# A call sign, from the free callbook HamDB.org: https://hamdb.org/api. Only the call sign is sent
+sub callsign {
+	my ($c, $call) = @_;
+	return fail($c, 'A call sign has letters and digits, such as W1AW.') unless $call =~ /^(?=.*\d)(?=.*[A-Z])[A-Z\d]{3,10}$/;
+	local $hop = 1;
+	my ($s, $d) = site("$hamurl/$call/json/KITSUNE-CPS", undef, "User-Agent: KITSUNE-CPS/$mine (+https://github.com/DarthShibas/KITSUNE-RT-4D)", 'Accept: application/json');
+	return reply($c, '200 OK', 'application/json', $d) if $s == 200 && $d =~ /^\s*\{/;
+	return fail($c, $s ? "HamDB.org didn't give an answer ($s). Try again later." : "Couldn't reach HamDB.org. Check the internet connection and try again.");
 }
 sub repeaterbook {
 	my ($c, $q, $body) = @_;
@@ -372,9 +383,14 @@ sub handle {
 	if ($path eq '/fwget') { my $e = fwget(arg($q, 'id')); return $e ? fail($c, $e) : reply($c, '200 OK', 'text/plain', '') }
 	if ($path eq '/list') { my $n = arg($q, 'f'); return exists $lline{$n} ? reply($c, '200 OK', 'text/plain; charset=utf-8', list($n, arg($q, 'new'))) : fail($c, 'No such list.') }
 	if ($path =~ m{^/(zips|weather)$}) { return reply($c, '200 OK', 'text/plain; charset=utf-8', slurp("$dir/$1.txt") // '') }
+	if ($path eq '/ham') { callsign($c, arg($q, 'call')); $last = time; return }
 	if ($path eq '/rb') { repeaterbook($c, $q, $body); $last = time; return }
 	if ($path eq '/rr') { radioreference($c, $q, $body); $last = time; return }
 	if ($path eq '/logins') { return reply($c, '200 OK', 'text/plain; charset=utf-8', logins($body)) }
+	if ($path eq '/radios') {	# which firmware is on which radio, as the page knows it
+		eval { make_path($support); 1 } && spew("$support/radios.txt", $body) if length $body < 500 && $body =~ /\A(?:\w+ [\x20-\x7e]{1,40}\n)+\z/;
+		return reply($c, '200 OK', 'text/plain; charset=utf-8', slurp("$support/radios.txt") // '');
+	}
 	if ($path eq '/published') { my $n = published($body); $last = time; return reply($c, '200 OK', 'text/plain', $n) }
 	if ($path eq '/restart') {
 		return fail($c, 'The cable is in use.') if defined $fd;

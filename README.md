@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.69, and KITSUNE v2.26 for the Radtel RT-4D
+# KITSUNE CPS 2.70, and KITSUNE v2.26 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -36,7 +36,8 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - **Backups… at the top:** every write saves what was on the radio first, and one click brings it back
 - **Full backup and firmware install**, with the steps for the radio you chose. Before it installs, it asks the radio which one it is, and
   stops when it is another one. A firmware file from elsewhere is compared with every version we published
-- **Newer firmware for each radio** with one button on its Firmware page, and an Update button for the program itself
+- **Newer firmware for each radio** shows as soon as you choose the radio, with the version it has now, and installs with one button. The program has its own Update button
+- **Call Sign Lookup** for hams, from the free callbook HamDB.org
 - **FCC rules and Band plan:** what changed for hams and GMRS and when it starts, and where your license lets you transmit
 - All DMR users from RadioID.net, packed so that every one fits into the RT-4D
 - Everything stays on your Mac
@@ -52,18 +53,17 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.69
+## New in CPS 2.70
 
-- **Choose how many channels of SHTF 200 you want:** the top 10, 20, 30, 40, 50, 75, 100, 125 or 150, or all 200. The program takes the most important ones that
-  your radio can receive. Made for small radios such as the UV-5RX3 with its 128 channels
-- Each of the 200 has a rank: first what you talk on, weather warnings and distress, then what is in use every day all over the country, then what comes alive only in a big disaster.
-  Nobody counts how much each frequency is used, so the order is our judgment
-- **Your weather channel comes first:** enter your ZIP code, GPS or grid, and the program finds the transmitter of the National Weather Service that should come in best, and names it.
-  Compared with the Weather Service's own list, the first choice was right for 94 of 100 counties, and one of the first two for 99
-- **The PDF has the short list too:** the top 20 fit on one page
-- If all 200 don't fit into the free slots, the most important ones go in, not the first ones
-- **Shorter names,** such as NOAA 1 and FIREAT1, so that all 200 differ on radios that show only 7 letters. Adding the list again renames the channels you have
-- Tried in the program with all twelve radios, not on a real one
+- **A firmware update shows as soon as you choose the radio.** The menu of radios names it, such as "Radtel RT-752: update to MIKA v2.7", and a line under the pages says which version
+  is out and which one your radio has. **Show the update** opens the Firmware page
+- **The Firmware page starts with the answer:** "Update available" with what is new and one button that gets the file and installs it, or "Your radio is up to date"
+- The program remembers which firmware is on each radio: what it installed, what the radio tells, and what you say. The UV60D tells its version when it is connected, the RT-752 with
+  Check radio. The RT-4D and the RT-890 can't tell it, so the program asks once and says where the radio shows it
+- **New button Call Sign Lookup** at the top right: name, license, address and grid square of a ham, from the free callbook HamDB.org. Only the call sign is sent.
+  GMRS call signs aren't in it, and the program says where to find those
+- **Check radio is quicker** when the RT-4D is on the RT-890's page or the other way round, and names the right radio. Before, the RT-4D got no answer there
+- The firmware versions were read from the four real firmware files in emulators, and a whole update was tried there. The lookup was tried with a stand-in for HamDB.org. Neither was tried on a real radio or with the real site yet
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) describes the RT-4D firmware.
 
@@ -71,8 +71,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.69.dmg](downloads/KITSUNE-CPS-2.69.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.69-mac.zip](downloads/KITSUNE-CPS-2.69-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.70.dmg](downloads/KITSUNE-CPS-2.70.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.70-mac.zip](downloads/KITSUNE-CPS-2.70-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.26_RT-4D.bin](firmware/KITSUNE_v2.26_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -89,6 +89,7 @@ The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/Darth
 3. It opens in your usual browser. Everything stays on your Mac.
 4. Choose your radio in the menu at the top left.
 5. Later versions: use the **Update** button at the top. It brings the program, and macOS doesn't ask again. Checking for updates asks this GitHub page for two small files; nothing about you or your radios is sent.
+   Call Sign Lookup sends the call sign you enter to HamDB.org.
    The DMR user list comes from RadioID.net, only when you ask for it.
 
 ### Back up and install firmware
