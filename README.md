@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.66, and KITSUNE v2.25 for the Radtel RT-4D
+# KITSUNE CPS 2.67, and KITSUNE v2.25 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -52,18 +52,15 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, Wouxun, TID
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.66
+## New in CPS 2.67
 
-- **New ready-made list SHTF 200**, on the page Add channels: 200 channels for a disaster, the most important first. GMRS, MURS and ham to talk;
-  weather, Coast Guard, aircraft, rescue, fire, police, ambulances, wildfire crews and federal teams to listen
-- **SHTF 200** comes from official lists: the federal field guide NIFOG 2.01, the Coast Guard, the FAA, the FCC, the wildfire center and New York
-  State. Where those have no number, two other lists agree. Every channel was typed in twice from the sources and compared
-- **Save as PDF** on every ready-made list, and on what you found with a search: a clean page to print, with groups, one line for each channel,
-  and the date of the last update at the bottom
-- **Every ready-made list says when it was last updated** and last compared with its sources
-- Digital and trunked channels aren't in it, because these radios can't hear them. A radio that can't tune some of them gets the rest
-- The lists on Add channels can say what each channel is for
-- **Emergency services, nationwide** has 21 channels instead of 9: the ones where fire departments, ambulances, police and rescue help each other
+- **SHTF 200 takes over channels you have already.** The same frequency, shift, mode and tones with another name is one channel: it gets the name
+  and the rest from the list, so that the radio matches the PDF, and nothing is in it twice
+- Such a channel keeps its slot, zone, scan setting and power. Only GMRS channels get the power of the list. A channel you allowed to transmit may
+  still do so if the list has a transmit frequency, and becomes receive only if the list says "listen only"
+- **Before it adds anything it shows what changes:** which name becomes which. Undo takes it all back
+- Adding SHTF 200 again after the list was updated brings the radio up to date
+- Channels with another tone are other channels and stay as they are. The other ready-made lists leave out what is in the radio, as before
 - Tried in the program with all twelve radios, not on a real one
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) describes the RT-4D firmware.
@@ -72,8 +69,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.66.dmg](downloads/KITSUNE-CPS-2.66.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.66-mac.zip](downloads/KITSUNE-CPS-2.66-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.67.dmg](downloads/KITSUNE-CPS-2.67.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.67-mac.zip](downloads/KITSUNE-CPS-2.67-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.25_RT-4D.bin](firmware/KITSUNE_v2.25_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.

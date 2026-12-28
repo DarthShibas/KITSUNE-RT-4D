@@ -10,7 +10,8 @@ page's menu lists what they register. The file calls addRadio({...}) once, with:
   startText, startNote, fileHint, how, after, help      texts
   blank() parse(bytes) build(image, fromRadio) summary() a new image; a file to {img, extra} or null; and back
   hasCh getCh setCh delCh swapCh dupCh                  one channel, by slot, from the open image "img"
-  sets() picker(name)    groups as [{name, m: [slots]}]; the choice of a group when channels are added
+  sets() picker(name)    groups as [{name, m: [slots]}]; the choice of a group when channels are added. done(put, had) gets their slots, and
+                         as a Set the ones that were there before: those stay in the groups they are in
   dmrRows side notes fit names byName                   more rows and remarks for a channel; can it take this one?
   hello(port) bye() readAll(text, from, to)             the cable
   summary, after a file is opened or read; help is a list of [heading, paragraph, ...]

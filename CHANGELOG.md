@@ -2,6 +2,17 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.67
+
+- **SHTF 200 takes over channels you have already.** The same frequency, shift, mode and tones with another name is one channel: it gets the name
+  and the rest from the list, so that the radio matches the PDF, and nothing is in it twice
+- Such a channel keeps its slot, zone, scan setting and power. Only GMRS channels get the power of the list. A channel you allowed to transmit may
+  still do so if the list has a transmit frequency, and becomes receive only if the list says "listen only"
+- **Before it adds anything it shows what changes:** which name becomes which. Undo takes it all back
+- Adding SHTF 200 again after the list was updated brings the radio up to date
+- Channels with another tone are other channels and stay as they are. The other ready-made lists leave out what is in the radio, as before
+- Tried in the program with all twelve radios, not on a real one
+
 ## CPS 2.66
 
 - **New ready-made list SHTF 200**, on the page Add channels: 200 channels for a disaster, the most important first. GMRS, MURS and ham to talk;
