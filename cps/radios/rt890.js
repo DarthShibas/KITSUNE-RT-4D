@@ -22,15 +22,13 @@ const note=(i,v)=>{const m=extra&&extra.mem_extra,k=String(i+1).padStart(4,'0')+
 function delCh(i){clear(i);note(i,null)}
 function swapCh(a,b){const t=img.slice(o(a),o(a)+32);img.copyWithin(o(a),o(b),o(b)+32);img.set(t,o(b));const n=note(a),m=note(b);note(a,m||null);note(b,n||null);for(const p of[0x3c,0x3e]){const v=rd16(p);if(v===a)wr16(p,b);else if(v===b)wr16(p,a)}}
 /* ---------- files ---------- */
-const MAGIC=[0,255,...[...'chirp'].map(c=>c.charCodeAt(0)),0xee,...[...'img'].map(c=>c.charCodeAt(0)),0,1];
 const looks=d=>{let ok=0,bad=0;for(let i=0;i<NCH;i++){const a=0x1000+32*i,f=(d[a]|d[a+1]<<8|d[a+2]<<16|d[a+3]<<24)>>>0;if(f===0||f===0xffffffff||d[a+16]&1)continue;f>=1000000&&f<=130000000?ok++:bad++}return bad===0&&(ok>0||d[0x1003]===255)};
-function parse(d){if(d.length>=0x400000){const s=d.slice(BASE,BASE+SIZE);return looks(s)&&s.some(x=>x!==255)&&d.length===0x400000?{img:s}:null}
- if(d.length<SIZE||d.length>0x40000||d.length===0x43400)return null;const s=d.slice(0,SIZE);if(!looks(s))return null;let ex=null;
- for(let i=SIZE;i<=Math.min(d.length-MAGIC.length,SIZE+256);i++)if(MAGIC.every((m,k)=>d[i+k]===m)){try{ex=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(new TextDecoder().decode(d.slice(i+MAGIC.length))),c=>c.charCodeAt(0))))}catch(e){}break}
+function parse(d){if(d.length===0x400000){const s=d.slice(BASE,BASE+SIZE);return looks(s)&&s.some(x=>x!==255)?{img:s}:null}
+ if(d.length<SIZE||d.length>0x40000||d.length===0x43400)return null;const s=d.slice(0,SIZE);if(!looks(s))return null;const ex=chirpNotes(d,SIZE,SIZE+256);
  if(d.length!==SIZE&&!ex&&d.length!==SIZE+128)return null;return{img:s,extra:ex}}
 // As CHIRP writes it, so the file opens there too (this is the name of CHIRP's RT-890 driver)
 function build(m,plainFile){const meta=!plainFile&&extra&&extra.vendor?extra:{mem_extra:{},rclass:'DynamicRadioAlias',vendor:'Radtel',model:'RT-890 M7OCM',variant:'',chirp_version:'next-20260220'};
- return[m,new Uint8Array(MAGIC),btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(meta).replace(/[\u0080-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))))]}
+ return chirpFile(m,meta)}
 /* ---------- settings ---------- */
 const bits=(a,s,n)=>[()=>img[a]>>s&(1<<n)-1,v=>{const m=(1<<n)-1<<s;img[a]=img[a]&~m|v<<s&m}];
 const TIMER=['Off','5 s','10 s',...[...Array(40)].map((_,k)=>{const s=15*(k+1);return s<60?s+' s':Math.floor(s/60)+' min'+(s%60?` ${s%60} s`:'')})];
@@ -55,18 +53,17 @@ const SETS=()=>[['Receiving',[['Squelch',bits(0x32,4,4),['0 (open)',...num(10).s
  ['Transmit allowed',[['240–320 MHz',0x55],['320–400 MHz',0x56],['480–560 MHz',0x57]].map(([n,a])=>[n,[()=>+(img[a]===0),v=>{img[a]=v?0:255}],0])]];
 const DT='0123456789ABCD*#',dtmf=i=>{const a=0x8d30+16*i,n=img[a+15];return n>14?'':[...img.slice(a,a+n)].map(c=>String.fromCharCode(c)).filter(c=>DT.includes(c)).join('')};
 const setDtmf=(i,v)=>{v=v.toUpperCase().replace(/\s/g,'');if([...v].some(c=>!DT.includes(c)))return say('DTMF has 0 to 9, A to D, * and #.'),false;const a=0x8d30+16*i;img.fill(255,a,a+15);[...v].forEach((c,k)=>{img[a+k]=c.charCodeAt(0)});img[a+15]=v.length};
-function settings(m){if(!hasSet())return m.replaceChildren(el('div',{className:'page'},el('div',{},el('h2',{textContent:'Settings'}),el('p',{textContent:'This file has no radio settings in it. Read the radio first.'}))));
- const top=$('.page')?.scrollTop||0,tch=touch,txt=(a,n)=>inp(gname(a,n).trimEnd(),v=>{pname(a,n,v,32);tch();draw()},{maxLength:n});
- const ctl=([,[get,set],opt,,own])=>{const off=own&&!hasEx();if(!opt)return el('input',{type:'checkbox',disabled:off,checked:!off&&!!get(),onchange(e){set(+e.target.checked);tch()}});
-  const O=opt.map((t,k)=>Array.isArray(t)?t:[k,t]),e=sl(off?'':get(),[...(off?[['','MIKA only']]:O),...(!off&&!O.some(x=>x[0]===get())?[[get(),`Other (${get()})`]]:[])],v=>{set(+v);tch()});e.disabled=!!off;return e};
+function settings(m){if(!hasSet())return page(m,el('h2',{textContent:'Settings'}),el('p',{textContent:'This file has no radio settings in it. Read the radio first.'}));
+ const txt=(a,n)=>inp(gname(a,n).trimEnd(),v=>{pname(a,n,v,32);touch();draw()},{maxLength:n});
+ const ctl=([,[get,set],opt,,own])=>{const off=own&&!hasEx();if(!opt)return el('input',{type:'checkbox',disabled:off,checked:!off&&!!get(),onchange(e){set(+e.target.checked);touch()}});
+  const O=opt.map((t,k)=>Array.isArray(t)?t:[k,t]),e=sl(off?'':get(),[...(off?[['','MIKA only']]:O),...(!off&&!O.some(x=>x[0]===get())?[[get(),`Other (${get()})`]]:[])],v=>{set(+v);touch()});e.disabled=!!off;return e};
  const lab=x=>x[3]&&has30()?`${x[0]}  (menu ${x[3]})`:x[0];
- m.replaceChildren(el('div',{className:'page set'},el('div',{},
-  ...(hasEx()?[]:[el('p',{className:'note',textContent:'Some settings below are MIKA’s own, and this file doesn’t have them yet. Install MIKA, let the radio start once and read it again. Or add them here with their starting values.'}),el('div',{className:'lnk'},btn('Add MIKA settings',()=>{addEx();tch();draw()}))]),
+ page(m,...(hasEx()?[]:[el('p',{className:'note',textContent:'Some settings below are MIKA’s own, and this file doesn’t have them yet. Install MIKA, let the radio start once and read it again. Or add them here with their starting values.'}),el('div',{className:'lnk'},btn('Add MIKA settings',()=>{addEx();touch();draw()}))]),
   el('h2',{textContent:'Names'}),el('fieldset',{},...field('Start-up text',txt(0,16)),...field('Personal ID'+(has30()?'  (menu 42)':''),txt(0x20,16))),
   ...SETS().flatMap(([t,L])=>[el('h2',{textContent:t}),el('fieldset',{},...L.flatMap(x=>field(lab(x),ctl(x))))]),
-  el('h2',{textContent:'DTMF numbers'}),el('fieldset',{},...[...Array(16).keys()].flatMap(i=>field('Number '+(i+1),inp(dtmf(i),v=>{if(setDtmf(i,v)===false)return false;tch();draw()},{maxLength:14})))),
+  el('h2',{textContent:'DTMF numbers'}),el('fieldset',{},...[...Array(16).keys()].flatMap(i=>field('Number '+(i+1),inp(dtmf(i),v=>{if(setDtmf(i,v)===false)return false;touch();draw()},{maxLength:14})))),
   el('p',{className:'note',textContent:'What the buttons do is on the Buttons page. Power, bandwidth, mode, tones, busy lock, scrambler and scan lists belong to a channel: they are on the Channels page. List names are on the Scan lists page, FM stations on the FM memory page.'}),
-  el('p',{className:'note',textContent:'“Transmit allowed” opens bands outside the radio’s rated 136–174 and 400–480 MHz. 174–240 MHz, with 1.25 m, only receives: just 0.07 W come out there. Transmit only where your license lets you.'}),el('p',{className:'note',textContent:'Write radio sends the settings together with the channels.'}))));$('.page').scrollTop=top}
+  el('p',{className:'note',textContent:'“Transmit allowed” opens bands outside the radio’s rated 136–174 and 400–480 MHz. 174–240 MHz, with 1.25 m, only receives: just 0.07 W come out there. Transmit only where your license lets you.'}),el('p',{className:'note',textContent:'Write radio sends the settings together with the channels.'}))}
 /* ---------- broadcast FM ---------- */
 const fa=i=>LS+0x80+12*i;
 const fmradio=m=>fmpage(m,{n:has30()?NFM:30,fa,na:i=>fa(i)+2,nl:10,pad:32,ok:hasLs,first:addLs,note:NORDS+(has30()?'':' MIKA v3.0 has room for 40 stations.')});
@@ -74,14 +71,12 @@ const fmradio=m=>fmpage(m,{n:has30()?NFM:30,fa,na:i=>fa(i)+2,nl:10,pad:32,ok:has
 // Button, where its press and its hold are kept; text: fixed. The side keys are where the factory had them, the rest behind MIKA's own settings
 const H=i=>EX+1+i,BTNS=[['Side key 1, upper',0x41,0x40],['Side key 2, lower',0x43,0x42],['MENU','Menu',H(12)],['EXIT','Back, switch A/B',H(13)],['▲ ▼','Channel, frequency','Keeps going'],...[1,2,3,4,5,6,7,8,9,0].map(k=>[String(k),'Digit',H(k)]),['*',EX+24,H(10)],['#',EX+25,H(11)]];
 const STD=[[0x40,26],[0x41,15],[0x42,1],[0x43,7],...[10,11,33,34,2,7,15,14,3,29,24,25,23,22].map((v,i)=>[H(i),v]),[EX+24,11],[EX+25,34]];
-function buttons(m){const P=(...k)=>m.replaceChildren(el('div',{className:'page set'},el('div',{},...k)));
- if(!hasSet()||!hasEx())return P(el('h2',{textContent:'Buttons'}),el('p',{textContent:'What the buttons do is not in what is open. It is there after MIKA has been installed and has started once: then choose Read radio.'}));
- const top=$('.page')?.scrollTop||0,n=has30()?KEYS.length:33,swap=(a,b)=>{const t=img[a];img[a]=img[b];img[b]=t};
- const pick=a=>typeof a==='string'?el('span',{className:'note',textContent:a}):sl(img[a],[...KEYS.slice(0,n).map((t,k)=>[k,t]),...(img[a]>=n?[[img[a],`Other (${img[a]})`]]:[])],v=>{img[a]=+v;touch()});
- const g=el('fieldset',{},...['Button','Short press','Hold down'].map(t=>el('b',{textContent:t})),...BTNS.flatMap(([t,p,h])=>[el('span',{textContent:t}),pick(p),pick(h)]));g.style.gridTemplateColumns='160px 1fr 1fr';
- P(el('h2',{textContent:'Buttons'}),g,el('p',{className:'note',textContent:STDKEYS+' What * and # do when pressed can be changed since MIKA v3.0.'}),
+function buttons(m){if(!hasSet()||!hasEx())return page(m,el('h2',{textContent:'Buttons'}),el('p',{textContent:'What the buttons do is not in what is open. It is there after MIKA has been installed and has started once: then choose Read radio.'}));
+ const n=has30()?KEYS.length:33,swap=(a,b)=>{const t=img[a];img[a]=img[b];img[b]=t};
+ const pick=a=>sl(img[a],[...KEYS.slice(0,n).map((t,k)=>[k,t]),...(img[a]>=n?[[img[a],`Other (${img[a]})`]]:[])],v=>{img[a]=+v;touch()});
+ page(m,el('h2',{textContent:'Buttons'}),keygrid(BTNS,pick),el('p',{className:'note',textContent:STDKEYS+' What * and # do when pressed can be changed since MIKA v3.0.'}),
   el('div',{className:'lnk'},btn('Swap side key 1 and 2',()=>{swap(0x40,0x42);swap(0x41,0x43);touch();draw()}),btn('Standard buttons',()=>{for(const[a,v]of STD)img[a]=v<n?v:0;touch();draw()})),
-  el('p',{className:'note',textContent:'Write radio sends this together with the channels and settings.'+(has30()?' On the radio it is in the menu, from 63 on.':'')}));$('.page').scrollTop=top}
+  el('p',{className:'note',textContent:'Write radio sends this together with the channels and settings.'+(has30()?' On the radio it is in the menu, from 63 on.':'')}))}
 /* ---------- scan lists ---------- */
 const inList=l=>all890().filter(i=>img[o(i)+19]>>l&1);
 const lname=l=>hasLs()&&img[LS+16+10*l]>32&&gname(LS+16+10*l,10)||`List ${l+1}`;
@@ -91,11 +86,11 @@ function lists(m){listview(m,[['#','n'],['Scan list'],['Channels','n']],[...Arra
 /* ---------- cable ---------- */
 async function read(k){for(let t=0;t<4;t++){const c=[0x52,k>>8&255,k&255,0];c[3]=sum(c,3);const r=await xf(c,132,1200,t>0);if(r.length===132&&r[0]===0x52&&r[1]===(k>>8&255)&&r[2]===(k&255)&&sum(r,131)===r[131])return r.slice(3,131);if(r.length&&r[0]===255&&r.length<8&&t>1)throw new Err('The radio is in firmware update mode, or refused to answer. Switch it off and on without touching PTT or the side keys.')}throw new Err('No answer from the radio. Switch it on normally, wait until it shows its frequencies, and check that the plug is pushed all the way in.')}
 let since=0;	// when the radio first answered
-async function hello(p){await api('/open?port='+encodeURIComponent(p));for(let t=0;t<5;t++){const r=await xf([0x35,0x38,5,0x10,0x82],1,800,true);if(r[0]===6){since=Date.now();return}await new Promise(f=>setTimeout(f,200))}throw new Err('No answer from the radio. Switch it on normally, wait until it shows its frequencies, and check that the plug is pushed all the way in.')}
+async function hello(p){await api('/open?port='+encodeURIComponent(p));for(let t=0;t<5;t++){const r=await xf([0x35,0x38,5,0x10,0x82],1,800,true);if(r[0]===6){since=Date.now();return}await nap(200)}throw new Err('No answer from the radio. Switch it on normally, wait until it shows its frequencies, and check that the plug is pushed all the way in.')}
 const bye=async()=>{try{await xf([0x35,0x38,5,0xee,0x60],0,1)}catch(e){}try{await api('/close')}catch(e){}};
 // Which radio is it? A read of the first block changes nothing. This one answers with a block of 128 bytes, an RT-4D with 1,024
 // 1.2 s between two questions, no less: one that comes while an RT-4D with KITSUNE v2.7 restarts leaves it standing at its start picture
-async function who(p){await api('/open?port='+encodeURIComponent(p));let u=null;for(let t=0;t<4;t++){const r=await xf([0x52,0,0,0x52],1028,1200,true);if(r.length===132&&r[0]===0x52&&!r[1]&&!r[2]&&sum(r,131)===r[131]){await bye();return{fw:''}}if(r.length===1&&r[0]===255)u='update';else if(r.length===1028)return null;else if(r.length)await new Promise(f=>setTimeout(f,300))/* the end of an older answer */}return u}
+async function who(p){await api('/open?port='+encodeURIComponent(p));let u=null;for(let t=0;t<4;t++){const r=await xf([0x52,0,0,0x52],1028,1200,true);if(r.length===132&&r[0]===0x52&&!r[1]&&!r[2]&&sum(r,131)===r[131]){await bye();return{fw:''}}if(r.length===1&&r[0]===255)u='update';else if(r.length===1028)return null;else if(r.length)await nap(300)/* the end of an older answer */}return u}
 async function readAll(name,f0,f1){const n=new Uint8Array(SIZE);for(let i=0;i<SIZE;i+=128){if(stop)throw new Err('');n.set(await read((BASE+i)/128),i);if(!(i&1023))step(name,f0+(f1-f0)*i/SIZE)}if(!looks(n))throw new Err('What the radio sent doesn’t look like an RT-890’s memory, so it is left alone.');return n}
 // The radio erases all 40 KB when the first block comes, so all of it is always sent
 // Some firmware saves its own settings some 4.6 s after switching on, over whatever the cable just wrote: wait until that is past
@@ -103,7 +98,7 @@ async function readAll(name,f0,f1){const n=new Uint8Array(SIZE);for(let i=0;i<SI
 // A block without an answer is sent again. What the radio may hold of the first try is filled up with zeros, until it says that this was nothing (FF)
 async function put(d,f0,f1){for(const e=Math.max(since+7000,Date.now()+600);Date.now()<e;){step('Waiting until the radio has started…',f0);await read(BASE/128)}
  for(let i=0;i<SIZE;i+=128){const k=i/128,c=new Uint8Array(132);c[0]=0x49;c[1]=k>>8;c[2]=k&255;c.set(d.subarray(i,i+128),3);c[131]=sum(c,131);
-  for(let t=0;;t++){const r=await xf(c,1,i?2000:15000,true);if(r[0]===6)break;if(t===4)throw new Err(`The radio ${r.length?'refused':'didn’t confirm'} a block, five times. Its memory is now incomplete. Push the plug all the way in, wait until the radio shows its frequencies, and choose Write radio again. The backup made just before is in the backups folder.`);if(!r.length)for(let n=0;n<132&&!(await xf([0],1,40,true)).length;n++);await new Promise(f=>setTimeout(f,250))}
+  for(let t=0;;t++){const r=await xf(c,1,i?2000:15000,true);if(r[0]===6)break;if(t===4)throw new Err(`The radio ${r.length?'refused':'didn’t confirm'} a block, five times. Its memory is now incomplete. Push the plug all the way in, wait until the radio shows its frequencies, and choose Write radio again. The backup made just before is in the backups folder.`);if(!r.length)for(let n=0;n<132&&!(await xf([0],1,40,true)).length;n++);await nap(250)}
   if(!(i&1023))step('Writing…',f0+(f1-f0)*i/SIZE)}}
 function plan(old,how){let want=img.slice();if(how==='channels'||!hasSet()){want=old.slice();want.set(img.subarray(0x1000,0x1000+32*NCH),0x1000);if(hasLs())want.set(img.subarray(LS,LS+0x1000),LS)}else if(img.subarray(0x8d20,0x8e60).every(x=>x===255))want.set(old.subarray(0x8ce0,0x8e60),0x8ce0);
  // A file from before MIKA V2.2 doesn't take away what the radio has
@@ -117,7 +112,7 @@ const FW=60416,enter='Switch the radio off, hold PTT and switch it on, as on all
 function check(d){if(d.length!==FW)return`RT-890 firmware has exactly ${FW.toLocaleString()} bytes; this file has ${d.length.toLocaleString()}. An .exe or .zip has to be unpacked first.`;const s=word(d,0),r=word(d,4);return s<0x20000400||s>0x20004000||r<0x08001400||r>=0x08010000||!(r&1)?'This isn’t RT-890 firmware.':''}
 async function write(d){let ok=false;for(let i=0;i<60&&!ok;i++){if(stop)throw new Err('');step('Looking for the radio in update mode…',0);const r=await xf([0x52,0,0,0x52],132,400,true);if(r.length>=132)throw new Err('The radio is running normally, not in update mode. '+KEYS2+'. Nothing was changed.');ok=r.length>0&&r[0]===255}
  if(!ok)throw new Err('The radio isn’t in update mode. '+KEYS2+', and try again. Nothing was changed.');
- $('#db').replaceChildren();step('Erasing the old firmware…',.02);await new Promise(f=>setTimeout(f,200));const e=[0x39,0,0,0x55,0];e[4]=sum(e,4);if((await xf(e,1,15000,true))[0]!==6)throw new Err('The radio didn’t confirm the erase. Switch it off, hold both side keys, switch it on and install again.');
+ $('#db').replaceChildren();step('Erasing the old firmware…',.02);await nap(200);const e=[0x39,0,0,0x55,0];e[4]=sum(e,4);if((await xf(e,1,15000,true))[0]!==6)throw new Err('The radio didn’t confirm the erase. Switch it off, hold both side keys, switch it on and install again.');
  for(let a=0;a<FW;a+=128){const c=new Uint8Array(132);c[0]=0x57;c[1]=a>>8;c[2]=a&255;c.set(d.subarray(a,a+128),3);c[131]=sum(c,131);const r=await xf(c,1,5000,true);if(r[0]!==6)throw new Err(`The radio didn’t confirm block ${a/128+1} of 472. The firmware on it is incomplete, which can be repaired: switch it off, hold both side keys, switch it on and install again.`);if(!(a&1023))step(`Writing ${a/1024+1} of 59 KB…`,.05+.95*a/FW)}}
 addRadio({id:'rt890',name:'Radtel RT-890',short:'RT-890',nch:NCH,nameLen:10,ext:'.img',accept:'.img,.updat,.bin',setWord:'Scan lists',
  modes:MODES.map(m=>[m,m]),tabs:{'Scan lists':lists,'FM memory':fmradio,Settings:settings,Buttons:buttons},
@@ -140,15 +135,13 @@ addRadio({id:'rt890',name:'Radtel RT-890',short:'RT-890',nch:NCH,nameLen:10,ext:
  hello,bye,readAll,plan,
  memory:{size:0x400000,unit:128,read,say:'This reads all 4 MB: calibration, settings, channels, fonts and voice. It takes 10 to 15 minutes.'},
  who,
- fw:{name:'MIKA v3.12',file:'MIKA_v3.12_RT-890.bin',check,write,enter,
-  about:['New in v3.12: Medium on 70 cm is half of High, about 1.8 W.','Since v3.11: the green flash every 5 seconds in standby can be switched off, in menu 84 or on the Settings page. If the radio has v3.9 or older: writing from the computer doesn’t break off any more.',
-   'MIKA is firmware built from open source, with twelve color themes, a full-band spectrum, US weather channels with an alert, FM radio with 40 named stations, and the buttons, settings and powers of all MIKA and KITSUNE radios. It replaces whatever firmware is on the radio.',
-   'Coming from another firmware or a MIKA before v3.0, it sets buttons and settings to the standard once. Channels, stations, scan lists and calibration stay.',
-   'Low is 1 W, Medium half of High, High all the radio has. GMRS channels 8 to 14 always transmit narrow with about 0.45 W. 1.25 m is receive only, because the radio puts out just 0.07 W there.',
-   'Installing over MIKA v3.0 or older, or over another firmware: hold both side keys instead of PTT.',
-   'It is for radios with circuit board 2.0. Boards marked 2.1Q need different firmware.'],
+ fw:{name:'MIKA v3.12',file:'MIKA_v3.12_RT-890.bin',news:["Medium on 70 cm is half of High, as on all MIKA and KITSUNE radios: about 1.8 W instead of 2.8 W, by calculation", "Everything else is as in v3.11"],check,write,enter,
+  about:['MIKA is a new firmware built from open source. It replaces whatever is on the radio, starts with its own settings and keeps your channels. It has twelve color themes, US weather channels, a spectrum of one whole band at a time and 40 FM stations with names. Low is 1 W, Medium half of High, High all the radio has.',
+   'It is for radios with circuit board 2.0. Boards marked 2.1Q need different firmware.',
+   'Coming from a version before v3.0: the first start sets the buttons and settings to the standard of all MIKA and KITSUNE radios, once. The squelch, the theme, your channels and stations stay.',
+   'On 1.25 m it only receives, because the radio puts out just 0.07 W there.'],
   warn:'Have you made the full backup? This version runs on a real radio; the weather alert was tried in an emulator only.',
-  done:'The radio starts MIKA by itself. You see the MIKA picture, and PTT transmits right away. Menu 30 changes the colors; menu 83 shows the version.',
+  done:'The radio starts MIKA by itself. You see a Shiba Inu and your channels, and PTT transmits right away. Menu 30 changes the colors; menu 83 shows the version.',
   back:'Install the .bin of Radtel’s own firmware here in the same way. No firmware replaces the update mode, so a failed or interrupted update can always be repeated.'},
  help:[['Changing channels on an RT-890','Switch the radio on normally, then Read radio, edit, Write radio. The radio restarts by itself after a write.','A channel set to “Receive only” doesn’t transmit when you press PTT. This was checked with MIKA; other firmware may differ, so try it with a dummy load first.'],['Keys on MIKA','Held down: 0 FM broadcast, 1 scan, 2 switch A/B, 3 channels or VFO, 4 copy frequency, 5 weather, 6 power, 7 VOX, 8 reverse, 9 Night Red, # locks the keys. Side key 1 spectrum, side key 2 monitor.','Pressed: side key 1 power, side key 2 weather, * scan, # channels or VFO, EXIT goes back, and on the main screen between A and B. The Buttons page changes most of them.'],['Keys while switching on','PTT: firmware update mode, since MIKA v3.1. Both side keys: the update mode of the maker, which no firmware replaces. It works with every firmware, and also after an update that broke off.'],['Files','.img files are CHIRP’s: open them here, and open files saved here in CHIRP with its RT-890 driver.']],
 });

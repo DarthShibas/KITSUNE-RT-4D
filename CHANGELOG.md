@@ -2,6 +2,17 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.53
+
+- **The whole program was gone through** for mistakes and leftovers. What you see and how you use it stays the same, apart from the points below
+- **Firmware page:** it says what is new in this version, and what the firmware is. Before, it listed all old versions, and some of that wasn't
+  true any more. The history is in each radio's CHANGELOG
+- **RT-752:** a damaged file that holds nothing but zeros is refused. Before, it opened as an empty list
+- **Buttons pages:** a screen reader says which button each choice belongs to, on every radio
+- **Texts corrected:** where the firmware comes from, how to get a backup back, and the keys of the UV60D's spectrum
+- **Smaller:** code that every radio had for itself is there once now, and tests that couldn't run any more are gone
+- Tried with emulated radios running the real firmware: read, change, write and read back on the RT-4D, RT-890, RT-752 and UV60D. The UV-13 Pro was simulated
+
 ## CPS 2.52
 
 - **RT-752, MIKA v2.5:** "Allow" for each channel, Receive only or Receive and transmit, is in the radio's menu too, number 15

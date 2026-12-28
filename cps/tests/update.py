@@ -1,5 +1,5 @@
 # The Update button, against a local copy of update/: good update, relaunch, and everything that can go wrong. update.py CPS_DIR
-import hashlib, http.server, os, re, shutil, subprocess, sys, threading, time
+import hashlib, http.server, os, re, shutil, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 CPS = os.path.abspath(sys.argv[1]); T = '/tmp/kupd'; shutil.rmtree(T, ignore_errors=True); os.makedirs(T + '/web')
 APP, UPD, WEB = T + '/app', T + '/Updates', T + '/web'; bad = 0

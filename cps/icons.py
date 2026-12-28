@@ -1,5 +1,5 @@
-# The MIKA and KITSUNE icon: a Shiba Inu's head. Coordinates 0 to 100, the right half; the left one is its mirror image
-import io,struct
+# Draws the MIKA and KITSUNE icon, a Shiba Inu's head: AppIcon.icns of this program, and two pictures. Coordinates 0 to 100, the right half; the left one is its mirror image
+import io,math,struct
 from PIL import Image, ImageDraw
 DK,COAT,CREAM,SHADE,WHITE=(29,36,34,255),(222,140,70,255),(255,248,236,255),(178,96,44,255),(255,255,255,255)
 def bez(p0,*seg,n=24):
@@ -21,7 +21,6 @@ MOUTH=bez((50,79.5),((52,84.6),(58,84.8),(61,81)))
 EYE,ER=(68,52.5),4.1
 BROW=(65.5,41,5,3.2,-20)
 NOSE=bez((50,67.5),((54,67.5),(57.8,68.1),(57.8,70.8)),((57.8,74.2),(53.2,77.2),(50,77.2)))
-import math
 def oval(cx,cy,a,b,deg,n=48):
     r=math.radians(deg); return [(cx+a*math.cos(t)*math.cos(r)-b*math.sin(t)*math.sin(r),cy+a*math.cos(t)*math.sin(r)+b*math.sin(t)*math.cos(r)) for t in (2*math.pi*i/n for i in range(n))]
 mir=lambda P:[(100-x,y) for x,y in P]

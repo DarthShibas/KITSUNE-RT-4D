@@ -7,6 +7,9 @@
 - New firmware for a radio comes **without** a new CPS version: `cps/release_firmware.py` puts it on the list in `update/firmware/`, and the
   Firmware page offers it. A new CPS version only when something in the program changes. If the firmware needs that change, release the
   program first, then the firmware with `--cps`
+- `release_firmware.py` writes what is new into the radio's file in `cps/radios/`. The other texts there ("about") say what the firmware is now, without
+  a history. What several radios need is in `cps/index.html`, once
+- After a change in the program run `cps/tests/page.py` and `same.py`. They need no private files
 - A new radio needs `who(port)` in its file: it tells whether this radio is on the cable, without changing anything
 - **This page is the overview of the family.** The tables for buttons, settings, power and update mode cover all radios
 

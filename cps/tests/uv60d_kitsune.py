@@ -1,5 +1,5 @@
 # The program against KITSUNE itself in the emulator: read, change settings, buttons and zones, write, restart
-import subprocess,os,re,sys,time,shutil
+import subprocess,os,re,time,shutil
 from playwright.sync_api import sync_playwright
 from uv60d_keys import image,E,B
 C=os.environ.get('CPS',os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); T='/tmp/e60'; shutil.rmtree(T,ignore_errors=True); os.makedirs(T); os.chdir(T); rd=lambda f:open(f,'rb').read()

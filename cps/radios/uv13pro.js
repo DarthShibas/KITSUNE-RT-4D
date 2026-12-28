@@ -7,7 +7,7 @@
 'use strict';
 const NCH=1000,BL=64,SIZE=0x8380,SET=0x8040,TXT=0x8340,AREAS=[[0,0x8040],[0x9000,0x40],[0xa000,0x2c0],[0xd000,0x40]],o=i=>32*i;
 const BLOCKS=AREAS.flatMap(([a,n])=>[...Array(n/BL).keys()].map(k=>a+k*BL));	// where each 64 bytes of the file are on the radio
-const D=['023','025','026','031','032','036','043','047','051','053','054','065','071','072','073','074','114','115','116','122','125','131','132','134','143','145','152','155','156','162','165','172','174','205','212','223','225','226','243','244','245','246','251','252','255','261','263','265','266','271','274','306','311','315','325','331','332','343','346','351','356','364','365','371','411','412','413','423','431','432','445','446','452','454','455','462','464','465','466','503','506','516','523','526','532','546','565','606','612','624','627','631','632','645','654','662','664','703','712','723','731','732','734','743','754'].map(x=>parseInt(x,8));
+const D=[...DCS,0o645].sort((a,b)=>a-b);
 const bcd=(d,a)=>{let v=0;for(let k=3;k>=0;k--){const x=d[a+k];if((x&15)>9||x>>4>9)return 0;v=v*100+(x>>4)*10+(x&15)}return v},wbcd=(a,v)=>{for(let k=0;k<4;k++){const x=v%100;img[a+k]=Math.floor(x/10)<<4|x%10;v=Math.floor(v/100)}};
 const RX=[[10800000,13600000],[13600000,17400000],[20000000,26000000],[35000000,39000000],[40000000,52000000]],air=f=>f>=10800000&&f<13600000,can=f=>RX.some(([a,b])=>f>=a&&f<=b);
 const tin=v=>v===0||v===65535?'':v>=600?(v/10).toFixed(1):v<=D.length?tdec(0x2000|D[v-1]):v<=2*D.length?tdec(0x3000|D[v-D.length-1]):'';
@@ -23,13 +23,11 @@ function setCh(i,c){const a=o(i),was=hasCh(i)?bcd(img,a+4):-1;if(was<0){img.fill
 const delCh=i=>wipe(o(i),32),dupCh=(i,j)=>{img.copyWithin(o(j),o(i),o(i)+32)};
 const swapCh=(a,b)=>{const t=img.slice(o(a),o(a)+32);img.copyWithin(o(a),o(b),o(b)+32);img.set(t,o(b))};
 /* ---------- files ---------- */
-const MAGIC=[0,255,...[...'chirp'].map(c=>c.charCodeAt(0)),0xee,...[...'img'].map(c=>c.charCodeAt(0)),0,1];
 const looks=d=>{let bad=0;for(let i=0;i<NCH;i++)if(d[o(i)]!==255&&!can(bcd(d,o(i))))bad++;return bad<=2};
-function parse(d){if(d.length<SIZE||d.length>SIZE+4096)return null;const s=d.slice(0,SIZE);if(!looks(s))return null;let ex=null;
- for(let i=SIZE;i<=d.length-MAGIC.length;i++)if(MAGIC.every((m,k)=>d[i+k]===m)){try{ex=JSON.parse(atob(new TextDecoder().decode(d.slice(i+MAGIC.length))))}catch(e){}break}
+function parse(d){if(d.length<SIZE||d.length>SIZE+4096)return null;const s=d.slice(0,SIZE);if(!looks(s))return null;const ex=chirpNotes(d,SIZE);
  if(d.length>SIZE&&!(ex&&/^(UV-17R-Plus|UV-17Pro|5RM)$/.test(ex.model||'')))return null;return{img:s,extra:ex}}
 function build(m){const meta=extra||{mem_extra:{},rclass:'DynamicRadioAlias',vendor:'Baofeng',model:'UV-17R-Plus',variant:'',chirp_version:'next-20261120'};
- return[m,new Uint8Array(MAGIC),btoa(JSON.stringify(meta).replace(/[\u0080-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')))]}
+ return chirpFile(m,meta)}
 /* ---------- settings ---------- */
 // heading, rows: name, byte behind 0x8040, choices (0: on or off), then the lowest bit and the number of bits if it isn't the whole byte
 const L=t=>t.map((x,i)=>[i,x]),each=(a,b,f)=>[...Array(b-a+1).keys()].map(k=>[k+a,f(k+a)]),SHOW=L(['Name','Frequency','Channel number']),MODE=L(['Frequency','Channel']);
@@ -44,10 +42,9 @@ function ctl(r){if(r[1]===null)return noSound('No switch: none is known in its m
  // The relatives have one or three ways to save the battery: what the radio had is kept, on means the first one
  if(r[2]==='save')return el('input',{type:'checkbox',checked:v>0&&v<255,onchange(e){to(e.target.checked?1:0)}});
  return sl(v,r[2].some(([k])=>k===v)?r[2]:[[v,`as on the radio (${v})`],...r[2]],to)}
-function settings(m){const t=$('.page')?.scrollTop||0,P=(...k)=>{m.replaceChildren(el('div',{className:'page set'},el('div',{},...k)));$('.page').scrollTop=t};
- if(!hasSet())return P(el('h2',{textContent:'Settings'}),el('p',{textContent:'This file has no radio settings in it. Read the radio first.'}));
+function settings(m){if(!hasSet())return page(m,el('h2',{textContent:'Settings'}),el('p',{textContent:'This file has no radio settings in it. Read the radio first.'}));
  const txt=a=>inp(gname(a,12),v=>{pname(a,12,plain(v).slice(0,12).padEnd(12));touch();draw()},{maxLength:12});
- P(...SETS.flatMap(([h,R])=>[el('h2',{textContent:h}),el('fieldset',{},...R.flatMap(r=>field(r[0],ctl(r))))]),
+ page(m,...SETS.flatMap(([h,R])=>[el('h2',{textContent:h}),el('fieldset',{},...R.flatMap(r=>field(r[0],ctl(r))))]),
   el('h2',{textContent:'Text on the start picture'}),el('fieldset',{},...field('Line 1',txt(TXT)),...field('Line 2',txt(TXT+32))),
   el('p',{className:'note',textContent:'Power, bandwidth, tones and busy lock belong to a channel. The buttons and the FM stations of this radio can’t be changed here: its maker’s firmware doesn’t say where it keeps them.'}),
   el('p',{className:'note',textContent:'Squelch goes up to 5 here. If the radio’s menu has more, a higher value set there is kept.'}),el('p',{className:'note',textContent:'Write radio sends the settings together with the channels.'}))}
@@ -55,7 +52,6 @@ function settings(m){const t=$('.page')?.scrollTop||0,P=(...k)=>{m.replaceChildr
 const chars=s=>[...s].map(c=>c.charCodeAt(0)),HI=chars('PROGRAMBFNORMALU'),GO=[0x53,0x45,0x4e,0x44,0x21,5,13,1,1,1,4,17,8,5,13,13,1,17,15,9,18,9,16,4,0],XO=[0x43,0x4f,0x20,0x37];
 // Blocks travel scrambled: the same step both ways
 const mix=b=>b.map((x,i)=>{const k=XO[i&3];return k===32||x===0||x===255||x===k||x===(k^255)?x:x^k});
-const wait=ms=>new Promise(f=>setTimeout(f,ms));
 const LOST='No answer from the radio. Switch it off, push the plug all the way in, switch it on and wait until it shows its frequencies.';
 // The first answer is the bands it covers (16 bytes, such as 01 36 01 74 for 136 to 174 MHz), the second its name: UV13S   +L00000
 let id='';const text=b=>String.fromCharCode(...b).replace(/[^ -~]+/g,' ').trim(),hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
@@ -63,10 +59,10 @@ async function knock(){id='';const r=await xf(HI,1,700,true);if(r[0]!==6)return 
  id=text(M);if(!/UV-?13/i.test(id))throw new Err(`This radio calls itself “${id||'?'}”, and not UV13S as the UV-13 Pro V2 does. Its memory may be laid out in another way, so it is left alone. Nothing was changed.\n\nIts answers: ${hex(F)} / ${hex(M)}`);
  return(await xf(GO,1,1000)).length===1}
 // After a read the radio takes a while to leave its programming mode, so it is asked for some seconds
-async function hello(p){await api('/open?port='+encodeURIComponent(p));for(let t=0;t<10;t++){if(stop)throw new Err('');if(await knock())return;await wait(400)}throw new Err(LOST)}
+async function hello(p){await api('/open?port='+encodeURIComponent(p));for(let t=0;t<10;t++){if(stop)throw new Err('');if(await knock())return;await nap(400)}throw new Err(LOST)}
 const bye=async()=>{try{await api('/close')}catch(e){}};
-async function who(p){await api('/open?port='+encodeURIComponent(p));for(let t=0;t<3;t++){if(stop)throw new Err('');try{if(await knock()){await bye();return{fw:''}}}catch(e){if(id)return null;throw e}await wait(300)}return null}
-async function rd(a){for(let t=0;t<6;t++){const r=await xf([0x52,a>>8,a&255,BL],BL+4,1200,true);if(r.length===BL+4)return mix(r.slice(4));await wait(700);await knock()}	// it may have started again after a write
+async function who(p){await api('/open?port='+encodeURIComponent(p));for(let t=0;t<3;t++){if(stop)throw new Err('');try{if(await knock()){await bye();return{fw:''}}}catch(e){if(id)return null;throw e}await nap(300)}return null}
+async function rd(a){for(let t=0;t<6;t++){const r=await xf([0x52,a>>8,a&255,BL],BL+4,1200,true);if(r.length===BL+4)return mix(r.slice(4));await nap(700);await knock()}	// it may have started again after a write
  throw new Err('The radio stopped answering. Switch it off and on, push the plug all the way in and try again.')}
 async function readAll(name,f0,f1){const d=new Uint8Array(SIZE);for(let k=0;k<BLOCKS.length;k++){if(stop)throw new Err('');if(!(k&7))step(name,f0+(f1-f0)*k/BLOCKS.length);d.set(await rd(BLOCKS[k]),k*BL)}if(!looks(d))throw new Err('What the radio sent doesn’t look like a UV-13 Pro’s memory, so it is left alone.');return d}
 // Everything goes in one piece and in order, as CHIRP and the maker's program send it: whether the radio would take single blocks isn't known

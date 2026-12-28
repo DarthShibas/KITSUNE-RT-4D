@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.52, and KITSUNE v2.25 for the Radtel RT-4D
+# KITSUNE CPS 2.53, and KITSUNE v2.25 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -11,7 +11,8 @@ Two things, both free and open source:
 
 Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundry or REFW.
 
-> **The Mac program and its Update button have run on a real Mac. The firmware has been tested mostly in emulators.** Use at your own risk and make the full backup first.
+> **The Mac program and its Update button are in use on a real Mac, with real radios. The firmware runs on one or two real radios of each kind; new versions
+> are tried in emulators first, and not everything has been tried on the air yet.** Use at your own risk and make the full backup first.
 
 ![KITSUNE on the RT-4D: receiving, a DMR channel, spectrum, weather radio, FM broadcast, menu](images/screens.png)
 
@@ -41,13 +42,16 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.52
+## New in CPS 2.53
 
-- **RT-752, MIKA v2.5:** "Allow" for each channel, Receive only or Receive and transmit, is in the radio's menu too, number 15
-- **RT-752:** a channel outside the US amateur bands and GMRS is receive only until you choose otherwise, also one nobody has chosen for.
-  The Channels page shows it that way, and the menu numbers on the Settings page fit
-- **Several channels at once:** next to Receive only there is Receive and transmit now, for every radio. AM channels are left out
-- Tried with emulated radios
+- **The whole program was gone through** for mistakes and leftovers. What you see and how you use it stays the same, apart from the points below
+- **Firmware page:** it says what is new in this version, and what the firmware is. Before, it listed all old versions, and some of that wasn't
+  true any more. The history is in each radio's CHANGELOG
+- **RT-752:** a damaged file that holds nothing but zeros is refused. Before, it opened as an empty list
+- **Buttons pages:** a screen reader says which button each choice belongs to, on every radio
+- **Texts corrected:** where the firmware comes from, how to get a backup back, and the keys of the UV60D's spectrum
+- **Smaller:** code that every radio had for itself is there once now, and tests that couldn't run any more are gone
+- Tried with emulated radios running the real firmware: read, change, write and read back on the RT-4D, RT-890, RT-752 and UV60D. The UV-13 Pro was simulated
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
 
@@ -55,8 +59,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.52.dmg](downloads/KITSUNE-CPS-2.52.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.52-mac.zip](downloads/KITSUNE-CPS-2.52-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.53.dmg](downloads/KITSUNE-CPS-2.53.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.53-mac.zip](downloads/KITSUNE-CPS-2.53-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.25_RT-4D.bin](firmware/KITSUNE_v2.25_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -154,7 +158,8 @@ meter and a dummy load can correct Low there: Menu > Radio Test, hold PTT, Up or
 
 - GMRS channels 8 to 14 always narrow and with half a watt at most. On the RT-4D next to nothing goes out: its
   amplifier starts all at once there, with 1 W or more
-- 400 to 420 MHz is receive only: 70 cm is 420 to 480 MHz on every MIKA and KITSUNE radio
+- The RT-4D transmits on 136 to 174 and 420 to 480 MHz only
+- The program sets channels outside the US amateur bands and GMRS to receive only when it adds them. You can change that for each channel
 - Channels with an encryption key are receive only
 - What the other radios allow is on their pages. The UV-13 Pro V2 does what its maker's firmware does, so there GMRS 8 to 14 isn't limited to
   half a watt

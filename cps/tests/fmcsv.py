@@ -25,7 +25,7 @@ with sync_playwright() as P:
         with pg.expect_download() as d: pg.click('.bar >> text=Export CSV')
         return open(d.value.path(), encoding='utf-8', newline='').read(), d.value.suggested_filename
     LIST = [['Rock, "101"', '101.3'], ['Classic FM', '87.5'], ['Top', '108.0'], ['A B', '99.9']]; TEXT = 'Station,MHz\r\n"Rock, ""101""",101.3\r\nClassic FM,87.5\r\nTop,108.0\r\nA B,99.9\r\n'
-    WANT = [['Rock, "101', '101.3']] + LIST[1:]; ids = pg.evaluate("RADIOS.map(r=>r.id)"); files = {}
+    WANT = [['Rock, "101', '101.3']] + LIST[1:]; ids = pg.evaluate("RADIOS.filter(r=>r.tabs['FM memory']).map(r=>r.id)"); files = {}
     for r in ids:
         if not show(r): ok(f'{r}: has the FM memory page', False); continue
         t = imp(TEXT, 'Import'); ok(f'{r}: into an empty list, says that a name is cut', rows() == WANT and '1 name is longer' in t, (rows(), t)); files[r], fn = exp(); ok(f'{r}: file name', fn.endswith(' FM stations.csv'), fn)

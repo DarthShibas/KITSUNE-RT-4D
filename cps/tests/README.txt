@@ -1,21 +1,30 @@
-How the program was tested, kept for reference. The paths are those of the test machine, and the radio memory images
-and factory loaders the scripts use are not included: they belong to Radtel or hold somebody's own data.
-ui2.py: the page with files of both radios. e2e.py: RT-4D over an emulated cable. e890.py, race.py: RT-890.
-emu890.c: the RT-890 emulator. The RT-4D one is source/tools-kitsune/emu4d.c.
+How the program is tested. Nobody's data is needed: the memories are made up, and the firmware is the released one. The radios are
+emulators that run the real firmware. Results that need a real radio are in CHANGELOG.md.
 
-update.py: the Update button against a local copy of update/, with good and damaged updates.
-e4d.py: RT-4D with KITSUNE v2.25, settings included (e4d.py <work folder> <emulator> <firmware> <memory image>).
-set752.py: the RT-752's Settings page against MIKA in the emulator.
-sounds.py: startup beep, key beep and voice prompts on every radio's Settings page.
-radiocheck.py: Check radio, every radio with its real firmware against every radio's page. fwfeed.py: firmware without a new version
-of the program, and an install with the check before it.
-fm.py: the FM memory page on every radio. fmcsv.py: its Export CSV and Import CSV, from every radio into every other.
-allow.py: receive only or not for each channel of the RT-752, and the menu numbers.
-gmrs.py: the GMRS channels and the transmit rule on every radio.
-allzone.py: zones on the RT-4D: Write radio leaves the old "All channels" zones out.
-users4d.py: the DMR user list, from a made-up user.csv (users_made.py <how many> <file>) into the emulated radio.
-uv60d_kitsune.py: the UV60D's Zones, Settings and Buttons pages against KITSUNE itself in its emulator.
-uv13pro.py: the UV-13 Pro against a simulated one (radio_uv13pro.py), with faults (uv13pro.py radio.img ...).
-same.py: what every radio must have the same, against each firmware in its emulator: standard buttons, 40 FM stations, names and
-order of the settings; then changes to the radio and back.
-ptt.py: the update mode with PTT on the RT-890 and RT-752, through the Install button. mcu752.py: program memory for the RT-752's emulator.
+Emulators, all built with  gcc -O2 -o NAME FILE.c -lm
+  emu4d    ../../source/tools-kitsune/emu4d.c     emu752   MIKA-RT-752, source/emulator
+  emu890   MIKA-RT-890, source/toolchain          emuk5    KITSUNE-UV-60D, emulator
+Memories: made.py for the RT-4D, RT-890 and UV-13 Pro, fixture.py in MIKA-RT-752 (source/tools), uv60d_keys.py for the UV60D. Start the
+firmware once with a new memory and save it before same.py. How each test is started is in its first lines.
+
+The program alone, no radio:
+  page.py          every page of every radio; mark, drag, move, delete, undo; files and CSV give back what was saved
+  sounds.py        startup beep, key beep and voice prompts on every Settings page
+  fmcsv.py         FM stations as CSV from every radio into every other one
+  power.py         Low, Medium and High: written, copied to the others, through a CSV
+  gmrs.py          the GMRS channels, and receive only outside the ham bands
+  allow.py         RT-752: receive only or not for each channel, and the menu numbers
+  allzone.py       RT-4D: Write radio leaves the old "All channels" zones out
+  update.py        the Update button, with good and damaged updates
+  fwfeed.py        firmware without a new version of the program, and an install with the check before it
+With a radio:
+  same.py          what every radio must have the same: buttons, 40 FM stations, names of the settings; then changes there and back
+  radiocheck.py    Check radio: every radio against every radio's page. Nothing may be written
+  set752.py        RT-752: every setting, button, station and zone against MIKA
+  cable752.py      RT-752 with Radtel's two channel lists (loader752.py is the radio)
+  ptt.py           the update mode with PTT on the RT-890 and RT-752, through the Install button (mcu752.py makes the program memory)
+  fm.py            the FM memory page
+  e4d.py           RT-4D: settings and a channel. users4d.py: the DMR user list, from users_made.py
+  uv60d.py         UV60D: files and cable (radio_uv60d.py). uv60d_fw.py: its update mode (loader_uv60d.py)
+  uv60d_kitsune.py UV60D: Zones, Settings and Buttons against KITSUNE
+  uv13pro.py       UV-13 Pro (radio_uv13pro.py), with faults

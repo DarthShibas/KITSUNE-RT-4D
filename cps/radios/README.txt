@@ -13,13 +13,20 @@ page's menu lists what they register. The file calls addRadio({...}) once, with:
   sets() picker(name)    groups as [{name, m: [slots]}]; the choice of a group when channels are added
   dmrRows side notes fit names byName                   more rows and remarks for a channel; can it take this one?
   hello(port) bye() readAll(text, from, to)             the cable
+  summary, after a file is opened or read; help is a list of [heading, paragraph, ...]
   problems() askWrite() plan(old, how)                  writing: a list of {name, size, write(from, to), good(now)}
-  memory {size, unit, read(i), say}                     the full backup
+  memory {size, unit, read(i), say}                     the full backup; why: another first sentence than "do this once"
   who(port)              is this radio on the cable? {fw: its version or ''}, 'update' in an update mode, null if not. Writes nothing
   noFw                   instead of fw: why there is none, as for the UV-13 Pro
-  fw {name, file, check, write, enter, about, warn, done, back}   firmware; file is in ../firmware. baud if not 115200
+  fw {name, file, news, check, write, enter, about, warn, done, back}   firmware; file is in ../firmware. baud if not 115200, steps
+                         instead of the three standard ones. news is what is new in this version: ../release_firmware.py writes it.
+                         about says what the firmware is, without a history: that is in its CHANGELOG.md
 
 A channel is {name, rx, tx, mode, narrow, rxt, txt, high, mid, scan, perm, ...}: frequencies in 10 Hz units, tones as text
-('', '100.0', 'D023N'), perm 1 for receive only. Power is Low, Medium (mid) or High on every radio, and nothing else: 1 W, about
-half of High but 2.5 to 4.5 W, and all the radio has. Copying between radios and CSV files work from that alone.
-rt890.js is the simpler one to start from.
+('', '100.0', 'D023N'), perm 1 for receive only. Power is Low, Medium (mid) or High on every radio, and nothing else: 1 W, half
+of High, and all the radio has. Copying between radios and CSV files work from that alone.
+uv13pro.js is the smallest one to start from; rt890.js is a small one with firmware.
+
+What several radios need is in ../index.html, so that it is there once: page() for a page that keeps its place, keygrid() for the
+Buttons page, fmpage() for FM memory, listview() for lists, chirpNotes() and chirpFile() for CHIRP's .img files, slots() and ranges()
+for "1-20, 35", DCS, tenc() and tdec() for tones, xf() for the cable, nap() to wait.

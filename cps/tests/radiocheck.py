@@ -1,5 +1,6 @@
 # "Check radio": every radio with its real firmware, in its emulator, against the Firmware page of every radio. Nothing may be written.
-#   radiocheck.py EMU4D EMU890 EMU752 EMUK5 FIXTURE752.py EXAMPLE.img    (the UV60D's memory; the others start with empty or made-up ones)
+#   radiocheck.py EMU4D EMU890 EMU752 EMUK5 FIXTURE752.py EXAMPLE.img    (the UV60D's memory; the others start with empty or made-up ones. MIKA for
+# the RT-890 stops at once without the first byte of the calibration.) ONLY=rt4d: one radio on the cable
 import subprocess, os, sys, time, shutil
 from playwright.sync_api import sync_playwright
 H = os.path.dirname(os.path.abspath(__file__)); C = os.path.dirname(H); A = [os.path.abspath(x) for x in sys.argv[1:]]; T = '/tmp/rcheck'; shutil.rmtree(T, ignore_errors=True); os.makedirs(T); os.chdir(T); bad = 0
@@ -7,7 +8,7 @@ def ok(t, c, x=''): global bad; bad += not c; print('ok  ' if c else 'BAD ', t, 
 fw = {r: next(C + '/firmware/' + f for f in os.listdir(C + '/firmware') if f.endswith(e)) for r, e in (('rt4d', '_RT-4D.bin'), ('rt890', '_RT-890.bin'), ('rt752', '_RT-752.bin'), ('uv60d', '_UV60D.bin'))}
 rd = lambda f: open(f, 'rb').read()
 open('4d0.bin', 'wb').write(b'\xff' * (16 << 20)); subprocess.run([A[0], fw['rt4d'], '4d0.bin'], input='run 70000\nsavesf 4d.bin\n', text=True, stdout=subprocess.DEVNULL, check=True)	# its first start takes a while
-open('890.bin', 'wb').write(b'\xff' * (4 << 20)); subprocess.run([sys.executable, A[4], 'mcu.bin', '752.bin', fw['rt752']], check=True)
+open('890.bin', 'wb').write(b'\xff' * 0x3bf000 + b'\x9a' + b'\xff' * 0x40fff); subprocess.run([sys.executable, A[4], 'mcu.bin', '752.bin', fw['rt752']], check=True)
 EMU = {'rt4d': ([A[0], fw['rt4d'], T + '/4d.bin'], 'run 14000\nsavesf before.bin\npty\nstat\nsavesf out.bin\n'), 'rt890': ([A[1], fw['rt890'], T + '/890.bin'], 'run 7000\nsavesf before.bin\nidle 14\npty\nstat\nsavesf out.bin\nsavefl fl.bin\n'),
        'rt752': ([A[2], T + '/mcu.bin', T + '/752.bin'], 'adc 8 3050\npins 1\nrun 5000\nsave m0.bin before.bin\npty\nrun 200\nstat\nsave m.bin out.bin\n'), 'uv60d': ([A[3], T + '/k5.bin', A[5]], 'run 4000\nsave before.bin\npty 45\nstat\nsave out.bin\n')}
 NAME = {'rt4d': 'RT-4D', 'rt890': 'RT-890', 'rt752': 'RT-752', 'uv60d': 'UV60D'}

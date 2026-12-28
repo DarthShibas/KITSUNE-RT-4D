@@ -1,5 +1,5 @@
 # UV60D: path of the KITSUNE-UV-60D folder, built, with its emulator
-import subprocess,re,os,sys,struct
+import subprocess,re,os,struct
 H0=os.environ.get('UV60D','../../../kitsune-uv-60d')+'/emulator'; H0=os.path.abspath(H0); W=os.environ.get('WORK','/tmp/kitsune-keys'); os.makedirs(W,exist_ok=True)
 E=H0+'/emu'; B=H0+'/../kitsune.bin'
 def image(n=12,zones={},**kw):

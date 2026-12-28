@@ -1,5 +1,5 @@
 # The UV60D in the program: files, editing, cable. uv60d.py radio.img
-import subprocess,os,sys,time,shutil,struct
+import subprocess,os,sys,time,shutil
 from playwright.sync_api import sync_playwright
 H=os.path.dirname(os.path.abspath(__file__)); C=os.path.dirname(H); IMG=os.path.abspath(sys.argv[1]); T='/tmp/t60'; shutil.rmtree(T,ignore_errors=True); os.makedirs(T); os.chdir(T)
 rd=lambda f:open(f,'rb').read(); a=rd(IMG)[:0x2000]; open('e','wb').write(a)

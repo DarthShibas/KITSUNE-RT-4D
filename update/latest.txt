@@ -1,11 +1,14 @@
 KITSUNE-CPS-UPDATE 1
-version 2.52
-bundle KITSUNE-CPS-2.52.bundle 736928 971ed85b4931da24ac52e68a20baa7abcc9e2e4bae88e551bbd7029d305ff269
+version 2.53
+bundle KITSUNE-CPS-2.53.bundle 724064 8d77e57736dc876e55d1e6589272e665a0219fbc6457754de92bda59d5c00692
 fw rt4d KITSUNE v2.25
 fw rt752 MIKA v2.5
 fw rt890 MIKA v3.12
 fw uv60d KITSUNE v2.21
-note RT-752, MIKA v2.5: "Allow" for each channel, Receive only or Receive and transmit, is in the radio's menu too, number 15
-note RT-752: a channel outside the US amateur bands and GMRS is receive only until you choose otherwise, also one nobody has chosen for. The Channels page shows it that way, and the menu numbers on the Settings page fit
-note Several channels at once: next to Receive only there is Receive and transmit now, for every radio. AM channels are left out
-note Tried with emulated radios
+note The whole program was gone through for mistakes and leftovers. What you see and how you use it stays the same, apart from the points below
+note Firmware page: it says what is new in this version, and what the firmware is. Before, it listed all old versions, and some of that wasn't true any more. The history is in each radio's CHANGELOG
+note RT-752: a damaged file that holds nothing but zeros is refused. Before, it opened as an empty list
+note Buttons pages: a screen reader says which button each choice belongs to, on every radio
+note Texts corrected: where the firmware comes from, how to get a backup back, and the keys of the UV60D's spectrum
+note Smaller: code that every radio had for itself is there once now, and tests that couldn't run any more are gone
+note Tried with emulated radios running the real firmware: read, change, write and read back on the RT-4D, RT-890, RT-752 and UV60D. The UV-13 Pro was simulated

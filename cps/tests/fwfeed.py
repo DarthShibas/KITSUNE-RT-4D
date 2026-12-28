@@ -33,7 +33,7 @@ with sync_playwright() as P:
     open(F, 'w').write(re.sub(r'(MIKA_v9.9_RT-890.bin \d+ \S+) \S+', r'\1 95.0', good)); attempt('firmware for a newer program: says so', 'needs KITSUNE CPS 95.0')
     open(F, 'w').write(good.replace('MIKA_v9.9_RT-890.bin', '../../x.bin')); p.click('.page button:has-text("Get MIKA v9.9")'); ok('a path is refused', 'Couldn’t reach' in dlg(p) or "Couldn't reach" in dlg(p), dlg(p)); p.click('dialog button.go')
     open(F, 'w').write(good); p.click('.page button:has-text("Get MIKA v9.9")'); d = dlg(p); ok('shows what is new', 'Longer range' in d and 'A quieter beep' in d and 'not changed until' in d, d); p.click('dialog >> text=/^Get MIKA v9.9$/'); p.wait_for_function("()=>!document.querySelector('#dlg').open", timeout=20000)
-    ok('the page has it now', h2() == '4. Install MIKA v9.9' and 'New in MIKA v9.9: Longer range' in p.inner_text('.page')); same = "async()=>[...new Uint8Array(await(await api('/firmware?f='+R.fw.file)).arrayBuffer())].reduce((h,x)=>(h*31+x)>>>0,7)"; hv = 7
+    ok('the page has it now', h2() == '4. Install MIKA v9.9' and 'New in MIKA v9.9:' in p.inner_text('.page') and 'Longer range' in p.inner_text('.page ul') and 'station list' not in p.inner_text('.page ul')); same = "async()=>[...new Uint8Array(await(await api('/firmware?f='+R.fw.file)).arrayBuffer())].reduce((h,x)=>(h*31+x)>>>0,7)"; hv = 7
     for x in b9: hv = (hv * 31 + x) & 0xffffffff
     ok('   and gives out that file', p.evaluate(same) == hv); ok('   the program itself is unchanged', subprocess.run(['diff', '-r', ROOT + '/cps', T + '/app']).returncode == 0)
     p.evaluate("api('/quit').catch(()=>{})"); s.wait(5); p.close(); s, u = launch(); p = page(u); ok('still there after closing and opening', h2() == '4. Install MIKA v9.9')

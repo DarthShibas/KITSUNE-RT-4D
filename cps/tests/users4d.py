@@ -1,5 +1,5 @@
 # The user list: download, pack, look at what the firmware will find, and write to the emulated radio
-import subprocess,os,sys,time,threading,http.server,struct
+import subprocess,os,sys,time,threading,http.server
 from playwright.sync_api import sync_playwright
 W=os.getcwd(); CPS=os.path.abspath(os.path.join(os.path.dirname(__file__),'..')); FW,EMU,CSV,FLASH=sys.argv[1:5]
 class H(http.server.SimpleHTTPRequestHandler):

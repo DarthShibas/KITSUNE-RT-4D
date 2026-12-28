@@ -56,7 +56,7 @@ with zipfile.ZipFile(f"../downloads/KITSUNE-CPS-{V}-mac.zip", "w", zipfile.ZIP_D
 subprocess.run(["rm", "-rf", "build"])
 os.chdir("..")
 for f in fw:  # the list of firmware must not be behind the program
-    i, n = f[3:].split(" ", 1); L = RF.feed().get(i); short = {"rt4d": "RT-4D", "rt890": "RT-890", "rt752": "RT-752"}.get(i, "UV60D")
+    i, n = f[3:].split(" ", 1); L = RF.feed().get(i); short = re.search(rf"id:'{i}',name:'[^']+',short:'([^']+)'", "".join(rd(p).decode() for p in glob.glob("cps/radios/*.js")))[1]
     if not L or RF.num(RF.LINE.fullmatch(L[0])[6]) < RF.num(n): RF.put(i, "cps/firmware/" + RF.radio(i)[1][2], n, V, [x.split(": ", 1)[-1] for x in notes if x.startswith(short)])
 RF.sums()
 print(f"KITSUNE CPS {V}:", len(files), "files,", len(b), "bytes;", ", ".join(fw)); print("\n".join(notes))

@@ -5,9 +5,10 @@
   release_firmware.py --cps 2.41 rt890 ...    when it needs that version of the program, because a page or a setting here had to change
 
 The version comes from the file's name. The file goes to update/firmware/, where the program finds it, and into the source of the
-program (cps/firmware/ and the radio's file in cps/radios/), so the next version of the program has it too. Bring the texts in the
-radio's file up to date by hand ("about", "done"). Then commit and push. Only when the program itself changes: release.py."""
-import glob, hashlib, os, re, shutil, sys
+program (cps/firmware/ and the radio's file in cps/radios/, with what is new), so the next version of the program has it too. The other
+texts there ("about", "warn", "done", help) say what the firmware is now, without a history: that is in the firmware's CHANGELOG.md.
+Correct them by hand if they aren't right any more. Then commit and push. Only when the program itself changes: release.py."""
+import glob, hashlib, json, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); D = ROOT + "/update/firmware"
 rd = lambda p: open(p, "rb").read()
 sha = lambda b: hashlib.sha256(b).hexdigest()
@@ -46,5 +47,7 @@ if __name__ == "__main__":
     if num(cps) > num(version()): sys.exit(f"The program is at {version()}. Release {cps} with release.py first")
     put(i, src, name, cps, notes)
     if now[2] != f: os.remove(f"{HERE}/firmware/{now[2]}")
-    shutil.copyfile(src, f"{HERE}/firmware/{f}"); s = rd(js).decode(); open(js, "w").write(s.replace(now[0], now[0].replace(now[1], name).replace(now[2], f)))
+    shutil.copyfile(src, f"{HERE}/firmware/{f}"); s = rd(js).decode()
+    k = s.index("news:[", s.index(now[0])) + 5; _, end = json.JSONDecoder().raw_decode(s, k); s = s[:k] + json.dumps([l.split(" ", 2)[2] for l in feed()[i][1:]], ensure_ascii=False) + s[end:]
+    open(js, "w").write(s.replace(now[0], now[0].replace(now[1], name).replace(now[2], f)))
     sums(); print(rd(D + "/latest.txt").decode()); print("Now: texts in", os.path.relpath(js, ROOT) + ", README.md, commit, push")
