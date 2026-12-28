@@ -2,9 +2,13 @@ KITSUNE-FIRMWARE 1
 fw rt4d KITSUNE_v2.24_RT-4D.bin 218640 f2703b5f3f6741693e7bc4a46b390bf5e1ad49fd10b46e25b3db5217c95c9722 2.47 KITSUNE v2.24
 note rt4d Three fixed powers with nothing to set: Low 1 W, Medium half of High, High all the radio has. Medium on 70 cm is 1.8 W now instead of 2.9 W, not measured yet
 note rt4d GMRS channels 8 to 14 send next to nothing, because the amplifier can't make half a watt reliably
-fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb872516bf01b9f1f204d337f 2.45 MIKA v2.3
-note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
-note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE
+fw rt752 MIKA_v2.4_RT-752.bin 122880 81552120bd050ed060b7a38d5a0f3ad36a52ebdcfb2351636833d1c06ae2ca89 2.45 MIKA v2.4
+note rt752 Medium is half of High: 5.75 W on 2 m, 4.25 W on 70 cm. Low 1 W and High as before
+note rt752 Monitor opens the side that is chosen, and with dual watch off the radio goes back to that side
+note rt752 After deleting a channel, # goes to the next channel
+note rt752 Looking at a setting without changing it leaves it alone
+note rt752 1.25 m repeaters: the shift of 1.6 MHz, also automatic
+note rt752 A call being recorded when a computer connects is kept up to its end
 note rt752 Tried in an emulator, not on a real radio yet
 fw rt890 MIKA_v3.11_RT-890.bin 60416 33082d2a13ade55dccb1d8a888cc49a10573b13aa8084c462c215419e24a2317 2.41 MIKA v3.11
 note rt890 The green flash every 5 seconds in standby can be switched off: menu 84, Standby lamp
