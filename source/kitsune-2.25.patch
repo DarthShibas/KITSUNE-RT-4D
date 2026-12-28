@@ -342,7 +342,7 @@ index 000000000..59dc183c1
 +	return o != 0u;
 +}
 +
-+// "Albany, NY US"; "" when the list has none, or is the factory's
++// "Denver, CO US"; "" when the list has none, or is the factory's
 +bool dmr_iddb_place(uint32_t id, char *out, size_t len)
 +{
 +	user_t u;
