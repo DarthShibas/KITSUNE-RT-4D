@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.27 for the Radtel RT-4D
+# KITSUNE v2.28 for the Radtel RT-4D
 
 How the firmware works, for people who want to change it. How to use it is on the
 [front page](https://github.com/DarthShibas/KITSUNE-RT-4D); what each version changed is in `source/HISTORY.md` there.
@@ -12,7 +12,7 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 | On real radios (two RT-4D, DMR module 1.2.0.32) | In the emulator only |
 |---|---|
-| FM on the air and DMR through a hotspot, both ways and with clear audio; caller names from the packed user list; FM broadcast; squelch on FM and AM; scanning; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater; the contrast setting |
+| FM on the air and DMR through a hotspot, both ways and with clear audio; caller names from the packed user list; FM broadcast; squelch on FM and AM; scanning; zones; reading, writing and updating; clearing another firmware's data; the contrast setting | DMR through a repeater |
 
 ## Where things are
 
@@ -115,8 +115,8 @@ radio.
 
 ## The screen
 
-A UC1701 or ST7565 kind of panel, 128 x 64 (`boards/rt4d/display_rt4d.c`), resistor ratio 0x25, bias 1/9. Its voltage, command 0x81, is 12 + the contrast of 1 to 15; 8 is the
-standard. Panels differ: with too much, the dots that are off show too. The original firmware sends its own contrast setting + 13, Dual Tachyon the same setting + 5. The menu
+A UC1701 or ST7565 kind of panel, 128 x 64 (`boards/rt4d/display_rt4d.c`), resistor ratio 0x25, bias 1/9. Its voltage, command 0x81, is 12 + the contrast of 1 to 15; 4 is the
+standard, chosen on a real radio. Panels differ: with too much, the dots that are off show too. The original firmware sends its own contrast setting + 13, Dual Tachyon the same setting + 5. The menu
 shows a contrast while it is being changed. Panel commands and pictures come from the same task, so they never mix.
 
 ## The cable

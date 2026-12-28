@@ -4,6 +4,10 @@
 What each version changed inside, and what was measured or found out on the way, newest first. Each part describes its own version and may
 be out of date since. How the firmware works now is in [KITSUNE.md](KITSUNE.md); the short list for users is [CHANGELOG.md](../CHANGELOG.md).
 
+## v2.28
+
+**The standard contrast is 4** (voltage 0x10), chosen on a real radio, where 8 still showed the dots that are off. `UI_CONTRAST_STANDARD`, and `CONTRAST_START` until the settings are read.
+
 ## v2.27
 
 **Contrast.** A photo of a real radio showed the dots that are off as gray. The port sent the panel a fixed voltage, 0x1A, and called it the panel's own standard. In the emulator, Dual

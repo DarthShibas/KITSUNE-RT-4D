@@ -1,11 +1,11 @@
 diff --git a/KITSUNE.md b/KITSUNE.md
 new file mode 100644
-index 000000000..77e731778
+index 000000000..bf49a853a
 --- /dev/null
 +++ b/KITSUNE.md
 @@ -0,0 +1,150 @@
 +<!-- SPDX-License-Identifier: MIT -->
-+# KITSUNE v2.27 for the Radtel RT-4D
++# KITSUNE v2.28 for the Radtel RT-4D
 +
 +How the firmware works, for people who want to change it. How to use it is on the
 +[front page](https://github.com/DarthShibas/KITSUNE-RT-4D); what each version changed is in `source/HISTORY.md` there.
@@ -18,7 +18,7 @@ index 000000000..77e731778
 +
 +| On real radios (two RT-4D, DMR module 1.2.0.32) | In the emulator only |
 +|---|---|
-+| FM on the air and DMR through a hotspot, both ways and with clear audio; caller names from the packed user list; FM broadcast; squelch on FM and AM; scanning; zones; reading, writing and updating; clearing another firmware's data | DMR through a repeater; the contrast setting |
++| FM on the air and DMR through a hotspot, both ways and with clear audio; caller names from the packed user list; FM broadcast; squelch on FM and AM; scanning; zones; reading, writing and updating; clearing another firmware's data; the contrast setting | DMR through a repeater |
 +
 +## Where things are
 +
@@ -121,8 +121,8 @@ index 000000000..77e731778
 +
 +## The screen
 +
-+A UC1701 or ST7565 kind of panel, 128 x 64 (`boards/rt4d/display_rt4d.c`), resistor ratio 0x25, bias 1/9. Its voltage, command 0x81, is 12 + the contrast of 1 to 15; 8 is the
-+standard. Panels differ: with too much, the dots that are off show too. The original firmware sends its own contrast setting + 13, Dual Tachyon the same setting + 5. The menu
++A UC1701 or ST7565 kind of panel, 128 x 64 (`boards/rt4d/display_rt4d.c`), resistor ratio 0x25, bias 1/9. Its voltage, command 0x81, is 12 + the contrast of 1 to 15; 4 is the
++standard, chosen on a real radio. Panels differ: with too much, the dots that are off show too. The original firmware sends its own contrast setting + 13, Dual Tachyon the same setting + 5. The menu
 +shows a contrast while it is being changed. Panel commands and pictures come from the same task, so they never mix.
 +
 +## The cable
@@ -3564,7 +3564,7 @@ index 27ec5e81c..7ee44cb2d 100644
  # Left out of the maximal configuration for flash budget only (246 KB): these build, but not all at once.
  MAXIMAL_SKIP := LANG_ZH CJK_GLYPHS LANG_DEFAULT_ZH LANG_ES LANG_IT LANG_FR LANG_DEFAULT_ES \
 diff --git a/boards/rt4d/display_rt4d.c b/boards/rt4d/display_rt4d.c
-index 711548a03..cc8a3d0e5 100644
+index 711548a03..4a447ff9b 100644
 --- a/boards/rt4d/display_rt4d.c
 +++ b/boards/rt4d/display_rt4d.c
 @@ -20,6 +20,12 @@
@@ -3575,7 +3575,7 @@ index 711548a03..cc8a3d0e5 100644
 +// Dual Tachyon the same setting + 5. 0x1A, contrast 14, was the fixed value up to v2.26: on a real radio the dots that are off
 +// showed with it
 +#define EV_BASE		0x0Cu
-+#define CONTRAST_START	8u	// UI_CONTRAST_STANDARD, until the settings are read
++#define CONTRAST_START	4u	// UI_CONTRAST_STANDARD, until the settings are read
 +
  static bool ready;
  
@@ -20842,7 +20842,7 @@ index 34e724847..e3e3463c6 100644
  #define SETTINGS_RPT_BEACON		0x01u	// our repeater roles key an idle beacon
 diff --git a/core/ui/brand.h b/core/ui/brand.h
 new file mode 100644
-index 000000000..50aedf606
+index 000000000..ce6deb3f1
 --- /dev/null
 +++ b/core/ui/brand.h
 @@ -0,0 +1,10 @@
@@ -20853,7 +20853,7 @@ index 000000000..50aedf606
 +#define BRAND_H
 +
 +#define FIRMWARE_NAME		"KITSUNE"
-+#define FIRMWARE_VERSION	"v2.27"
++#define FIRMWARE_VERSION	"v2.28"
 +
 +#endif
 diff --git a/core/ui/font.h b/core/ui/font.h
@@ -24899,7 +24899,7 @@ index 000000000..9197a46ed
 +}
 +#endif
 diff --git a/core/ui/ui_svc.h b/core/ui/ui_svc.h
-index f58adbb00..852ee5634 100644
+index f58adbb00..ef89edcfb 100644
 --- a/core/ui/ui_svc.h
 +++ b/core/ui/ui_svc.h
 @@ -471,9 +471,20 @@ typedef enum {
@@ -24916,7 +24916,7 @@ index f58adbb00..852ee5634 100644
  	UI_SET_COUNT
  } ui_setting_t;
  
-+#define UI_CONTRAST_STANDARD	8
++#define UI_CONTRAST_STANDARD	4
 +
 +enum { UI_HOME_NAME, UI_HOME_FREQ, UI_HOME_NUMBER, UI_HOME_SHOW_COUNT };
 +

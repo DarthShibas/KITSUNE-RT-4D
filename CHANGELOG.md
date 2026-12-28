@@ -4,6 +4,12 @@ Newest first. What the current version does as a whole is on the [front page](RE
 v2.8 are described only there. The Mac program has its own list, in
 [KITSUNE-Amateur-Radio-CPS](https://github.com/DarthShibas/KITSUNE-Amateur-Radio-CPS/blob/main/CHANGELOG.md).
 
+## v2.28
+
+- **Contrast is 4 as standard,** instead of 8. On a real radio 8 still showed gray dots in the background, and 4 looks better
+- A contrast you have chosen yourself stays. To change it: Menu, Screen, Contrast, 1 to 15. The screen changes while you press UP and DOWN; the menu button keeps it, EXIT leaves it as it was
+- Nothing else changed
+
 ## v2.27
 
 - **Lighter screen background:** the panel got too much voltage, so dots that should be off showed as gray. The new standard is lower
