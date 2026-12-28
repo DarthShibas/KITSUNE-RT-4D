@@ -1,11 +1,14 @@
 KITSUNE-CPS-UPDATE 1
-version 2.61
-bundle KITSUNE-CPS-2.61.bundle 861768 11552329b47923fb88a06a2b05d230ea648f589b94265f72b3d2a68da5ae2b2e
+version 2.62
+bundle KITSUNE-CPS-2.62.bundle 885660 b5fc98593381b1808be0f758191d0f50ba7a63a6017f6ed6f7b4f8a72e8cecf3
 fw rt4d KITSUNE v2.25
 fw rt752 MIKA v2.6
 fw rt890 MIKA v3.13
 fw uv60d KITSUNE v2.21
-note RT-752, MIKA v2.6: firmware can only be installed with PTT held while switching on. Until now it also worked with the radio switched on normally
-note RT-752: if the radio is switched on normally, Install says that the radio refuses the update, and what to do. Nothing is changed then
-note Reading and writing channels, and the full backup, still work with the RT-752 switched on normally
-note Tried with an emulated radio running the real firmware
+note New radio: Explorer QRZ-1, with the firmware it came with: its 200 channels, its settings, CSV files, a backup before every write, and copying from and to the other radios
+note QRZ-1: opens CHIRP's .img files and the .QRZ1 files of RT Systems. In those it takes the channels and settings you edited, and not the older copy of the radio that is in the same file
+note QRZ-1, FM broadcast: its 24 stations, also from and to CSV files. The radio keeps no names for them
+note QRZ-1: a page for the VFO of each side and band, and one that shows what its buttons do. They are fixed in its maker's firmware
+note QRZ-1: the area with the transmit limits and the calibration is never written. A radio that was unlocked for MARS and CAP stays unlocked
+note QRZ-1: a TYT TH-UV88, its relative, is left alone
+note Tried with a simulated QRZ-1, files of a real one, and compared with CHIRP. Not on a real one through the cable yet

@@ -2,6 +2,18 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.62
+
+- **New radio: Explorer QRZ-1**, with the firmware it came with: its 200 channels, its settings, CSV files, a backup before every write, and copying
+  from and to the other radios
+- **QRZ-1:** opens CHIRP's .img files and the .QRZ1 files of RT Systems. In those it takes the channels and settings you edited, and not the older
+  copy of the radio that is in the same file
+- **QRZ-1, FM broadcast:** its 24 stations, also from and to CSV files. The radio keeps no names for them
+- **QRZ-1:** a page for the VFO of each side and band, and one that shows what its buttons do. They are fixed in its maker's firmware
+- **QRZ-1:** the area with the transmit limits and the calibration is never written. A radio that was unlocked for MARS and CAP stays unlocked
+- **QRZ-1:** a TYT TH-UV88, its relative, is left alone
+- Tried with a simulated QRZ-1, files of a real one, and compared with CHIRP. Not on a real one through the cable yet
+
 ## CPS 2.61
 
 - **RT-752, MIKA v2.6:** firmware can only be installed with PTT held while switching on. Until now it also worked with the radio switched on normally

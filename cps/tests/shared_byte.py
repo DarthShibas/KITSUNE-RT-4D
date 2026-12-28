@@ -3,7 +3,7 @@ import os, subprocess, sys
 from playwright.sync_api import sync_playwright
 C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); bad = 0
 S = subprocess.Popen(['perl', C + '/server.pl'], env={**os.environ, 'KITSUNE_NO_OPEN': '1', 'KITSUNE_PORTS': '', 'KITSUNE_UPDATES': '/tmp/kshared'}, stdout=subprocess.PIPE, text=True); url = S.stdout.readline().strip()
-SETUP = {'uv13pro': 'img.fill(0,0x8040,0x8380)', 'rt900bt': 'img.fill(0,0x9000,0x9040)', 'tdm8s': 'img.fill(0,0x2b0,0x2c8)'}
+SETUP = {'uv13pro': 'img.fill(0,0x8040,0x8380)', 'rt900bt': 'img.fill(0,0x9000,0x9040)', 'tdm8s': 'img.fill(0,0x2b0,0x2c8)', 'qrz1': 'img.fill(0,0x1140,0x1180)'}
 JS = """async()=>{const old=img.slice();document.querySelectorAll('nav button').forEach(b=>b.textContent==='Settings'&&b.click());
  const n=document.querySelectorAll('.page input[type=checkbox],.page select').length;for(let i=0;i<n;i++){const e=document.querySelectorAll('.page input[type=checkbox],.page select')[i];if(e.type==='checkbox')e.click();else{const o=[...e.options].find(o=>o.value!==e.value);e.value=o.value;e.onchange()}}
  const want=img.slice(),plan=R.plan(old);return{n,changed:want.reduce((s,v,i)=>s+(v!==old[i]),0),good:plan.length===1&&plan[0].good(want)}}"""
