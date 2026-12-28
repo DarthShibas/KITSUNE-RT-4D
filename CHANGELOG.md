@@ -2,6 +2,16 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.58
+
+- **New radio: Wouxun KG-UV980P**, the mobile radio, with the firmware it came with: its 999 channels, all its settings, CSV files, a backup before every
+  write, and copying from and to the other radios
+- **KG-UV980P, buttons:** the Buttons page changes the keys A, B, C and PF1. FM broadcast, Scan and Power are among the functions of A, B and C
+- **KG-UV980P, FM broadcast:** its 20 stations, also from and to CSV files. The radio keeps no names for them
+- **KG-UV980P:** pages for its 10 scan groups and the VFO of each band. Repeater, fan, voltage limits and frequency limits are on the Settings page
+- **KG-UV980P:** opens and saves CHIRP's .img files. A radio without a 10 m band, such as the KG-1000G, is left alone
+- Tried with a simulated KG-UV980P and compared with CHIRP, channel by channel and setting by setting. Not on a real one yet
+
 ## CPS 2.57
 
 - **New radio: TIDRADIO TD-M8S**, with the firmware it came with: all 22 channels, all its settings and its side key, CSV files, a backup before

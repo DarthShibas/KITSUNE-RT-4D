@@ -1,12 +1,13 @@
 KITSUNE-CPS-UPDATE 1
-version 2.57
-bundle KITSUNE-CPS-2.57.bundle 781525 e832ab2dc477304649a545c5d1557d75fef17fabcb62f303de3bad3e78329f51
+version 2.58
+bundle KITSUNE-CPS-2.58.bundle 808429 78a2a8b95185ba392e140dc13e03d27dc02eaad15d766381a9b913f57e549ba0
 fw rt4d KITSUNE v2.25
 fw rt752 MIKA v2.5
 fw rt890 MIKA v3.13
 fw uv60d KITSUNE v2.21
-note New radio: TIDRADIO TD-M8S, with the firmware it came with: all 22 channels, all its settings and its side key, CSV files, a backup before every write, and copying from and to the other radios
-note TD-M8S: opens CHIRP's .img files. CHIRP takes this radio for a BF-888, shows 16 of its channels, each under the wrong number, and mistakes part of its calibration for settings. Don't change its settings there
-note TD-M8S: a real BF-888 gives the same answer on the cable. The program looks at the memory before it writes, and leaves a BF-888 alone. The calibration is in the backup, but never written
-note UV-13 Pro and RT-900 BT, a mistake corrected: "Side A shows" on the Settings page wasn't written: the radio kept what it had. If you changed it before, read the radio, set it again and write
-note The TD-M8S was tried with a simulated radio, a real radio's memory and against its maker's program, not on a real one through the cable yet
+note New radio: Wouxun KG-UV980P, the mobile radio, with the firmware it came with: its 999 channels, all its settings, CSV files, a backup before every write, and copying from and to the other radios
+note KG-UV980P, buttons: the Buttons page changes the keys A, B, C and PF1. FM broadcast, Scan and Power are among the functions of A, B and C
+note KG-UV980P, FM broadcast: its 20 stations, also from and to CSV files. The radio keeps no names for them
+note KG-UV980P: pages for its 10 scan groups and the VFO of each band. Repeater, fan, voltage limits and frequency limits are on the Settings page
+note KG-UV980P: opens and saves CHIRP's .img files. A radio without a 10 m band, such as the KG-1000G, is left alone
+note Tried with a simulated KG-UV980P and compared with CHIRP, channel by channel and setting by setting. Not on a real one yet
