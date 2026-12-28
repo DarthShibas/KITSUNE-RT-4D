@@ -4,7 +4,7 @@ emulators that run the real firmware. Results that need a real radio are in CHAN
 Emulators, all built with  gcc -O2 -o NAME FILE.c -lm
   emu4d    ../../source/tools-kitsune/emu4d.c     emu752   MIKA-RT-752, source/emulator
   emu890   MIKA-RT-890, source/toolchain          emuk5    KITSUNE-UV-60D, emulator
-Memories: made.py for the RT-4D, RT-890, RT-900 BT and UV-13 Pro, fixture.py in MIKA-RT-752 (source/tools), uv60d_keys.py for the UV60D. Start the
+Memories: made.py for the RT-4D, RT-890, RT-900 BT, UV-13 Pro and KG-UV9PX+, fixture.py in MIKA-RT-752 (source/tools), uv60d_keys.py for the UV60D. Start the
 firmware once with a new memory and save it before same.py. How each test is started is in its first lines.
 
 The program alone, no radio:
@@ -29,3 +29,4 @@ With a radio:
   uv60d_kitsune.py UV60D: Zones, Settings and Buttons against KITSUNE
   uv13pro.py       UV-13 Pro (radio_uv13pro.py), with faults
   rt900bt.py       RT-900 BT (radio_rt900bt.py), with faults
+  uv9px.py         KG-UV9PX+ (radio_uv9px.py), every setting, with faults

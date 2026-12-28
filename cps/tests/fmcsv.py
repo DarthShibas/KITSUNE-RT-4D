@@ -15,7 +15,7 @@ with sync_playwright() as P:
         if r in READY: pg.evaluate(READY[r])
         if not pg.locator('text=Import CSV').count(): return False
         pg.evaluate("()=>{LAST.first();for(let i=0;i<LAST.n;i++)fmDel(LAST,i);touch();draw()}"); return True
-    rows = lambda: pg.evaluate("()=>fmAll(LAST).map(i=>[fmName(LAST,i),(rd16(LAST.fa(i))/10).toFixed(1)])")
+    rows = lambda: pg.evaluate("()=>fmAll(LAST).map(i=>[fmName(LAST,i),(fmGet(LAST,i)/10).toFixed(1)])")
     def imp(text, press=None, name='x.csv'):
         with pg.expect_file_chooser() as f: pg.click('.bar >> text=Import CSV')
         f.value.set_files({'name': name, 'mimeType': 'text/csv', 'buffer': text.encode()}); pg.wait_for_timeout(250); t = pg.inner_text('#dlg') if pg.is_visible('#dlg') else ''
@@ -25,7 +25,7 @@ with sync_playwright() as P:
         with pg.expect_download() as d: pg.click('.bar >> text=Export CSV')
         return open(d.value.path(), encoding='utf-8', newline='').read(), d.value.suggested_filename
     LIST = [['Rock, "101"', '101.3'], ['Classic FM', '87.5'], ['Top', '108.0'], ['A B', '99.9']]; TEXT = 'Station,MHz\r\n"Rock, ""101""",101.3\r\nClassic FM,87.5\r\nTop,108.0\r\nA B,99.9\r\n'
-    WANT = [['Rock, "101', '101.3']] + LIST[1:]; ids = pg.evaluate("RADIOS.filter(r=>r.tabs['FM memory']).map(r=>r.id)"); files = {}
+    WANT = [['Rock, "101', '101.3']] + LIST[1:]; ids = pg.evaluate("RADIOS.filter(r=>r.tabs['FM memory']&&r.id!=='uv9px').map(r=>r.id)"); files = {}
     for r in ids:
         if not show(r): ok(f'{r}: has the FM memory page', False); continue
         t = imp(TEXT, 'Import'); ok(f'{r}: into an empty list, says that a name is cut', rows() == WANT and '1 name is longer' in t, (rows(), t)); files[r], fn = exp(); ok(f'{r}: file name', fn.endswith(' FM stations.csv'), fn)
@@ -34,6 +34,7 @@ with sync_playwright() as P:
     for a in files:
         for r in files:
             if a != r: show(r); imp(files[a]); ok(f'{a} to {r}: the same list', rows() == WANT, rows())
+    show('uv9px'); t = imp(files['rt890'], 'Import'); ok('uv9px, which keeps no names: the frequencies', [x[1] for x in rows()] == [x[1] for x in WANT] and 'no names' in t, (rows(), t))
     show('rt890'); imp(files['rt890']); t = imp('Station,MHz\nNew one,95.1\nAgain,87.5\n', 'Add'); ok('add keeps what is there and adds only new ones', rows() == WANT + [['New one', '95.1']] and 'Add: 1 new,' in t, (rows(), t)); pg.screenshot(path='/tmp/fmcsv.png')
     imp('Station,MHz\nOnly,95.1\n', 'Cancel'); ok('cancel changes nothing', len(rows()) == 5); imp('Station,MHz\nOnly,95.1\n', 'Replace'); ok('replace', rows() == [['Only', '95.1']], rows()); pg.click('.bar >> text=Undo'); ok('undo brings the list back', len(rows()) == 5)
     show('rt890'); n = pg.evaluate('LAST.n'); many = 'MHz,Name\n' + ''.join(f'{88 + i / 5:.1f},S{i}\n' for i in range(n + 10)); t = imp(many, 'Import'); ok('too many: the first ones', len(rows()) == n and f'first {n} fit' in t and rows()[0] == ['S0', '88.0'], t)

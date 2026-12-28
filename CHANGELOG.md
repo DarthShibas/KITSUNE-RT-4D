@@ -2,6 +2,16 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.56
+
+- **New radio: Wouxun KG-UV9PX+**, with the firmware it came with: its 999 channels, all its settings, CSV files, a backup before every write, and
+  copying from and to the other radios
+- **KG-UV9PX+, side keys:** the Buttons page changes PF1 pressed, PF2 held and PF3 held. The other three presses are fixed in its maker's firmware
+- **KG-UV9PX+, FM broadcast:** its 20 stations, also from and to CSV files. The radio keeps no names for them
+- **KG-UV9PX+:** pages for its 10 scan groups, the DTMF call list and the VFO of each band. The frequency limits are on the Settings page
+- **KG-UV9PX+:** opens and saves CHIRP's .img files, and leaves other KG-UV9 radios alone. The calibration is never written
+- Tried with a simulated KG-UV9PX+ and against CHIRP, not on a real one yet
+
 ## CPS 2.55
 
 - **New radio: Radtel RT-900 BT**, the model with Bluetooth, with the firmware it came with, V1.20P. Its 999 channels, settings and side keys, CSV
