@@ -13,6 +13,7 @@ Newest first. What the current version does as a whole is on the [front page](RE
 
 Firmware since then, on the Firmware page of the program:
 
+- **RT-4D, KITSUNE v2.23:** more ranges for setting Low on Radio Test: D goes on to its end, E and F are new
 - **RT-4D, KITSUNE v2.22:** two more ranges, C and D, for setting Low where the power jumps in the first two
 
 ## CPS 2.50

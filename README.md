@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.51, and KITSUNE v2.22 for the Radtel RT-4D
+# KITSUNE CPS 2.51, and KITSUNE v2.23 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -52,6 +52,7 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 
 Firmware since then, on the Firmware page of the program:
 
+- **RT-4D, KITSUNE v2.23:** more ranges for setting Low on Radio Test: D goes on to its end, E and F are new
 - **RT-4D, KITSUNE v2.22:** two more ranges, C and D, for setting Low where the power jumps in the first two
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) has the details of the RT-4D firmware.
@@ -62,7 +63,7 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 |---|---|
 | [KITSUNE-CPS-2.51.dmg](downloads/KITSUNE-CPS-2.51.dmg) | The Mac program. Contains the firmware files for four radios |
 | [KITSUNE-CPS-2.51-mac.zip](downloads/KITSUNE-CPS-2.51-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v2.22_RT-4D.bin](firmware/KITSUNE_v2.22_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE_v2.23_RT-4D.bin](firmware/KITSUNE_v2.23_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
@@ -155,7 +156,7 @@ because its DMR module knows only these: 1.65 and 5.4 W, measured on one radio. 
 **Setting Low on the RT-4D:** two radios with the same setting gave 0.86 and 2.9 W on 2 m, and 0.41 and 2.03 W on GMRS 10. So each radio has its own, set
 with a watt meter and a dummy load: Menu > Radio Test, hold PTT on an FM channel, Up or Down until the meter shows 1 W, then MENU to save. Once on 2 m,
 once on 70 cm, and once on one of GMRS 8 to 14, where it must stay under half a watt. If the power jumps from
-one step to the next, EXIT changes to the ranges B, C and D, with a weaker signal into the amplifier. KITSUNE CPS leaves these alone, so writing one radio's
+one step to the next, EXIT changes to the ranges B to F, with a weaker signal into the amplifier. KITSUNE CPS leaves these alone, so writing one radio's
 file into another doesn't change them.
 
 ## When it transmits
@@ -182,7 +183,7 @@ On the RT-4D:
 
 ## Build
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.22.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.23.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).

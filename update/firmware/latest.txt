@@ -1,7 +1,7 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.22_RT-4D.bin 219032 007c182bf69c209b52db8e108420bee1985608f49c6692dadc5c951a500c9390 2.47 KITSUNE v2.22
-note rt4d Two more ranges, C and D, for setting Low on the Radio Test page where the power jumps in the first two. EXIT goes through them while PTT is held
-note rt4d What was saved with v2.20 and v2.21 stays
+fw rt4d KITSUNE_v2.23_RT-4D.bin 219068 a7db111d8a017cfc755e46eafb42dd85b6651d3d07d37a99a3b1ee5e5e58db68 2.47 KITSUNE v2.23
+note rt4d More ranges for setting Low on the Radio Test page: D goes on to D47, E and F are new
+note rt4d What was saved before stays
 fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb872516bf01b9f1f204d337f 2.45 MIKA v2.3
 note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
 note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE
