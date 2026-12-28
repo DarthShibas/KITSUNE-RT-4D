@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.21 for the Radtel RT-4D
+# KITSUNE v2.22 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -7,6 +7,12 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
+
+## New in v2.22
+
+**Two more ranges for Low**, C1 to C36 and D1 to D36, with the chip's output at 1 and 0 of 7. EXIT goes through all four. On the second radio at
+467.6125 MHz the first one jumps from 0.15 W (step 38) to 1.51 W (39), and B from 0.07 W (B5) to 2.0 W (B10), then 1.88, 2.21 and 3.21 W (B15, B20, B25).
+Whether C or D has something between isn't known yet.
 
 ## New in v2.21
 
@@ -441,7 +447,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.21 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.22 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 
