@@ -23,7 +23,7 @@ With a radio:
   radiocheck.py    Check radio: every radio against every radio's page. Nothing may be written
   set752.py        RT-752: every setting, button, station and zone against MIKA
   cable752.py      RT-752 with Radtel's two channel lists (loader752.py is the radio)
-  ptt.py           the update mode with PTT on the RT-890 and RT-752, through the Install button (mcu752.py makes the program memory)
+  ptt.py           the update mode with PTT on the RT-890 and RT-752, through the Install button (mcu752.py makes the program memory). RT-752: "normal" is without PTT
   fm.py            the FM memory page
   e4d.py           RT-4D: settings and a channel. users4d.py: the DMR user list, from users_made.py
   uv60d.py         UV60D: files and cable (radio_uv60d.py). uv60d_fw.py: its update mode (loader_uv60d.py)

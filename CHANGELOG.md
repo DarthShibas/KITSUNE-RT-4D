@@ -2,6 +2,13 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.61
+
+- **RT-752, MIKA v2.6:** firmware can only be installed with PTT held while switching on. Until now it also worked with the radio switched on normally
+- **RT-752:** if the radio is switched on normally, Install says that the radio refuses the update, and what to do. Nothing is changed then
+- Reading and writing channels, and the full backup, still work with the RT-752 switched on normally
+- Tried with an emulated radio running the real firmware
+
 ## CPS 2.60
 
 - **Install another .bin** compares the file with every MIKA and KITSUNE version that was ever published, and says which one it is, unchanged, or that it is

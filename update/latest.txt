@@ -1,13 +1,11 @@
 KITSUNE-CPS-UPDATE 1
-version 2.60
-bundle KITSUNE-CPS-2.60.bundle 861294 e478af47995ff62d1085283dd1589544630d2a1dde907543a0ab0d1181f34dde
+version 2.61
+bundle KITSUNE-CPS-2.61.bundle 861768 11552329b47923fb88a06a2b05d230ea648f589b94265f72b3d2a68da5ae2b2e
 fw rt4d KITSUNE v2.25
-fw rt752 MIKA v2.5
+fw rt752 MIKA v2.6
 fw rt890 MIKA v3.13
 fw uv60d KITSUNE v2.21
-note Install another .bin compares the file with every MIKA and KITSUNE version that was ever published, and says which one it is, unchanged, or that it is not one of them. An older version is named as such
-note A file that calls itself MIKA or KITSUNE but isn't the same as any published version gets a warning: it may be damaged or changed
-note This isn't a virus scan. For other firmware, such as the maker's, the program can't tell whether it is safe, and says so
-note A damaged file for one radio isn't taken for firmware of the RT-4D any more
-note It works without internet too, except for versions newer than the program
-note Tried in a browser with real, changed and foreign files
+note RT-752, MIKA v2.6: firmware can only be installed with PTT held while switching on. Until now it also worked with the radio switched on normally
+note RT-752: if the radio is switched on normally, Install says that the radio refuses the update, and what to do. Nothing is changed then
+note Reading and writing channels, and the full backup, still work with the RT-752 switched on normally
+note Tried with an emulated radio running the real firmware

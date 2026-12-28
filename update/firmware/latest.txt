@@ -3,12 +3,11 @@ fw rt4d KITSUNE_v2.25_RT-4D.bin 219448 0e367f1a34a7fb51af4389a2eb62b4fd99f5b2249
 note rt4d The screen keeps A and B while it scans, and dual watch goes on afterwards
 note rt4d Up and Down while scanning go on in that direction instead of stopping the scan
 note rt4d The squelch works on AM. Before, noise in the air band opened it and held the scan. Confirmed on a real radio
-fw rt752 MIKA_v2.5_RT-752.bin 122880 4281bcf850409439c82f2422a77ac4a114aec0d62bf18d2860fd3eff36906367 2.52 MIKA v2.5
-note rt752 Allow, number 15 in the menu: each channel is set to Receive only or Receive + transmit, as on the Channels page
-note rt752 Channels outside the US amateur bands and GMRS only receive until you choose otherwise, also those nobody has chosen for. Before, these transmitted
-note rt752 What you have chosen before stays as it is
-note rt752 The menu numbers from Zone on are one higher
-note rt752 Tested in an emulator, and running on one real radio without problems so far
+fw rt752 MIKA_v2.6_RT-752.bin 122880 276a8b85a5eccb5bcfbcf8a5f4ffd3333932530cc5503a1468a9683ab405c8a7 2.61 MIKA v2.6
+note rt752 Firmware updates need PTT: hold PTT and switch on. Switched on normally, the radio refuses, changes nothing, and says what to do
+note rt752 “Update mode” is gone from the menu, because it worked without PTT. About is number 65 now
+note rt752 Reading and writing channels, and the full backup, still work with the radio switched on normally
+note rt752 Tested in an emulator, not on a real radio yet
 fw rt890 MIKA_v3.13_RT-890.bin 60416 3f7e6f5ebf1a89a0a9047fb08557cedbbd2a4337dbebab010847001e2b7a5de3 2.41 MIKA v3.13
 note rt890 Tidied up: a message that was never shown is gone. Nothing else changed, so nobody has to update from v3.12
 note rt890 Medium on 70 cm is half of High since v3.12: 1.88 W instead of 2.8 W, measured on a real radio
