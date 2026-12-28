@@ -2,6 +2,12 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.54
+
+- **Firmware page:** it said that MIKA v2.5 for the RT-752 and KITSUNE v2.21 for the UV60D hadn't been on a real radio yet. Both have
+- **These notes keep up by themselves:** the page takes them from the list on GitHub, also when the firmware is still the same version
+- Tried in a browser with a copy of that list
+
 ## CPS 2.53
 
 - **The whole program was gone through** for mistakes and leftovers. What you see and how you use it stays the same, apart from the points below
