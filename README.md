@@ -149,7 +149,7 @@ the radio has. This is the rule for new versions and new radios too. Where Mediu
 |---|---|---|---|
 | RT-752 | 1 / 1 W | 4.5 / 4.25 W | **11.5 / 8.5 W** |
 | RT-890 | **1.1 / 1.1 W** | **2.5 / 2.8 W** | **4.5 / 3.7 W** |
-| UV60D | **1.08 / 1.01 W** | **2.7 / 3.0 W** | **4.85 / 4.2 W** |
+| UV60D | **1.08 / 1.01 W** | 2.4 / 2.1 W | **4.85 / 4.2 W** |
 | RT-4D, FM | **0.86 / 1.05 W** | **3.0** / 1.8 W | **5.8 / 3.6 W** |
 
 Bold: measured on one radio. The others are calculated and wait for a meter. Two exceptions: DMR on the RT-4D has only Low and High,

@@ -9,5 +9,6 @@ note rt752 Tried in an emulator, not on a real radio yet
 fw rt890 MIKA_v3.11_RT-890.bin 60416 33082d2a13ade55dccb1d8a888cc49a10573b13aa8084c462c215419e24a2317 2.41 MIKA v3.11
 note rt890 The green flash every 5 seconds in standby can be switched off: menu 84, Standby lamp
 note rt890 Tried in an emulator, not on a real radio yet
-fw uv60d KITSUNE_v2.19_UV60D.bin 60630 7eb5cbd70609dc6b77e1ac8ffc2d0f932a349cb21696ee462c023a77270d8f89 2.44 KITSUNE v2.19
-note uv60d EXIT leaves the weather channels. EXIT and the weather button go back to the channel or VFO from before
+fw uv60d KITSUNE_v2.20_UV60D.bin 60638 35f96443924123347df4f444ef99101ad389738b0c40c2cfc8c47344d365d42f 2.44 KITSUNE v2.20
+note uv60d Medium is half of High now, as on every MIKA and KITSUNE radio: about 2.4 W on 2 m, 2.1 W on 70 cm and 1.8 W on GMRS.
+note uv60d Low and High stay as they are, and so do your channels and settings.
