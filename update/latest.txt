@@ -1,8 +1,10 @@
 KITSUNE-CPS-UPDATE 1
-version 2.71
-bundle KITSUNE-CPS-2.71.bundle 1326650 c7cc5b52f025a59854b16213037f03f8e84ebf952022809a67d2669dea299659
+version 2.72
+bundle KITSUNE-CPS-2.72.bundle 1327001 8819f4058842b1f26af4dbfc47bb0abeccb01fb211473b232562b26cc70865a1
 fw rt4d KITSUNE v2.26
 fw rt752 MIKA v2.7
 fw rt890 MIKA v3.13
 fw uv60d KITSUNE v2.21
-note New link Buy me a Coffee at the top right, for everybody who would like to support this work. It opens the owner's page on buymeacoffee.com in a tab of its own
+note KITSUNE CPS has a home of its own on GitHub: github.com/DarthShibas/KITSUNE-Amateur-Radio-CPS. From this version on, the program looks for updates and for radio firmware there. Nothing has to be done: this is an ordinary update, and backups, files and settings stay where they are
+note The Help page says what this is: a personal project. Anyone is welcome to use the program and the custom firmware, at their own risk. Only radios the author owns are added
+note Everything else is the same as in 2.71

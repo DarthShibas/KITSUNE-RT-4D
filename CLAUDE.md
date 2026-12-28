@@ -1,28 +1,14 @@
-# KITSUNE CPS, and KITSUNE for the Radtel RT-4D: how to work here
+# KITSUNE for the Radtel RT-4D: how to work here
 
-- `cps/` is the Mac program for all radios, one file for each in `cps/radios/` (start with its `README.txt`). Tests: `cps/tests/README.txt`
-- The RT-4D firmware is `source/kitsune-*.patch` on RadioFoundry; `source/KITSUNE.md` describes it as it is now,
-  `source/HISTORY.md` has what each version changed inside, newest first. Build: `source/build.sh`
-- Release: `cps/release.py`. It takes the points of "New in CPS" in `README.md` for the Update button and writes `SHA256SUMS`, so those
-  points must stand on their own. It runs `tools/check_page.py` at the end
-- New firmware for a radio comes **without** a new CPS version: `cps/release_firmware.py` puts it on the list in `update/firmware/`, and the
-  Firmware page offers it. A new CPS version only when something in the program changes. If the firmware needs that change, release the
-  program first, then the firmware with `--cps`
-- `release_firmware.py` writes what is new into the radio's file in `cps/radios/`. The other texts there ("about") say what the firmware is now, without
-  a history. What several radios need is in `cps/index.html`, once
-- The pages FCC rules, Band plan and the ready-made lists of Add channels come from `rules.txt`, `bands.txt` and `channels.txt` in `update/`, without a new CPS version: change the list there, set its
-  `checked` date, run `cps/lists.py` and push. Facts only from the Federal Register, the FCC, the ARRL, the NCVEC, AMSAT, ARISS
-  or the agency itself, and open every link before
-- SHTF 200 has 200 channels, each from an official table or two others that agree: change `cps/tests/shtf.py` from the source too, never from the list. Its line `dates` says
-  when it changed last and when it was last compared; both show in the program and on the PDF. RX of digital-only channels doesn't belong in it.
-  The number at the end of a channel is its rank for the short lists, 1 to 200, each once: what people use every day and what counts in the first hours comes first. A new channel gets the rank it
-  deserves, and the others move. The first 7 letters of a name must differ. `cps/weather.txt` has the weather transmitters (one row each from the Weather Service's CCL.js)
-- Data of RepeaterBook and RadioReference never goes into the repository, and neither does an app key or a token: their terms don't allow it
-- `update/firmware/published.txt` has the checksum of every firmware version ever published. `release_firmware.py` adds to it; never remove a line
-- After a change in the program run `cps/tests/page.py` and `same.py`. They need no private files
-- A new radio needs `who(port)` in its file: it tells whether this radio is on the cable, without changing anything. One that works through its
-  memory card needs `card` instead: `ft5d.js`
-- **This page is the overview of the family.** The tables for buttons, settings, power and update mode cover all radios
+- The firmware is `source/kitsune-*.patch` on RadioFoundry; `source/KITSUNE.md` describes it as it is now, `source/HISTORY.md` has what each version changed inside, newest first.
+  Build: `source/build.sh`. A new version has a new name for the patch: change it in `source/build.sh` and `README.md` too
+- **KITSUNE CPS, the Mac program, moved on December 28, 2026** to [KITSUNE-Amateur-Radio-CPS](https://github.com/DarthShibas/KITSUNE-Amateur-Radio-CPS), with its source, tests, downloads and
+  updates. Nothing for the program is changed here any more: clone that repository and read its `CLAUDE.md`
+- **Leave `update/` as it is.** Copies of the program up to 2.71 look there, find 2.72, and go to the new place with it. No new firmware, lists or versions go into it, and nothing in it is
+  deleted or renamed. This repository must keep its name for the same reason
+- `source/tools-kitsune/emu4d.c` runs a firmware image on the computer. The tests of the program use it
+- `SHA256SUMS`: `sha256sum firmware/*.bin update/*.bundle update/firmware/*.bin > SHA256SUMS`
+- It is a personal project. Anyone is welcome to use it, at their own risk (decided December 28, 2026). `README.md` says so
 
 <!-- shared: the text below is the same in every MIKA and KITSUNE repository. Change it in all of them. -->
 ## The front page is part of every update
@@ -36,8 +22,8 @@ An update isn't finished until GitHub shows it. With **every** change that reach
 4. Take new pictures from the released firmware if a screen has changed. Then set `pictures` in `tools/page.json`.
 5. `python3 tools/check_page.py` must say ok.
 6. Fetch first, because other chats push here too, and keep their changes. Then push to `main`.
-7. If the radio is in KITSUNE CPS, its firmware goes there too: in KITSUNE-RT-4D run `cps/release_firmware.py` with the file and what is new,
-   and push. **No new version of the program for that**; only when a page, a setting or a text of the program has to change: `cps/release.py`
+7. If the radio is in KITSUNE CPS, its firmware goes there too: in KITSUNE-Amateur-Radio-CPS run `cps/release_firmware.py` with the file and what is
+   new, and push. **No new version of the program for that**; only when a page, a setting or a text of the program has to change: `cps/release.py`
    first, then the firmware with `--cps` and that version. The tables on that page are brought up to date.
 
 Order of the page: icon, title with the version, what it is and that it is unofficial, how far it is tested, pictures, **Highlights** with
