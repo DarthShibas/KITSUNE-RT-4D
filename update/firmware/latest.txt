@@ -15,4 +15,4 @@ note rt890 Everything else is as in v3.11
 fw uv60d KITSUNE_v2.21_UV60D.bin 60554 9f20d3e8cf19adbdfa45a9376a044485fbcf6bd2aea9af33d04d101a63ab88de 2.44 KITSUNE v2.21
 note uv60d A and B are on the main screen now, at the left of each side. The selected one is white on black
 note uv60d The small 0 in a black box is gone. It meant that a channel is in no zone
-note uv60d Tried in an emulator, not on a real radio yet
+note uv60d Confirmed on a real radio
