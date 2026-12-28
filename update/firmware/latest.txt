@@ -1,7 +1,7 @@
 KITSUNE-FIRMWARE 1
-fw rt4d KITSUNE_v2.23_RT-4D.bin 219068 a7db111d8a017cfc755e46eafb42dd85b6651d3d07d37a99a3b1ee5e5e58db68 2.47 KITSUNE v2.23
-note rt4d More ranges for setting Low on the Radio Test page: D goes on to D47, E and F are new
-note rt4d What was saved before stays
+fw rt4d KITSUNE_v2.24_RT-4D.bin 218640 f2703b5f3f6741693e7bc4a46b390bf5e1ad49fd10b46e25b3db5217c95c9722 2.47 KITSUNE v2.24
+note rt4d Three fixed powers with nothing to set: Low 1 W, Medium half of High, High all the radio has. Medium on 70 cm is 1.8 W now instead of 2.9 W, not measured yet
+note rt4d GMRS channels 8 to 14 send next to nothing, because the amplifier can't make half a watt reliably
 fw rt752 MIKA_v2.3_RT-752.bin 122880 cf637cb2309ec45a8d4a96b9e45c1ce7d27bf8dcb872516bf01b9f1f204d337f 2.45 MIKA v2.3
 note rt752 The FM radio looks the same as on the other radios: # goes to the station list and back, the station's number is at the top right, its name under the frequency
 note rt752 In the update mode the screen says FIRMWARE UPDATE instead of UPDATE MODE

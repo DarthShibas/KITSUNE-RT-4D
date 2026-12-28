@@ -35,7 +35,8 @@ transmits**, **What it can't do**, **Build**, **The other radios**, **License**.
 - **Buttons:** upper side key power, held spectrum. Lower side key weather, held monitor. EXIT goes back, and on the main screen
   switches A/B. `*` scans, held it locks the keys, unless the lock is printed on another key. `#` channels or VFO, in FM the list or
   the frequency. Held digits: 0 FM broadcast, 1 scan, 2 A/B, 3 channels or VFO, 4 copy frequency, 5 weather, 6 power, 7 VOX, 8 reverse
-- **Power:** Low 1 W, Medium about half of High but 2.5 to 4.5 W, High all the radio has. No others. GMRS 8 to 14: half a watt, narrow
+- **Power:** Low 1 W, Medium half of High, High all the radio has. No others, on every radio we have and every new one. They are fixed in the
+  firmware: nobody has to measure or set anything. GMRS 8 to 14: at most half a watt, narrow; a radio that can't do that reliably stays below
 - **FM broadcast:** 40 stations with names, RDS where the chip has it
 - **Update mode:** hold PTT and switch on. The maker's own loader is never overwritten
 - **Lamp:** green while a computer reads, red while it writes, flashing during an update and while scanning ("Scan lamp", on as standard)

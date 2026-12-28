@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.23 for the Radtel RT-4D
+# KITSUNE v2.24 for the Radtel RT-4D
 
 Based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed (branch of pull request 1848, the
 RT-4D port by KC1WSO, commit 723cfc04). KITSUNE is an independent build, not a RadioFoundry release. No code from REFW,
@@ -7,6 +7,15 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 
 **Tested in an emulator. On a real RT-4D (DMR module 1.2.0.32) the screens and DMR receive from a hotspot worked with v2.0, and FM
 transmit and the FM broadcast radio with v2.9 and v2.10: 5.7 W on 2 m and 3.55 W on 70 cm, on high.**
+
+## New in v2.24
+
+**Three fixed powers**, as on every KITSUNE and MIKA radio, with nothing to set: Low 1 W, Medium half of High, High all the radio has. Medium on 70 cm goes
+from 2.9 to 1.8 W for that, reckoned from the measurements and not measured yet. Radios differ: on Low the same setting made 0.86 and 2.9 W on 2 m, and
+1.05 and 0.86 W on 70 cm, on two of them. Who wants to can still correct Low for 2 m and 70 cm on Radio Test, and what was saved with v2.20 to v2.23 stays.
+
+**GMRS 8 to 14** send next to nothing. At 467 MHz the amplifier starts all at once, with 1 W or more, at a point that isn't the same on two radios, and half
+a watt is allowed. The extra ranges B to F for finding it are gone again.
 
 ## New in v2.23
 
@@ -452,7 +461,7 @@ PTT: the factory loader's update mode. UP: copy the channels again.
 make BOARD=rt4d
 ```
 
-v1.4 to v2.23 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
+v1.4 to v2.24 were built with clang 18 (`-Oz`) and a small C library of its own (`tools-kitsune/` in the source package).
 
 ## Third-party parts
 

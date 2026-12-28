@@ -1,6 +1,6 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.51, and KITSUNE v2.23 for the Radtel RT-4D
+# KITSUNE CPS 2.51, and KITSUNE v2.24 for the Radtel RT-4D
 
 Two things, both free and open source:
 
@@ -52,6 +52,8 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 
 Firmware since then, on the Firmware page of the program:
 
+- **RT-4D, KITSUNE v2.24:** three fixed powers with nothing to set: Low 1 W, Medium half of High, High all the radio has. Medium on 70 cm is 1.8 W now instead
+  of 2.9 W, not measured yet. GMRS channels 8 to 14 send next to nothing, because the amplifier can't make half a watt reliably
 - **RT-4D, KITSUNE v2.23:** more ranges for setting Low on Radio Test: D goes on to its end, E and F are new
 - **RT-4D, KITSUNE v2.22:** two more ranges, C and D, for setting Low where the power jumps in the first two
 
@@ -63,7 +65,7 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 |---|---|
 | [KITSUNE-CPS-2.51.dmg](downloads/KITSUNE-CPS-2.51.dmg) | The Mac program. Contains the firmware files for four radios |
 | [KITSUNE-CPS-2.51-mac.zip](downloads/KITSUNE-CPS-2.51-mac.zip) | The same, if the .dmg won't open |
-| [KITSUNE_v2.23_RT-4D.bin](firmware/KITSUNE_v2.23_RT-4D.bin) | The RT-4D firmware alone |
+| [KITSUNE_v2.24_RT-4D.bin](firmware/KITSUNE_v2.24_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
 The other radios have their own pages: [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D),
@@ -140,29 +142,26 @@ Buttons page of the CPS changes them.
 
 ## Transmit power
 
-Every MIKA and KITSUNE firmware has the same three, and no others: **Low** 1 W, **Medium** about half of High but 2.5 to 4.5 W, **High** all
-the radio has. This is the rule for new versions and new radios too.
+Every MIKA and KITSUNE firmware has the same three, and no others: **Low** 1 W, **Medium** half of High, **High** all
+the radio has. This is the rule for new versions and new radios too. Where Medium is still further from half, the next version of that radio changes it.
 
 | 2 m / 70 cm | Low | Medium | High |
 |---|---|---|---|
 | RT-752 | 1 / 1 W | 4.5 / 4.25 W | **11.5 / 8.5 W** |
 | RT-890 | **1.1 / 1.1 W** | **2.5 / 2.8 W** | **4.5 / 3.7 W** |
 | UV60D | **1.08 / 1.01 W** | **2.7 / 3.0 W** | **4.85 / 4.2 W** |
-| RT-4D, FM | **0.86 / 1.05 W** | **3.0 / 2.9 W** | **5.8 / 3.6 W** |
+| RT-4D, FM | **0.86 / 1.05 W** | **3.0** / 1.8 W | **5.8 / 3.6 W** |
 
 Bold: measured on one radio. The others are calculated and wait for a meter. Two exceptions: DMR on the RT-4D has only Low and High,
 because its DMR module knows only these: 1.65 and 5.4 W, measured on one radio. GMRS channels 8 to 14 always get half a watt at most, narrow (FCC 95.1767).
 
-**Setting Low on the RT-4D:** two radios with the same setting gave 0.86 and 2.9 W on 2 m, and 0.41 and 2.03 W on GMRS 10. So each radio has its own, set
-with a watt meter and a dummy load: Menu > Radio Test, hold PTT on an FM channel, Up or Down until the meter shows 1 W, then MENU to save. Once on 2 m,
-once on 70 cm, and once on one of GMRS 8 to 14, where it must stay under half a watt. If the power jumps from
-one step to the next, EXIT changes to the ranges B to F, with a weaker signal into the amplifier. KITSUNE CPS leaves these alone, so writing one radio's
-file into another doesn't change them.
+The powers are fixed, there is nothing to set. Radios of one kind differ, though: a second RT-4D made 2.9 W on 2 m on Low and 0.86 W on 70 cm. Who has a watt
+meter and a dummy load can correct Low there: Menu > Radio Test, hold PTT, Up or Down, and MENU saves it.
 
 ## When it transmits
 
-- GMRS channels 8 to 14 always narrow and with half a watt at most. On the RT-4D they start with next to
-  nothing until it is set with a watt meter, see above
+- GMRS channels 8 to 14 always narrow and with half a watt at most. On the RT-4D next to nothing goes out: its
+  amplifier starts all at once there, with 1 W or more
 - 400 to 420 MHz is receive only: 70 cm is 420 to 480 MHz on every MIKA and KITSUNE radio
 - Channels with an encryption key are receive only
 - What the other radios allow is on their pages. The UV-13 Pro V2 does what its maker's firmware does, so there GMRS 8 to 14 isn't limited to
@@ -183,7 +182,7 @@ On the RT-4D:
 
 ## Build
 
-- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.23.patch` and builds the firmware. With clang 18 the result is
+- `source/build.sh` fetches RadioFoundry, applies `kitsune-2.24.patch` and builds the firmware. With clang 18 the result is
   the same file as the download, byte for byte.
 - `cps/build.sh` makes the .dmg.
 - To add a radio to the program, see [cps/radios/README.txt](cps/radios/README.txt).
