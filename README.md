@@ -1,12 +1,12 @@
 <img src="images/icon.png" width="128" alt="KITSUNE">
 
-# KITSUNE CPS 2.54, and KITSUNE v2.25 for the Radtel RT-4D
+# KITSUNE CPS 2.55, and KITSUNE v2.25 for the Radtel RT-4D
 
 Two things, both free and open source:
 
 - **KITSUNE CPS**, a Mac program that edits channels and settings, backs up and installs firmware on the **RT-4D**, the **RT-890**, the
-  **RT-752** and the **KSUN UV60D**. It also edits the channels and settings of the **Baofeng UV-13 Pro V2**, which keeps its maker's
-  firmware
+  **RT-752** and the **KSUN UV60D**. It also edits the channels and settings of the **Baofeng UV-13 Pro V2** and the
+  **Radtel RT-900 BT**, which keep their maker's firmware
 - **KITSUNE**, firmware for the **RT-4D**
 
 Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundry or REFW.
@@ -18,10 +18,11 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 
 ## Highlights
 
-### KITSUNE CPS, for five radios
+### KITSUNE CPS, for six radios
 
 - **Every setting and every button of the radio**, with the same names, groups and order for the four with our firmware
-- The **UV-13 Pro V2** too, with its maker's firmware: channels and settings, not its buttons and FM stations
+- The **UV-13 Pro V2** and the **RT-900 BT** too, with their maker's firmware: channels and settings, and the side keys of the RT-900 BT, but not
+  their FM stations
 - Channels, zones, 40 FM stations with names, and for DMR the talkgroups and contacts
 - **CSV files** for channels, also from CHIRP, and for FM stations, to take a list from one radio to the others
 - **Backups… at the top:** every write saves what was on the radio first, and one click brings it back
@@ -42,11 +43,14 @@ Independent and unofficial: not made or endorsed by Radtel, Baofeng, RadioFoundr
 - **Hold PTT and switch on** to update. The lamp shows reading, writing and scanning
 - The transmitter is switched off in every fault: a crash, a DMR module that stops answering, a task that hangs
 
-## New in CPS 2.54
+## New in CPS 2.55
 
-- **Firmware page:** it said that MIKA v2.5 for the RT-752 and KITSUNE v2.21 for the UV60D hadn't been on a real radio yet. Both have
-- **These notes keep up by themselves:** the page takes them from the list on GitHub, also when the firmware is still the same version
-- Tried in a browser with a copy of that list
+- **New radio: Radtel RT-900 BT**, the model with Bluetooth, with the firmware it came with, V1.20P. Its 999 channels, settings and side keys, CSV
+  files, a backup before every write, and copying from and to the other radios
+- **RT-900 BT:** opens and saves CHIRP's .img files, and backs up the calibration too. The calibration is never written
+- **RT-900 BT:** after a write the radio starts again, and only then the program reads everything back to check it
+- **RT-752:** no longer takes an RT-900 file for one of its own
+- Tried with a simulated RT-900 BT, not on a real one yet
 
 All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source/KITSUNE.md) describes the RT-4D firmware.
 
@@ -54,8 +58,8 @@ All versions are in [CHANGELOG.md](CHANGELOG.md), and [source/KITSUNE.md](source
 
 | File | For |
 |---|---|
-| [KITSUNE-CPS-2.54.dmg](downloads/KITSUNE-CPS-2.54.dmg) | The Mac program. Contains the firmware files for four radios |
-| [KITSUNE-CPS-2.54-mac.zip](downloads/KITSUNE-CPS-2.54-mac.zip) | The same, if the .dmg won't open |
+| [KITSUNE-CPS-2.55.dmg](downloads/KITSUNE-CPS-2.55.dmg) | The Mac program. Contains the firmware files for four radios |
+| [KITSUNE-CPS-2.55-mac.zip](downloads/KITSUNE-CPS-2.55-mac.zip) | The same, if the .dmg won't open |
 | [KITSUNE_v2.25_RT-4D.bin](firmware/KITSUNE_v2.25_RT-4D.bin) | The RT-4D firmware alone |
 
 On a file's page, use the download button at the top right. Checksums are in `SHA256SUMS`.
@@ -97,8 +101,8 @@ yet, then hold 1 to clear it. EXIT starts without it, and then nothing is saved.
 | Lamp during the update | Up to the maker's loader | Flashes | Up to the maker's loader | On: the maker's loader |
 | Reading and writing channels | Switch on normally. KITSUNE v1.5 and older: hold DOWN while switching on | Switch on normally | Switch on normally | Switch on normally |
 
-The UV-13 Pro V2 isn't in the table: there is no firmware of ours for it, and the program installs none. For its channels, switch it on
-normally.
+The UV-13 Pro V2 and the RT-900 BT aren't in the table: there is no firmware of ours for them, and the program installs none. For their
+channels, switch them on normally.
 
 PTT is the rule for new versions and new radios too, and so is the lamp: it flashes green while a computer reads, red while it writes, and
 during an update wherever our firmware does the update itself.
@@ -156,7 +160,7 @@ The powers are fixed, there is nothing to set. Radios of one kind differ, though
 - The RT-4D transmits on 136 to 174 and 420 to 480 MHz only
 - The program sets channels outside the US amateur bands and GMRS to receive only when it adds them. You can change that for each channel
 - Channels with an encryption key are receive only
-- What the other radios allow is on their pages. The UV-13 Pro V2 does what its maker's firmware does, so there GMRS 8 to 14 isn't limited to
+- What the other radios allow is on their pages. The UV-13 Pro V2 and the RT-900 BT do what their maker's firmware does, so there GMRS 8 to 14 isn't limited to
   half a watt
 
 Transmit only where you are licensed to.
@@ -189,6 +193,7 @@ On the RT-4D:
 | Radtel RT-4D, and the Mac program for all of them | [KITSUNE-RT-4D](https://github.com/DarthShibas/KITSUNE-RT-4D) |
 | KSUN UV60D (Quansheng UV-K5) | [KITSUNE-UV-60D](https://github.com/DarthShibas/KITSUNE-UV-60D) |
 | Baofeng UV-13 Pro V2 (board UV13S) | None, its maker's firmware stays. Channels and settings in KITSUNE CPS |
+| Radtel RT-900 BT | None so far, its maker's firmware stays. Channels, settings and side keys in KITSUNE CPS. [MIKA-RT-900-BT](https://github.com/DarthShibas/MIKA-RT-900-BT) |
 | MIKA ATS25X1, a receiver | [MIKA-ATS25X1](https://github.com/DarthShibas/MIKA-ATS25X1) |
 
 ## License

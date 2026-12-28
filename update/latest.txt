@@ -1,10 +1,12 @@
 KITSUNE-CPS-UPDATE 1
-version 2.54
-bundle KITSUNE-CPS-2.54.bundle 724211 b1e1c0f252ea466f9631929f14a2170108df99bb1dfdff58f06c13d563133c65
+version 2.55
+bundle KITSUNE-CPS-2.55.bundle 740344 9acb9c3f10d1d869f3b8c2ff93d5ba5537ac29bf38304f9d37d67997a4378b61
 fw rt4d KITSUNE v2.25
 fw rt752 MIKA v2.5
-fw rt890 MIKA v3.12
+fw rt890 MIKA v3.13
 fw uv60d KITSUNE v2.21
-note Firmware page: it said that MIKA v2.5 for the RT-752 and KITSUNE v2.21 for the UV60D hadn't been on a real radio yet. Both have
-note These notes keep up by themselves: the page takes them from the list on GitHub, also when the firmware is still the same version
-note Tried in a browser with a copy of that list
+note New radio: Radtel RT-900 BT, the model with Bluetooth, with the firmware it came with, V1.20P. Its 999 channels, settings and side keys, CSV files, a backup before every write, and copying from and to the other radios
+note RT-900 BT: opens and saves CHIRP's .img files, and backs up the calibration too. The calibration is never written
+note RT-900 BT: after a write the radio starts again, and only then the program reads everything back to check it
+note RT-752: no longer takes an RT-900 file for one of its own
+note Tried with a simulated RT-900 BT, not on a real one yet

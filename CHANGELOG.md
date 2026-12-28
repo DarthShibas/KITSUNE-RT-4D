@@ -2,6 +2,15 @@
 
 Newest first. What the current version does as a whole is on the [front page](README.md).
 
+## CPS 2.55
+
+- **New radio: Radtel RT-900 BT**, the model with Bluetooth, with the firmware it came with, V1.20P. Its 999 channels, settings and side keys, CSV
+  files, a backup before every write, and copying from and to the other radios
+- **RT-900 BT:** opens and saves CHIRP's .img files, and backs up the calibration too. The calibration is never written
+- **RT-900 BT:** after a write the radio starts again, and only then the program reads everything back to check it
+- **RT-752:** no longer takes an RT-900 file for one of its own
+- Tried with a simulated RT-900 BT, not on a real one yet
+
 ## CPS 2.54
 
 - **Firmware page:** it said that MIKA v2.5 for the RT-752 and KITSUNE v2.21 for the UV60D hadn't been on a real radio yet. Both have
