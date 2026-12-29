@@ -13,7 +13,7 @@ v2.8 are described only there. The Mac program has its own list, in
 - **6 and 9 set how far above the noise a peak has to be,** from 0 to 40 dB, 3 dB each; held, they keep going. The dotted line moves at once
 - 3 changes between FM and AM, 7 makes it silent, the menu button takes the peak along, EXIT leaves
 - It opens on DMR channels too now, and has a band FM RADIO
-- Tested in an emulator, not on a real radio yet
+- Works on a real radio
 
 ## v2.28
 

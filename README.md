@@ -10,8 +10,8 @@ endorsed by Radtel, RadioFoundry or REFW.
 > **Looking for the Mac program?** KITSUNE CPS has its own page now: [KITSUNE-Amateur-Radio-CPS](https://github.com/DarthShibas/KITSUNE-Amateur-Radio-CPS).
 > A copy you have already gets there by itself with its next update.
 
-> **How far it is tested.** It runs on two real radios: FM on the air and DMR through a hotspot, both ways and with clear audio, FM broadcast, squelch, scanning, zones, reading, writing,
-> updating, and the contrast setting. DMR through a repeater hasn't been tried, and the new spectrum of v2.29 has only run in an emulator. Make the full backup first. Try receiving first, then transmit briefly on low
+> **How far it is tested.** It runs on two real radios: FM on the air and DMR through a hotspot, both ways and with clear audio, FM broadcast, squelch, scanning, zones, the spectrum, reading,
+> writing, updating, and the contrast setting. DMR through a repeater hasn't been tried. Make the full backup first. Try receiving first, then transmit briefly on low
 > power into a dummy load or a good antenna.
 
 ![KITSUNE on the RT-4D: receiving, a DMR channel, spectrum, weather radio, FM broadcast, menu](images/screens.png)
@@ -39,7 +39,7 @@ endorsed by Radtel, RadioFoundry or REFW.
 - **6 and 9 set how far above the noise a peak has to be,** from 0 to 40 dB, 3 dB each; held, they keep going. The dotted line moves at once
 - 3 changes between FM and AM, 7 makes it silent, the menu button takes the peak along, EXIT leaves
 - It opens on DMR channels too now, and has a band FM RADIO
-- Tested in an emulator, not on a real radio yet
+- Works on a real radio
 
 All versions are in [CHANGELOG.md](CHANGELOG.md).
 
