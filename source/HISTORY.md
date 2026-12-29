@@ -4,6 +4,13 @@
 What each version changed inside, and what was measured or found out on the way, newest first. Each part describes its own version and may
 be out of date since. How the firmware works now is in [KITSUNE.md](KITSUNE.md); the short list for users is [CHANGELOG.md](../CHANGELOG.md).
 
+## v2.29
+
+**The spectrum of the other radios.** Up to now it was 64 steps around the channel, without sound, a level or bands. `core/radio/spectrum.c` is new and replaces the sweep in `radio_task.c`: it scans a band
+once, channel step by channel step, and then plays the peak that was chosen. `core/ui/ui_spectrum.c` finds the peaks and has the keys. In `hal_radio_t`, `scope*()` take the place of `level_at()`. They hold
+the chip's gain still while they measure, wait until its meter has settled (measured on every band), and use the same way of taking the transceiver from the DMR module as the weather radio. That is why
+it opens on DMR channels too. The band FM RADIO is measured with the BK1080, 60 ms for each station. In the emulator a scan of 2 m takes about 3 seconds and 70 cm 20, with a meter that needs 8 ms.
+
 ## v2.28
 
 **The standard contrast is 4** (voltage 0x10), chosen on a real radio, where 8 still showed the dots that are off. `UI_CONTRAST_STANDARD`, and `CONTRAST_START` until the settings are read.

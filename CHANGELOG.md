@@ -4,6 +4,17 @@ Newest first. What the current version does as a whole is on the [front page](RE
 v2.8 are described only there. The Mac program has its own list, in
 [KITSUNE-Amateur-Radio-CPS](https://github.com/DarthShibas/KITSUNE-Amateur-Radio-CPS/blob/main/CHANGELOG.md).
 
+## v2.29
+
+- **A new spectrum, the same as on every MIKA and KITSUNE radio.** It shows one whole band at a time, and 2 and 5 change the band. Before, it showed 64 steps around the channel, silently
+- **It scans the whole band by itself and stops at its end:** when you open it, in another band, and when Up or Down is held. A signal doesn't stop it on the way. The screen says SCAN
+  and how far it is, and then how many peaks there are
+- **Up and Down go from peak to peak** and play what is there, from the last one on to the first. If a peak has gone silent, it says HOLD and waits until it comes back
+- **6 and 9 set how far above the noise a peak has to be,** from 0 to 40 dB, 3 dB each; held, they keep going. The dotted line moves at once
+- 3 changes between FM and AM, 7 makes it silent, the menu button takes the peak along, EXIT leaves
+- It opens on DMR channels too now, and has a band FM RADIO
+- Tested in an emulator, not on a real radio yet
+
 ## v2.28
 
 - **Contrast is 4 as standard,** instead of 8. On a real radio 8 still showed gray dots in the background, and 4 looks better

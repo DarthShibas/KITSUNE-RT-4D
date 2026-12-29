@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-# KITSUNE v2.28 for the Radtel RT-4D
+# KITSUNE v2.29 for the Radtel RT-4D
 
 How the firmware works, for people who want to change it. How to use it is on the
 [front page](https://github.com/DarthShibas/KITSUNE-RT-4D); what each version changed is in `source/HISTORY.md` there.
@@ -24,7 +24,8 @@ from Radtel's firmware or from any GPL project is in it. `LICENSE`, `AUTHORS` an
 | `boards/rt4d/flash_rt4d.c`, `kitsune_store.c` | The memory chip, and the copy of the channels in it |
 | `boards/rt4d/kitsune_link.c`, `kitsune_set.c` | The cable, and the settings over it |
 | `boards/rt4d/addressbook_rt4d.c` | All DMR users, packed |
-| `core/ui/ui_screens.c`, `ui_dual.c`, `ui_spectrum.c`, `ui_weather.c` | The screens (`CONFIG_HOME_CLASSIC`), in KITSUNE Block (`tools/blockfont.py`) |
+| `core/radio/spectrum.c`, `core/ui/ui_spectrum.c` | The spectrum: the radio task measures, the screen finds the peaks |
+| `core/ui/ui_screens.c`, `ui_dual.c`, `ui_weather.c` | The screens (`CONFIG_HOME_CLASSIC`), in KITSUNE Block (`tools/blockfont.py`) |
 | `core/input/keyassign.c` | What the buttons come with |
 
 ## Receiving
@@ -96,6 +97,13 @@ rather than a wrong one.
 
 The BK1080, 87.5 to 108 MHz. PC15 low gives it its supply, high gives it to the transmitter: 20 ms before the first word to the chip, and 10 ms
 back before anything can transmit. No RDS: the chip has none. The 40 stations are at 0x330000.
+
+## Spectrum
+
+One whole band at a time, in channel steps, scanned once from its lower to its upper end; each of the 128 columns has the strongest of its steps. The transceiver's meter comes to rest
+some milliseconds after each step: how long that takes is measured in three places first, on every band. Its gain is fixed meanwhile (register 0x7E bit 15), or the levels couldn't
+be compared. FM RADIO is measured and played by the BK1080. A peak is played from just below the line on, until it is 5 dB below it for half a second. On a DMR channel the module gives the
+transceiver back meanwhile, as for the weather radio. PTT ends it. The bands are the ones it receives, so 10 m, 6 m and 23 cm are missing here.
 
 ## Memory
 
